@@ -1,0 +1,109 @@
+"use client";
+
+import Link from "next/link";
+import { METHODOLOGY_VERSION } from "@/config/version";
+import { useShell, type Horizon, type Scenario } from "@/store/shell";
+
+const HORIZONS: { value: Horizon; label: string }[] = [
+  { value: "baseline", label: "Baseline" },
+  { value: "2030", label: "2030" },
+  { value: "2050", label: "2050" },
+];
+
+const SCENARIOS: { value: Scenario; label: string }[] = [
+  { value: "orderly", label: "Orderly" },
+  { value: "delayed", label: "Delayed" },
+  { value: "hothouse", label: "Hothouse" },
+];
+
+export function Header() {
+  const shell = useShell();
+  const scenarioApplies = shell.horizon !== "baseline";
+  const modeLabel =
+    shell.dataMode === "demo"
+      ? "DEMO · synthetic data"
+      : "YOUR DATA · processed in your browser only";
+
+  return (
+    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-6 py-4 lg:px-10">
+        <Link
+          href="/"
+          className="text-sm font-semibold tracking-tight text-brand"
+        >
+          Sanket
+        </Link>
+        <p
+          className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium tracking-wide text-foreground"
+          data-testid="data-mode"
+        >
+          {modeLabel}
+        </p>
+        <p className="text-xs tabular-nums text-muted-foreground">
+          Methodology {METHODOLOGY_VERSION}
+        </p>
+        <p
+          className={
+            shell.customAssumptions
+              ? "rounded-full border border-rag-amber px-3 py-1 text-xs font-medium text-foreground"
+              : "text-xs text-muted-foreground"
+          }
+          data-testid="assumptions-state"
+        >
+          {shell.customAssumptions
+            ? "Custom assumptions"
+            : "Default assumptions"}
+        </p>
+        <div className="ml-auto flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            Horizon
+            <select
+              aria-label="Horizon"
+              className="h-9 min-w-28 rounded-md border border-border bg-background px-2 text-sm text-foreground"
+              value={shell.horizon}
+              onChange={(event) =>
+                shell.setHorizon(event.target.value as Horizon)
+              }
+            >
+              {HORIZONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+            Scenario
+            <select
+              aria-label="Scenario"
+              className="h-9 min-w-32 rounded-md border border-border bg-background px-2 text-sm text-foreground disabled:text-muted-foreground"
+              value={shell.scenario}
+              disabled={!scenarioApplies}
+              aria-describedby="scenario-hint"
+              onChange={(event) =>
+                shell.setScenario(event.target.value as Scenario)
+              }
+            >
+              {SCENARIOS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Link
+            href="/export"
+            className="inline-flex h-9 items-center rounded-md bg-brand px-3 text-sm font-medium text-white"
+          >
+            Export
+          </Link>
+        </div>
+      </div>
+      <p id="scenario-hint" className="sr-only">
+        {scenarioApplies
+          ? "Scenario applies to the selected horizon."
+          : "Baseline uses observed climatology. The scenario applies from 2030."}
+      </p>
+    </header>
+  );
+}

@@ -1,0 +1,37 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { Sidebar } from "@/components/layout/sidebar";
+import { ShellProvider } from "@/store/shell";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <ShellProvider>
+      <div className="min-h-screen bg-background text-foreground">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
+        >
+          Skip to content
+        </a>
+        <div className="flex min-h-screen flex-col lg:flex-row">
+          <aside className="w-full border-b border-border bg-muted/40 px-4 py-4 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:py-6">
+            <p className="px-3 pb-4 text-xs tracking-wide text-muted-foreground">
+              Climate risk signals
+            </p>
+            <Sidebar />
+          </aside>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Header />
+            <main id="content" className="flex-1 px-6 py-8 lg:px-10">
+              {children}
+            </main>
+            <Footer />
+          </div>
+        </div>
+      </div>
+    </ShellProvider>
+  );
+}

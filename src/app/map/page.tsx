@@ -1,7 +1,3 @@
 export default function MapPage() {
-  return (
-    <main>
-      <h1>Hazard map</h1>
-    </main>
-  );
+  return <h1>Hazard map</h1>;
 }

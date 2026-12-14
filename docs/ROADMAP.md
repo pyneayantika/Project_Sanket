@@ -14,7 +14,7 @@
 - [x] 0.4 GitHub Actions CI per TESTING.md §8
 - [x] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
 - [x] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
-- [ ] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
+- [x] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
 - [ ] 0.8 Connect repo to Vercel; first preview deploy
 
 ## Phase 1: Data (≈1 week, mostly Colab)
