@@ -4,10 +4,10 @@
 
 - Release: MVP (v0.1 → v0.2). Nothing outside this release is in progress.
 - Phase: 0 Setup
-- Last completed task: **0.1** Next.js + TypeScript (strict) + Tailwind + shadcn/ui
+- Last completed task: **0.3** Vitest, Testing Library, fast-check, Playwright, and axe
 - App root: this repository
-- `pnpm lint` and `pnpm typecheck` pass. `pnpm test` is not defined until task 0.3.
-- Next task: **0.2** ESLint, Prettier, Husky + lint-staged, and the remaining npm scripts
+- `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass (3 unit tests). `pnpm test:e2e` passes (2 tests).
+- Next task: **0.4** GitHub Actions CI per TESTING.md §8
 
 ## Session log
 
@@ -18,3 +18,10 @@
 - Root layout uses an explicit `children` prop so typecheck does not need generated `.next` route types.
 - `pnpm lint` passed. `pnpm typecheck` passed. `pnpm test` has no script yet (task 0.3).
 - Assumption: the existing docs folder is the app root, so `docs/` stays where ARCHITECTURE.md puts it.
+
+### 2026-12-15 — Tasks 0.2 and 0.3
+
+- ESLint was already present from 0.1. Added Prettier, Husky with a lint-staged pre-commit, and the scripts `test`, `test:coverage`, and `test:e2e`.
+- Added Vitest, Testing Library, fast-check, Playwright (Chromium), and axe. One passing check each: class-name join, a rendered paragraph, integer addition, the home heading, and an axe scan of `/`.
+- `pnpm lint` passed. `pnpm typecheck` passed. `pnpm test` 3 passed. `pnpm test:coverage` ran. `pnpm test:e2e` 2 passed.
+- Product docs other than this file and the roadmap ticks were left unchanged. Supporting packages `eslint-config-prettier`, `jsdom`, and `@vitest/coverage-v8` are proposed as ADR-016, not written into DECISIONS.md in this commit.

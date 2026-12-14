@@ -9,8 +9,8 @@
 ## Phase 0: Setup (2–3 days)
 
 - [x] 0.1 Create Next.js + TypeScript (strict) app with pnpm; Tailwind; shadcn/ui init
-- [ ] 0.2 Add ESLint, Prettier, Husky + lint-staged; scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:coverage`
-- [ ] 0.3 Add Vitest, Testing Library, fast-check, Playwright, axe
+- [x] 0.2 Add ESLint, Prettier, Husky + lint-staged; scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:coverage`
+- [x] 0.3 Add Vitest, Testing Library, fast-check, Playwright, axe
 - [ ] 0.4 GitHub Actions CI per TESTING.md §8
 - [ ] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
 - [ ] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
