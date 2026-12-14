@@ -4,10 +4,10 @@
 
 - Release: MVP (v0.1 → v0.2). Nothing outside this release is in progress.
 - Phase: 0 Setup
-- Last completed task: **0.3** Vitest, Testing Library, fast-check, Playwright, and axe
+- Last completed task: **0.6** Config values from METHODOLOGY.md, with a contract test
 - App root: this repository
-- `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass (3 unit tests). `pnpm test:e2e` passes (2 tests).
-- Next task: **0.4** GitHub Actions CI per TESTING.md §8
+- `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass (4 files, 11 tests). `pnpm build` passes.
+- Next task: **0.7** App shell: header, sidebar, footer
 
 ## Session log
 
@@ -24,4 +24,12 @@
 - ESLint was already present from 0.1. Added Prettier, Husky with a lint-staged pre-commit, and the scripts `test`, `test:coverage`, and `test:e2e`.
 - Added Vitest, Testing Library, fast-check, Playwright (Chromium), and axe. One passing check each: class-name join, a rendered paragraph, integer addition, the home heading, and an axe scan of `/`.
 - `pnpm lint` passed. `pnpm typecheck` passed. `pnpm test` 3 passed. `pnpm test:coverage` ran. `pnpm test:e2e` 2 passed.
-- Product docs other than this file and the roadmap ticks were left unchanged. Supporting packages `eslint-config-prettier`, `jsdom`, and `@vitest/coverage-v8` are proposed as ADR-016, not written into DECISIONS.md in this commit.
+- Product docs other than this file and the roadmap ticks were left unchanged. `eslint-config-prettier`, `jsdom`, and `@vitest/coverage-v8` were added so the named tools could run.
+
+### 2026-12-15 — Tasks 0.4, 0.5, and 0.6
+
+- GitHub Actions runs install, lint, typecheck, coverage, and build on every push and pull request. Playwright and axe run on pull requests. Lighthouse runs on pushes to `main`.
+- Added the ARCHITECTURE.md §3 folders. Route pages and API handlers are stubs. Engine, LLM, data, store, and worker files do not implement formulas. Zustand, Zod, and Comlink were not added.
+- `src/config/` holds the methodology coefficients. `src/config/methodology-values.test.ts` locks them. Rates are decimals and business-case money is rupees (ADR-016). A-17 is not in METHODOLOGY.md, so no scaling factors were added. Insurance segments still have no β.
+- `.gitignore` lists `.env.local`, `pipeline/cache/`, `pipeline/raw/`, and `pipeline/.venv/`. `.env.example` was already present and was left as-is.
+- `pnpm lint` passed. `pnpm typecheck` passed. `pnpm test` 11 passed. `pnpm build` passed.

@@ -11,9 +11,9 @@
 - [x] 0.1 Create Next.js + TypeScript (strict) app with pnpm; Tailwind; shadcn/ui init
 - [x] 0.2 Add ESLint, Prettier, Husky + lint-staged; scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:coverage`
 - [x] 0.3 Add Vitest, Testing Library, fast-check, Playwright, axe
-- [ ] 0.4 GitHub Actions CI per TESTING.md §8
-- [ ] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
-- [ ] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
+- [x] 0.4 GitHub Actions CI per TESTING.md §8
+- [x] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
+- [x] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
 - [ ] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
 - [ ] 0.8 Connect repo to Vercel; first preview deploy
 

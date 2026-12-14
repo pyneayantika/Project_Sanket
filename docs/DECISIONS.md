@@ -81,6 +81,12 @@
 - **Alternatives:** Radix preset (`--base radix`); keep the template's `LayoutProps` and generate types before typecheck.
 - **Consequences:** UI primitives come from `@base-ui/react`. Switching to Radix later means re-initialising components.
 
+### ADR-016 · Dec 2026 · Config units and CI gates for the scaffold
+- **Decision:** Coefficients live in `src/config/`. Rates from the methodology are stored as decimals (an 8% damage ratio is `0.08`; 0.5 pp is `0.005`; 12% is `0.12`). Business-case money is stored in rupees. Assumption ids stop at A-16. Insurance segments have no β. Regulatory clause rows stay empty until the methodology lists them. CI runs the TESTING.md §8 steps. The 95% engine and 70% overall coverage gates, and Lighthouse score thresholds, are not failing checks until scoring code and the app shell exist. Lighthouse runs via `npx lighthouse@12` on pushes to `main`, not as a package dependency. Playwright with axe runs on pull requests.
+- **Why:** RULES.md requires decimal rates and rupee amounts inside the engine, while METHODOLOGY.md prints some of those same inputs as percents, percentage points, and crore. A-17 is not in the methodology. Enforcing the coverage percentages on the scaffold would fail every commit before Phase 2.
+- **Alternatives:** Store the printed percents and convert at each call site. Add Lighthouse as a devDependency. Fail CI on the 70% coverage gate now.
+- **Consequences:** Call sites must not treat damage ratios as percents. The insurance composite score is still unspecified, so no insurance β was added.
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

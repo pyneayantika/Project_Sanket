@@ -1,0 +1,36 @@
+export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
+export {
+  ENTITIES,
+  INSURANCE_SEGMENTS,
+  LENDING_SEGMENTS,
+  SEGMENTS,
+} from "@/config/segments";
+export {
+  BACKTEST,
+  CONCENTRATION,
+  CYCLONE_INTENSITY_WEIGHTS,
+  FORECAST_THRESHOLDS,
+  HAZARD,
+  RAG,
+  SCENARIO_PROXIES,
+} from "@/config/thresholds";
+export {
+  BETA,
+  BUSINESS_CASE_DEFAULTS,
+  BUSINESS_CASE_EXAMPLE,
+  CAPS,
+  DAMAGE_RATIO_BELOW_AMBER,
+  DAMAGE_RATIOS,
+  FREQUENCY_SCALARS,
+  GAMMA,
+  RUPEES_PER_CRORE,
+} from "@/config/coefficients";
+export {
+  REGULATORY_FRAMEWORKS,
+  REGULATORY_MAPPINGS,
+} from "@/config/regulatory-map";
+export type {
+  RegulatoryMapping,
+  RegulatoryRelation,
+} from "@/config/regulatory-map";
+export type { EntityCode, SegmentCode } from "@/config/segments";

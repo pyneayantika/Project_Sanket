@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # TESTING.md §1 numeric gates (engine ≥ 95%, overall ≥ 70%) start
+      # once src/engine has scoring code. The scaffold cannot meet them yet.
+      - name: Unit, golden, property, and data-contract tests
+        run: pnpm test:coverage
+
+      - name: Build
+        run: pnpm build
+
+      - name: Playwright and axe
+        if: github.event_name == 'pull_request'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e
+
+      - name: Lighthouse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          pnpm start &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:3000 > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:3000 > /dev/null
+          npx --yes lighthouse@12 http://127.0.0.1:3000 \
+            --only-categories=performance,accessibility \
+            --chrome-flags="--headless --no-sandbox --disable-gpu" \
+            --output=json --output-path=./lighthouse.json

@@ -1,0 +1,78 @@
+/** METHODOLOGY.md §3.4. Green < 40, Amber 40–70, Red > 70. */
+export const RAG = {
+  greenBelow: 40,
+  amberMin: 40,
+  amberMax: 70,
+  redAbove: 70,
+} as const;
+
+/** METHODOLOGY.md §3.1, §3.3, §3.5 and §7. */
+export const HAZARD = {
+  hotDayTmaxC: 40,
+  veryHeavyRainMm: 115.6,
+  extremelyHeavyRainMm: 204.5,
+  scoreMin: 0,
+  scoreMax: 100,
+  cycloneRadiusKm: 100,
+  cycloneYearStart: 1980,
+  cycloneYearEnd: 2024,
+  cycloneFutureMultiplier: 1,
+  highConfidenceMinGridCells: 3,
+  mediumConfidenceMinGridCells: 1,
+} as const;
+
+/** IMD cyclone intensity weights. METHODOLOGY.md §3.1. Wind bounds are km/h. */
+export const CYCLONE_INTENSITY_WEIGHTS = [
+  { category: "depression", maxWindExclusiveKmh: 62, weight: 0 },
+  { category: "cyclonic-storm", minWindKmh: 62, maxWindKmh: 88, weight: 1 },
+  {
+    category: "severe-cyclonic-storm",
+    minWindKmh: 89,
+    maxWindKmh: 117,
+    weight: 2,
+  },
+  { category: "very-severe-and-above", minWindKmh: 118, weight: 4 },
+] as const;
+
+/** NGFS proxy mapping. METHODOLOGY.md §4, assumption A-09. */
+export const SCENARIO_PROXIES = {
+  orderly: { ngfs: "Net Zero 2050", ssp: "SSP1-2.6" },
+  delayed: { ngfs: "Delayed Transition", ssp: "SSP2-4.5" },
+  hothouse: { ngfs: "Current Policies", ssp: "SSP3-7.0" },
+} as const;
+
+/** Acute forecast bands. METHODOLOGY.md §7. Not used until V1 early warning. */
+export const FORECAST_THRESHOLDS = {
+  cacheHours: 6,
+  heat: { amberTmaxC: 42, redTmaxC: 45 },
+  rain: { amberMm: 115.6, redMm: 204.5 },
+  wind: { amberGustKmh: 89, redGustKmh: 118 },
+} as const;
+
+/** Group stats. METHODOLOGY.md §6.5. */
+export const CONCENTRATION = {
+  ci10DistrictCount: 10,
+  hotspotTopDecile: 0.1,
+  hotspotMinEntities: 2,
+} as const;
+
+/** Backtest defaults. METHODOLOGY.md §12. Rates that the text states in percentage points stay in percentage points. */
+export const BACKTEST = {
+  acuteMinDays: 3,
+  acuteRollingWindowDays: 14,
+  stressThresholdPp: 1.5,
+  observationWindowStartMonth: 1,
+  observationWindowEndMonth: 3,
+  districtSegmentExposureShare: 0.05,
+  heatSeasonStart: "04-01",
+  northeastMonsoonSeasonStart: "10-01",
+  dpdLagMonths: 1,
+  epsilonSdPp: 0.3,
+  nonClimateShockShare: 0.05,
+  kappaPpPerExcessHotDay: {
+    NBFC_MSME: 0.12,
+    NBFC_2W: 0.1,
+    NBFC_CONSUMER: 0.04,
+    HFC_HOME: 0.01,
+  },
+} as const;
