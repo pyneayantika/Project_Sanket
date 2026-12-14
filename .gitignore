@@ -43,6 +43,8 @@ yarn-error.log*
 pipeline/cache/
 pipeline/raw/
 pipeline/.venv/
+pipeline/**/__pycache__/
+pipeline/.pytest_cache/
 
 # vercel
 .vercel
