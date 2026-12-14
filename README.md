@@ -1,0 +1,53 @@
+# Sanket
+
+**Climate risk signals for Indian finance.**
+
+Sanket is a district-level climate risk engine for retail-heavy financial groups. It turns heat, extreme rain and cyclone hazard into climate-adjusted credit losses, a forward-looking view of insurance exposure, and group-level correlated risk across lending and insurance, with an event simulator, backtest and business case.
+
+> ⚠️ Illustrative prototype. Runs on synthetic data. Coefficients are not validated. Not regulatory, credit or investment advice.
+
+## Why
+
+Climate risk in Indian finance arrives through millions of small borrowers and policyholders, district by district. Global tools are built for sovereigns and large corporates, and each entity in a group sees only its own book. Sanket shows the combined picture and turns it into decisions. See [`docs/BRIEF.md`](docs/BRIEF.md).
+
+## Features (MVP)
+
+- District hazard map: heat, rain, cyclone; baseline, 2030, 2050 under NGFS-proxy scenarios
+- Entity scorecards: climate PD, LGD, ECL overlay, expected claims
+- Group overview: correlated exposure, concentration, hotspots
+- Event simulator: "cyclone hits the coast → group impact → suggested actions"
+- Editable assumptions with sensitivity view
+- Backtest Lab: "would have flagged X% of stressed districts, Y weeks ahead" (point-in-time, on the 2024 heatwave and Dec 2023 Chennai floods)
+- Business Case: annual value, payback and 3-year ROI, exported to Excel with live formulas
+- Bring-Your-Own-Data: upload your portfolio; processed in your browser only
+- Insurance exposure layer: sum insured in high-hazard districts today vs 2030 / 2050
+- Regulatory mapping (RBI, IRDAI, BRSR Core, IFRS S2, Ind AS 109); PDF and Excel exports
+- Coming in V1: 7-day early warning, NatCat output import, crop insurance exposure map
+- Ask Sanket: plain-language Q&A on aggregated results, using a swappable open model (Groq, DeepSeek via OpenRouter, Gemini, local Ollama, or self-hosted in enterprise)
+
+## Quick start
+
+```bash
+pnpm install
+pnpm dev
+```
+
+## Docs
+
+| Doc | Purpose |
+|---|---|
+| [RELEASE-PLAN](docs/RELEASE-PLAN.md) | MVP, V1, V2, V3 scope and gates |
+| [BRIEF](docs/BRIEF.md) | Problem statement, UVP, goals, metrics |
+| [PRD](docs/PRD.md) | Modules, user stories, acceptance criteria |
+| [METHODOLOGY](docs/METHODOLOGY.md) | Every formula and assumption |
+| [DATA](docs/DATA.md) | Sources, schemas, pipeline, data modes |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Stack, structure, reliability, scalability |
+| [RULES](docs/RULES.md) | Product, data, engineering and AI rules |
+| [TESTING](docs/TESTING.md) | Test strategy, golden tests, E2E |
+| [ROADMAP](docs/ROADMAP.md) | Phased task checklist |
+| [DECISIONS](docs/DECISIONS.md) | Decision log |
+| [GLOSSARY](docs/GLOSSARY.md) | Terms |
+
+## Data attribution
+
+India Meteorological Department (IMD) · Copernicus ERA5 · NOAA IBTrACS · NASA NEX-GDDP-CMIP6 · NGFS · Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).

@@ -1,0 +1,437 @@
+# Sanket: Scoring Methodology (v0.1)
+
+> This is the single source of truth for every formula in the engine.
+> Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **All coefficients in v0.1 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+
+---
+
+## 1. Framework
+
+Sanket uses the IPCC risk framing, translated into finance:
+
+```
+Risk = Hazard × Exposure × Vulnerability  →  Financial impact (PD, LGD, ECL, claims)
+```
+
+Four layers:
+
+| Layer | Question | Output |
+|---|---|---|
+| L1 Hazard | Where, how bad, how likely? | Score 0–100 per district × peril × horizon |
+| L2 Exposure | How much money sits there? | EAD (loans), sum insured (policies) per district |
+| L3 Vulnerability | How badly does this segment get hurt? | β (PD sensitivity), γ (LGD haircut), damage ratios |
+| L4 Financial translation | What does it cost? | Climate PD, LGD, ECL overlay, expected claims, group loss |
+
+Aligned with: BCBS *Principles for the effective management and supervision of climate-related financial risks* (2022), NGFS scenarios, IFRS S2, RBI draft disclosure framework, Ind AS 109.
+
+---
+
+## 2. Scope (MVP; see RELEASE-PLAN.md for later releases)
+
+- **Perils:** `heat`, `rain` (extreme rainfall / flood proxy), `cyclone`
+- **Geography:** Indian districts (≈780), identified by `district_code` (LGD code where available)
+- **Horizons:** `baseline` (1991–2020 climatology), `2030` (2021–2040), `2050` (2041–2060)
+- **Scenarios (NGFS proxies):** see Section 4
+- **Modes:** `chronic` (annual, scenario-based) and `event` (single event footprint); `acute` early warning uses forecast thresholds (Section 7)
+- **Segments:**
+
+| Segment code | Entity type | Description |
+|---|---|---|
+| `NBFC_MSME` | Lending | MSME / small business loans, incl. rural business |
+| `NBFC_2W` | Lending | Two-wheeler loans |
+| `NBFC_CONSUMER` | Lending | Consumer durable loans |
+| `HFC_HOME` | Lending (secured) | Home loans |
+| `GI_MOTOR` | Insurance | Motor own-damage |
+| `GI_PROPERTY` | Insurance | Property / home / SME property |
+
+---
+
+## 3. Layer 1: Hazard
+
+### 3.1 Raw metrics (per district, per year, averaged over the period)
+
+| Peril | Raw metric | Definition | Source |
+|---|---|---|---|
+| `heat` | `hot_days` | Mean annual count of days with Tmax ≥ 40 °C | IMD gridded Tmax (baseline); NASA NEX-GDDP-CMIP6 `tasmax` (future) |
+| `rain` | `very_heavy_rain_days` | Mean annual count of days with rainfall ≥ 115.6 mm (IMD "very heavy" threshold) | IMD 0.25° gridded rainfall (baseline); NEX-GDDP-CMIP6 `pr` (future) |
+| `cyclone` | `cyclone_index` | Σ over IBTrACS North Indian Ocean tracks (1980–2024) passing within 100 km of district centroid of `intensity_weight / years` | IBTrACS |
+
+Cyclone intensity weights (by max sustained wind within 100 km, IMD categories):
+
+| Category | Wind (km/h) | Weight |
+|---|---|---|
+| Depression / deep depression | < 62 | 0 (excluded) |
+| Cyclonic storm | 62–88 | 1 |
+| Severe cyclonic storm | 89–117 | 2 |
+| Very severe and above | ≥ 118 | 4 |
+
+District value = area-weighted mean of grid cells intersecting the district polygon (centroid fallback for districts smaller than one grid cell; set `confidence = "medium"`).
+
+### 3.2 Normalisation to a 0–100 score
+
+Baseline score = percentile rank of the district's raw metric across all districts:
+
+```
+H_p,d,baseline = 100 × percentile_rank(raw_p,d,baseline  among  all districts' baseline values)
+```
+
+Future score = position of the future raw value **within the baseline distribution**, so worsening shows up as a higher score:
+
+```
+H_p,d,h,s = min(100, 100 × ECDF_baseline_p( raw_p,d,h,s ))
+```
+
+If the future raw value exceeds the baseline maximum, `H = 100` and flag `exceeds_baseline = true`.
+
+Districts with raw value 0 for a peril (e.g., inland districts for cyclone) get `H = 0`, not a percentile.
+
+### 3.3 Future change (delta method)
+
+```
+raw_future = raw_baseline_observed + (raw_model_future − raw_model_historical)
+```
+
+Using the multi-model **median** of NEX-GDDP-CMIP6 models, computed separately per district. Cyclone has no reliable downscaled projection in v0.1: `cyclone_future_multiplier = 1.0` (assumption A-08, flagged in UI).
+
+### 3.4 Composite hazard score (per district, for a segment)
+
+```
+w_p,seg = β_p,seg / Σ_p β_p,seg
+CRS_d,seg = Σ_p  w_p,seg × H_p,d
+```
+
+For the map's "All perils" view (no segment): `CRS_d = max_p(H_p,d)`.
+
+**RAG bands:** Green < 40 · Amber 40–70 · Red > 70.
+
+### 3.5 Confidence flag
+
+| Flag | Rule |
+|---|---|
+| `high` | ≥ 3 grid cells intersect the district; no imputation |
+| `medium` | Centroid fallback, or 1–2 grid cells |
+| `low` | Value imputed from state mean (missing data) |
+
+---
+
+## 4. Scenarios (NGFS proxies)
+
+| Sanket scenario | NGFS scenario | CMIP6 proxy used | Note |
+|---|---|---|---|
+| `orderly` | Net Zero 2050 | SSP1-2.6 | Lowest physical risk |
+| `delayed` | Delayed Transition | SSP2-4.5 | Middle |
+| `hothouse` | Current Policies | SSP3-7.0 | Highest physical risk |
+
+Mapping is an approximation (assumption A-09). Physical risk only in v0.1; transition risk is a placeholder.
+
+---
+
+## 5. Layer 2: Exposure
+
+| Item | Lending | Insurance |
+|---|---|---|
+| Amount | `ead_inr` (outstanding) | `sum_insured_inr` |
+| Location | `district_code` | `district_code` |
+| Attributes | `segment`, `pd_base`, `lgd_base`, `secured`, `collateral_insured` | `segment` (`GI_MOTOR`, `GI_PROPERTY`) |
+
+Aggregated input (district × segment totals) is accepted and treated as a single synthetic row per combination; see `DATA.md`.
+
+Internal units: rupees (number), probabilities and rates as decimals in [0, 1]. Display: ₹ crore with 2 decimals.
+
+---
+
+## 6. Layer 3 and 4: Vulnerability and financial translation
+
+### 6.1 PD uplift (lending)
+
+```
+h_p = H_p,d / 100
+U   = min( U_MAX,  1 + Σ_p  β_p,seg × h_p )
+PD_climate = min( PD_CAP,  PD_base × U )
+```
+
+- `U_MAX = 3.0` (A-03), `PD_CAP = 0.99`
+- In **event mode**, only footprint districts get non-zero `h_p`, and only for the event's peril; `h = event_intensity / 100`.
+
+**β matrix (A-01, illustrative):**
+
+| Segment | heat | rain | cyclone |
+|---|---|---|---|
+| `NBFC_MSME` | 0.8 | 0.6 | 0.9 |
+| `NBFC_2W` | 0.6 | 0.5 | 0.6 |
+| `NBFC_CONSUMER` | 0.3 | 0.3 | 0.4 |
+| `HFC_HOME` | 0.1 | 0.3 | 0.4 |
+
+Rationale: income-shock sensitivity (field and outdoor livelihoods, agriculture links) is highest for MSME / rural business and two-wheeler (gig, self-employed) borrowers; salaried home-loan borrowers are least sensitive to heat but exposed through collateral to rain and cyclone.
+
+### 6.2 LGD uplift (secured lending only)
+
+```
+LGD_climate = min( 1.0,  LGD_base + Σ_p∈{rain, cyclone}  γ_p,seg × h_p × k_ins )
+k_ins = 0.5 if collateral_insured else 1.0
+```
+
+**γ matrix (A-02, illustrative):**
+
+| Segment | rain | cyclone |
+|---|---|---|
+| `HFC_HOME` | 0.08 | 0.12 |
+| `NBFC_2W` (vehicle collateral) | 0.05 | 0.05 |
+
+Unsecured segments: `LGD_climate = LGD_base`.
+
+### 6.3 Expected credit loss
+
+```
+ECL_base    = PD_base    × LGD_base    × EAD
+ECL_climate = PD_climate × LGD_climate × EAD
+ΔECL        = ECL_climate − ECL_base          (the climate overlay; always ≥ 0)
+```
+
+v0.1 uses a 12-month PD (Ind AS 109 Stage 1 equivalent). Staging and lifetime PD are v2.
+
+### 6.4 Insurance: expected claims
+
+**Event mode:**
+```
+Claims_event = Σ_policies in footprint  SI × DR(seg, peril, band(event_intensity))
+```
+
+**Damage ratio table DR (A-04, illustrative):**
+
+| Segment | Peril | Amber (intensity 40–70) | Red (> 70) |
+|---|---|---|---|
+| `GI_MOTOR` | rain | 0.5% | 2.0% |
+| `GI_MOTOR` | cyclone | 1.0% | 4.0% |
+| `GI_PROPERTY` | rain | 1.0% | 3.0% |
+| `GI_PROPERTY` | cyclone | 2.0% | 8.0% |
+
+Heat: DR = 0 for motor and property in v0.1. Intensity < 40: DR = 0.
+
+**Chronic mode (indicative annual expected loss, AAL):**
+```
+AAL = Σ_policies Σ_p∈{rain, cyclone}  SI × DR_red(seg, p) × f_p × h_p
+f_rain = 0.10,  f_cyclone = 0.05      (annual event frequency scalars, A-05)
+```
+
+### 6.5 Group aggregation
+
+```
+GroupEventLoss = Σ_lending ΔECL  +  Σ_insurance Claims_event
+```
+
+**Exposure-weighted Climate Risk Score (EWCRS)** per entity and group:
+```
+EWCRS = Σ_d (Exposure_d × CRS_d,seg) / Σ_d Exposure_d
+Exposure = EAD for lending, SI for insurance
+```
+
+**Concentration index (CI10):** share of total exposure (EAD + SI) sitting in the 10 districts with the highest composite hazard score.
+
+**Correlation flag:** a district is a **group hotspot** if it is in the top decile of exposure for ≥ 2 entities **and** its CRS is Red.
+
+### 6.6 Insurance exposure layer (MVP)
+
+**Climate-shifted exposure** (the forward-looking view catastrophe models usually lack):
+```
+SI_Red(h, s)       = Σ_districts with CRS_d,seg(h, s) > 70   SI_d
+ΔSI_Red            = SI_Red(selected horizon, scenario) − SI_Red(baseline)
+ΔSI_Red_pct        = ΔSI_Red / Σ SI
+```
+Reported per line (motor, property) and for the insurance book. CI10 and EWCRS as in §6.5.
+
+**Status of claims figures in MVP:** event claims (§6.4) and AAL are **illustrative** and must carry the label "Illustrative, not a catastrophe model". From V1, imported NatCat outputs (event loss tables or AAL by district and line) replace them wherever available; the engine then uses imported values and keeps the illustrative logic only as a fallback, flagged in the UI.
+
+---
+
+## 7. Acute early warning (7-day forecast) — V1
+
+Source: Open-Meteo forecast API, daily values at each district centroid, cached 6 hours.
+
+| Peril | Amber | Red |
+|---|---|---|
+| Heat (daily Tmax) | ≥ 42 °C | ≥ 45 °C |
+| Rain (daily precipitation) | ≥ 115.6 mm | ≥ 204.5 mm (IMD "extremely heavy") |
+| Wind (daily max gust) | ≥ 89 km/h | ≥ 118 km/h |
+
+Each alerted district lists: exposure by entity, segments affected, and **pre-set suggested actions** (Section 8). Alerts never claim a forecast is certain.
+
+---
+
+## 8. Suggested actions (rule-based, not advice)
+
+| Trigger | Suggested action |
+|---|---|
+| Heat Red in district with `NBFC_MSME` / `NBFC_2W` exposure | Shift field collections to early morning; push digital repayment reminders |
+| Rain / cyclone Red with `HFC_HOME` exposure | Prepare moratorium / restructuring readiness; flag collateral inspection after event |
+| Rain / cyclone Red with `GI_*` exposure | Pre-position surveyors; set initial event reserve using `Claims_event` |
+| Group hotspot | Escalate to Group CRO; include in board risk note |
+
+---
+
+## 9. Assumptions register
+
+| ID | Assumption | Value (v0.1) | Owner to validate | Status |
+|---|---|---|---|---|
+| A-01 | β matrix (PD sensitivity) | Section 6.1 | Credit risk | Illustrative |
+| A-02 | γ matrix (LGD haircut) | Section 6.2 | Credit risk | Illustrative |
+| A-03 | Uplift cap `U_MAX` | 3.0 | Credit risk | Illustrative |
+| A-04 | Damage ratios | Section 6.4 | Actuarial | Illustrative |
+| A-05 | Annual event frequency scalars | rain 0.10, cyclone 0.05 | Actuarial | Illustrative |
+| A-06 | Heat threshold for hot days | 40 °C | ESG / risk | Based on IMD heatwave practice (simplified) |
+| A-07 | Very heavy rain threshold | 115.6 mm/day | ESG | IMD classification |
+| A-08 | Cyclone future multiplier | 1.0 | ESG / risk | Placeholder |
+| A-09 | NGFS ↔ SSP mapping | Section 4 | Risk | Approximation |
+| A-10 | Insured collateral halves LGD haircut | k_ins = 0.5 | Credit risk | Illustrative |
+| A-11 | 12-month PD horizon only | — | Finance | Simplification |
+
+Every assumption is editable in the Assumptions Panel (M8). Changing any value stamps outputs as `custom assumptions`.
+
+---
+
+## 10. Worked examples (also used as golden tests)
+
+**Example 1: MSME, cyclone event, intensity 85**
+- EAD ₹50 cr, PD 3%, LGD 60%, β_cyclone = 0.9
+- U = 1 + 0.9 × 0.85 = 1.765 → PD_climate = 5.295%
+- ECL_base = ₹0.900 cr; ECL_climate = ₹1.5885 cr; **ΔECL = ₹0.6885 cr**
+
+**Example 2: Home loans, cyclone event, intensity 85, collateral not insured**
+- EAD ₹80 cr, PD 1%, LGD 25%, β_cyclone = 0.4, γ_cyclone = 0.12
+- U = 1.34 → PD_climate = 1.34%
+- LGD_climate = 0.25 + 0.12 × 0.85 = 0.352
+- ECL_base = ₹0.200 cr; ECL_climate = 80 × 0.0134 × 0.352 = ₹0.377344 cr; **ΔECL = ₹0.177344 cr**
+
+**Example 3: Property policies, cyclone event, intensity 85 (Red)**
+- SI ₹50 cr in footprint, DR = 8% → **Claims_event = ₹4.0 cr**
+
+**Group event loss = 0.6885 + 0.177344 + 4.0 = ₹4.865844 cr**
+
+---
+
+## 11. Validation plan (post-MVP)
+
+1. **Backtest:** compare districts flagged Red before past events (Cyclone Fani 2019, Chennai floods Dec 2023, 2024 heatwave) with realised DPD30+ / claims spikes, using anonymised data in a private environment.
+2. **Calibration:** regress segment DPD30+ change on hazard scores to estimate β; replace A-01.
+3. **Sensitivity:** ±50% on each coefficient; report ΔECL range.
+4. **Independent review** by risk / model validation before any use in provisioning.
+
+---
+
+## 12. Backtest method (M12)
+
+### 12.1 Point-in-time rule
+
+For every flag, the engine may use **only hazard data dated on or before the flag date**. The pipeline stores hazard observations with dates; the backtest loader filters by `as_of`. Any record dated after `as_of` reaching the engine is a test failure (TESTING.md L-01).
+
+### 12.2 Flag methods
+
+| Method | Flag rule | Flag date |
+|---|---|---|
+| `chronic` | District composite CRS (for the segment) is Red or Amber, using baseline climatology only (1991–2020) | Start of event season (e.g., 1 April for heat, 1 October for northeast-monsoon floods) |
+| `acute` | Observed daily hazard crosses the §7 Amber threshold on ≥ `n_days` days (default 3) in a rolling 14-day window | First date the rule is met |
+
+### 12.3 Stress definition
+
+```
+ΔDPD_d,seg,m = DPD30_d,seg,m − DPD30_d,seg,(m − 12 months)     (in percentage points)
+Stressed_d,seg = true  if  max over observation window of ΔDPD ≥ τ
+τ (default) = 1.5 pp;   observation window (default) = months 1–3 after flag date
+```
+
+District-level stress (for headline metrics) = stressed in any segment with exposure ≥ 5% of the district's total.
+
+### 12.4 Metrics
+
+Over all districts with exposure, with F = flagged and S = stressed:
+
+| Metric | Formula |
+|---|---|
+| Hit rate (recall) | TP / (TP + FN) |
+| Precision | TP / (TP + FP) |
+| Lift | [TP / (TP + FP)] ÷ [FN / (FN + TN)] |
+| Lead time (per TP district) | (start date of first stressed month − flag date) in weeks, floor at 0 |
+| Median lead time | median over TP districts |
+| Exposure-weighted hit rate | Σ exposure of TP / Σ exposure of (TP + FN) |
+
+Headline: *"Sanket would have flagged {recall}% of districts that later saw DPD stress, a median of {lead} weeks ahead (precision {precision}%, lift {lift}×)."*
+
+If FN + TN = 0 or the unflagged stress rate is 0, lift is reported as "n/a".
+
+### 12.5 Synthetic DPD history (demo only)
+
+Monthly panel, Jan 2023 – Dec 2024, district × lending segment:
+```
+DPD30 = base_seg + season_m + κ_seg × ExcessHotDays_d,(m − lag) + shock_d,m + ε
+ExcessHotDays = max(0, hot days in month − 1991–2020 mean for that month)   (real IMD data)
+lag = 1 month;  ε ~ N(0, 0.3 pp);  shock = random non-climate shocks in 5% of district-months
+κ (pp per excess hot day): NBFC_MSME 0.12, NBFC_2W 0.10, NBFC_CONSUMER 0.04, HFC_HOME 0.01
+```
+Because the effect is planted, a demo backtest proves only that the method recovers a known signal. The UI must say so (PRD M12).
+
+---
+
+## 13. Business case (M13)
+
+All values in ₹ crore per year unless stated.
+
+### 13.1 Benefit levers
+
+| Lever | Formula | Default inputs |
+|---|---|---|
+| B1 Credit loss avoided | `ClimateCreditCost × PreventableShare` | ClimateCreditCost = engine annual ΔECL (chronic, selected scenario); PreventableShare = 20% |
+| B2 Loss ratio improvement | `ExposedPremium × LossRatioImprovement` | ExposedPremium = user input; improvement = 0.5 pp |
+| B3 Provisioning precision | `CapitalFreed × CostOfCapital` | CapitalFreed = max(0, CurrentBlanketBuffer − engine ΔECL); CostOfCapital = 12% |
+| B4 Reporting efficiency | `ConsultantSpendSaved + TeamDaysSaved × LoadedDayCost` | user inputs |
+| B5 Green growth (off by default) | `GreenAUMPipeline × NetMargin` | user inputs |
+
+Optional link to backtest: `PreventableShare_adj = PreventableShare × (measured recall / 0.75)`, capped at 50%.
+
+### 13.2 Case multipliers
+
+Applied to benefit inputs (not costs): Conservative 0.5 · Base 1.0 · Optimistic 1.5.
+
+### 13.3 Costs and returns
+
+```
+AnnualBenefit   = Σ enabled levers × case multiplier
+AnnualRunCost   = cloud + LLM + data + ongoing internal team-months per year × loaded monthly cost
+OneTimeCost     = build cost (incl. build team-months × loaded monthly cost)
+NetAnnual       = AnnualBenefit − AnnualRunCost
+PaybackMonths   = 12 × OneTimeCost / NetAnnual            (n/a if NetAnnual ≤ 0)
+ROI_3yr         = (3 × AnnualBenefit − (OneTimeCost + 3 × AnnualRunCost)) / (OneTimeCost + 3 × AnnualRunCost)
+```
+
+### 13.4 Worked example (golden test R-01, Base case)
+
+| Input | Value |
+|---|---|
+| ClimateCreditCost | 20.0 · PreventableShare 20% → B1 = 4.0 |
+| ExposedPremium 500 · improvement 0.5 pp | B2 = 2.5 |
+| CapitalFreed 30 · cost of capital 12% | B3 = 3.6 |
+| Consultant saved 0.3 · 50 team-days × ₹0.002 cr | B4 = 0.4 |
+| Green growth | off |
+| OneTimeCost 0.5 · AnnualRunCost 0.2 | |
+
+AnnualBenefit = 10.5 · NetAnnual = 10.3 · Payback = 0.5825 months · ROI_3yr = (31.5 − 1.1) / 1.1 = 27.636364 (2,763.6%)
+
+All default values are illustrative assumptions (register IDs A-12 to A-16).
+
+| ID | Assumption | Default |
+|---|---|---|
+| A-12 | Preventable share of climate credit cost | 20% |
+| A-13 | Loss ratio improvement | 0.5 pp |
+| A-14 | Cost of capital | 12% |
+| A-15 | Stress threshold τ | 1.5 pp |
+| A-16 | Synthetic DPD κ coefficients | §12.5 |
+
+---
+
+## 14. Change control
+
+Any change to a formula, threshold or coefficient default:
+1. Update this document and bump the methodology version (`v0.x`).
+2. Record the change in `DECISIONS.md`.
+3. Update golden tests in `TESTING.md` and `src/engine/__tests__/`.
+4. Update `METHODOLOGY_VERSION` in `src/config/version.ts` (shown in UI and exports).

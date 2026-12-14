@@ -1,0 +1,229 @@
+# Sanket: Architecture
+
+---
+
+## 1. Principles
+
+1. **Heavy work offline, light work in the browser.** Climate processing happens once in Colab; the app ships small precomputed JSON.
+2. **The engine is pure.** `src/engine/` contains pure TypeScript functions with no UI, network or storage dependencies. Same inputs → same outputs.
+3. **Portfolio data never leaves the browser** in the public deployment.
+4. **Configuration, not constants.** Every coefficient lives in `src/config/coefficients.ts` and can be overridden at runtime by the Assumptions Panel.
+5. **Free by default, enterprise-ready by design.** The same code runs on Vercel Hobby or inside an organisation's cloud.
+
+---
+
+## 2. Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Framework | Next.js (App Router, latest stable) + TypeScript (strict) | One repo for UI + small API routes; Vercel-native |
+| Styling / UI | Tailwind CSS + shadcn/ui | Fast, accessible components |
+| Map | Leaflet + react-leaflet, TopoJSON → GeoJSON; OSM / CARTO light basemap | Simple choropleths, free |
+| Charts | Recharts | Simple, React-friendly |
+| State | Zustand | Light global store (mode, scenario, assumptions, results) |
+| Validation | Zod | Schemas shared by upload validation and engine inputs |
+| Parsing | PapaParse (CSV), SheetJS (XLSX) | In-browser parsing |
+| Compute | Web Worker (via Comlink) | Keeps UI responsive for large uploads |
+| Exports | Print-optimised route → browser PDF; SheetJS for Excel | No server rendering cost |
+| AI (optional) | **Pluggable LLM adapter** (OpenAI-compatible API) via a Next.js route handler; providers: Groq (default), OpenRouter, Gemini, Ollama (local), self-hosted (enterprise). See §9 | No vendor lock-in; keys stay server-side |
+| Tests | Vitest, Testing Library, Playwright, fast-check (property tests) | See TESTING.md |
+| Quality | ESLint, Prettier, TypeScript `--noEmit`, Husky + lint-staged | Consistency |
+| CI | GitHub Actions | Free for public repos |
+| Hosting | Vercel Hobby (non-commercial personal use) | Free |
+| Data pipeline | Python 3.11 in Google Colab: pandas, xarray, geopandas, rasterio / rioxarray, numpy | Free |
+
+---
+
+## 3. Folder structure
+
+```
+sanket/
+├── CLAUDE.md
+├── README.md
+├── docs/                      # BRIEF, PRD, METHODOLOGY, DATA, ARCHITECTURE, RULES, TESTING, ROADMAP, DECISIONS, GLOSSARY
+├── pipeline/                  # Colab notebooks + synthetic generator (Python)
+├── public/data/               # Precomputed hazard JSON, boundaries, synthetic CSVs, templates, manifest
+├── src/
+│   ├── app/                   # Next.js routes (overview, map, entities, simulator, scenarios, alerts, data, assumptions, regulatory, ask, export)
+│   │   └── api/
+│   │       ├── forecast/route.ts   # Open-Meteo proxy + 6 h cache
+│   │       └── ask/route.ts        # LLM proxy (aggregates only) → src/lib/llm/
+│   ├── lib/llm/               # adapter.ts, providers.ts, fallback.ts, tools.ts, guard.ts
+│   ├── engine/                # PURE: hazard.ts, credit.ts, insurance.ts, aggregate.ts, event.ts, alerts.ts, explain.ts, index.ts
+│   │   └── __tests__/         # unit, golden, property tests
+│   ├── config/                # coefficients.ts, thresholds.ts, segments.ts, version.ts, regulatory-map.ts
+│   ├── data/                  # loaders, Zod schemas, column mapper, validators
+│   ├── workers/               # engine.worker.ts
+│   ├── store/                 # Zustand stores
+│   ├── components/            # ui/, map/, charts/, kpi/, tables/, layout/
+│   └── lib/                   # formatting (₹ crore), utils
+├── e2e/                       # Playwright specs
+├── .github/workflows/ci.yml
+└── .env.example               # see §9.4
+```
+
+---
+
+## 4. Data flow
+
+```
+          OFFLINE (Colab)                                ONLINE (Vercel)
+IMD / ERA5 / IBTrACS / CMIP6 ──► pipeline ──► public/data/*.json ──► static assets (CDN)
+                                                                        │
+Browser ────────────────────────────────────────────────────────────────┤
+  1. Load hazard_scores + boundaries + demo portfolio (or user upload)   │
+  2. Validate (Zod) → map columns → normalise units                     │
+  3. Web Worker: engine.run(portfolio, hazard, assumptions, mode)       │
+  4. Results → Zustand store → map / charts / tables / exports          │
+                                                                        │
+  Early Warning ──► /api/forecast ──► Open-Meteo (cached 6 h) ──────────┘
+  Ask Sanket    ──► /api/ask (aggregates only) ──► LLM
+```
+
+### Engine contract
+
+```ts
+interface EngineInput {
+  hazard: DistrictHazard[];
+  loans: Loan[];
+  policies: Policy[];
+  assumptions: Assumptions;          // defaults merged with user overrides
+  context: { mode: "chronic" | "event"; horizon: Horizon; scenario: Scenario; event?: EventSpec };
+}
+interface EngineOutput {
+  byDistrict: DistrictResult[];
+  bySegment: SegmentResult[];
+  byEntity: EntityResult[];
+  group: GroupResult;                // GroupEventLoss, EWCRS, CI10, hotspots
+  explain: Record<string, Driver[]>;
+  meta: { methodologyVersion: string; dataVersion: string; customAssumptions: boolean; computedAt: string };
+}
+```
+
+---
+
+## 5. Reliability
+
+| Failure | Behaviour |
+|---|---|
+| Open-Meteo down / rate-limited | Serve last cached snapshot with timestamp + warning; retry with backoff |
+| LLM rate-limited (429) / provider down | Adapter tries the next provider in `LLM_FALLBACK_ORDER`; if all fail, show "AI assistant busy, try again shortly" |
+| No LLM configured | Hide Ask Sanket entry point; show "AI assistant unavailable" if opened |
+| Malformed upload | Validation report; nothing scored until user confirms |
+| Engine error | Error boundary per page; error logged to console with input summary (no row data) |
+| Missing district in upload | Row excluded with reason; totals show "excluded exposure" |
+| Data file version mismatch | Startup check against `manifest.json`; blocking banner |
+
+Determinism: seeded synthetic data, pure engine, versioned data and methodology stamped on every output.
+
+---
+
+## 6. Security and privacy
+
+- No authentication in public MVP; no server-side storage
+- Content Security Policy restricting `connect-src` to self, Open-Meteo and the AI route
+- API keys only in Vercel environment variables, never `NEXT_PUBLIC_*`
+- `/api/ask` validates payload size and rejects anything resembling row-level data
+- Dependency audit in CI (`npm audit --audit-level=high`)
+
+---
+
+## 7. Scalability path
+
+| Stage | Change |
+|---|---|
+| v0.1 MVP | Static data, browser compute, district level, Vercel Hobby |
+| v0.2 | Pincode level for one pilot state (vector tiles instead of GeoJSON); flood hazard layer; drought |
+| v0.3 | Backtesting module; calibrated β from historical data (private environment) |
+| v1 Enterprise | Deployed in organisation cloud; Postgres + PostGIS; SSO; role-based access; audit log of runs and assumption changes; scheduled forecast jobs; API for loan origination systems |
+| v2 Product | Multi-tenant SaaS; pincode climate score API; transition risk (PCAF financed emissions); life / health module; model risk management documentation pack |
+
+Performance levers: Web Worker now; pre-aggregation by district × segment; vector tiles; server-side compute (Python / DuckDB) for millions of rows in enterprise.
+
+---
+
+## 8. Environments (see also §9 for LLM per environment)
+
+| Env | Where | Data |
+|---|---|---|
+| Local | `pnpm dev` | Synthetic |
+| Preview | Vercel preview per PR | Synthetic |
+| Production (public) | Vercel Hobby | Synthetic + BYOD in browser |
+| Enterprise (future) | Organisation cloud | Internal |
+
+---
+
+## 9. LLM layer (pluggable, open-model friendly)
+
+### 9.1 Principle
+
+The model is a swappable component. The LLM only **explains and navigates** engine results through tool calls; it never calculates risk numbers. A mid-size open model is enough.
+
+Data privacy depends on **where the model runs**, not which model it is. Open weights (DeepSeek, Qwen, Llama, gpt-oss) can run inside an organisation's own cloud so that no data leaves it.
+
+### 9.2 Providers
+
+| Provider id | Endpoint style | Typical model | Use |
+|---|---|---|---|
+| `groq` | OpenAI-compatible | Open model, e.g. `openai/gpt-oss-120b` or a Llama / Qwen model | **Default** for public demo (free tier, fast) |
+| `openrouter` | OpenAI-compatible | `deepseek/deepseek-chat:free` (DeepSeek V3) or another `:free` model | Fallback 1 (free tier, low daily cap) |
+| `gemini` | OpenAI-compatible endpoint or native SDK | Gemini Flash | Fallback 2 |
+| `ollama` | OpenAI-compatible (`http://localhost:11434/v1`) | Small Qwen / Llama / distilled DeepSeek | Local development, offline |
+| `selfhosted` | OpenAI-compatible (vLLM / TGI / Ollama server) | DeepSeek, Qwen, Llama or gpt-oss open weights | **Enterprise** deployment inside the organisation |
+
+Not used: DeepSeek's own hosted API / app (data leaves to an external jurisdiction; unsuitable for BFSI), Grok (current models are paid API only; released open weights are very large and not tuned for this use).
+
+Model IDs and free-tier limits change often: read them from env vars, never hard-code; check each provider's console before a demo.
+
+### 9.3 Adapter design (`src/lib/llm/`)
+
+| File | Responsibility |
+|---|---|
+| `providers.ts` | Provider registry: base URL, auth header, model id from env |
+| `adapter.ts` | Single `chat({ messages, tools })` function using the OpenAI-compatible chat-completions format; normalises responses and tool calls |
+| `fallback.ts` | Tries providers in `LLM_FALLBACK_ORDER`; on 429 / 5xx / timeout (default 20 s) moves to the next; records which provider answered |
+| `tools.ts` | Tool definitions over **aggregated** engine output only: `getGroupSummary`, `getEntitySummary`, `getTopDistricts`, `getDistrictDetail`, `getEventResult`, `getBacktestSummary`, `getBusinessCase` |
+| `guard.ts` | Zod schema on request body; size limit; rejects row-level fields (`loan_id`, `policy_id`, any forbidden column); refusal rules (no compliance verdicts, no individual credit decisions, no investment advice) |
+
+Response shown in UI includes: answer, numbers cited with links to screens, provider + model used, and the exact aggregate payload sent ("data sent" disclosure).
+
+Tool-calling fallback: if a model does not support tool calls reliably, the adapter switches to "context mode" (pre-fetched aggregate summary in the prompt, JSON answer format) for that provider.
+
+### 9.4 Configuration (`.env.example`)
+
+```bash
+NEXT_PUBLIC_DEPLOYMENT=public          # public | enterprise
+
+# LLM
+LLM_ENABLED=true
+LLM_FALLBACK_ORDER=groq,openrouter,gemini   # enterprise: selfhosted
+LLM_TIMEOUT_MS=20000
+
+GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-120b
+
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL=deepseek/deepseek-chat:free
+
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-flash-latest
+
+OLLAMA_BASE_URL=http://localhost:11434/v1
+OLLAMA_MODEL=qwen2.5:7b
+
+SELFHOSTED_BASE_URL=
+SELFHOSTED_API_KEY=
+SELFHOSTED_MODEL=
+```
+
+### 9.5 Per environment
+
+| Env | LLM_FALLBACK_ORDER |
+|---|---|
+| Local | `ollama,groq` |
+| Preview / public | `groq,openrouter,gemini` |
+| Enterprise | `selfhosted` only (no external providers) |
+
+### 9.6 Model evaluation
+
+A small fixed question set (`src/lib/llm/__tests__/eval-questions.json`, ~20 questions with expected numbers from the demo portfolio) is run against each configured provider before a release: accuracy of cited numbers, refusal behaviour, latency. Results recorded in `docs/research/llm-eval.md`. Pick the default model on these results, not on reputation.

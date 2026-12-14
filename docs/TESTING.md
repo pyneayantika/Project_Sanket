@@ -1,0 +1,176 @@
+# Sanket: Testing Strategy
+
+> Goal: every number is correct, reproducible and explainable; every flow works on a bad day.
+
+---
+
+## 1. Test pyramid
+
+| Level | Tool | Scope | Runs |
+|---|---|---|---|
+| Unit | Vitest | Engine functions, formatters, validators, column mapper | Every commit (CI) |
+| Golden | Vitest | Worked examples from METHODOLOGY.md §10 | Every commit |
+| Property | Vitest + fast-check | Monotonicity, bounds, additivity | Every commit |
+| Data contract | Vitest + Zod | `public/data/*` files match schemas and QA rules | Every commit |
+| Pipeline QA | pytest / notebook asserts | Hazard outputs, synthetic generator determinism | Whenever data regenerates |
+| Component | Testing Library | KPI cards, tables, upload wizard, assumptions editor | Every commit |
+| E2E | Playwright | Critical user journeys (§5) | Every PR + before deploy |
+| Performance | Vitest bench + Playwright trace | Scoring speed, first load | Weekly / before release |
+| Accessibility | axe (Playwright) + Lighthouse | WCAG 2.1 AA basics | Every PR |
+
+Coverage target: **engine ≥ 95% lines and branches**; overall ≥ 70%.
+
+---
+
+## 2. Golden tests (must match to 6 decimal places, in ₹ crore)
+
+| ID | Case | Expected |
+|---|---|---|
+| G-01 | MSME, cyclone event, H=85, EAD 50 cr, PD 3%, LGD 60%, β 0.9 | PD_climate = 0.05295; ECL_climate = 1.5885; ΔECL = 0.6885 |
+| G-02 | Home loan, cyclone event, H=85, EAD 80 cr, PD 1%, LGD 25%, β 0.4, γ 0.12, not insured | PD_climate = 0.0134; LGD_climate = 0.352; ECL_climate = 0.377344; ΔECL = 0.177344 |
+| G-03 | Property, cyclone event, H=85 (Red), SI 50 cr | Claims = 4.0 |
+| G-04 | Group event loss (G-01 + G-02 + G-03) | 4.865844 |
+| G-05 | Same as G-02 but collateral insured | LGD_climate = 0.301; ΔECL = 80 × 0.0134 × 0.301 − 0.2 = 0.122672 |
+| G-06 | MSME, PD 3%, chronic mode, all perils H=100 | U = 1 + 0.8 + 0.6 + 0.9 = 3.3 → capped at 3.0; PD = 0.09 |
+| G-07 | PD_base 0.5, U = 3.0 | PD_climate capped at 0.99 |
+| G-08 | Any segment, all H = 0 | PD_climate = PD_base; ΔECL = 0 |
+| G-09 | Property, rain event, H=55 (Amber), SI 10 cr | Claims = 0.10 |
+| G-10 | Motor, cyclone event, H=35 | Claims = 0 (below Amber) |
+
+### 2.0 Insurance exposure golden tests
+
+Fixture: 4 districts with property SI 10, 20, 30, 40 cr; baseline CRS 80, 60, 50, 20; 2050 hothouse CRS 85, 75, 72, 30.
+
+| ID | Expected |
+|---|---|
+| I-01 | SI_Red(baseline) = 10 |
+| I-02 | SI_Red(2050 hothouse) = 10 + 20 + 30 = 60 |
+| I-03 | ΔSI_Red = 50; ΔSI_Red_pct = 0.5 |
+| I-04 | Claims and AAL outputs carry `illustrative: true` unless NatCat import present |
+
+### 2.1 Backtest golden tests
+
+Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead times of TP districts include a set whose median is 4 weeks.
+
+| ID | Expected |
+|---|---|
+| B-01 | TP 15, FP 10, FN 5, TN 70 |
+| B-02 | Recall = 0.75; precision = 0.60 |
+| B-03 | Lift = 0.60 / (5 / 75) = 9.0 |
+| B-04 | Median lead time = 4 weeks; negative lead times floored to 0 |
+| B-05 | No unflagged districts → lift "n/a" (no division error) |
+| B-06 | Headline sentence renders "75% … 4 weeks … precision 60% … lift 9.0×" |
+
+### 2.2 Business case golden tests
+
+| ID | Case | Expected (₹ cr) |
+|---|---|---|
+| R-01 | METHODOLOGY.md §13.4, Base | AnnualBenefit 10.5; NetAnnual 10.3; Payback 0.582524 months; ROI_3yr 27.636364 |
+| R-02 | Same, Conservative | AnnualBenefit 5.25; ROI_3yr = (15.75 − 1.1) / 1.1 = 13.318182 |
+| R-03 | Same, Optimistic | AnnualBenefit 15.75 |
+| R-04 | All levers off | AnnualBenefit 0; payback "n/a" |
+| R-05 | CurrentBlanketBuffer < ΔECL | B3 = 0 (never negative) |
+| R-06 | Backtest link on, recall 0.75 | PreventableShare unchanged (0.20); recall 1.0 → 0.266667; cap at 0.50 |
+
+### 2.3 Leakage tests (point-in-time)
+
+| ID | Test |
+|---|---|
+| L-01 | Backtest loader given `as_of` date never passes a hazard record dated after `as_of` to the engine (property test over random dates) |
+| L-02 | Chronic flag method uses only 1991–2020 climatology |
+| L-03 | Changing post-flag hazard data does not change any flag |
+
+---
+
+## 3. Property-based tests
+
+| ID | Property |
+|---|---|
+| P-01 | PD_climate is non-decreasing in every H_p and every β_p |
+| P-02 | 0 ≤ PD_climate ≤ 0.99; 0 ≤ LGD_climate ≤ 1; 0 ≤ scores ≤ 100 |
+| P-03 | ΔECL ≥ 0 for every loan |
+| P-04 | Σ district results = Σ segment results = Σ entity results = group total (within 1e-6) |
+| P-05 | Engine is deterministic: same input twice → deep-equal output |
+| P-06 | Scaling all EAD by k scales all ECL figures by k |
+| P-07 | Unsecured segments: LGD_climate = LGD_base |
+| P-08 | Event mode: districts outside footprint have ΔECL = 0 and claims = 0 |
+| P-09 | Loan-level input and its aggregated equivalent give the same district totals (within 1e-6) |
+
+---
+
+## 4. Upload and validation tests
+
+| ID | Input | Expected |
+|---|---|---|
+| V-01 | Valid loan template | All rows accepted |
+| V-02 | PD given as 3 (percent) | Auto-converted to 0.03 with warning |
+| V-03 | Negative EAD | Row rejected, reason shown |
+| V-04 | Unknown district name | Suggest closest match; row held until confirmed |
+| V-05 | Column `PAN` or `customer_name` present | Upload blocked with privacy message |
+| V-06 | Unknown segment | Row rejected, allowed values listed |
+| V-07 | Empty file / wrong format | Friendly error, no crash |
+| V-08 | 100k-row file | Parsed and scored < 3 s; UI stays responsive |
+| V-09 | Network monitor during BYOD scoring | **Zero** requests containing portfolio data (Playwright request interception) |
+
+---
+
+## 5. End-to-end journeys (Playwright)
+
+| ID | Journey | Pass condition |
+|---|---|---|
+| E-01 | Open app → Overview shows demo KPIs, DEMO banner, methodology version | All visible within 3 s |
+| E-02 | Hazard Map → toggle perils → click a district → side panel | Values match `hazard_scores` file |
+| E-03 | **Event Simulator demo:** preset "Odisha coast cyclone" → group loss + waterfall + actions | Numbers match engine; actions listed |
+| E-04 | Assumptions: change MSME β heat → badge appears → ΔECL changes → reset restores | Consistent |
+| E-05 | Data: download template → upload valid file → validation report → YOUR DATA banner → results | Works; no network leak (V-09) |
+| E-06 | Scenario: switch to 2050 hothouse → map and KPIs update | Values change in expected direction |
+| E-07 | Early Warning with API mocked down → cached snapshot + warning | No blank page |
+| E-08 | Export PDF and Excel → files contain version, mode, disclaimer | Present |
+| E-09 | Ask Sanket with no API key → graceful unavailable state | No error page |
+| E-10 | Keyboard-only navigation through main pages | All interactive elements reachable |
+| E-11 | Backtest Lab: preset "North India heatwave 2024" → metrics, map, headline, method-demo banner → export slide | Matches engine; banner present |
+| E-12 | Business Case: switch Conservative / Base / Optimistic → export Excel → formulas present in calculations sheet | Values match R-01 to R-03 |
+| E-14 | Ask Sanket with first provider mocked to return 429 → answer comes from next provider; UI shows provider used | Fallback works |
+| E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed |
+| E-13 | Upload DPD history template → YOUR DATA banner → backtest runs → zero network requests with data | Passes V-09 rule |
+
+---
+
+## 6. Data contract and pipeline QA
+
+- `hazard_scores` file: schema valid; district count within ±2% of manifest; no NaN; scores 0–100
+- Sanity: for ≥ 90% of districts, `2050.hothouse.heat ≥ 2050.orderly.heat`
+- Coastal spot-check list (e.g., Puri, Ganjam, Chennai, Nellore) has cyclone score > 0; inland spot-check list (e.g., Jaipur, Bhopal) has cyclone score 0
+- Synthetic generator: same seed → identical checksum
+- QA plots reviewed and saved before committing new data
+
+---
+
+## 7. Model validation (post-MVP, private environment)
+
+1. **Backtest** vs past events (Cyclone Fani 2019, Chennai floods Dec 2023, 2024 heatwave): hit rate of Red districts vs realised DPD / claims stress.
+2. **Sensitivity:** ±50% on each coefficient; report ΔECL range and rank stability of top-10 districts.
+3. **Benchmark:** compare hazard ranking against public vulnerability indices where available.
+4. **Review sign-off** by risk / model validation before any internal use.
+
+---
+
+## 8. CI pipeline (`.github/workflows/ci.yml`)
+
+```
+install → lint → typecheck → unit + golden + property + data-contract tests (coverage gate)
+       → build → Playwright E2E + axe (on PR) → Lighthouse (on main)
+```
+
+Merge is blocked if any step fails. Golden tests can never be skipped.
+
+---
+
+## 9. Definition of Done (any task)
+
+- [ ] Acceptance criteria in PRD met
+- [ ] Tests added/updated; all pass locally and in CI
+- [ ] No new lint / type errors
+- [ ] Docs updated if behaviour, formula or data changed
+- [ ] ROADMAP task ticked; DECISIONS entry if a choice was made
+- [ ] Manually checked in browser (demo mode)

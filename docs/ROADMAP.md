@@ -1,0 +1,111 @@
+# Sanket: Roadmap and Task Checklist
+
+> Scope and release boundaries: see `RELEASE-PLAN.md`. This checklist covers the **MVP** (v0.1 → v0.2).
+> Claude Code: work top to bottom. Tick `[x]` when a task meets the Definition of Done (TESTING.md §9).
+> One task = one commit/PR where possible.
+
+---
+
+## Phase 0: Setup (2–3 days)
+
+- [x] 0.1 Create Next.js + TypeScript (strict) app with pnpm; Tailwind; shadcn/ui init
+- [ ] 0.2 Add ESLint, Prettier, Husky + lint-staged; scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:coverage`
+- [ ] 0.3 Add Vitest, Testing Library, fast-check, Playwright, axe
+- [ ] 0.4 GitHub Actions CI per TESTING.md §8
+- [ ] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
+- [ ] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
+- [ ] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
+- [ ] 0.8 Connect repo to Vercel; first preview deploy
+
+## Phase 1: Data (≈1 week, mostly Colab)
+
+- [ ] 1.1 District boundaries: clean, attach LGD codes, simplify to TopoJSON < 3 MB
+- [ ] 1.2 Baseline heat (hot days ≥ 40 °C) per district
+- [ ] 1.3 Baseline rain (days ≥ 115.6 mm) per district
+- [ ] 1.4 Cyclone index from IBTrACS per district
+- [ ] 1.5 Scores (percentile), confidence flags, QA plots
+- [ ] 1.6 Future deltas (NEX-GDDP-CMIP6, 3 SSPs, 2030 / 2050) for heat and rain
+- [ ] 1.7 `manifest.json` with sources, dates, versions
+- [ ] 1.8 Synthetic portfolio generator (seed 42) + aggregated file + checksum
+- [ ] 1.9 BYOD templates + data dictionary
+- [ ] 1.10 Data contract tests (TESTING.md §6)
+
+> Shortcut if Phase 1 blocks progress: generate a **mock hazard file** with plausible patterns (coastal cyclone, north-central heat, Western Ghats / northeast rain) so Phase 2–4 can proceed. Label it `mock` in the manifest and replace later.
+
+## Phase 2: Engine (≈1 week)
+
+- [ ] 2.1 Types + Zod schemas (`src/data/schemas.ts`)
+- [ ] 2.2 `hazard.ts`: composite score, RAG, event-mode hazard
+- [ ] 2.3 `credit.ts`: PD uplift, LGD uplift, ECL, ΔECL
+- [ ] 2.4 `insurance.ts`: damage ratios, event claims, AAL
+- [ ] 2.5 `aggregate.ts`: district / segment / entity / group roll-ups, EWCRS, CI10, hotspots
+- [ ] 2.6 `explain.ts`: peril contributions, top drivers
+- [ ] 2.7 `index.ts`: `runEngine(input): output` per ARCHITECTURE.md §4
+- [ ] 2.8 Golden tests G-01 to G-10; property tests P-01 to P-09
+- [ ] 2.9 Web Worker wrapper + benchmark (100k rows < 3 s)
+
+## Phase 3: Core UI (≈1–1.5 weeks)
+
+- [ ] 3.1 Data loaders + Zustand stores (mode, scenario, assumptions, results)
+- [ ] 3.2 M1 Hazard Map (choropleth, peril toggle, tooltip, side panel, table alternative)
+- [ ] 3.3 M4 Group Overview (KPIs, entity × RAG chart, hotspots, mini-map)
+- [ ] 3.4 M3 Lending scorecards
+- [ ] 3.4b M3b Insurance exposure layer: SI by district, climate-shifted exposure (SI in Red baseline vs scenario), CI10, illustrative labels; golden I-01 to I-04
+- [ ] 3.5 M8 Assumptions Panel (edit, reset, badge, sensitivity)
+- [ ] 3.6 M2 Data page: demo, templates, upload, column mapping, validation report, clear data
+- [ ] 3.7 Network-leak E2E test (V-09)
+
+## Phase 4: Event Simulator and Exports (≈1 week) → **MVP demo-ready**
+
+- [ ] 4.1 M5 footprint selection (map click, state, presets)
+- [ ] 4.2 Event results: group loss, waterfall, entity / segment / district split
+- [ ] 4.3 Suggested actions (rule-based)
+- [ ] 4.4 Compare up to 3 events
+- [ ] 4.5 M11 PDF board summary + Excel export
+- [ ] 4.6 E2E E-01 to E-05, E-08; Lighthouse and axe pass
+- [ ] 4.7 README with screenshots, demo script, attributions, disclaimers
+- [ ] 4.8 **MVP release tag `v0.1.0`**
+
+## Phase 4.5: Proof and Money (≈1 week)
+
+- [ ] 4.5.1 Pipeline: dated daily hazard for event windows (2024 heat, Dec 2023 Chennai floods) + monthly excess hot days
+- [ ] 4.5.2 Synthetic DPD history generator (seed 7, real 2024 hazard timing) + DPD template
+- [ ] 4.5.3 `src/engine/backtest.ts`: point-in-time loader, flag methods, stress, confusion matrix, metrics, headline
+- [ ] 4.5.4 Golden B-01 to B-06 and leakage tests L-01 to L-03
+- [ ] 4.5.5 M12 Backtest Lab UI (presets, settings, metrics, hits/misses map, banner, slide export)
+- [ ] 4.5.6 `src/engine/business-case.ts` + golden R-01 to R-06
+- [ ] 4.5.7 M13 Business Case UI (levers, cases, costs, charts, source tags)
+- [ ] 4.5.8 Excel export with live formulas (inputs / calculations / summary)
+- [ ] 4.5.9 E2E E-11 to E-13; update README demo script to the 5-part narrative (BRIEF.md §9)
+- [ ] 4.5.10 **Release `v0.1.5`** (demo-ready with proof and money)
+
+## Phase 5: Scenarios and Regulatory Mapping (≈1 week)
+
+- [ ] 5.1 M6 scenario matrix + map compare + biggest movers
+- [ ] 5.2 M9 Regulatory mapping with RBI and IRDAI views (incl. IRDAI climate self-assessment)
+- [ ] 5.3 E2E E-06
+
+## Phase 6: AI Analyst and polish (≈1 week)
+
+- [ ] 6.1 Aggregates query API (tool functions over engine output)
+- [ ] 6.2 `src/lib/llm/` adapter + providers (groq, openrouter, gemini, ollama, selfhosted) + fallback + guard; `/api/ask` route; unit tests with mocked providers
+- [ ] 6.2b Evaluation question set (~20) run against each provider; record in `docs/research/llm-eval.md`; pick default
+- [ ] 6.3 M10 UI with "data sent" disclosure; opt-in in YOUR DATA mode
+- [ ] 6.4 E2E E-09, E-10, E-14, E-15
+- [ ] 6.5 Demo video (2 minutes) + case study write-up for portfolio
+- [ ] 6.6 **Release `v0.2.0`**
+
+## After MVP
+
+V1 (internal pilot) and V2 (scale) scope, success metrics and gates are in `RELEASE-PLAN.md` §4–5. Early warning (M7, E-07), historical event replay, NatCat import, PMFBY crop exposure map, drought and flood-zone layers start in V1. A new ROADMAP checklist is written when the MVP gate is passed.
+
+---
+
+## Validation track (in parallel, not code)
+
+- [ ] Interview ≥ 5 stakeholders (credit risk, collections, HFC risk, insurance risk / actuarial, finance) using `docs/research/interview-guide.md`
+- [ ] Capture NatCat / CAT discovery answers (interview guide §A)
+- [ ] Record findings in `docs/research/interviews.md`
+- [ ] Assess MVP gate (RELEASE-PLAN.md §3.7) and write one-page V1 proposal
+- [ ] Request anonymised DPD history (DATA.md §3.5) for the real backtest, framed as the demo's closing "ask"
+- [ ] Update β / damage-ratio assumptions or problem framing based on findings
