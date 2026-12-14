@@ -3,11 +3,12 @@
 ## Current state
 
 - Release: MVP (v0.1 → v0.2). Nothing outside this release is in progress.
-- Phase: 0 Setup
-- Last completed task: **0.7** App shell: header, sidebar, footer
+- Phase: 1 Data
+- Last completed task: **1.0** Pipeline environment and download estimate
 - App root: this repository
 - `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass. The shell is on every route.
-- Next task: **0.8** Connect repo to Vercel; first preview deploy
+- **0.8** (Vercel preview) is still open. No climate file has been downloaded.
+- Next task: **1.1** District boundaries, after the download estimate is approved
 
 ## Session log
 
@@ -41,3 +42,11 @@
 - Footer uses the RULES.md §1.7 disclaimer, source attributions, a labelled RAG legend, and `formatCrore()` for the display unit.
 - Baseline disables the scenario selector because baseline is observed climatology. Shell state is React context, not a new package. Default scenario, once a future horizon is chosen, is delayed.
 - `pnpm test` 17 passed. Playwright axe on the home page passed.
+
+### 2026-12-15 — Task 1.0
+
+- Added a Python 3.11.9 virtualenv at `pipeline/.venv` (gitignored, about 560 MB) and pinned the named packages in `pipeline/requirements.txt`.
+- `imdlib` 0.4.0 is the IMD client. `imddata` requires Python ≥ 3.12, so it is not installed. Mapshaper is the simplifier, invoked later with npx.
+- `pipeline/README.md` lists each DATA.md §2 script, its inputs, outputs, order, runtime, and disk use, plus the download estimate. No climate request was made.
+- `pipeline/tests/test_toolchain.py`: 3 passed. ESLint ignores `pipeline/.venv`.
+- Waiting for approval before the first fetch (about 0.9–1.0 GB, about 71 calls). NEX-GDDP-CMIP6 is estimated and not included.

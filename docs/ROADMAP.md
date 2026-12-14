@@ -19,6 +19,7 @@
 
 ## Phase 1: Data (≈1 week, mostly Colab)
 
+- [x] 1.0 Python 3.11 pipeline environment, `pipeline/README.md`, and a download estimate before any climate fetch
 - [ ] 1.1 District boundaries: clean, attach LGD codes, simplify to TopoJSON < 3 MB
 - [ ] 1.2 Baseline heat (hot days ≥ 40 °C) per district
 - [ ] 1.3 Baseline rain (days ≥ 115.6 mm) per district

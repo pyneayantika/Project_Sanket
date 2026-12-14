@@ -87,6 +87,12 @@
 - **Alternatives:** Store the printed percents and convert at each call site. Add Lighthouse as a devDependency. Fail CI on the 70% coverage gate now.
 - **Consequences:** Call sites must not treat damage ratios as percents. The insurance composite score is still unspecified, so no insurance β was added.
 
+### ADR-017 · Dec 2026 · Pipeline toolchain on Python 3.11
+- **Decision:** The offline pipeline uses a Python 3.11 virtualenv and `imdlib` for IMD grids. `imddata` is not used. District simplification uses `npx mapshaper`. Climate downloads wait for an approved volume estimate; the first proposed fetch is boundaries, LGD codes, IMD rain and Tmax for 1991–2024, and the IBTrACS North Indian CSV. ERA5, NGFS bulk files, and Open-Meteo are not in that fetch. NEX-GDDP-CMIP6 waits until task 1.6 and a model count.
+- **Why:** ARCHITECTURE.md requires Python 3.11. `imddata` 0.2 requires Python ≥ 3.12. The methodology’s baseline is 1991–2020, with 2023–2024 needed for the synthetic DPD panel, and a whole-file NEX ensemble is terabytes.
+- **Alternatives:** `imddata` on Python 3.12. The `topojson` npm package instead of mapshaper. Downloading every NEX-GDDP global file.
+- **Consequences:** IMD access goes through `imdlib`’s public yearly files. If those endpoints require a portal login, stop and ask before creating an account.
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
