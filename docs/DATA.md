@@ -7,33 +7,77 @@
 
 ## 1. Climate and geography sources
 
-| Dataset | Use | Access | Licence / note |
-|---|---|---|---|
-| India district boundaries (GeoJSON) | Map, zonal statistics | Community sources (e.g., DataMeet) or official portals | Verify licence; boundaries must be consistent with the official depiction of India |
-| LGD district codes | Stable district IDs | Local Government Directory (Govt of India) | Public |
-| IMD gridded rainfall (0.25°) | Baseline `rain` metric | IMD Pune data portal (registration) | Check IMD terms; cite IMD |
-| IMD gridded max temperature (1°) | Baseline `heat` metric | IMD Pune data portal | Check IMD terms; cite IMD |
-| ERA5 (Copernicus) | Fallback / cross-check for temperature and rain | Copernicus CDS (free account) | Cite Copernicus |
-| IBTrACS (North Indian Ocean) | `cyclone` metric | NOAA NCEI (free) | Public domain; cite |
-| NASA NEX-GDDP-CMIP6 | Future `heat`, `rain` (SSP1-2.6, 2-4.5, 3-7.0) | NASA / AWS open data (free) | Cite NASA NEX |
-| NGFS scenario documentation | Scenario narratives and mapping | NGFS / IIASA Scenario Explorer (free registration) | Cite NGFS |
-| Open-Meteo forecast API | 7-day early warning | No key; free for non-commercial use, < 10,000 calls/day | CC BY 4.0, attribution required |
+### 1.1 MVP data plan: who fetches what
 
-Each processed output records: source, version / download date, processing script commit hash.
+"Agent" = Claude Code writing and running a script on your machine, with your approval. "You" = a step only you can do (account registration, accepting terms).
+
+| Dataset | Use (MVP) | How it's fetched | Login? | Who | Licence / note |
+|---|---|---|---|---|---|
+| **IMD gridded rainfall (0.25°, daily)** | Baseline `rain` (1991–2020) + 2023–24 event windows | `imdlib` or `imddata` Python packages download yearly files from IMD Pune | No (check IMD terms) | Agent | Cite IMD Pune; MIT-licensed tools |
+| **IMD gridded Tmax (1°, daily)** | Baseline `heat` + 2024 heatwave window | Same packages | No | Agent | Cite IMD |
+| **Open-Meteo Historical Weather API (ERA5 / ERA5-Land)** | Fallback / cross-check for baseline; finer heat detail | HTTP API, multiple coordinates per request, daily `temperature_2m_max`, `precipitation_sum` | No key | Agent | Non-commercial free tier; CC BY 4.0, attribute Open-Meteo + Copernicus |
+| **Open-Meteo Climate API (CMIP6 HighResMIP, downscaled to 10 km)** | **Future `heat`, `rain` to 2050** (MVP) | HTTP API, daily Tmax and precipitation, 1950–2050, 7 models | No key | Agent | Models approximate a high-emissions (≈RCP8.5) pathway only; CC BY 4.0, attribute CMIP6 + Open-Meteo |
+| **IBTrACS North Indian Ocean (CSV)** | `cyclone` metric | Direct CSV download from NOAA NCEI | No | Agent | Public domain; cite NOAA IBTrACS |
+| **District boundaries** | Map, point sampling, zonal stats | **Primary:** `LGD_Districts` from the CC0 community release `ramSeraph/indian_admin_boundaries` (tag `districts`), sourced from LGD / Bharatmaps with LGD codes. **Cross-check / official alternative:** Survey of India OVSF/1M/7 (free; download manually from the SOI Online Maps Portal, or the `SOI_Districts` file in the same release). **Fallback only:** DataMeet (Census 2011, ~640 districts) | No | Agent downloads; **you** confirm boundary vintage and depiction | CC0 (attribute LGD / Bharatmaps / SOI and the maintainer); outer boundary must match the official depiction of India |
+| **LGD district codes** | Stable district IDs | Download CSV from Local Government Directory | Usually no | You (manual download), agent joins | Public |
+| NASA NEX-GDDP-CMIP6 (3 SSPs) | Future scenarios, proper SSP split | AWS open data (no login), very large files | No | Agent, **V1** (heavy; run in Colab) | Cite NASA NEX |
+| ERA5 via Copernicus CDS | Deeper reanalysis work | `cdsapi` with personal API key | **Yes** (free account) | You register, agent uses key | Cite Copernicus |
+| NGFS Scenario Explorer | Scenario narratives | Web portal | **Yes** (free) | You (reading only) | Cite NGFS |
+| PMFBY district data | Crop exposure map (**V1**) | PMFBY dashboard / India Data Portal export | No | Agent or you | Open Data Commons Attribution |
+| Open-Meteo Forecast API | 7-day early warning (**V1**) | HTTP API | No key | App at runtime | CC BY 4.0 |
+
+**Rules for the agent when fetching:**
+- Use official APIs, packages or direct download links only; no scraping of pages that don't offer downloads.
+- Throttle API calls (Open-Meteo free tier is non-commercial and capped per day); cache every response under `pipeline/cache/`; never re-download what is cached.
+- Never commit raw downloads (`pipeline/cache/` and `pipeline/raw/` are in `.gitignore`); commit only processed outputs in `public/data/`.
+- Record source URL, download date, package version and script commit in `manifest.json`.
+- Stop and ask before any step that needs a login, a paid tier, or more than ~5 GB of disk.
+
+### 1.2 District list and boundary reconciliation
+
+- **The LGD district list is the master list** (current districts, LGD codes). Freeze it with an as-of date in `manifest.json`.
+- Join polygons to the master list on LGD code (fallback: normalised state + district name, reviewed by you).
+- **District with no polygon** (created after the boundary vintage): assign the polygon of its **parent district** (the district it was carved from, per LGD history), copy the parent's hazard scores, and set `confidence = "low"` with `inherited_from = <parent LGD code>`. List these in the QA report.
+- **Polygon with no LGD match**: exclude from the app, list in the QA report.
+- Checks: Ladakh is a separate UT; outer boundary matches the Survey of India depiction; district count within ±2% of the LGD master list.
+
+### 1.3 District sampling (MVP)
+
+For API sources, sample each district at its centroid **plus up to 4 interior points** (a small grid clipped to the polygon) and average them. Districts with only the centroid get `confidence = "medium"`. Gridded IMD data uses area-weighted cell means (`confidence = "high"` with ≥ 3 cells).
+
+### 1.4 Scenarios in the MVP (data limitation)
+
+Open-Meteo's climate models represent a **single high-emissions pathway**. In the MVP:
+- `hothouse` = Open-Meteo CMIP6 multi-model median change (direct)
+- `delayed` and `orderly` = hothouse change × scaling factors (assumption A-17, METHODOLOGY.md §4)
+- UI shows: "MVP scenarios: hothouse from CMIP6 HighResMIP; delayed and orderly scaled. Full SSP scenarios in V1."
+
+V1 replaces the scaling with NEX-GDDP-CMIP6 SSP1-2.6 / SSP2-4.5 / SSP3-7.0.
 
 ---
 
-## 2. Pipeline (offline, one-time, Google Colab)
+## 2. Pipeline (offline, run once; Python scripts the agent can run)
 
 ```
 pipeline/
-├── 01_boundaries.ipynb       # load + clean district GeoJSON, attach LGD codes, simplify geometry
-├── 02_hazard_baseline.ipynb  # IMD / ERA5 + IBTrACS → raw baseline metrics per district
-├── 03_hazard_future.ipynb    # NEX-GDDP-CMIP6 → model deltas → future raw metrics
-├── 04_scores.ipynb           # percentile / ECDF scoring, confidence flags, QA report
-├── 05_synthetic_portfolio.py # seeded synthetic loans and policies
-└── qa/                       # QA outputs: maps, histograms, null checks
+├── 00_fetch_boundaries.py    # download district boundaries; attach LGD codes; simplify → TopoJSON
+├── 01_fetch_imd.py           # imdlib / imddata: rain 1991–2024, tmax 1991–2024 → cache
+├── 02_fetch_openmeteo_hist.py# ERA5 cross-check at district sample points (throttled, cached)
+├── 03_fetch_openmeteo_climate.py # CMIP6 HighResMIP daily tmax / precip 1991–2050 at sample points
+├── 04_fetch_ibtracs.py       # IBTrACS NI basin CSV
+├── 10_hazard_baseline.py     # raw baseline metrics per district (METHODOLOGY §3.1)
+├── 11_hazard_future.py       # delta method → 2030 / 2050 × 3 scenarios (§3.3, §4)
+├── 12_scores.py              # percentile / ECDF scores, confidence, exceeds_baseline
+├── 13_event_windows.py       # dated daily hazard for 2024 heat and Dec 2023 Chennai floods
+├── 20_synthetic_portfolio.py # seeded loans, policies, aggregated file
+├── 21_synthetic_dpd.py       # seeded DPD history (METHODOLOGY §12.5)
+├── 30_qa.py                  # QA checks + plots → pipeline/qa/
+├── requirements.txt
+├── cache/                    # raw downloads (git-ignored)
+└── qa/                       # QA plots and report (committed)
 ```
+
+Runs locally (Python 3.11 venv). If a step is too heavy for the laptop (mainly NEX-GDDP in V1), run the same script in Google Colab.
 
 Outputs (committed to repo, small):
 

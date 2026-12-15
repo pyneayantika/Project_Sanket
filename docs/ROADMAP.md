@@ -1,7 +1,7 @@
 # Sanket: Roadmap and Task Checklist
 
 > Scope and release boundaries: see `RELEASE-PLAN.md`. This checklist covers the **MVP** (v0.1 → v0.2).
-> Claude Code: work top to bottom. Tick `[x]` when a task meets the Definition of Done (TESTING.md §9).
+> Agents (Cursor or Claude Code): work top to bottom. Log each session in `PROGRESS.md`; run `SECURITY.md` §1 on every PR and §2 before each release tag. Tick `[x]` when a task meets the Definition of Done (TESTING.md §9).
 > One task = one commit/PR where possible.
 
 ---
@@ -17,19 +17,21 @@
 - [x] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
 - [ ] 0.8 Connect repo to Vercel; first preview deploy
 
-## Phase 1: Data (≈1 week, mostly Colab)
+## Phase 1: Data (≈1 week; scripts in `pipeline/`, see DATA.md §1–2)
 
-- [x] 1.0 Python 3.11 pipeline environment, `pipeline/README.md`, and a download estimate before any climate fetch
-- [ ] 1.1 District boundaries: clean, attach LGD codes, simplify to TopoJSON < 3 MB
-- [ ] 1.2 Baseline heat (hot days ≥ 40 °C) per district
-- [ ] 1.3 Baseline rain (days ≥ 115.6 mm) per district
-- [ ] 1.4 Cyclone index from IBTrACS per district
-- [ ] 1.5 Scores (percentile), confidence flags, QA plots
-- [ ] 1.6 Future deltas (NEX-GDDP-CMIP6, 3 SSPs, 2030 / 2050) for heat and rain
-- [ ] 1.7 `manifest.json` with sources, dates, versions
-- [ ] 1.8 Synthetic portfolio generator (seed 42) + aggregated file + checksum
-- [ ] 1.9 BYOD templates + data dictionary
-- [ ] 1.10 Data contract tests (TESTING.md §6)
+- [x] 1.0 Python venv + `pipeline/requirements.txt`; `.gitignore` for `pipeline/cache/` and `pipeline/raw/`
+- [ ] 1.1 Boundaries: download, confirm source/licence with user, attach LGD codes, sample points, simplify to TopoJSON < 3 MB
+- [x] 1.2 IMD rain + Tmax 1991–2024 via `imdlib` / `imddata` (cached)
+- [ ] 1.3 Open-Meteo ERA5 cross-check at sample points (throttled, cached)
+- [ ] 1.4 Open-Meteo CMIP6 HighResMIP daily Tmax + precip 1991–2050 at sample points (throttled, cached)
+- [ ] 1.5 IBTrACS North Indian Ocean CSV → cyclone index per district
+- [ ] 1.6 Baseline raw metrics + scores + confidence (METHODOLOGY §3)
+- [ ] 1.7 Future deltas → 2030 / 2050 × 3 scenarios (§3.3, §4, A-17)
+- [ ] 1.8 Event windows: 2024 heatwave, Dec 2023 Chennai floods (dated daily)
+- [ ] 1.9 `manifest.json` (sources, URLs, dates, package versions, commit)
+- [ ] 1.10 Synthetic portfolio (seed 42) + aggregated file + synthetic DPD (seed 7) + checksums
+- [ ] 1.11 BYOD templates + data dictionary
+- [ ] 1.12 QA script + plots reviewed by user; data contract tests (TESTING.md §6)
 
 > Shortcut if Phase 1 blocks progress: generate a **mock hazard file** with plausible patterns (coastal cyclone, north-central heat, Western Ghats / northeast rain) so Phase 2–4 can proceed. Label it `mock` in the manifest and replace later.
 
@@ -65,7 +67,7 @@
 - [ ] 4.5 M11 PDF board summary + Excel export
 - [ ] 4.6 E2E E-01 to E-05, E-08; Lighthouse and axe pass
 - [ ] 4.7 README with screenshots, demo script, attributions, disclaimers
-- [ ] 4.8 **MVP release tag `v0.1.0`**
+- [ ] 4.8 SECURITY.md §2 full check, then **MVP release tag `v0.1.0`**
 
 ## Phase 4.5: Proof and Money (≈1 week)
 
@@ -78,7 +80,7 @@
 - [ ] 4.5.7 M13 Business Case UI (levers, cases, costs, charts, source tags)
 - [ ] 4.5.8 Excel export with live formulas (inputs / calculations / summary)
 - [ ] 4.5.9 E2E E-11 to E-13; update README demo script to the 5-part narrative (BRIEF.md §9)
-- [ ] 4.5.10 **Release `v0.1.5`** (demo-ready with proof and money)
+- [ ] 4.5.10 SECURITY.md §2, then **release `v0.1.5`** (demo-ready with proof and money)
 
 ## Phase 5: Scenarios and Regulatory Mapping (≈1 week)
 
@@ -94,7 +96,7 @@
 - [ ] 6.3 M10 UI with "data sent" disclosure; opt-in in YOUR DATA mode
 - [ ] 6.4 E2E E-09, E-10, E-14, E-15
 - [ ] 6.5 Demo video (2 minutes) + case study write-up for portfolio
-- [ ] 6.6 **Release `v0.2.0`**
+- [ ] 6.6 SECURITY.md §2, then **release `v0.2.0`**
 
 ## After MVP
 

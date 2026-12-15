@@ -73,25 +73,38 @@
 - **Decision:** Releases defined in RELEASE-PLAN.md; early warning moves from MVP to V1; crop (PMFBY) exposure map in V1, crop module in V2; health in V2; life in V3.
 - **Why:** Keep the MVP buildable part-time in 6–8 weeks; tie later scope to real data, a sponsor and interview evidence.
 
+### ADR-015 · Dec 2026 · MVP climate data: IMD baseline + Open-Meteo CMIP6 future; scripts the agent can run
+- **Decision:** Baseline from IMD gridded data (via `imdlib` / `imddata`), ERA5 via Open-Meteo as cross-check; future from Open-Meteo Climate API (CMIP6 HighResMIP, to 2050); cyclone from IBTrACS. All fetched by pipeline scripts Claude Code can run locally, cached and throttled.
+- **Why:** No logins, small downloads, fast to automate; IMD is the official Indian source.
+- **Trade-off:** Open-Meteo climate models give one high-emissions pathway ending 2050, so delayed / orderly scenarios are scaled (A-17) and the 2050 window is 2041–2050. NEX-GDDP-CMIP6 SSPs replace this in V1.
+
+### ADR-016 · Dec 2026 · Two-tool workflow: Cursor locally, Claude Code in the cloud; GitHub as handover
+- **Decision:** Build with Cursor at home and Claude Code cloud sessions elsewhere. Both read CLAUDE.md. Work is handed over only through pushed branches, PRs and `docs/PROGRESS.md`. Phase 1 data downloads run locally only.
+- **Why:** Flexibility without losing context; cloud sessions have limited network access by default; PRs + CI keep `main` always deployable.
+- **Consequences:** One branch per task; never the same branch in both tools at once; secrets only in tool / Vercel settings.
+
+### ADR-017 · Dec 2026 · District boundaries: LGD-coded current polygons; LGD list as master
+- **Decision:** Use the LGD-coded district polygons (LGD / Bharatmaps source, CC0 community release) as primary; Survey of India OVSF/1M/7 as official cross-check; DataMeet (Census 2011) only as fallback. The LGD district list is the master; districts without a polygon inherit their parent district's polygon and scores with `confidence = "low"`.
+- **Why:** DataMeet reflects Census 2011 (~640 districts, Ladakh inside J&K), while the methodology and BYOD templates use current LGD districts (~780). LGD-coded polygons join directly to templates and to real institution data.
+- **Consequences:** Boundary vintage recorded in manifest; QA report lists inherited and unmatched districts; re-check when LGD changes.
+
 ---
 
-### ADR-015 · Dec 2026 · App scaffold on Next.js 16 and shadcn base-nova
+### ADR-018 · Dec 2026 · App scaffold on Next.js 16 and shadcn base-nova
 - **Decision:** The app root is this repository. Task 0.1 uses Next.js 16.5 (App Router, `src/`, TypeScript strict, Tailwind 4) and `shadcn init -d` (preset `base-nova`, Base UI). Root layout props are typed as `{ children: ReactNode }` so `tsc --noEmit` does not depend on generated `.next` route types.
-- **Why:** ARCHITECTURE.md specifies the current stable Next.js and shadcn/ui. The shadcn CLI default in Dec 2026 is base-nova, which avoids pinning the older Radix preset. CI runs typecheck before a production build, so layout props cannot rely on files Next generates into `.next/`.
-- **Alternatives:** Radix preset (`--base radix`); keep the template's `LayoutProps` and generate types before typecheck.
-- **Consequences:** UI primitives come from `@base-ui/react`. Switching to Radix later means re-initialising components.
+- **Why:** ARCHITECTURE.md specifies the current stable Next.js and shadcn/ui. The shadcn CLI default in Dec 2026 is base-nova. CI runs typecheck before a production build, so layout props cannot rely on files Next generates into `.next/`.
+- **Alternatives:** Radix preset; keep the template's `LayoutProps` and generate types before typecheck.
+- **Consequences:** UI primitives come from `@base-ui/react`.
 
-### ADR-016 · Dec 2026 · Config units and CI gates for the scaffold
-- **Decision:** Coefficients live in `src/config/`. Rates from the methodology are stored as decimals (an 8% damage ratio is `0.08`; 0.5 pp is `0.005`; 12% is `0.12`). Business-case money is stored in rupees. Assumption ids stop at A-16. Insurance segments have no β. Regulatory clause rows stay empty until the methodology lists them. CI runs the TESTING.md §8 steps. The 95% engine and 70% overall coverage gates, and Lighthouse score thresholds, are not failing checks until scoring code and the app shell exist. Lighthouse runs via `npx lighthouse@12` on pushes to `main`, not as a package dependency. Playwright with axe runs on pull requests.
-- **Why:** RULES.md requires decimal rates and rupee amounts inside the engine, while METHODOLOGY.md prints some of those same inputs as percents, percentage points, and crore. A-17 is not in the methodology. Enforcing the coverage percentages on the scaffold would fail every commit before Phase 2.
-- **Alternatives:** Store the printed percents and convert at each call site. Add Lighthouse as a devDependency. Fail CI on the 70% coverage gate now.
-- **Consequences:** Call sites must not treat damage ratios as percents. The insurance composite score is still unspecified, so no insurance β was added.
+### ADR-019 · Dec 2026 · Config units and CI gates for the scaffold
+- **Decision:** Coefficients live in `src/config/`. Rates from the methodology are stored as decimals. Business-case money is stored in rupees. Insurance segments have no β. Regulatory clause rows stay empty until the methodology lists them. CI runs the TESTING.md §8 steps. The 95% engine and 70% overall coverage gates, and Lighthouse score thresholds, are not failing checks yet. Lighthouse runs via `npx lighthouse@12` on pushes to `main`. Playwright with axe runs on pull requests.
+- **Why:** RULES.md requires decimal rates and rupee amounts inside the engine, while METHODOLOGY.md prints some of those same inputs as percents, percentage points, and crore.
+- **Consequences:** The doc pack now includes assumption A-17. The scaffold still stops at A-16, and `methodology-values.test.ts` rejects A-17, until a later code change.
 
-### ADR-017 · Dec 2026 · Pipeline toolchain on Python 3.11
-- **Decision:** The offline pipeline uses a Python 3.11 virtualenv and `imdlib` for IMD grids. `imddata` is not used. District simplification uses `npx mapshaper`. Climate downloads wait for an approved volume estimate; the first proposed fetch is boundaries, LGD codes, IMD rain and Tmax for 1991–2024, and the IBTrACS North Indian CSV. ERA5, NGFS bulk files, and Open-Meteo are not in that fetch. NEX-GDDP-CMIP6 waits until task 1.6 and a model count.
-- **Why:** ARCHITECTURE.md requires Python 3.11. `imddata` 0.2 requires Python ≥ 3.12. The methodology’s baseline is 1991–2020, with 2023–2024 needed for the synthetic DPD panel, and a whole-file NEX ensemble is terabytes.
-- **Alternatives:** `imddata` on Python 3.12. The `topojson` npm package instead of mapshaper. Downloading every NEX-GDDP global file.
-- **Consequences:** IMD access goes through `imdlib`’s public yearly files. If those endpoints require a portal login, stop and ask before creating an account.
+### ADR-020 · Dec 2026 · Pipeline toolchain on Python 3.11 with imdlib
+- **Decision:** The offline pipeline uses a Python 3.11 virtualenv and `imdlib` 0.4. `imddata` is not installed because it requires Python ≥ 3.12. District simplification is planned with `npx mapshaper`.
+- **Why:** ARCHITECTURE.md requires Python 3.11. `imdlib` downloaded the 1991–2024 rain and Tmax archives.
+- **Consequences:** IMD access goes through `imdlib`'s public yearly files.
 
 <!-- Template
 ### ADR-0XX · <date> · <title>

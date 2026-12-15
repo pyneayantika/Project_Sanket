@@ -1,6 +1,6 @@
 # CLAUDE.md: Sanket
 
-> Context for Claude Code (also usable as `.cursorrules` / Cursor project rules).
+> Context for Claude Code and Cursor (both read this file automatically).
 > Keep this file short. Detail lives in `docs/`.
 
 ## What we are building
@@ -14,19 +14,22 @@ This is an **MVP prototype on synthetic data**, with a Bring-Your-Own-Data mode 
 | If the task touches… | Read |
 |---|---|
 | Anything | `docs/RULES.md` (non-negotiable) |
+| Task prompts and working protocol | `PROMPT.md` |
 | Whether something is in scope now | `docs/RELEASE-PLAN.md` (MVP vs V1 vs V2) |
 | A feature / screen | `docs/PRD.md` (module + acceptance criteria) |
 | Any number, formula, threshold | `docs/METHODOLOGY.md` (source of truth) |
 | Data files, schemas, upload | `docs/DATA.md` |
 | Structure, stack, APIs | `docs/ARCHITECTURE.md` |
 | Tests | `docs/TESTING.md` |
+| Security / privacy checks | `docs/SECURITY.md` |
+| Where we stopped last time | `docs/PROGRESS.md` |
 | What to do next | `docs/ROADMAP.md` |
 | Why something is the way it is | `docs/DECISIONS.md`, `docs/BRIEF.md` |
 | Unknown term | `docs/GLOSSARY.md` |
 
 ## Stack
 
-Next.js (App Router) · TypeScript strict · Tailwind + shadcn/ui · Leaflet (react-leaflet) · Recharts · Zustand · Zod · PapaParse + SheetJS · Web Worker (Comlink) · Vitest + fast-check + Testing Library + Playwright + axe · pnpm · GitHub Actions · Vercel Hobby. Data pipeline: Python in Google Colab (`pipeline/`).
+Next.js (App Router) · TypeScript strict · Tailwind + shadcn/ui · Leaflet (react-leaflet) · Recharts · Zustand · Zod · PapaParse + SheetJS · Web Worker (Comlink) · Vitest + fast-check + Testing Library + Playwright + axe · pnpm · GitHub Actions · Vercel Hobby. Data pipeline: Python scripts in `pipeline/` run locally (Colab only for heavy V1 jobs); climate data from IMD (`imdlib`), Open-Meteo (ERA5 + CMIP6 HighResMIP), IBTrACS. See docs/DATA.md §1–2.
 
 ## Commands
 
@@ -63,6 +66,7 @@ pnpm build            # production build
 
 ## How to work
 
+0. Start: `git pull`, read `docs/PROGRESS.md`. End: update it, commit, push (see PROMPT.md §11). GitHub is the handover between Cursor and Claude Code.
 1. Pick the next unticked task in `docs/ROADMAP.md`.
 2. For multi-file work, **plan first**: list files to change and tests to add, then implement.
 3. Tests with the code, not after.

@@ -36,6 +36,9 @@ pnpm dev
 
 | Doc | Purpose |
 |---|---|
+| [PROMPT](PROMPT.md) | Prompts for building with Cursor and Claude Code, including handover |
+| [PROGRESS](docs/PROGRESS.md) | Session log and current state |
+| [SECURITY](docs/SECURITY.md) | PR and release security / privacy checklist |
 | [RELEASE-PLAN](docs/RELEASE-PLAN.md) | MVP, V1, V2, V3 scope and gates |
 | [BRIEF](docs/BRIEF.md) | Problem statement, UVP, goals, metrics |
 | [PRD](docs/PRD.md) | Modules, user stories, acceptance criteria |
@@ -50,4 +53,4 @@ pnpm dev
 
 ## Data attribution
 
-India Meteorological Department (IMD) · Copernicus ERA5 · NOAA IBTrACS · NASA NEX-GDDP-CMIP6 · NGFS · Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+India Meteorological Department (IMD) · Copernicus ERA5 · CMIP6 HighResMIP via Open-Meteo · NOAA IBTrACS · NGFS · Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).

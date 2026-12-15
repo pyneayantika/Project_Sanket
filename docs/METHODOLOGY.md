@@ -53,8 +53,8 @@ Aligned with: BCBS *Principles for the effective management and supervision of c
 
 | Peril | Raw metric | Definition | Source |
 |---|---|---|---|
-| `heat` | `hot_days` | Mean annual count of days with Tmax ≥ 40 °C | IMD gridded Tmax (baseline); NASA NEX-GDDP-CMIP6 `tasmax` (future) |
-| `rain` | `very_heavy_rain_days` | Mean annual count of days with rainfall ≥ 115.6 mm (IMD "very heavy" threshold) | IMD 0.25° gridded rainfall (baseline); NEX-GDDP-CMIP6 `pr` (future) |
+| `heat` | `hot_days` | Mean annual count of days with Tmax ≥ 40 °C | IMD gridded Tmax (baseline; Open-Meteo ERA5 fallback); Open-Meteo CMIP6 HighResMIP (future, MVP); NEX-GDDP-CMIP6 (future, V1) |
+| `rain` | `very_heavy_rain_days` | Mean annual count of days with rainfall ≥ 115.6 mm (IMD "very heavy" threshold) | IMD 0.25° gridded rainfall (baseline); Open-Meteo CMIP6 HighResMIP (future, MVP); NEX-GDDP-CMIP6 (future, V1) |
 | `cyclone` | `cyclone_index` | Σ over IBTrACS North Indian Ocean tracks (1980–2024) passing within 100 km of district centroid of `intensity_weight / years` | IBTrACS |
 
 Cyclone intensity weights (by max sustained wind within 100 km, IMD categories):
@@ -92,7 +92,7 @@ Districts with raw value 0 for a peril (e.g., inland districts for cyclone) get 
 raw_future = raw_baseline_observed + (raw_model_future − raw_model_historical)
 ```
 
-Using the multi-model **median** of NEX-GDDP-CMIP6 models, computed separately per district. Cyclone has no reliable downscaled projection in v0.1: `cyclone_future_multiplier = 1.0` (assumption A-08, flagged in UI).
+Using the multi-model **median** of the available CMIP6 models (MVP: Open-Meteo HighResMIP, 1991–2020 model history vs 2021–2040 / 2041–2050 model future; V1: NEX-GDDP-CMIP6), computed separately per district. Note: the MVP 2050 window is 2041–2050 because the source ends in 2050. Cyclone has no reliable downscaled projection in v0.1: `cyclone_future_multiplier = 1.0` (assumption A-08, flagged in UI).
 
 ### 3.4 Composite hazard score (per district, for a segment)
 
@@ -117,13 +117,13 @@ For the map's "All perils" view (no segment): `CRS_d = max_p(H_p,d)`.
 
 ## 4. Scenarios (NGFS proxies)
 
-| Sanket scenario | NGFS scenario | CMIP6 proxy used | Note |
+| Sanket scenario | NGFS scenario | V1 CMIP6 proxy | MVP implementation |
 |---|---|---|---|
-| `orderly` | Net Zero 2050 | SSP1-2.6 | Lowest physical risk |
-| `delayed` | Delayed Transition | SSP2-4.5 | Middle |
-| `hothouse` | Current Policies | SSP3-7.0 | Highest physical risk |
+| `orderly` | Net Zero 2050 | SSP1-2.6 | hothouse change × 0.9 (2030), × 0.6 (2050) |
+| `delayed` | Delayed Transition | SSP2-4.5 | hothouse change × 0.95 (2030), × 0.8 (2050) |
+| `hothouse` | Current Policies | SSP3-7.0 | Open-Meteo CMIP6 HighResMIP change (≈ high-emissions pathway) |
 
-Mapping is an approximation (assumption A-09). Physical risk only in v0.1; transition risk is a placeholder.
+Scaling factors (A-17) approximate the smaller warming in lower-emission pathways, which diverge mostly after 2030. Both the NGFS ↔ SSP mapping (A-09) and the MVP scaling (A-17) are approximations, flagged in the UI. Physical risk only; transition risk is V2.
 
 ---
 
@@ -285,6 +285,7 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-09 | NGFS ↔ SSP mapping | Section 4 | Risk | Approximation |
 | A-10 | Insured collateral halves LGD haircut | k_ins = 0.5 | Credit risk | Illustrative |
 | A-11 | 12-month PD horizon only | — | Finance | Simplification |
+| A-17 | MVP scenario scaling of hothouse change | orderly 0.9 / 0.6; delayed 0.95 / 0.8 (2030 / 2050) | ESG / risk | Approximation until NEX-GDDP SSPs in V1 |
 
 Every assumption is editable in the Assumptions Panel (M8). Changing any value stamps outputs as `custom assumptions`.
 

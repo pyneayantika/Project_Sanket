@@ -4,7 +4,7 @@
 
 ## 1. Principles
 
-1. **Heavy work offline, light work in the browser.** Climate processing happens once in Colab; the app ships small precomputed JSON.
+1. **Heavy work offline, light work in the browser.** Climate processing runs once in local Python scripts (Colab only for heavy V1 jobs); the app ships small precomputed JSON.
 2. **The engine is pure.** `src/engine/` contains pure TypeScript functions with no UI, network or storage dependencies. Same inputs → same outputs.
 3. **Portfolio data never leaves the browser** in the public deployment.
 4. **Configuration, not constants.** Every coefficient lives in `src/config/coefficients.ts` and can be overridden at runtime by the Assumptions Panel.
@@ -30,7 +30,7 @@
 | Quality | ESLint, Prettier, TypeScript `--noEmit`, Husky + lint-staged | Consistency |
 | CI | GitHub Actions | Free for public repos |
 | Hosting | Vercel Hobby (non-commercial personal use) | Free |
-| Data pipeline | Python 3.11 in Google Colab: pandas, xarray, geopandas, rasterio / rioxarray, numpy | Free |
+| Data pipeline | Python 3.11 scripts run locally (Colab for heavy V1 jobs): pandas, xarray, geopandas, rioxarray, imdlib, requests-cache | Free |
 
 ---
 
@@ -41,7 +41,7 @@ sanket/
 ├── CLAUDE.md
 ├── README.md
 ├── docs/                      # BRIEF, PRD, METHODOLOGY, DATA, ARCHITECTURE, RULES, TESTING, ROADMAP, DECISIONS, GLOSSARY
-├── pipeline/                  # Colab notebooks + synthetic generator (Python)
+├── pipeline/                  # Python fetch + processing scripts, synthetic generators (DATA.md §2)
 ├── public/data/               # Precomputed hazard JSON, boundaries, synthetic CSVs, templates, manifest
 ├── src/
 │   ├── app/                   # Next.js routes (overview, map, entities, simulator, scenarios, alerts, data, assumptions, regulatory, ask, export)
@@ -67,8 +67,8 @@ sanket/
 ## 4. Data flow
 
 ```
-          OFFLINE (Colab)                                ONLINE (Vercel)
-IMD / ERA5 / IBTrACS / CMIP6 ──► pipeline ──► public/data/*.json ──► static assets (CDN)
+          OFFLINE (pipeline/)                            ONLINE (Vercel)
+IMD / Open-Meteo / IBTrACS ──► pipeline ──► public/data/*.json ──► static assets (CDN)
                                                                         │
 Browser ────────────────────────────────────────────────────────────────┤
   1. Load hazard_scores + boundaries + demo portfolio (or user upload)   │
