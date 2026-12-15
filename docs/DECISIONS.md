@@ -88,28 +88,12 @@
 - **Why:** DataMeet reflects Census 2011 (~640 districts, Ladakh inside J&K), while the methodology and BYOD templates use current LGD districts (~780). LGD-coded polygons join directly to templates and to real institution data.
 - **Consequences:** Boundary vintage recorded in manifest; QA report lists inherited and unmatched districts; re-check when LGD changes.
 
+### ADR-018 · Dec 2026 · Future climate from World Bank CCKP precomputed indicators (supersedes the Open-Meteo part of ADR-015)
+- **Decision:** Use CCKP CMIP6 0.25° downscaled, bias-corrected climatologies (`hd40`, `r50mm`, `rx1day`; SSP1-2.6 / 2-4.5 / 3-7.0; 2020–39, 2040–59; median with p10–p90) for future change, and CCKP ERA5 `hd40` as the baseline cross-check. IMD stays the baseline.
+- **Why:** The Open-Meteo free tier counts long daily series as many calls; a full India run would take months. CCKP gives the needed indicators directly as a few small files, with real SSP scenarios (no scaling, A-17 retired), 2050 centred on 2040–2059, and an uncertainty range.
+- **Trade-off:** No 115.6 mm index, so future rain uses the relative change in days > 50 mm (A-18). Open-Meteo is kept only for the V1 7-day forecast.
+
 ---
-
-### ADR-018 · Dec 2026 · App scaffold on Next.js 16 and shadcn base-nova
-- **Decision:** The app root is this repository. Task 0.1 uses Next.js 16.5 (App Router, `src/`, TypeScript strict, Tailwind 4) and `shadcn init -d` (preset `base-nova`, Base UI). Root layout props are typed as `{ children: ReactNode }` so `tsc --noEmit` does not depend on generated `.next` route types.
-- **Why:** ARCHITECTURE.md specifies the current stable Next.js and shadcn/ui. The shadcn CLI default in Dec 2026 is base-nova. CI runs typecheck before a production build, so layout props cannot rely on files Next generates into `.next/`.
-- **Alternatives:** Radix preset; keep the template's `LayoutProps` and generate types before typecheck.
-- **Consequences:** UI primitives come from `@base-ui/react`.
-
-### ADR-019 · Dec 2026 · Config units and CI gates for the scaffold
-- **Decision:** Coefficients live in `src/config/`. Rates from the methodology are stored as decimals. Business-case money is stored in rupees. Insurance segments have no β. Regulatory clause rows stay empty until the methodology lists them. CI runs the TESTING.md §8 steps. The 95% engine and 70% overall coverage gates, and Lighthouse score thresholds, are not failing checks yet. Lighthouse runs via `npx lighthouse@12` on pushes to `main`. Playwright with axe runs on pull requests.
-- **Why:** RULES.md requires decimal rates and rupee amounts inside the engine, while METHODOLOGY.md prints some of those same inputs as percents, percentage points, and crore.
-- **Consequences:** The doc pack now includes assumption A-17. The scaffold still stops at A-16, and `methodology-values.test.ts` rejects A-17, until a later code change.
-
-### ADR-020 · Dec 2026 · Pipeline toolchain on Python 3.11 with imdlib
-- **Decision:** The offline pipeline uses a Python 3.11 virtualenv and `imdlib` 0.4. `imddata` is not installed because it requires Python ≥ 3.12. District simplification is planned with `npx mapshaper`.
-- **Why:** ARCHITECTURE.md requires Python 3.11. `imdlib` downloaded the 1991–2024 rain and Tmax archives.
-- **Consequences:** IMD access goes through `imdlib`'s public yearly files.
-
-### ADR-021 · Dec 2026 · LGD spreadsheet is the district master
-- **Decision:** `pipeline/reference/lgd_districts_2026-12-16.csv`, converted from the 16 Dec 2026 LGD workbook, is the master district list. Polygon LGD codes are used only to attach a shape. A polygon whose code is not on that list is excluded. A master district with no polygon is listed in `pipeline/qa/` and is not given a guessed parent. `openpyxl` reads the workbook. `pyarrow` reads the boundary parquet.
-- **Why:** DATA.md §1.2 says the LGD list is the master. The polygon release is from 11 Dec 2023 and does not contain 19 districts that are on the 16 Dec 2026 list. The workbook is Office Open XML, so `openpyxl` is the reader.
-- **Consequences:** Those 19 districts have no geometry until a newer polygon file or an explicit parent map is supplied.
 
 <!-- Template
 ### ADR-0XX · <date> · <title>

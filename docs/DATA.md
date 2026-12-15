@@ -15,12 +15,12 @@
 |---|---|---|---|---|---|
 | **IMD gridded rainfall (0.25°, daily)** | Baseline `rain` (1991–2020) + 2023–24 event windows | `imdlib` or `imddata` Python packages download yearly files from IMD Pune | No (check IMD terms) | Agent | Cite IMD Pune; MIT-licensed tools |
 | **IMD gridded Tmax (1°, daily)** | Baseline `heat` + 2024 heatwave window | Same packages | No | Agent | Cite IMD |
-| **Open-Meteo Historical Weather API (ERA5 / ERA5-Land)** | Fallback / cross-check for baseline; finer heat detail | HTTP API, multiple coordinates per request, daily `temperature_2m_max`, `precipitation_sum` | No key | Agent | Non-commercial free tier; CC BY 4.0, attribute Open-Meteo + Copernicus |
-| **Open-Meteo Climate API (CMIP6 HighResMIP, downscaled to 10 km)** | **Future `heat`, `rain` to 2050** (MVP) | HTTP API, daily Tmax and precipitation, 1950–2050, 7 models | No key | Agent | Models approximate a high-emissions (≈RCP8.5) pathway only; CC BY 4.0, attribute CMIP6 + Open-Meteo |
+| **World Bank CCKP ERA5 0.25° climatology** | Cross-check for baseline (`hd40` hot days, 1991–2020) | Single NetCDF climatology files (AWS open data or CCKP download) | No | Agent | World Bank open data; cite CCKP + Copernicus ERA5 |
+| **World Bank CCKP CMIP6 0.25° (downscaled, bias-corrected)** | **Future `heat`, `rain`** (MVP) | Precomputed climatologies: `hd40` (days Tmax > 40 °C), `r50mm`, `rx1day`; reference 1995–2014; periods 2020–2039 and 2040–2059; SSP1-2.6 / SSP2-4.5 / SSP3-7.0; multi-model median (p10 / p90 for range) | No | Agent | World Bank open data; cite "World Bank, Climate Change Knowledge Portal" with access date |
 | **IBTrACS North Indian Ocean (CSV)** | `cyclone` metric | Direct CSV download from NOAA NCEI | No | Agent | Public domain; cite NOAA IBTrACS |
 | **District boundaries** | Map, point sampling, zonal stats | **Primary:** `LGD_Districts` from the CC0 community release `ramSeraph/indian_admin_boundaries` (tag `districts`), sourced from LGD / Bharatmaps with LGD codes. **Cross-check / official alternative:** Survey of India OVSF/1M/7 (free; download manually from the SOI Online Maps Portal, or the `SOI_Districts` file in the same release). **Fallback only:** DataMeet (Census 2011, ~640 districts) | No | Agent downloads; **you** confirm boundary vintage and depiction | CC0 (attribute LGD / Bharatmaps / SOI and the maintainer); outer boundary must match the official depiction of India |
 | **LGD district codes** | Stable district IDs | Download CSV from Local Government Directory | Usually no | You (manual download), agent joins | Public |
-| NASA NEX-GDDP-CMIP6 (3 SSPs) | Future scenarios, proper SSP split | AWS open data (no login), very large files | No | Agent, **V1** (heavy; run in Colab) | Cite NASA NEX |
+| NASA NEX-GDDP-CMIP6 | Daily data, custom indices (e.g., exact 115.6 mm threshold) | AWS open data (no login), very large files | No | Agent, **V2** if ever needed | Cite NASA NEX |
 | ERA5 via Copernicus CDS | Deeper reanalysis work | `cdsapi` with personal API key | **Yes** (free account) | You register, agent uses key | Cite Copernicus |
 | NGFS Scenario Explorer | Scenario narratives | Web portal | **Yes** (free) | You (reading only) | Cite NGFS |
 | PMFBY district data | Crop exposure map (**V1**) | PMFBY dashboard / India Data Portal export | No | Agent or you | Open Data Commons Attribution |
@@ -28,7 +28,8 @@
 
 **Rules for the agent when fetching:**
 - Use official APIs, packages or direct download links only; no scraping of pages that don't offer downloads.
-- Throttle API calls (Open-Meteo free tier is non-commercial and capped per day); cache every response under `pipeline/cache/`; never re-download what is cached.
+- Prefer precomputed climatology files over daily series. Throttle any API calls; cache every download under `pipeline/cache/`; never re-download what is cached.
+- Do **not** use the Open-Meteo free tier for bulk historical or climate series (quota counts long series as many calls). Open-Meteo is for the V1 7-day forecast only.
 - Never commit raw downloads (`pipeline/cache/` and `pipeline/raw/` are in `.gitignore`); commit only processed outputs in `public/data/`.
 - Record source URL, download date, package version and script commit in `manifest.json`.
 - Stop and ask before any step that needs a login, a paid tier, or more than ~5 GB of disk.
@@ -45,14 +46,12 @@
 
 For API sources, sample each district at its centroid **plus up to 4 interior points** (a small grid clipped to the polygon) and average them. Districts with only the centroid get `confidence = "medium"`. Gridded IMD data uses area-weighted cell means (`confidence = "high"` with ≥ 3 cells).
 
-### 1.4 Scenarios in the MVP (data limitation)
+### 1.4 Scenarios in the MVP
 
-Open-Meteo's climate models represent a **single high-emissions pathway**. In the MVP:
-- `hothouse` = Open-Meteo CMIP6 multi-model median change (direct)
-- `delayed` and `orderly` = hothouse change × scaling factors (assumption A-17, METHODOLOGY.md §4)
-- UI shows: "MVP scenarios: hothouse from CMIP6 HighResMIP; delayed and orderly scaled. Full SSP scenarios in V1."
-
-V1 replaces the scaling with NEX-GDDP-CMIP6 SSP1-2.6 / SSP2-4.5 / SSP3-7.0.
+CCKP provides real SSP scenarios, so no scaling is needed:
+- `orderly` = SSP1-2.6 · `delayed` = SSP2-4.5 · `hothouse` = SSP3-7.0
+- `2030` = 2020–2039 climatology · `2050` = 2040–2059 climatology
+- Change is measured against the CCKP model reference period 1995–2014 and applied to the IMD 1991–2020 baseline (delta method, METHODOLOGY §3.3)
 
 ---
 
@@ -62,8 +61,8 @@ V1 replaces the scaling with NEX-GDDP-CMIP6 SSP1-2.6 / SSP2-4.5 / SSP3-7.0.
 pipeline/
 ├── 00_fetch_boundaries.py    # download district boundaries; attach LGD codes; simplify → TopoJSON
 ├── 01_fetch_imd.py           # imdlib / imddata: rain 1991–2024, tmax 1991–2024 → cache
-├── 02_fetch_openmeteo_hist.py# ERA5 cross-check at district sample points (throttled, cached)
-├── 03_fetch_openmeteo_climate.py # CMIP6 HighResMIP daily tmax / precip 1991–2050 at sample points
+├── 02_fetch_cckp_era5.py     # CCKP ERA5 hd40 climatology 1991–2020 (cross-check)
+├── 03_fetch_cckp_cmip6.py    # CCKP CMIP6 hd40, r50mm, rx1day climatologies: 1995–2014 ref + 2020–39, 2040–59 × 3 SSPs (median, p10, p90)
 ├── 04_fetch_ibtracs.py       # IBTrACS NI basin CSV
 ├── 10_hazard_baseline.py     # raw baseline metrics per district (METHODOLOGY §3.1)
 ├── 11_hazard_future.py       # delta method → 2030 / 2050 × 3 scenarios (§3.3, §4)

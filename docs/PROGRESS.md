@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **1.3 and 1.4 scripts written; 5-district trial only.** Full fetch is not approved. |
+| Current phase / task | Phase 1 · **CCKP 64 files downloaded and cropped.** District values not started. |
 | Active branch | `main` |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. |
@@ -20,6 +20,26 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Cursor · branch `main` · CCKP download
+**Did:** Downloaded the approved 64 CCKP climatologies into `pipeline/cache/cckp/`, cropped each to 6°N–38°N, 68°E–98°E, and deleted the global originals. 186,226,506 bytes before cropping, 6,177,317 bytes after. Every file opened in xarray with the expected variable, period, scenario, percentile, and statistic. Citation and sizes are in `manifest.json`. Comparison map: `pipeline/qa/cckp_hd40_1995-2014_vs_2040-2059_ssp370.png`. Added `h5py` and `h5netcdf` so xarray can read these NetCDFs.
+**Tests:** pipeline pytest 15 passed.
+**Stopped at:** Cropped files only. District means and the IMD cross-check are not started.
+**Next:**
+1. Wait for approval before computing district values.
+**Open questions / decisions needed:**
+- None on the file list. The India box is 6°N–38°N, 68°E–98°E.
+**Notes for the next tool:** Do not run `pipeline/archive/openmeteo/`. Cache is gitignored. Re-running the fetch scripts skips files already in `pipeline/cache/cckp/`.
+
+### 2026-12-16 · Cursor · branch `main` · CCKP replaces Open-Meteo
+**Did:** Cancelled the Open-Meteo historical and climate download. Moved `02_fetch_openmeteo_hist.py`, `03_fetch_openmeteo_climate.py`, `openmeteo_fetch.py`, their test, and the trial shape files to `pipeline/archive/openmeteo/`. Removed the Open-Meteo source entries from `manifest.json`. Listed the CCKP NetCDFs for P1.3 (64 files, 186,226,506 bytes) and stopped before downloading. The doc pack copy had replaced this log with an empty template; the earlier session entries were restored from git.
+**Tests:** pipeline pytest 10 passed after the Open-Meteo checks were moved out of the test path. No new fetch code.
+**Stopped at:** Waiting for approval of the CCKP file list. Nothing downloaded.
+**Next:**
+1. After approval, write `02_fetch_cckp_era5.py` and `03_fetch_cckp_cmip6.py` and download only the listed files into `pipeline/cache/cckp/`.
+**Open questions / decisions needed:**
+- Approve the 64-file list before any download.
+**Notes for the next tool:** Do not run anything under `pipeline/archive/openmeteo/`. Open-Meteo is V1 forecast only. The trial cache under `pipeline/cache/openmeteo/` is gitignored and can be deleted. Docs in the working tree (DATA, METHODOLOGY, ROADMAP, DECISIONS, PROMPT, CLAUDE) are the updated pack and are not committed yet.
 
 ### 2026-12-16 · Cursor · branch `main` · Open-Meteo trial
 **Did:** Added `pipeline/02_fetch_openmeteo_hist.py` and `pipeline/03_fetch_openmeteo_climate.py`. They request daily `temperature_2m_max` and `precipitation_sum` at the sample points, batch coordinates, cache with requests-cache, and stop at 8,000 weighted calls per UTC day. Attribution for Open-Meteo, Copernicus, and CMIP6 is in `public/data/manifest.json`. Trial only: the first 5 districts (16 points). Historical 1991-01-01 to 1991-03-11 returned 16 locations × 70 days, cost 16. Climate 1991-01-01 to 1991-01-14 returned the same 16 locations × 14 days, with both variables for all 7 HighResMIP models, cost 22.4.

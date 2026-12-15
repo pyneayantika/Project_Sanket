@@ -53,8 +53,8 @@ Aligned with: BCBS *Principles for the effective management and supervision of c
 
 | Peril | Raw metric | Definition | Source |
 |---|---|---|---|
-| `heat` | `hot_days` | Mean annual count of days with Tmax ≥ 40 °C | IMD gridded Tmax (baseline; Open-Meteo ERA5 fallback); Open-Meteo CMIP6 HighResMIP (future, MVP); NEX-GDDP-CMIP6 (future, V1) |
-| `rain` | `very_heavy_rain_days` | Mean annual count of days with rainfall ≥ 115.6 mm (IMD "very heavy" threshold) | IMD 0.25° gridded rainfall (baseline); Open-Meteo CMIP6 HighResMIP (future, MVP); NEX-GDDP-CMIP6 (future, V1) |
+| `heat` | `hot_days` | Mean annual count of days with Tmax ≥ 40 °C | IMD gridded Tmax (baseline; CCKP ERA5 `hd40` cross-check); CCKP CMIP6 `hd40` change (future) |
+| `rain` | `very_heavy_rain_days` | Mean annual count of days with rainfall ≥ 115.6 mm (IMD "very heavy" threshold) | IMD 0.25° gridded rainfall (baseline); CCKP CMIP6 `r50mm` relative change as proxy (future, A-18) |
 | `cyclone` | `cyclone_index` | Σ over IBTrACS North Indian Ocean tracks (1980–2024) passing within 100 km of district centroid of `intensity_weight / years` | IBTrACS |
 
 Cyclone intensity weights (by max sustained wind within 100 km, IMD categories):
@@ -88,11 +88,15 @@ Districts with raw value 0 for a peril (e.g., inland districts for cyclone) get 
 
 ### 3.3 Future change (delta method)
 
-```
-raw_future = raw_baseline_observed + (raw_model_future − raw_model_historical)
-```
+Source: World Bank CCKP CMIP6 0.25° climatologies, multi-model **median** (p10 / p90 kept for an uncertainty range). Reference period 1995–2014.
 
-Using the multi-model **median** of the available CMIP6 models (MVP: Open-Meteo HighResMIP, 1991–2020 model history vs 2021–2040 / 2041–2050 model future; V1: NEX-GDDP-CMIP6), computed separately per district. Note: the MVP 2050 window is 2041–2050 because the source ends in 2050. Cyclone has no reliable downscaled projection in v0.1: `cyclone_future_multiplier = 1.0` (assumption A-08, flagged in UI).
+```
+heat:  hot_days_future = hot_days_IMD_1991–2020 + (hd40_model_period,SSP − hd40_model_1995–2014)
+rain:  vhr_days_future  = vhr_days_IMD_1991–2020 × (r50mm_model_period,SSP / r50mm_model_1995–2014)    (A-18)
+```
+- Results floored at 0. If `r50mm_model_1995–2014` < 0.1 day, use the `rx1day` ratio instead (flagged).
+- Period mismatch between the IMD baseline (1991–2020) and the model reference (1995–2014) is accepted (A-19).
+- Cyclone has no reliable downscaled projection: `cyclone_future_multiplier = 1.0` (A-08, flagged in UI).
 
 ### 3.4 Composite hazard score (per district, for a segment)
 
@@ -117,13 +121,13 @@ For the map's "All perils" view (no segment): `CRS_d = max_p(H_p,d)`.
 
 ## 4. Scenarios (NGFS proxies)
 
-| Sanket scenario | NGFS scenario | V1 CMIP6 proxy | MVP implementation |
-|---|---|---|---|
-| `orderly` | Net Zero 2050 | SSP1-2.6 | hothouse change × 0.9 (2030), × 0.6 (2050) |
-| `delayed` | Delayed Transition | SSP2-4.5 | hothouse change × 0.95 (2030), × 0.8 (2050) |
-| `hothouse` | Current Policies | SSP3-7.0 | Open-Meteo CMIP6 HighResMIP change (≈ high-emissions pathway) |
+| Sanket scenario | NGFS scenario | CMIP6 scenario (CCKP) |
+|---|---|---|
+| `orderly` | Net Zero 2050 | SSP1-2.6 |
+| `delayed` | Delayed Transition | SSP2-4.5 |
+| `hothouse` | Current Policies | SSP3-7.0 |
 
-Scaling factors (A-17) approximate the smaller warming in lower-emission pathways, which diverge mostly after 2030. Both the NGFS ↔ SSP mapping (A-09) and the MVP scaling (A-17) are approximations, flagged in the UI. Physical risk only; transition risk is V2.
+Horizons: `2030` = 2020–2039 climatology; `2050` = 2040–2059 climatology. The NGFS ↔ SSP mapping is an approximation (A-09), flagged in the UI. Physical risk only; transition risk is V2.
 
 ---
 
@@ -285,7 +289,9 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-09 | NGFS ↔ SSP mapping | Section 4 | Risk | Approximation |
 | A-10 | Insured collateral halves LGD haircut | k_ins = 0.5 | Credit risk | Illustrative |
 | A-11 | 12-month PD horizon only | — | Finance | Simplification |
-| A-17 | MVP scenario scaling of hothouse change | orderly 0.9 / 0.6; delayed 0.95 / 0.8 (2030 / 2050) | ESG / risk | Approximation until NEX-GDDP SSPs in V1 |
+| A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
+| A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
+| A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
 
 Every assumption is editable in the Assumptions Panel (M8). Changing any value stamps outputs as `custom assumptions`.
 

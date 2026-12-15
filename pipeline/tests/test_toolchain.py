@@ -32,6 +32,8 @@ REQUIRED_PACKAGES = (
     "pytest",
     "openpyxl",
     "pyarrow",
+    "h5py",
+    "h5netcdf",
 )
 
 

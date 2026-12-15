@@ -114,7 +114,7 @@ Add one trivial passing test per tool so I can see the setup works.
 ```
 Task: ROADMAP 0.4–0.6.
 - Folder structure exactly as docs/ARCHITECTURE.md §3 (empty modules with index files are fine).
-- src/config/: segments.ts, coefficients.ts, thresholds.ts, version.ts, regulatory-map.ts populated with every value from docs/METHODOLOGY.md (β, γ, damage ratios, frequency scalars, caps, RAG bands, hazard thresholds, A-17 scaling factors, backtest defaults, business-case defaults). Add a test that each value matches the methodology table.
+- src/config/: segments.ts, coefficients.ts, thresholds.ts, version.ts, regulatory-map.ts populated with every value from docs/METHODOLOGY.md (β, γ, damage ratios, frequency scalars, caps, RAG bands, hazard thresholds, A-18 and A-19 notes, backtest defaults, business-case defaults). Add a test that each value matches the methodology table.
 - GitHub Actions CI as docs/TESTING.md §8.
 - .gitignore must include .env.local, pipeline/cache/, pipeline/raw/, pipeline/.venv/.
 ```
@@ -165,15 +165,15 @@ Write pipeline/01_fetch_imd.py using imdlib (or imddata if imdlib fails) to down
 Run it for ONE year first, show me the file sizes and a quick plot of one day over India, then ask before running all years.
 ```
 
-### P1.3 Open-Meteo history and climate
+### P1.3 Climate projections and cross-check (World Bank CCKP)
 ```
-Task: ROADMAP 1.3–1.4.
-Write pipeline/02_fetch_openmeteo_hist.py and pipeline/03_fetch_openmeteo_climate.py.
-- Request daily temperature_2m_max and precipitation_sum at the district sample points, batching multiple coordinates per request.
-- Historical: 1991–2024. Climate: 1991–2050, all available HighResMIP models.
-- Throttle to stay well inside the free non-commercial limit; cache every response with requests-cache; resume safely; log calls made per day.
-- Add the required attribution text to manifest.json.
-Run for 5 districts first and show me the output shape, then ask before the full run. If the full run needs more than one day of quota, split it across days and tell me the plan.
+Task: ROADMAP 1.3–1.4. Read DATA.md §1.1 and §1.4, METHODOLOGY.md §3.3–4. Do not use the Open-Meteo free tier for this.
+Source: World Bank Climate Change Knowledge Portal (CCKP), global gridded NetCDF climatologies on the AWS Registry of Open Data (wbg-cckp) or the CCKP download page. No login.
+1. Discover the bucket / file paths (registry.opendata.aws/wbg-cckp; worldbank.github.io/climateknowledgeportal docs). Show me the exact files you will download and their sizes; wait for approval.
+2. Download: collection cmip6-x0.25, product climatology, annual aggregation, variables hd40, r50mm, rx1day; periods 1995-2014 (historical reference), 2020-2039, 2040-2059; scenarios ssp126, ssp245, ssp370; ensemble median plus p10 and p90. Also era5-x0.25 hd40 climatology 1991-2020 for the cross-check.
+3. Crop to India's bounding box, save small NetCDFs to pipeline/cache/cckp/, and compute district values (area-weighted, DATA.md §1.2–1.3).
+4. Cross-check: correlate CCKP ERA5 hd40 (1991–2020) with IMD hot days per district; report correlation and the 20 largest differences.
+5. Record files, URLs, access date and the citation "World Bank, Climate Change Knowledge Portal (2025), accessed {date}" in manifest.json.
 ```
 
 ### P1.4 Cyclones
@@ -186,9 +186,9 @@ Write pipeline/04_fetch_ibtracs.py to download the IBTrACS North Indian Ocean CS
 ```
 Task: ROADMAP 1.6–1.7.
 Implement pipeline/10_hazard_baseline.py, 11_hazard_future.py and 12_scores.py exactly per METHODOLOGY.md §3–4:
-- Baseline raw metrics (IMD primary, ERA5 cross-check; report correlation between them per peril).
-- Delta method with multi-model median; 2030 = 2021–2040; 2050 = 2041–2050 (source ends 2050).
-- Scenarios: hothouse direct; delayed and orderly via A-17 scaling.
+- Baseline raw metrics (IMD primary; CCKP ERA5 hd40 cross-check for heat).
+- Delta method per METHODOLOGY §3.3 with CCKP multi-model median (keep p10–p90 as range); 2030 = 2020–2039; 2050 = 2040–2059.
+- Scenarios: SSP1-2.6 / SSP2-4.5 / SSP3-7.0 directly from CCKP (no scaling).
 - Percentile / ECDF scoring, confidence flags, exceeds_baseline.
 Output public/data/hazard_scores.v0.1.json and hazard_raw.v0.1.json matching the schema in DATA.md §3.1.
 Generate pipeline/qa/report.md with maps per peril and horizon, histograms, null counts and the sanity checks from TESTING.md §6. Show me the report before committing.
@@ -290,7 +290,7 @@ Build M12 and M13 UIs per PRD, including the method-demo banner, one-slide PDF e
 ### P4.4 Scenarios and regulatory mapping
 ```
 Task: ROADMAP Phase 5.
-M6 Scenario Explorer (matrix, map compare, biggest movers, caveats incl. A-17 scaling note) and M9 Regulatory mapping with separate RBI and IRDAI views. Wording: "supports" / "mapped to", never "compliant".
+M6 Scenario Explorer (matrix, map compare, biggest movers, caveats incl. NGFS↔SSP mapping (A-09), rain proxy (A-18) and p10–p90 range) and M9 Regulatory mapping with separate RBI and IRDAI views. Wording: "supports" / "mapped to", never "compliant".
 ```
 
 ---
