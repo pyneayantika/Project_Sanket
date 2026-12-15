@@ -30,6 +30,8 @@ REQUIRED_PACKAGES = (
     "imdlib",
     "matplotlib",
     "pytest",
+    "openpyxl",
+    "pyarrow",
 )
 
 

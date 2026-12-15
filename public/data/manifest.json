@@ -1,0 +1,45 @@
+{
+  "methodology_version": "v0.1",
+  "generated_on": "2026-12-16",
+  "sources": [
+    {
+      "id": "lgd-district-list",
+      "role": "master district list",
+      "source": "https://lgdirectory.gov.in/downloadDirectory.do",
+      "report": "All Districts of India",
+      "download_date": "2026-12-16",
+      "file": "pipeline/reference/lgd_districts_2026-12-16.csv",
+      "spreadsheet": "pipeline/reference/lgd_districts_2026-12-16.xlsx",
+      "row_count": 790,
+      "state_ut_count": 36,
+      "missing_lgd_codes": 0,
+      "licence_note": "Recorded as the Government Open Data Licence – India (https://www.data.gov.in/Godl): reuse with attribution, no suggestion of government endorsement. The workbook itself has no licence cell, and the download form does not print the licence. A public mirror of this same LGD download cites that licence. Attribute the Ministry of Panchayati Raj / Local Government Directory."
+    },
+    {
+      "id": "lgd-crosscheck",
+      "role": "cross-check only; does not replace the master list",
+      "url": "https://ramseraph.github.io/opendata/lgd/data/metadata.json",
+      "dataset": "districts",
+      "observed_on": "2026-12-08",
+      "rows": 790,
+      "cached_file": "pipeline/cache/lgd-crosscheck/districts.8edd1bf95e5bfeec.parquet",
+      "result": "Same 790 district codes and the same district names as the 2026-12-16 master CSV. The dates differ: this snapshot was observed on 2026-12-08 and the master file was downloaded on 2026-12-16."
+    },
+    {
+      "id": "lgd-district-polygons",
+      "role": "geometry joined onto the master list; polygon codes are not the master",
+      "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/download/districts/LGD_Districts.parquet",
+      "release_published": "2023-12-11",
+      "source": "LGD / Bharatmaps",
+      "licence": "CC0 1.0. Attribute DataMeet and LGD / Bharatmaps.",
+      "cached_file": "pipeline/cache/boundaries/LGD_Districts.parquet",
+      "feature_count": 785,
+      "matched_to_master": 771,
+      "master_rows_without_polygon": 19,
+      "polygon_rows_excluded": 14,
+      "output": "public/data/districts.topo.json",
+      "topojson_bytes": 1509346,
+      "simplification": "mapshaper visvalingam 8% keep-shapes. Mapshaper repaired 55 intersections and left 1 unrepaired."
+    }
+  ]
+}

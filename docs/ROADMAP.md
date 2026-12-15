@@ -20,7 +20,7 @@
 ## Phase 1: Data (≈1 week; scripts in `pipeline/`, see DATA.md §1–2)
 
 - [x] 1.0 Python venv + `pipeline/requirements.txt`; `.gitignore` for `pipeline/cache/` and `pipeline/raw/`
-- [ ] 1.1 Boundaries: download, confirm source/licence with user, attach LGD codes, sample points, simplify to TopoJSON < 3 MB
+- [x] 1.1 Boundaries: download, confirm source/licence with user, attach LGD codes, sample points, simplify to TopoJSON < 3 MB
 - [x] 1.2 IMD rain + Tmax 1991–2024 via `imdlib` / `imddata` (cached)
 - [ ] 1.3 Open-Meteo ERA5 cross-check at sample points (throttled, cached)
 - [ ] 1.4 Open-Meteo CMIP6 HighResMIP daily Tmax + precip 1991–2050 at sample points (throttled, cached)

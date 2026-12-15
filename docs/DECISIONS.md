@@ -106,6 +106,11 @@
 - **Why:** ARCHITECTURE.md requires Python 3.11. `imdlib` downloaded the 1991–2024 rain and Tmax archives.
 - **Consequences:** IMD access goes through `imdlib`'s public yearly files.
 
+### ADR-021 · Dec 2026 · LGD spreadsheet is the district master
+- **Decision:** `pipeline/reference/lgd_districts_2026-12-16.csv`, converted from the 16 Dec 2026 LGD workbook, is the master district list. Polygon LGD codes are used only to attach a shape. A polygon whose code is not on that list is excluded. A master district with no polygon is listed in `pipeline/qa/` and is not given a guessed parent. `openpyxl` reads the workbook. `pyarrow` reads the boundary parquet.
+- **Why:** DATA.md §1.2 says the LGD list is the master. The polygon release is from 11 Dec 2023 and does not contain 19 districts that are on the 16 Dec 2026 list. The workbook is Office Open XML, so `openpyxl` is the reader.
+- **Consequences:** Those 19 districts have no geometry until a newer polygon file or an explicit parent map is supplied.
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

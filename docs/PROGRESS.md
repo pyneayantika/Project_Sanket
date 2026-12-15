@@ -11,15 +11,26 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · task **1.1** district boundaries |
+| Current phase / task | Phase 1 · next unticked task is **1.3** Open-Meteo ERA5. Not started. |
 | Active branch | `main` |
-| Last green CI commit | `ff358cc` (CI run 49612992152, success) |
-| Data status | IMD rain and Tmax, 1991–2024, cached in `pipeline/cache/archive/` (68 files, 912,846,176 bytes). Not committed. No boundaries, no `public/data` hazard files. |
-| Blockers | 1.1 needs a yes on the LGD polygon source in DATA.md §1.1 and the path of the LGD district CSV. 0.8 (Vercel preview and branch protection) is still open. |
+| Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
+| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. |
+| Blockers | 19 master districts have no polygon, including six new Ladakh districts. Parent districts were not guessed. 0.8 (Vercel) is still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Cursor · branch `main` · boundaries
+**Did:** Converted the LGD workbook to CSV (790 districts, 36 states/UTs, Ladakh separate, no blank district codes). Cross-checked the Ram Seraph districts snapshot of 8 Dec 2026: same 790 codes and names. Joined the 11 Dec 2023 LGD polygon release onto the CSV. 771 districts are in `public/data/districts.topo.json` (1.5 MB). 19 master districts have no polygon. 14 polygon rows were excluded because their codes are not on the master list.
+**Tests:** pipeline pytest 10 passed. `pnpm lint`, `pnpm typecheck`, and `pnpm test` (17) passed.
+**Stopped at:** Task 1.1. Did not start 1.3.
+**Next:**
+1. Wait for approval before the next data fetch. The product owner asked to wait before task 1.2; on the current checklist 1.2 (IMD cache) is already done, so the next unticked task is 1.3.
+**Open questions / decisions needed:**
+- Whether to supply parent districts for the 19 unmatched master rows.
+- The two code-0 polygons (Mirpur, Muzaffarabad) were excluded. The shipped map therefore does not draw those shapes.
+**Notes for the next tool:** Do not replace `pipeline/reference/lgd_districts_2026-12-16.csv`. Polygon files stay in `pipeline/cache/`.
 
 ### 2026-12-16 · Cursor · branch `main`
 **Did:** Synced the doc pack. `DATA.md` §1.1–1.2, ADR-015–017, `PROMPT.md`, and `SECURITY.md` are in the repo. README now links those docs. `.env.example` already matched the pack. Roadmap ticks kept for work already built: 0.1–0.7, 1.0, and 1.2 (IMD cache). Engineering notes that used the old ADR numbers are kept as ADR-018–020.
