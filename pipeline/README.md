@@ -10,13 +10,13 @@ Geometry simplification uses [mapshaper](https://github.com/mbloch/mapshaper) th
 npx mapshaper input.geojson -simplify 10% keep-shapes -o format=topojson public/data/districts.topo.json
 ```
 
-`01_fetch_imd.py` downloads IMD rain and Tmax with `imdlib` into `pipeline/cache/archive/`. A year whose file is already the expected size is skipped. Three consecutive failures stop the run. The trial year 2020 is cached locally and is not committed. The other years in 1991–2024 wait for approval:
+`01_fetch_imd.py` downloads IMD rain and Tmax with `imdlib` into `pipeline/cache/archive/`. A year whose file is already the expected size is skipped. Three consecutive failures stop the run. Rain and Tmax for 1991–2024 are cached locally and are not committed. To rebuild a missing year:
 
 ```text
 pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --start 1991 --end 2024
 ```
 
-The notebooks and `05_synthetic_portfolio.py` are specified here and are written in later roadmap tasks. `01_fetch_imd.py` is the only fetch script, and it has been run for 2020 only.
+The notebooks and `05_synthetic_portfolio.py` are specified here and are written in later roadmap tasks. `01_fetch_imd.py` is the only fetch script, and it has been run for 1991–2024.
 
 ## Run order
 
@@ -66,8 +66,8 @@ Figures below are planning numbers from published file sizes. No climate file wa
 |---|---|---|---|---|
 | District boundaries | Map and zonal stats | 5–30 MB (typical community GeoJSON; not measured with a request) | 1 | Yes, after approval |
 | LGD district codes | Stable ids | Under 5 MB | 1 | Yes, after approval |
-| IMD rain 0.25°, 1991–2024 | Baseline rain, flood-window days, monthly means | 34 years × ~25 MB `.grd` ≈ **0.85 GB**. Official yearly NetCDF is ~51 MB, which would be ~1.7 GB if that format is used instead | 34 (one year per call via `imdlib`) | Yes, after approval |
-| IMD Tmax 1°, 1991–2024 | Baseline heat, 2023–2024 hot days, event-window days | 34 years × 1.4 MB ≈ **50 MB** (`imdlib` documents a 2023 Tmax file at 1.4 MB) | 34 | Yes, after approval |
+| IMD rain 0.25°, 1991–2024 | Baseline rain, flood-window days, monthly means | 34 files, **865,107,540 bytes**, cached | 34 | Cached |
+| IMD Tmax 1°, 1991–2024 | Baseline heat, 2023–2024 hot days, event-window days | 34 files, **47,738,636 bytes**, cached | 34 | Cached |
 | IBTrACS v04r01 North Indian CSV | Cyclone index, 1980–2024 | **27 MB** (`ibtracs.NI.list.v04r01.csv` listed at 27,955,321 bytes on 2026-12-10) | 1 | Yes, after approval |
 | NEX-GDDP-CMIP6 `tasmax` + `pr` | Future heat and rain | See below | See below | No. Task 1.6, and only after a model count is chosen |
 | ERA5 | Fallback / cross-check only | Daily India subset, 2 variables, 1991–2024: about **1–2 GB** if CDS subsets the grid. Hourly global files are not the plan | About 8 decade-sized CDS jobs, or 68 yearly jobs | No, unless IMD fails |

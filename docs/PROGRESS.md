@@ -8,7 +8,7 @@
 - App root: this repository
 - `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass. The shell is on every route.
 - **0.8** (Vercel preview) is still open. **1.1** (district boundaries) is still open.
-- IMD rain and Tmax for **2020** are in `pipeline/cache/` (gitignored). Years 1991–2019 and 2021–2024 are not downloaded.
+- IMD rain and Tmax for **1991–2024** are in `pipeline/cache/` (gitignored). 68 files, about 871 MB. No years missing.
 - Next task: **1.1** District boundaries. Checklist **1.2** (hot-day counts per district) stays open.
 
 ## Session log
@@ -58,3 +58,8 @@
 - Downloaded 2020 only. Rain `25,495,560` bytes. Tmax `1,406,904` bytes. A second run skipped both files.
 - Saved 15 June 2020 maps to `pipeline/qa/imd_rain_20200615.png` and `pipeline/qa/imd_tmax_20200615.png`.
 - Pipeline tests: 7 passed. The remaining 33 years were not requested.
+
+### 2026-12-15 — IMD archive 1991–2024
+
+- Ran `pipeline/01_fetch_imd.py --start 1991 --end 2024`. Exit code 0. 2020 was skipped. The other 66 files downloaded. No repeated-error stop.
+- Rain: 34 files, 865,107,540 bytes. Tmax: 34 files, 47,738,636 bytes. Total 912,846,176 bytes. Files stay in `pipeline/cache/archive/` and are not committed.
