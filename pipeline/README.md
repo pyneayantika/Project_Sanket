@@ -10,9 +10,13 @@ Geometry simplification uses [mapshaper](https://github.com/mbloch/mapshaper) th
 npx mapshaper input.geojson -simplify 10% keep-shapes -o format=topojson public/data/districts.topo.json
 ```
 
-Do not run a download, including that npx fetch, until the volume estimate at the bottom is approved.
+`01_fetch_imd.py` downloads IMD rain and Tmax with `imdlib` into `pipeline/cache/archive/`. A year whose file is already the expected size is skipped. Three consecutive failures stop the run. The trial year 2020 is cached locally and is not committed. The other years in 1991–2024 wait for approval:
 
-The notebooks and `05_synthetic_portfolio.py` are specified here and are written in later roadmap tasks. Nothing in this folder fetches data yet.
+```text
+pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --start 1991 --end 2024
+```
+
+The notebooks and `05_synthetic_portfolio.py` are specified here and are written in later roadmap tasks. `01_fetch_imd.py` is the only fetch script, and it has been run for 2020 only.
 
 ## Run order
 

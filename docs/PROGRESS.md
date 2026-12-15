@@ -7,8 +7,9 @@
 - Last completed task: **1.0** Pipeline environment and download estimate
 - App root: this repository
 - `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass. The shell is on every route.
-- **0.8** (Vercel preview) is still open. No climate file has been downloaded.
-- Next task: **1.1** District boundaries, after the download estimate is approved
+- **0.8** (Vercel preview) is still open. **1.1** (district boundaries) is still open.
+- IMD rain and Tmax for **2020** are in `pipeline/cache/` (gitignored). Years 1991–2019 and 2021–2024 are not downloaded.
+- Next task: **1.1** District boundaries. Checklist **1.2** (hot-day counts per district) stays open.
 
 ## Session log
 
@@ -50,3 +51,10 @@
 - `pipeline/README.md` lists each DATA.md §2 script, its inputs, outputs, order, runtime, and disk use, plus the download estimate. No climate request was made.
 - `pipeline/tests/test_toolchain.py`: 3 passed. ESLint ignores `pipeline/.venv`.
 - Waiting for approval before the first fetch (about 0.9–1.0 GB, about 71 calls). NEX-GDDP-CMIP6 is estimated and not included.
+
+### 2026-12-15 — IMD fetch trial (checklist 1.2 is still the hot-day metric)
+
+- Added `pipeline/01_fetch_imd.py`. It uses `imdlib`, skips a year that is already cached, logs each year, and stops after 3 consecutive failures. `imddata` was not used: it requires Python ≥ 3.12.
+- Downloaded 2020 only. Rain `25,495,560` bytes. Tmax `1,406,904` bytes. A second run skipped both files.
+- Saved 15 June 2020 maps to `pipeline/qa/imd_rain_20200615.png` and `pipeline/qa/imd_tmax_20200615.png`.
+- Pipeline tests: 7 passed. The remaining 33 years were not requested.
