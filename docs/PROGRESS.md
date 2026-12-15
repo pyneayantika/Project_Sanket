@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · next unticked task is **1.3** Open-Meteo ERA5. Not started. |
+| Current phase / task | Phase 1 · **1.3 and 1.4 scripts written; 5-district trial only.** Full fetch is not approved. |
 | Active branch | `main` |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. |
@@ -20,6 +20,16 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Cursor · branch `main` · Open-Meteo trial
+**Did:** Added `pipeline/02_fetch_openmeteo_hist.py` and `pipeline/03_fetch_openmeteo_climate.py`. They request daily `temperature_2m_max` and `precipitation_sum` at the sample points, batch coordinates, cache with requests-cache, and stop at 8,000 weighted calls per UTC day. Attribution for Open-Meteo, Copernicus, and CMIP6 is in `public/data/manifest.json`. Trial only: the first 5 districts (16 points). Historical 1991-01-01 to 1991-03-11 returned 16 locations × 70 days, cost 16. Climate 1991-01-01 to 1991-01-14 returned the same 16 locations × 14 days, with both variables for all 7 HighResMIP models, cost 22.4.
+**Tests:** pipeline pytest 15 passed. `pnpm lint`, `pnpm typecheck`, and `pnpm test` (17) passed.
+**Stopped at:** Trial shape only. Roadmap 1.3 and 1.4 stay unticked.
+**Next:**
+1. Wait for approval before any further Open-Meteo calls. Historical for all 3,833 points is about 680,000 weighted calls (85 days at 8,000/day). Climate 1991–2050 for all points and all 7 models is about 8.4 million weighted calls (1,050 days at 8,000/day).
+**Open questions / decisions needed:**
+- Whether to run the historical fetch across ~85 days, and what to do about the climate fetch, which does not fit a short MVP window on the free quota.
+**Notes for the next tool:** Do not start the full fetch. Cache and the call log are under `pipeline/cache/openmeteo/` and are gitignored. Re-running the same windows is a cache hit and is not charged.
 
 ### 2026-12-16 · Cursor · branch `main` · boundaries
 **Did:** Converted the LGD workbook to CSV (790 districts, 36 states/UTs, Ladakh separate, no blank district codes). Cross-checked the Ram Seraph districts snapshot of 8 Dec 2026: same 790 codes and names. Joined the 11 Dec 2023 LGD polygon release onto the CSV. 771 districts are in `public/data/districts.topo.json` (1.5 MB). 19 master districts have no polygon. 14 polygon rows were excluded because their codes are not on the master list.

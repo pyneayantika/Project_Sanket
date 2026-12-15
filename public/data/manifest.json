@@ -40,6 +40,31 @@
       "output": "public/data/districts.topo.json",
       "topojson_bytes": 1509346,
       "simplification": "mapshaper visvalingam 8% keep-shapes. Mapshaper repaired 55 intersections and left 1 unrepaired."
+    },
+    {
+      "id": "open-meteo-historical",
+      "role": "ERA5 cross-check of daily maximum temperature and precipitation, 1991-2024",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "variables": ["temperature_2m_max", "precipitation_sum"],
+      "licence": "CC BY 4.0",
+      "attribution": "Weather data by Open-Meteo.com (https://open-meteo.com/), CC BY 4.0. Based on Copernicus ERA5. Attribute Open-Meteo and Copernicus."
+    },
+    {
+      "id": "open-meteo-climate",
+      "role": "CMIP6 HighResMIP daily maximum temperature and precipitation, 1991-2050",
+      "url": "https://climate-api.open-meteo.com/v1/climate",
+      "models": [
+        "CMCC_CM2_VHR4",
+        "FGOALS_f3_H",
+        "HiRAM_SIT_HR",
+        "MRI_AGCM3_2_S",
+        "EC_Earth3P_HR",
+        "MPI_ESM1_2_XR",
+        "NICAM16_8S"
+      ],
+      "variables": ["temperature_2m_max", "precipitation_sum"],
+      "licence": "CC BY 4.0",
+      "attribution": "Climate data by Open-Meteo.com (https://open-meteo.com/), CC BY 4.0. Based on CMIP6 HighResMIP. Attribute CMIP6 and Open-Meteo."
     }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "locations": 16,
+  "days": 70,
+  "first_day": "1991-01-01",
+  "last_day": "1991-03-11",
+  "daily_keys": ["precipitation_sum", "temperature_2m_max", "time"]
+}

@@ -1,0 +1,23 @@
+{
+  "locations": 16,
+  "days": 14,
+  "first_day": "1991-01-01",
+  "last_day": "1991-01-14",
+  "daily_keys": [
+    "precipitation_sum_CMCC_CM2_VHR4",
+    "precipitation_sum_EC_Earth3P_HR",
+    "precipitation_sum_FGOALS_f3_H",
+    "precipitation_sum_HiRAM_SIT_HR",
+    "precipitation_sum_MPI_ESM1_2_XR",
+    "precipitation_sum_MRI_AGCM3_2_S",
+    "precipitation_sum_NICAM16_8S",
+    "temperature_2m_max_CMCC_CM2_VHR4",
+    "temperature_2m_max_EC_Earth3P_HR",
+    "temperature_2m_max_FGOALS_f3_H",
+    "temperature_2m_max_HiRAM_SIT_HR",
+    "temperature_2m_max_MPI_ESM1_2_XR",
+    "temperature_2m_max_MRI_AGCM3_2_S",
+    "temperature_2m_max_NICAM16_8S",
+    "time"
+  ]
+}
