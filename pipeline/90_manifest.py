@@ -73,6 +73,29 @@ OUTPUTS = {
     },
 }
 
+SYNTHETIC_LABEL = "Synthetic, illustrative, not representative of any institution."
+PORTFOLIO_SPEC = {
+    "scripts": ["pipeline/20_synthetic_portfolio.py", "pipeline/synthetic.py", "src/config/synthetic.ts"],
+    "step": "20_synthetic_portfolio.py (seed 42)",
+    "sources": ["ghsl-pop-2020", "lgd-district-list", "lgd-district-polygons", "district-crosswalk", "imd-gridded", "ibtracs-ni"],
+    "label": SYNTHETIC_LABEL,
+}
+OUTPUTS.update(
+    {
+        "synthetic/loans.v0.1.csv": PORTFOLIO_SPEC,
+        "synthetic/policies.v0.1.csv": PORTFOLIO_SPEC,
+        "synthetic/aggregated.v0.1.csv": PORTFOLIO_SPEC,
+        "synthetic/README.md": PORTFOLIO_SPEC,
+        "synthetic/dpd_history.v0.1.csv": {
+            "scripts": ["pipeline/21_synthetic_dpd.py", "pipeline/synthetic.py", "src/config/synthetic.ts", "src/config/thresholds.ts"],
+            "step": "21_synthetic_dpd.py (seed 7), after 20",
+            "sources": ["imd-gridded", "ghsl-pop-2020", "lgd-district-list"],
+            "label": SYNTHETIC_LABEL + " Planted heat effect (METHODOLOGY §12.5): a backtest on it is a method demo, not evidence.",
+            "versioned": True,
+        },
+    }
+)
+
 IMD_SOURCE = {
     "id": "imd-gridded",
     "role": "observed baseline (1991-2020 hot days and very heavy rain days) and dated event windows (2023-2024)",
@@ -110,6 +133,15 @@ LICENCE_FILL = {
         "no third-party data copied."
     ),
 }
+
+
+def rel(path: Path) -> str:
+    return path.relative_to(PUBLIC).as_posix()
+
+
+def public_files() -> list[Path]:
+    """Every file under public/data (sub-folders included) except the manifest itself."""
+    return sorted(path for path in PUBLIC.rglob("*") if path.is_file() and path.name not in SKIP)
 
 
 def lf_bytes(path: Path) -> bytes:
@@ -183,29 +215,36 @@ def build_manifest() -> dict:
             source.setdefault("compiled_on", "2026-12-16")
     source_ids = {source["id"] for source in sources}
 
-    files = sorted(path for path in PUBLIC.iterdir() if path.is_file() and path.name not in SKIP)
-    unknown = [path.name for path in files if path.name not in OUTPUTS]
+    files = public_files()
+    unknown = [rel(path) for path in files if rel(path) not in OUTPUTS]
     missing = [name for name in OUTPUTS if not (PUBLIC / name).exists()]
     if unknown or missing:
         raise SystemExit(f"Register every public/data file in OUTPUTS. Unknown: {unknown}; missing: {missing}")
     outputs = []
     for path in files:
-        spec = OUTPUTS[path.name]
+        spec = OUTPUTS[rel(path)]
         bad = [sid for sid in spec["sources"] if sid not in source_ids]
         if bad:
             raise SystemExit(f"{path.name} names unknown sources {bad}")
         data = lf_bytes(path)
-        payload = json.loads(data)
-        file_version = payload.get("methodology_version") if isinstance(payload, dict) else None
+        if path.suffix in (".json", ".geojson"):
+            payload = json.loads(data)
+            counts = records(path, payload)
+            file_version = payload.get("methodology_version") if isinstance(payload, dict) else None
+        else:
+            counts = {"records": data.count(b"\n") - 1} if path.suffix == ".csv" else {}
+            # CSVs carry no stamp: record the version they were generated under (the DPD depends on κ, §12.5).
+            file_version = version if spec.get("versioned") else None
         if file_version is not None and file_version != version:
             raise SystemExit(f"{path.name} is methodology {file_version}, config is {version}: rebuild it first")
         outputs.append(
             {
-                "file": f"public/data/{path.name}",
+                "file": f"public/data/{rel(path)}",
                 "bytes_lf": len(data),
                 "sha256_lf": hashlib.sha256(data).hexdigest(),
                 "methodology_version": file_version,
-                **records(path, payload),
+                **counts,
+                **({"label": spec["label"]} if "label" in spec else {}),
                 "produced_by": spec["step"],
                 "script_commit": last_commit(spec["scripts"]),
                 "sources": spec["sources"],

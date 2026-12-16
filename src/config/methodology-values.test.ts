@@ -26,8 +26,8 @@ import {
 } from "@/config";
 
 describe("methodology values", () => {
-  it("uses methodology v0.3 and assumptions A-01 through A-16 only", () => {
-    expect(METHODOLOGY_VERSION).toBe("v0.3");
+  it("uses methodology v0.4 and assumptions A-01 through A-16 only", () => {
+    expect(METHODOLOGY_VERSION).toBe("v0.4");
     expect(ASSUMPTION_IDS).toEqual([
       "A-01",
       "A-02",
@@ -139,10 +139,10 @@ describe("methodology values", () => {
     expect(BACKTEST.observationWindowStartMonth).toBe(1);
     expect(BACKTEST.observationWindowEndMonth).toBe(3);
     expect(BACKTEST.kappaPpPerExcessHotDay).toEqual({
-      NBFC_MSME: 0.12,
-      NBFC_2W: 0.1,
-      NBFC_CONSUMER: 0.04,
-      HFC_HOME: 0.01,
+      NBFC_MSME: 0.42,
+      NBFC_2W: 0.35,
+      NBFC_CONSUMER: 0.14,
+      HFC_HOME: 0.035,
     });
     expect(BACKTEST.epsilonSdPp).toBe(0.3);
     expect(BACKTEST.dpdLagMonths).toBe(1);

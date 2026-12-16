@@ -70,10 +70,11 @@ export const BACKTEST = {
   dpdLagMonths: 1,
   epsilonSdPp: 0.3,
   nonClimateShockShare: 0.05,
+  /** v0.4 (ADR-032): calibrated to the demo backtest targets (pipeline/22_calibrate_kappa.py), = 3.5 × v0.3. */
   kappaPpPerExcessHotDay: {
-    NBFC_MSME: 0.12,
-    NBFC_2W: 0.1,
-    NBFC_CONSUMER: 0.04,
-    HFC_HOME: 0.01,
+    NBFC_MSME: 0.42,
+    NBFC_2W: 0.35,
+    NBFC_CONSUMER: 0.14,
+    HFC_HOME: 0.035,
   },
 } as const;

@@ -32,7 +32,7 @@ def test_records_counts_each_shape(tmp_path):
 
 
 def test_every_public_file_is_registered():
-    names = {p.name for p in manifest90.PUBLIC.iterdir() if p.is_file()} - manifest90.SKIP
+    names = {manifest90.rel(p) for p in manifest90.public_files()}
     assert names == set(manifest90.OUTPUTS)
 
 

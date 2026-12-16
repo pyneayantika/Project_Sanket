@@ -1,8 +1,9 @@
-"""District population from a gridded population raster (ROADMAP 1.10, ADR-031).
+"""District population from a gridded population raster (ROADMAP 1.10, ADR-031, ADR-032).
 
 Used only to place the synthetic portfolio (DATA.md §4); never by the engine.
 
-- `zonal_population`: sum of raster cells whose centre is inside each polygon;
+- `zonal_population`: sum of raster cells whose centre is inside each polygon
+  (polygons in WGS84 are reprojected to the raster's CRS, e.g. GHSL Mollweide);
   a polygon too small to hold a cell centre takes every cell it touches.
 - `allocate`: districts without a polygon of their own (crosswalk, ADR-025) share
   their parent's polygon population equally with the parent; a district with two
@@ -29,15 +30,23 @@ def zonal_population(raster_path, features: list[dict]) -> dict[str, dict]:
     import rasterio
     from rasterio.mask import mask
 
+    from pyproj import CRS, Transformer
+    from shapely import transform as shapely_transform
+
     out: dict[str, dict] = {}
     with rasterio.open(raster_path) as src:
         nodata = src.nodata
+        reproject = None
+        if src.crs is not None and CRS.from_user_input(src.crs) != CRS.from_epsg(4326):
+            transformer = Transformer.from_crs(4326, CRS.from_user_input(src.crs), always_xy=True)
+            reproject = lambda xy: np.column_stack(transformer.transform(xy[:, 0], xy[:, 1]))  # noqa: E731
         for feature in features:
             geometry = shape(feature["geometry"])
+            target = shapely_transform(geometry, reproject) if reproject else geometry
             code = feature["properties"]["district_code"]
             total, touched = 0.0, False
             for all_touched in (False, True):
-                data, _ = mask(src, [mapping(geometry)], crop=True, all_touched=all_touched, filled=True)
+                data, _ = mask(src, [mapping(target)], crop=True, all_touched=all_touched, filled=True)
                 values = data[0].astype("float64")
                 valid = np.isfinite(values) & (values >= 0)
                 if nodata is not None:

@@ -1,10 +1,10 @@
 {
-  "methodology_version": "v0.3",
+  "methodology_version": "v0.4",
   "generated_on": "2026-12-16",
   "data_mode": "demo",
   "mock": false,
   "build": {
-    "built_from_commit": "a957bc8618a083c5d1b1f2d6d6f546738d91b8f1",
+    "built_from_commit": "027d2e60721f695d5fdee81d75186d6107d5015b",
     "pipeline_and_config_clean": false,
     "note": "built_from_commit is the commit checked out when the files were generated; the files are committed on top of it."
   },
@@ -1075,6 +1075,110 @@
       ]
     },
     {
+      "id": "ghsl-pop-2020",
+      "role": "district population and density to place the synthetic demo portfolio (DATA.md §4); not used by the engine",
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/",
+      "dataset": "GHS-POP R2023A, epoch 2020, 1 km, Mollweide (ESRI:54009), 14 tiles covering India",
+      "tiles": [
+        "R5_C25",
+        "R5_C26",
+        "R6_C25",
+        "R6_C26",
+        "R6_C27",
+        "R6_C28",
+        "R7_C25",
+        "R7_C26",
+        "R7_C27",
+        "R8_C26",
+        "R8_C27",
+        "R8_C28",
+        "R9_C26",
+        "R9_C28"
+      ],
+      "download_date": "2026-12-16",
+      "bytes": 47326900,
+      "files": [
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R5_C25.zip",
+          "bytes": 2984584,
+          "sha256": "2f76cebc6890623d87b8abd8e994af30552508cd25fd54b9be9cf148621fdac3"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R5_C26.zip",
+          "bytes": 1660935,
+          "sha256": "f407858cfa7881465ad268292d21cac324e99e34a44ba399c6e2c4cbe9405273"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R6_C25.zip",
+          "bytes": 5090154,
+          "sha256": "b4c785c114b66916c8b1e026ddaf627d561409ffa09fa110d8397cdcfb802ff5"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R6_C26.zip",
+          "bytes": 5226827,
+          "sha256": "dfa7713e88a7ac4dcfa3e434e17b990fc3f7f11a5949e531f68b913055039dc0"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R6_C27.zip",
+          "bytes": 3585268,
+          "sha256": "2fcd590b9006e94e83009b73746fd3d0fc2f96fda0cdddfc9fde608731dcc164"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R6_C28.zip",
+          "bytes": 3956300,
+          "sha256": "f7e6c1e16f733ac9a1cc1ec92089dd01789c90907b0b926688fe0f9b5c169abb"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R7_C25.zip",
+          "bytes": 2399659,
+          "sha256": "1f8033d70bc748d14365041bc0e66e1a93c7f9d98f307e5e9cab8b3644a291f0"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R7_C26.zip",
+          "bytes": 6473282,
+          "sha256": "10b30be124f44fe7a9727530561bbacb575ae5aef3718a953fe205fb936e19b4"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R7_C27.zip",
+          "bytes": 4152842,
+          "sha256": "5b4bcf8b067339b2edc3df9ec4e6007d2e40aa07f314509ebd5c73e09b848bf5"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R8_C26.zip",
+          "bytes": 4055929,
+          "sha256": "564a6db833d6ec7bfbeee0b3659e2d5f7ee539b10575bbf5d3ddca02efb80e40"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R8_C27.zip",
+          "bytes": 1659574,
+          "sha256": "ff9970b3091f8d9efcacc764dab57df0e7afc374917c8c79e1ff5780214e4eb7"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R8_C28.zip",
+          "bytes": 2483511,
+          "sha256": "0dd6a31d21457dafd5fe291ac957d02e20333240074c9c2585cf9db82bb8b6a2"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R9_C26.zip",
+          "bytes": 1618395,
+          "sha256": "7414f23fccb2c82caf7afb781cfa44646fbf3f600768ee0667276d262673ddc5"
+        },
+        {
+          "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_1000/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0_R9_C28.zip",
+          "bytes": 1979640,
+          "sha256": "5436369d30f2fb7f5e10aa1aed9cc1bd1e7078acd3d12acf604cbf167b72f8ef"
+        }
+      ],
+      "cached_files": "pipeline/cache/population/ghsl (gitignored)",
+      "output": "pipeline/reference/district_population_ghsl2020.csv",
+      "districts": 792,
+      "population_total": 1397380969,
+      "method": "Sum of cells whose centre is inside each polygon (reprojected to Mollweide; all touched cells if none); districts without a polygon share their parent's population equally (ADR-031).",
+      "licence": "CC BY 4.0 (European Union, 1995-2026; Commission reuse policy, Decision 2011/833/EU). Credit the source and indicate changes.",
+      "citation": "Schiavina, M., Freire, S., Carioli, A., MacManus, K. (2023): GHS-POP R2023A - GHS population grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE. Changes: summed to Indian district polygons.",
+      "fallback_note": "WorldPop 2020 (first choice, ADR-031) returned empty replies from data.worldpop.org on 2026-12-16; GHSL chosen by the product owner (ADR-032)."
+    },
+    {
       "id": "ibtracs-ni",
       "role": "cyclone tracks for the district cyclone index (METHODOLOGY.md §3.1)",
       "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
@@ -1100,8 +1204,8 @@
     {
       "file": "public/data/cyclone_index.v0.1.json",
       "bytes_lf": 468276,
-      "sha256_lf": "7a4f9cff4bba776d2922b6594c371e160c7bf111fce3a3ca90946989c43a1e4a",
-      "methodology_version": "v0.3",
+      "sha256_lf": "4c09793619d36262c734f95e2e907feacd4427207a8da74e631a0878193fc8fa",
+      "methodology_version": "v0.4",
       "records": 792,
       "produced_by": "04_fetch_ibtracs.py",
       "script_commit": "e27ae89",
@@ -1143,8 +1247,8 @@
     {
       "file": "public/data/hazard_daily_events.v0.1.json",
       "bytes_lf": 1149040,
-      "sha256_lf": "56e54987fbd1a998ba68e9af4550cb0c5d5245b8bf7080f17c901e3f8241d663",
-      "methodology_version": "v0.3",
+      "sha256_lf": "8e7e2f620d9e635ae80c71888f6a9636aca4e3ed1370e3a4df701ff6ec78f960",
+      "methodology_version": "v0.4",
       "records": 792,
       "days": 214,
       "produced_by": "13_event_windows.py",
@@ -1159,8 +1263,8 @@
     {
       "file": "public/data/hazard_raw.v0.1.json",
       "bytes_lf": 4750884,
-      "sha256_lf": "56d540a8edf80cd9bbbd09599c1178ec9f0017ffaba962b0a6c1ec8fc6b2fea7",
-      "methodology_version": "v0.3",
+      "sha256_lf": "188398743f0b9fd6f5700dfaf428363c77aae0f94313b9d156b2c85999aa4460",
+      "methodology_version": "v0.4",
       "records": 792,
       "lgd_master_districts": 790,
       "produced_by": "12_scores.py",
@@ -1178,8 +1282,8 @@
     {
       "file": "public/data/hazard_scores.v0.1.json",
       "bytes_lf": 1332501,
-      "sha256_lf": "b97b84b5932589066bfaa5c3fb4c21d8c4554b28a3fa1520505de9f3128da090",
-      "methodology_version": "v0.3",
+      "sha256_lf": "80f1e5645d079b96485daa5b0f371ad1e5c20a978b72845faabc24e522576d29",
+      "methodology_version": "v0.4",
       "records": 792,
       "lgd_master_districts": 790,
       "produced_by": "12_scores.py",
@@ -1191,6 +1295,88 @@
         "imd-gridded",
         "cckp-era5-x0.25",
         "cckp-cmip6-x0.25",
+        "ibtracs-ni"
+      ]
+    },
+    {
+      "file": "public/data/synthetic/README.md",
+      "bytes_lf": 578,
+      "sha256_lf": "2914a4ca4cd10b3af6afdc7d6d6728207e311ef3826c66d0beb97b40f3914573",
+      "methodology_version": null,
+      "label": "Synthetic, illustrative, not representative of any institution.",
+      "produced_by": "20_synthetic_portfolio.py (seed 42)",
+      "script_commit": "027d2e6",
+      "sources": [
+        "ghsl-pop-2020",
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk",
+        "imd-gridded",
+        "ibtracs-ni"
+      ]
+    },
+    {
+      "file": "public/data/synthetic/aggregated.v0.1.csv",
+      "bytes_lf": 173933,
+      "sha256_lf": "fc5a3cbb1a278468274385d756833cbc9fe6642523a91c98ceb3c130d1dd4a97",
+      "methodology_version": null,
+      "records": 4208,
+      "label": "Synthetic, illustrative, not representative of any institution.",
+      "produced_by": "20_synthetic_portfolio.py (seed 42)",
+      "script_commit": "027d2e6",
+      "sources": [
+        "ghsl-pop-2020",
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk",
+        "imd-gridded",
+        "ibtracs-ni"
+      ]
+    },
+    {
+      "file": "public/data/synthetic/dpd_history.v0.1.csv",
+      "bytes_lf": 2892943,
+      "sha256_lf": "3ae4348a467879d98947b35b63e2ed0506f923933b2b5afa937612b841fe3872",
+      "methodology_version": "v0.4",
+      "records": 67800,
+      "label": "Synthetic, illustrative, not representative of any institution. Planted heat effect (METHODOLOGY §12.5): a backtest on it is a method demo, not evidence.",
+      "produced_by": "21_synthetic_dpd.py (seed 7), after 20",
+      "script_commit": "027d2e6",
+      "sources": ["imd-gridded", "ghsl-pop-2020", "lgd-district-list"]
+    },
+    {
+      "file": "public/data/synthetic/loans.v0.1.csv",
+      "bytes_lf": 3007896,
+      "sha256_lf": "5dadbf137d9dbeed0c371768814cb01b33d8150d328500d45f74fa87c6e18360",
+      "methodology_version": null,
+      "records": 48000,
+      "label": "Synthetic, illustrative, not representative of any institution.",
+      "produced_by": "20_synthetic_portfolio.py (seed 42)",
+      "script_commit": "027d2e6",
+      "sources": [
+        "ghsl-pop-2020",
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk",
+        "imd-gridded",
+        "ibtracs-ni"
+      ]
+    },
+    {
+      "file": "public/data/synthetic/policies.v0.1.csv",
+      "bytes_lf": 816199,
+      "sha256_lf": "580bda0da2c8f0857fdec9854f137db055d1843f9c0a9281a371791d69294019",
+      "methodology_version": null,
+      "records": 22000,
+      "label": "Synthetic, illustrative, not representative of any institution.",
+      "produced_by": "20_synthetic_portfolio.py (seed 42)",
+      "script_commit": "027d2e6",
+      "sources": [
+        "ghsl-pop-2020",
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk",
+        "imd-gridded",
         "ibtracs-ni"
       ]
     }

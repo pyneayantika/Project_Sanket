@@ -1,10 +1,11 @@
-# Sanket: Scoring Methodology (v0.3)
+# Sanket: Scoring Methodology (v0.4)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.3 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.4 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -370,6 +371,8 @@ Stressed_d,seg = true  if  max over observation window of ΔDPD ≥ τ
 τ (default) = 1.5 pp;   observation window (default) = months 1–3 after flag date
 ```
 
+Months are calendar months after the month of the flag date (flag on 9 May → June, July, August). For a district that is never flagged, the window is months 1–3 after the event season start (§12.2: 1 April for heat → May–July; 1 October for northeast-monsoon floods) (v0.4).
+
 District-level stress (for headline metrics) = stressed in any segment with exposure ≥ 5% of the district's total.
 
 ### 12.4 Metrics
@@ -396,13 +399,15 @@ Monthly panel, Jan 2023 – Dec 2024, district × lending segment:
 DPD30 = base_seg + season_m + κ_seg × ExcessHotDays_d,(m − lag) + shock_d,m + ε
 ExcessHotDays = max(0, hot days in month − 1991–2020 mean for that month)   (real IMD data)
 lag = 1 month;  ε ~ N(0, 0.3 pp);  shock = random non-climate shocks in 5% of district-months
-κ (pp per excess hot day): NBFC_MSME 0.12, NBFC_2W 0.10, NBFC_CONSUMER 0.04, HFC_HOME 0.01
+κ (pp per excess hot day, v0.4): NBFC_MSME 0.42, NBFC_2W 0.35, NBFC_CONSUMER 0.14, HFC_HOME 0.035
 base_seg (pp): NBFC_MSME 4.0, NBFC_2W 5.0, NBFC_CONSUMER 3.0, HFC_HOME 1.0
 season_m (pp, Jan–Dec): 0.2, 0.1, −0.1, −0.2, −0.3, −0.2, 0, 0.1, 0.2, 0.3, 0.2, 0.1   (same each year)
 shock = U(1.5, 3.0) pp for one month, same for every segment in the district-month
 exposure_m = exposure at Dec 2024 × 1.01^(m − Dec 2024);   DPD30 floored at 0, rate = DPD30 / 100
 ```
-Demo-only generator values, approved by the product owner 2026-12-16 (ADR-031); they do not change the engine, so no version change. Settings in `src/config/synthetic.ts`; κ, lag, ε and the shock share in `BACKTEST`. Excess hot days for January 2023 (lag to December 2022, outside the event file) are taken as 0.
+κ calibration (v0.4, ADR-032): the v0.3 κ (MSME 0.12, 2W 0.10, consumer 0.04, home 0.01) gave at most ≈ 1.2 pp with the real 2024 hot days (largest monthly excess ≈ 10 days), below τ = 1.5 pp, so the demo backtest barely separated flagged districts (recall 51%, precision 16%). κ was raised by one level factor (3.5×, keeping the segments' relative sensitivity) chosen nearest the middle of the product owner's targets for the 2024 heatwave demo backtest: recall 65–80%, precision 50–70%, median lead time of a few weeks, with ε and the shocks unchanged (`pipeline/22_calibrate_kappa.py`, `pipeline/qa/kappa_calibration.md`). Result: recall 72.8%, precision 60.1%, lift 2.8, median lead 2.3 weeks.
+
+Base level, season and shock size: demo-only generator values, approved by the product owner 2026-12-16 (ADR-031). Settings in `src/config/synthetic.ts`; κ, lag, ε and the shock share in `BACKTEST`. Excess hot days for January 2023 (lag to December 2022, outside the event file) are taken as 0.
 Because the effect is planted, a demo backtest proves only that the method recovers a known signal. The UI must say so (PRD M12).
 
 ---
@@ -459,7 +464,7 @@ All default values are illustrative assumptions (register IDs A-12 to A-16).
 | A-13 | Loss ratio improvement | 0.5 pp |
 | A-14 | Cost of capital | 12% |
 | A-15 | Stress threshold τ | 1.5 pp |
-| A-16 | Synthetic DPD κ coefficients | §12.5 |
+| A-16 | Synthetic DPD κ coefficients (v0.4: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day; calibrated to demo backtest targets, ADR-032) | §12.5 |
 
 ---
 

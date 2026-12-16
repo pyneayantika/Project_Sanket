@@ -49,7 +49,7 @@ def test_config_matches_data_md():
         "NBFC_MSME": 15000, "NBFC_2W": 15000, "NBFC_CONSUMER": 10000,
         "HFC_HOME": 8000, "GI_MOTOR": 15000, "GI_PROPERTY": 7000}
     assert CONFIG["portfolio"]["seed"] == 42 and CONFIG["dpd"]["seed"] == 7
-    assert CONFIG["backtest"]["kappaPpPerExcessHotDay"]["NBFC_MSME"] == 0.12
+    assert CONFIG["backtest"]["kappaPpPerExcessHotDay"]["NBFC_MSME"] == 0.42
 
 
 def test_tickets_lognormal_within_range():
@@ -146,7 +146,7 @@ def test_dpd_plants_the_heat_effect_and_is_deterministic():
     june = {r["district_code"]: r["dpd30_rate"] for r in rows if r["month"] == "2024-06"}
     hot = np.mean([june[str(i)] for i in range(1, 101)])
     cold = np.mean([june[str(i)] for i in range(101, 201)])
-    assert (hot - cold) * 100 == pytest.approx(0.12 * 10, abs=0.35)
+    assert (hot - cold) * 100 == pytest.approx(CONFIG["backtest"]["kappaPpPerExcessHotDay"]["NBFC_MSME"] * 10, abs=0.35)
     last = [r for r in rows if r["month"] == "2024-12"]
     first = [r for r in rows if r["month"] == "2023-01"]
     assert last[0]["exposure_inr"] == 10**8 and first[0]["exposure_inr"] < 10**8

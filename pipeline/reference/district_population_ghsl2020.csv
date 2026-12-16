@@ -1,0 +1,793 @@
+district_code,district_name,state_name,population,area_km2,density_per_km2,source
+1,Anantnag,Jammu And Kashmir,1119560,2729.2,410.2,own_polygon
+2,Budgam,Jammu And Kashmir,950590,1250.5,760.2,own_polygon
+3,Baramulla,Jammu And Kashmir,1126145,2063.4,545.8,own_polygon
+4,Doda,Jammu And Kashmir,573961,2409.8,238.2,own_polygon
+5,Jammu,Jammu And Kashmir,1870522,2411.6,775.6,own_polygon
+6,Kargil,Ladakh,41759,3551.3,11.8,own_polygon
+7,Kathua,Jammu And Kashmir,644321,2501.9,257.5,own_polygon
+8,Kupwara,Jammu And Kashmir,1037995,2745.5,378.1,own_polygon
+9,Leh Ladakh,Ladakh,300374,38504.9,7.8,own_polygon
+10,Poonch,Jammu And Kashmir,2026710,4246.8,477.2,own_polygon
+11,Pulwama,Jammu And Kashmir,840349,897.1,936.7,own_polygon
+12,Rajouri,Jammu And Kashmir,615584,2637.2,233.4,own_polygon
+13,Srinagar,Jammu And Kashmir,1299100,281.8,4610.1,own_polygon
+14,Udhampur,Jammu And Kashmir,693401,2281.4,303.9,own_polygon
+15,Bilaspur,Himachal Pradesh,474079,1165.7,406.7,own_polygon
+16,Chamba,Himachal Pradesh,564665,6513.7,86.7,own_polygon
+17,Hamirpur,Himachal Pradesh,509473,1115.7,456.6,own_polygon
+18,Kangra,Himachal Pradesh,1637314,5741.0,285.2,own_polygon
+19,Kinnaur,Himachal Pradesh,89785,6502.3,13.8,own_polygon
+20,Kullu,Himachal Pradesh,450942,5487.3,82.2,own_polygon
+21,Lahaul And Spiti,Himachal Pradesh,33196,13957.5,2.4,own_polygon
+22,Mandi,Himachal Pradesh,1128643,3949.9,285.7,own_polygon
+23,Shimla,Himachal Pradesh,897608,5124.7,175.2,own_polygon
+24,Sirmaur,Himachal Pradesh,561539,2826.6,198.7,own_polygon
+25,Solan,Himachal Pradesh,655448,1935.7,338.6,own_polygon
+26,Una,Himachal Pradesh,567344,1542.6,367.8,own_polygon
+27,Amritsar,Punjab,2812838,2678.4,1050.2,own_polygon
+28,Bathinda,Punjab,1636208,3378.3,484.3,own_polygon
+29,Faridkot,Punjab,663423,1460.9,454.1,own_polygon
+30,Fatehgarh Sahib,Punjab,650699,1146.4,567.6,own_polygon
+31,Ferozepur,Punjab,1037377,2371.5,437.4,own_polygon
+32,Gurdaspur,Punjab,1796290,2603.7,689.9,own_polygon
+33,Hoshiarpur,Punjab,1745470,3382.5,516.0,own_polygon
+34,Jalandhar,Punjab,2452918,2638.1,929.8,own_polygon
+35,Kapurthala,Punjab,841350,1632.9,515.3,own_polygon
+36,Ludhiana,Punjab,3957983,3690.1,1072.6,own_polygon
+37,Mansa,Punjab,752627,2171.4,346.6,own_polygon
+38,Moga,Punjab,1050094,2250.8,466.5,own_polygon
+39,Sri Muktsar Sahib,Punjab,1091972,2640.9,413.5,own_polygon
+40,Shahid Bhagat Singh Nagar,Punjab,657509,1263.8,520.3,own_polygon
+41,Patiala,Punjab,2156398,3321.2,649.3,own_polygon
+42,Rupnagar,Punjab,711411,1375.0,517.4,own_polygon
+43,Sangrur,Punjab,1347640,2925.6,460.6,own_polygon
+44,Chandigarh,Chandigarh,889098,114.7,7749.9,own_polygon
+45,Almora,Uttarakhand,685993,3145.3,218.1,own_polygon
+46,Bageshwar,Uttarakhand,273823,2235.2,122.5,own_polygon
+47,Chamoli,Uttarakhand,453284,7821.2,58.0,own_polygon
+48,Champawat,Uttarakhand,293240,1768.7,165.8,own_polygon
+49,Dehradun,Uttarakhand,1974956,3099.6,637.2,own_polygon
+50,Haridwar,Uttarakhand,2268836,2290.1,990.7,own_polygon
+51,Nainital,Uttarakhand,1087966,3990.0,272.7,own_polygon
+52,Pauri Garhwal,Uttarakhand,774821,5280.3,146.7,own_polygon
+53,Pithoragarh,Uttarakhand,535637,7232.4,74.1,own_polygon
+54,Rudraprayag,Uttarakhand,253715,1987.9,127.6,own_polygon
+55,Tehri Garhwal,Uttarakhand,656460,3909.2,167.9,own_polygon
+56,Udham Singh Nagar,Uttarakhand,1956551,2670.8,732.6,own_polygon
+57,Uttarkashi,Uttarakhand,402647,7982.5,50.4,own_polygon
+58,Ambala,Haryana,1314853,1514.0,868.5,own_polygon
+59,Bhiwani,Haryana,1302708,3291.2,395.8,own_polygon
+60,Faridabad,Haryana,2202677,741.7,2969.7,own_polygon
+61,Fatehabad,Haryana,1058886,2527.5,418.9,own_polygon
+62,Gurugram,Haryana,2095785,1251.8,1674.2,own_polygon
+63,Hisar,Haryana,989350,2037.2,485.6,own_polygon
+64,Jhajjar,Haryana,1028737,1858.8,553.4,own_polygon
+65,Jind,Haryana,1494526,2730.3,547.4,own_polygon
+66,Kaithal,Haryana,1224551,2274.5,538.4,own_polygon
+67,Karnal,Haryana,1682642,2477.4,679.2,own_polygon
+68,Kurukshetra,Haryana,1085279,1676.3,647.4,own_polygon
+69,Mahendragarh,Haryana,994089,1934.5,513.9,own_polygon
+70,Panchkula,Haryana,559547,880.8,635.3,own_polygon
+71,Panipat,Haryana,1408769,1303.0,1081.2,own_polygon
+72,Rewari,Haryana,999673,1553.1,643.7,own_polygon
+73,Rohtak,Haryana,1213903,1668.6,727.5,own_polygon
+74,Sirsa,Haryana,1476672,4272.4,345.6,own_polygon
+75,Sonipat,Haryana,1735729,2180.1,796.2,own_polygon
+76,Yamunanagar,Haryana,1391040,1720.8,808.4,own_polygon
+77,Central,Delhi,877417,42.6,20577.5,own_polygon
+78,East,Delhi,1337278,31.5,42414.4,own_polygon
+79,New Delhi,Delhi,1020295,156.7,6511.5,own_polygon
+80,North,Delhi,866697,116.6,7435.0,own_polygon
+81,North East,Delhi,3162789,69.7,45365.8,own_polygon
+82,North West,Delhi,2462621,153.9,15996.5,own_polygon
+83,South,Delhi,1692965,159.3,10625.3,own_polygon
+84,South West,Delhi,1706103,283.3,6021.2,own_polygon
+85,West,Delhi,3136077,131.4,23861.0,own_polygon
+86,Ajmer,Rajasthan,2479081,7922.8,312.9,own_polygon
+87,Alwar,Rajasthan,2351083,4750.7,494.9,own_polygon
+88,Banswara,Rajasthan,2142961,4509.8,475.2,own_polygon
+89,Baran,Rajasthan,1428016,6994.3,204.2,own_polygon
+90,Barmer,Rajasthan,1848171,18195.7,101.6,own_polygon
+91,Bharatpur,Rajasthan,1599293,2894.9,552.5,own_polygon
+92,Bhilwara,Rajasthan,2703923,10105.1,267.6,own_polygon
+93,Bikaner,Rajasthan,2631934,26103.9,100.8,own_polygon
+94,Bundi,Rajasthan,1313878,5776.7,227.4,own_polygon
+95,Chittorgarh,Rajasthan,1824550,7814.9,233.5,own_polygon
+96,Churu,Rajasthan,2304688,13849.4,166.4,own_polygon
+97,Dausa,Rajasthan,2102676,3415.7,615.6,own_polygon
+98,Dholpur,Rajasthan,1438257,3034.4,474.0,own_polygon
+99,Dungarpur,Rajasthan,1637419,3770.3,434.3,own_polygon
+100,Ganganagar,Rajasthan,2447967,15078.3,162.4,own_polygon
+101,Hanumangarh,Rajasthan,2015744,9709.8,207.6,own_polygon
+102,Jaipur,Rajasthan,7411627,9843.8,752.9,own_polygon
+103,Jaisalmer,Rajasthan,793767,38449.6,20.6,own_polygon
+104,Jalore,Rajasthan,2173072,10643.3,204.2,own_polygon
+105,Jhalawar,Rajasthan,1654983,6343.1,260.9,own_polygon
+106,Jhunjhunu,Rajasthan,2053777,4671.7,439.6,own_polygon
+107,Jodhpur,Rajasthan,3662413,13276.8,275.9,own_polygon
+108,Karauli,Rajasthan,1280714,3826.9,334.7,own_polygon
+109,Kota,Rajasthan,2307390,5089.7,453.3,own_polygon
+110,Nagaur,Rajasthan,1911471,11006.8,173.7,own_polygon
+111,Pali,Rajasthan,1807620,9909.5,182.4,own_polygon
+112,Rajsamand,Rajasthan,1317410,4628.9,284.6,own_polygon
+113,Sawai Madhopur,Rajasthan,1944738,6215.7,312.9,own_polygon
+114,Sikar,Rajasthan,3520794,8983.0,391.9,own_polygon
+115,Sirohi,Rajasthan,1215274,5137.6,236.5,own_polygon
+116,Tonk,Rajasthan,1468931,6196.7,237.0,own_polygon
+117,Udaipur,Rajasthan,2809541,9206.0,305.2,own_polygon
+118,Agra,Uttar Pradesh,5129014,4047.8,1267.1,own_polygon
+119,Aligarh,Uttar Pradesh,4256396,3712.1,1146.6,own_polygon
+120,Prayagraj,Uttar Pradesh,7048462,5473.5,1287.7,own_polygon
+121,Ambedkar Nagar,Uttar Pradesh,2916520,2328.2,1252.7,own_polygon
+122,Auraiya,Uttar Pradesh,1598376,2018.3,791.9,own_polygon
+123,Azamgarh,Uttar Pradesh,5135103,4214.8,1218.4,own_polygon
+124,Baghpat,Uttar Pradesh,1444395,1322.7,1092.0,own_polygon
+125,Bahraich,Uttar Pradesh,3996122,4947.5,807.7,own_polygon
+126,Ballia,Uttar Pradesh,3621189,2990.5,1210.9,own_polygon
+127,Balrampur,Uttar Pradesh,2490805,3342.6,745.2,own_polygon
+128,Banda,Uttar Pradesh,2058490,4452.7,462.3,own_polygon
+129,Bara Banki,Uttar Pradesh,3670600,3845.5,954.5,own_polygon
+130,Bareilly,Uttar Pradesh,5167778,4120.4,1254.2,own_polygon
+131,Basti,Uttar Pradesh,2665794,2785.4,957.1,own_polygon
+132,Bijnor,Uttar Pradesh,4247943,4602.9,922.9,own_polygon
+133,Budaun,Uttar Pradesh,3598778,4255.4,845.7,own_polygon
+134,Bulandshahr,Uttar Pradesh,4068645,3518.1,1156.5,own_polygon
+135,Chandauli,Uttar Pradesh,2062404,2549.3,809.0,own_polygon
+136,Chitrakoot,Uttar Pradesh,1261483,3192.4,395.2,own_polygon
+137,Deoria,Uttar Pradesh,3423547,2537.0,1349.5,own_polygon
+138,Etah,Uttar Pradesh,2089314,2423.2,862.2,own_polygon
+139,Etawah,Uttar Pradesh,1839881,2326.1,791.0,own_polygon
+140,Ayodhya,Uttar Pradesh,3298312,2688.7,1226.7,own_polygon
+141,Farrukhabad,Uttar Pradesh,2135690,2181.0,979.2,own_polygon
+142,Fatehpur,Uttar Pradesh,2984586,4169.2,715.9,own_polygon
+143,Firozabad,Uttar Pradesh,2893173,2419.9,1195.6,own_polygon
+144,Gautam Buddha Nagar,Uttar Pradesh,2386891,1414.0,1688.0,own_polygon
+145,Ghaziabad,Uttar Pradesh,4340909,911.4,4762.9,own_polygon
+146,Ghazipur,Uttar Pradesh,4104150,3380.4,1214.1,own_polygon
+147,Gonda,Uttar Pradesh,3613907,3981.2,907.7,own_polygon
+148,Gorakhpur,Uttar Pradesh,5134798,3329.8,1542.1,own_polygon
+149,Hamirpur,Uttar Pradesh,1354506,3895.5,347.7,own_polygon
+150,Hardoi,Uttar Pradesh,4692913,5987.8,783.7,own_polygon
+151,Jalaun,Uttar Pradesh,1956898,4563.9,428.8,own_polygon
+152,Jaunpur,Uttar Pradesh,4937929,4034.2,1224.0,own_polygon
+153,Jhansi,Uttar Pradesh,2226844,5023.1,443.3,own_polygon
+154,Amroha,Uttar Pradesh,2451984,2457.6,997.7,own_polygon
+155,Kannauj,Uttar Pradesh,1905419,2090.1,911.6,own_polygon
+156,Kanpur Dehat,Uttar Pradesh,1995125,3157.3,631.9,own_polygon
+157,Kanpur Nagar,Uttar Pradesh,4997333,2999.0,1666.3,own_polygon
+158,Kaushambi,Uttar Pradesh,1860657,1789.8,1039.6,own_polygon
+159,Kheri,Uttar Pradesh,4632759,7689.4,602.5,own_polygon
+160,Kushinagar,Uttar Pradesh,4165719,2875.2,1448.9,own_polygon
+161,Lalitpur,Uttar Pradesh,1438136,5044.5,285.1,own_polygon
+162,Lucknow,Uttar Pradesh,5887888,2530.1,2327.1,own_polygon
+163,Hathras,Uttar Pradesh,1783509,1782.3,1000.7,own_polygon
+164,Mahrajganj,Uttar Pradesh,3235721,2944.4,1098.9,own_polygon
+165,Mahoba,Uttar Pradesh,1073594,3267.5,328.6,own_polygon
+166,Mainpuri,Uttar Pradesh,2138742,2737.8,781.2,own_polygon
+167,Mathura,Uttar Pradesh,2972400,3341.5,889.5,own_polygon
+168,Mau,Uttar Pradesh,2410034,1735.5,1388.7,own_polygon
+169,Meerut,Uttar Pradesh,3949838,2593.2,1523.1,own_polygon
+170,Mirzapur,Uttar Pradesh,2999830,4415.8,679.3,own_polygon
+171,Moradabad,Uttar Pradesh,3247661,1948.7,1666.6,own_polygon
+172,Muzaffarnagar,Uttar Pradesh,3342851,2738.8,1220.6,own_polygon
+173,Pilibhit,Uttar Pradesh,2400443,3763.9,637.8,own_polygon
+174,Pratapgarh,Uttar Pradesh,3806518,3712.0,1025.5,own_polygon
+175,Rae Bareli,Uttar Pradesh,3385621,3930.0,861.5,own_polygon
+176,Rampur,Uttar Pradesh,2741842,2366.1,1158.8,own_polygon
+177,Saharanpur,Uttar Pradesh,4012881,3716.7,1079.7,own_polygon
+178,Sant Kabir Nagar,Uttar Pradesh,1918644,1641.7,1168.7,own_polygon
+179,Bhadohi,Uttar Pradesh,1880795,1015.0,1853.0,own_polygon
+180,Shahjahanpur,Uttar Pradesh,3418823,4315.4,792.2,own_polygon
+181,Shrawasti,Uttar Pradesh,1284240,1931.1,665.0,own_polygon
+182,Siddharthnagar,Uttar Pradesh,3169082,2895.9,1094.3,own_polygon
+183,Sitapur,Uttar Pradesh,5203962,5740.2,906.6,own_polygon
+184,Sonbhadra,Uttar Pradesh,2210375,6886.1,321.0,own_polygon
+185,Sultanpur,Uttar Pradesh,2742930,2674.5,1025.6,own_polygon
+186,Unnao,Uttar Pradesh,3567481,4568.9,780.8,own_polygon
+187,Varanasi,Uttar Pradesh,4434049,1533.0,2892.3,own_polygon
+188,Araria,Bihar,3460137,2790.4,1240.0,own_polygon
+189,Aurangabad,Bihar,3134276,3306.1,948.0,own_polygon
+190,Banka,Bihar,2762296,3025.6,913.0,own_polygon
+191,Begusarai,Bihar,3692299,1923.0,1920.1,own_polygon
+192,Bhagalpur,Bihar,3402258,2556.6,1330.8,own_polygon
+193,Bhojpur,Bihar,3237688,2389.7,1354.8,own_polygon
+194,Buxar,Bihar,2059759,1700.7,1211.1,own_polygon
+195,Darbhanga,Bihar,4657974,2517.4,1850.3,own_polygon
+196,Gaya,Bihar,5273125,4968.4,1061.3,own_polygon
+197,Gopalganj,Bihar,2916897,2036.4,1432.3,own_polygon
+198,Jamui,Bihar,2153604,3101.2,694.4,own_polygon
+199,Jehanabad,Bihar,1368658,937.7,1459.6,own_polygon
+200,Kaimur (Bhabua),Bihar,1892209,3369.5,561.6,own_polygon
+201,Katihar,Bihar,3621132,3044.0,1189.6,own_polygon
+202,Khagaria,Bihar,2040094,1492.5,1366.9,own_polygon
+203,Kishanganj,Bihar,2079215,1929.1,1077.8,own_polygon
+204,Lakhisarai,Bihar,1172628,1220.7,960.6,own_polygon
+205,Madhepura,Bihar,2429549,1807.6,1344.1,own_polygon
+206,Madhubani,Bihar,5057948,3501.3,1444.6,own_polygon
+207,Munger,Bihar,1669190,1411.5,1182.6,own_polygon
+208,Muzaffarpur,Bihar,5889452,3178.9,1852.7,own_polygon
+209,Nalanda,Bihar,3576898,2368.4,1510.2,own_polygon
+210,Nawada,Bihar,2732405,2491.7,1096.6,own_polygon
+211,Pashchim Champaran,Bihar,4661116,5229.8,891.3,own_polygon
+212,Patna,Bihar,7094089,3195.1,2220.3,own_polygon
+213,Purbi Champaran,Bihar,6135331,3972.1,1544.6,own_polygon
+214,Purnia,Bihar,3946466,3229.4,1222.0,own_polygon
+215,Rohtas,Bihar,3557000,3846.6,924.7,own_polygon
+216,Saharsa,Bihar,2322636,1668.3,1392.2,own_polygon
+217,Samastipur,Bihar,5290252,2673.9,1978.5,own_polygon
+218,Saran,Bihar,4608693,2641.1,1745.0,own_polygon
+219,Sheikhpura,Bihar,782047,678.6,1152.5,own_polygon
+220,Sheohar,Bihar,769815,444.6,1731.6,own_polygon
+221,Sitamarhi,Bihar,4083541,2189.6,1864.9,own_polygon
+222,Siwan,Bihar,3877038,2220.3,1746.2,own_polygon
+223,Supaul,Bihar,2793773,2421.5,1153.7,own_polygon
+224,Vaishali,Bihar,4434502,2037.7,2176.2,own_polygon
+225,Gangtok,Sikkim,254651,554.5,459.3,own_polygon
+226,Mangan,Sikkim,50501,4260.1,11.9,own_polygon
+227,Namchi,Sikkim,155689,703.2,221.4,own_polygon
+228,Gyalshing,Sikkim,89060,900.5,98.9,own_polygon
+229,Changlang,Arunachal Pradesh,193701,5088.5,38.1,own_polygon
+230,Dibang Valley,Arunachal Pradesh,9219,9565.1,1.0,own_polygon
+231,East Kameng,Arunachal Pradesh,51856,2861.2,18.1,own_polygon
+232,East Siang,Arunachal Pradesh,92726,1737.5,53.4,own_polygon
+233,Kurung Kumey,Arunachal Pradesh,57238,4444.1,12.9,own_polygon
+234,Lohit,Arunachal Pradesh,56735,3252.3,17.4,own_polygon
+235,Lower Dibang Valley,Arunachal Pradesh,64468,3485.2,18.5,own_polygon
+236,Lower Subansiri,Arunachal Pradesh,53714,890.4,60.3,own_polygon
+237,Papum Pare,Arunachal Pradesh,83300,3127.4,26.6,own_polygon
+238,Tawang,Arunachal Pradesh,60723,2456.6,24.7,own_polygon
+239,Tirap,Arunachal Pradesh,72986,1034.3,70.6,own_polygon
+240,Upper Siang,Arunachal Pradesh,39372,6701.5,5.9,own_polygon
+241,Upper Subansiri,Arunachal Pradesh,106949,6396.9,16.7,own_polygon
+242,West Kameng,Arunachal Pradesh,66198,3277.6,20.2,own_polygon
+243,West Siang,Arunachal Pradesh,59063,1636.6,36.1,own_polygon
+244,Dimapur,Nagaland,442809,88.2,5018.8,own_polygon
+245,Kohima,Nagaland,216158,1011.0,213.8,own_polygon
+246,Mokokchung,Nagaland,186419,1612.3,115.6,own_polygon
+247,Mon,Nagaland,242520,2177.2,111.4,own_polygon
+248,Phek,Nagaland,78235,929.8,84.1,own_polygon
+249,Tuensang,Nagaland,131111,1164.5,112.6,own_polygon
+250,Wokha,Nagaland,140506,1635.1,85.9,own_polygon
+251,Zunheboto,Nagaland,134321,1568.5,85.6,own_polygon
+252,Bishnupur,Manipur,306861,447.3,686.0,own_polygon
+253,Chandel,Manipur,107450,2066.6,52.0,own_polygon
+254,Churachandpur,Manipur,259840,2404.3,108.1,own_polygon
+255,Imphal East,Manipur,440513,465.4,946.5,own_polygon
+256,Imphal West,Manipur,606592,488.1,1242.7,own_polygon
+257,Senapati,Manipur,383100,1815.7,211.0,own_polygon
+258,Tamenglong,Manipur,126354,2976.8,42.4,own_polygon
+259,Thoubal,Manipur,393737,331.4,1188.2,own_polygon
+260,Ukhrul,Manipur,174045,2330.0,74.7,own_polygon
+261,Aizawl,Mizoram,472736,2590.7,182.5,own_polygon
+262,Champhai,Mizoram,74902,1325.3,56.5,own_polygon
+263,Kolasib,Mizoram,123569,1598.8,77.3,own_polygon
+264,Lawngtlai,Mizoram,142590,2451.8,58.2,own_polygon
+265,Lunglei,Mizoram,161323,3588.2,45.0,own_polygon
+266,Mamit,Mizoram,111527,3026.9,36.8,own_polygon
+267,Siaha,Mizoram,67803,1522.7,44.5,own_polygon
+268,Serchhip,Mizoram,76719,1445.8,53.1,own_polygon
+269,Dhalai,Tripura,427335,2301.7,185.7,own_polygon
+270,North Tripura,Tripura,397566,1329.1,299.1,own_polygon
+271,South Tripura,Tripura,443667,1500.8,295.6,own_polygon
+272,West Tripura,Tripura,1104566,943.1,1171.2,own_polygon
+273,East Garo Hills,Meghalaya,195248,1608.3,121.4,own_polygon
+274,East Khasi Hills,Meghalaya,1029444,2875.7,358.0,own_polygon
+275,West Jaintia Hills,Meghalaya,363827,1884.4,193.1,own_polygon
+276,Ri Bhoi,Meghalaya,311557,2368.9,131.5,own_polygon
+277,South Garo Hills,Meghalaya,184285,1856.4,99.3,own_polygon
+278,West Garo Hills,Meghalaya,686608,2641.7,259.9,own_polygon
+279,West Khasi Hills,Meghalaya,175123,2573.1,68.1,own_polygon
+280,Barpeta,Assam,1545803,1876.2,823.9,own_polygon
+281,Bongaigaon,Assam,657228,974.1,674.7,own_polygon
+282,Cachar,Assam,2040731,3783.8,539.3,own_polygon
+283,Darrang,Assam,1045784,1536.3,680.7,own_polygon
+284,Dhemaji,Assam,718684,2466.7,291.4,own_polygon
+285,Dhubri,Assam,1433018,1583.4,905.0,own_polygon
+286,Dibrugarh,Assam,1508024,3395.3,444.1,own_polygon
+287,Goalpara,Assam,1090107,1918.6,568.2,own_polygon
+288,Golaghat,Assam,1221124,3293.6,370.8,own_polygon
+289,Hailakandi,Assam,738495,1329.3,555.5,own_polygon
+290,Jorhat,Assam,1057515,2050.9,515.6,own_polygon
+291,Kamrup,Assam,1546629,3118.2,496.0,own_polygon
+292,Karbi Anglong,Assam,568386,7325.0,77.6,own_polygon
+293,Sribhumi,Assam,1350961,1813.3,745.0,own_polygon
+294,Kokrajhar,Assam,1229407,3109.2,395.4,own_polygon
+295,Lakhimpur,Assam,1172289,2995.4,391.4,own_polygon
+296,Marigaon,Assam,1082396,1540.6,702.6,own_polygon
+297,Nagaon,Assam,2225968,2577.2,863.7,own_polygon
+298,Nalbari,Assam,1004669,1060.0,947.8,own_polygon
+299,Dima Hasao,Assam,261621,4883.7,53.6,own_polygon
+300,Sivasagar,Assam,860155,1568.6,548.4,own_polygon
+301,Sonitpur,Assam,1230110,2775.9,443.1,own_polygon
+302,Tinsukia,Assam,1353476,3809.5,355.3,own_polygon
+303,North 24 Parganas,West Bengal,10760478,4004.7,2687.0,own_polygon
+304,South 24 Parganas,West Bengal,9762817,7690.2,1269.5,own_polygon
+305,Bankura,West Bengal,3876900,6885.3,563.1,own_polygon
+306,Purba Bardhaman,West Bengal,4766474,5209.9,914.9,own_polygon
+307,Birbhum,West Bengal,3989991,4549.6,877.0,own_polygon
+308,Cooch Behar,West Bengal,3247331,3372.2,963.0,own_polygon
+309,Darjeeling,West Bengal,1795063,2050.5,875.4,own_polygon
+310,Dakshin Dinajpur,West Bengal,1833367,2234.5,820.5,own_polygon
+311,Uttar Dinajpur,West Bengal,3149778,3135.5,1004.5,own_polygon
+312,Hooghly,West Bengal,5809038,3152.9,1842.4,own_polygon
+313,Howrah,West Bengal,4285628,1468.5,2918.4,own_polygon
+314,Jalpaiguri,West Bengal,2820354,3430.8,822.1,own_polygon
+315,Kolkata,West Bengal,5853066,185.4,31569.9,own_polygon
+316,Malda,West Bengal,4002610,3609.6,1108.9,own_polygon
+317,Purba Medinipur,West Bengal,5588955,3957.4,1412.3,own_polygon
+318,Paschim Medinipur,West Bengal,5435975,6274.9,866.3,own_polygon
+319,Murshidabad,West Bengal,8118053,5347.6,1518.1,own_polygon
+320,Nadia,West Bengal,5286478,3896.0,1356.9,own_polygon
+321,Purulia,West Bengal,3266455,6256.9,522.1,own_polygon
+322,Bokaro,Jharkhand,2387564,2880.0,829.0,own_polygon
+323,Chatra,Jharkhand,1293510,3805.7,339.9,own_polygon
+324,Deoghar,Jharkhand,1778439,2485.4,715.5,own_polygon
+325,Dhanbad,Jharkhand,3174629,2037.8,1557.9,own_polygon
+326,Dumka,Jharkhand,1504090,3760.2,400.0,own_polygon
+327,East Singhbum,Jharkhand,2872699,3555.4,808.0,own_polygon
+328,Garhwa,Jharkhand,1622268,4101.7,395.5,own_polygon
+329,Giridih,Jharkhand,2921845,4964.0,588.6,own_polygon
+330,Godda,Jharkhand,1498477,2283.2,656.3,own_polygon
+331,Gumla,Jharkhand,1235087,5359.9,230.4,own_polygon
+332,Hazaribagh,Jharkhand,2028159,4337.8,467.6,own_polygon
+333,Jamtara,Jharkhand,890496,1807.9,492.5,own_polygon
+334,Koderma,Jharkhand,809662,1638.5,494.2,own_polygon
+335,Latehar,Jharkhand,874090,4243.1,206.0,own_polygon
+336,Lohardaga,Jharkhand,554209,1506.2,367.9,own_polygon
+337,Pakur,Jharkhand,1003547,1801.3,557.1,own_polygon
+338,Palamu,Jharkhand,2251691,4419.6,509.5,own_polygon
+339,Ranchi,Jharkhand,3515813,4985.9,705.2,own_polygon
+340,Sahebganj,Jharkhand,1812048,2185.1,829.3,own_polygon
+341,Saraikela Kharsawan,Jharkhand,1076506,2659.2,404.8,own_polygon
+342,Simdega,Jharkhand,685839,3778.1,181.5,own_polygon
+343,West Singhbhum,Jharkhand,1733594,7223.6,240.0,own_polygon
+344,Anugola,Odisha,1379202,6373.2,216.4,own_polygon
+345,Balangir,Odisha,1911002,6548.8,291.8,own_polygon
+346,Baleshwar,Odisha,2481405,3717.9,667.4,own_polygon
+347,Baragada,Odisha,1513605,5836.6,259.3,own_polygon
+348,Bhadrak,Odisha,1555692,2505.8,620.8,own_polygon
+349,Boudh,Odisha,509581,3102.4,164.3,own_polygon
+350,Kataka,Odisha,2899578,3854.7,752.2,own_polygon
+351,Debagada,Odisha,351450,2955.9,118.9,own_polygon
+352,Dhenkanal,Odisha,1363624,4458.9,305.8,own_polygon
+353,Gajapati,Odisha,632911,4133.1,153.1,own_polygon
+354,Ganjam,Odisha,3871630,8392.4,461.3,own_polygon
+355,Jagatsinghapur,Odisha,1272473,1733.8,733.9,own_polygon
+356,Jajpur,Odisha,2045764,2897.9,705.9,own_polygon
+357,Jharsuguda,Odisha,635197,2141.2,296.7,own_polygon
+358,Kalahandi,Odisha,1791664,7898.2,226.8,own_polygon
+359,Kandhamala,Odisha,815329,8020.0,101.7,own_polygon
+360,Kendrapada,Odisha,1715535,2533.2,677.2,own_polygon
+361,Kendujhar,Odisha,2053327,8302.2,247.3,own_polygon
+362,Khordha,Odisha,2528732,2880.2,878.0,own_polygon
+363,Koraput,Odisha,1496846,8389.8,178.4,own_polygon
+364,Malkangiri,Odisha,711747,5782.3,123.1,own_polygon
+365,Mayurbhanj,Odisha,2852501,10410.3,274.0,own_polygon
+366,Nabarangpur,Odisha,1368143,5454.6,250.8,own_polygon
+367,Nayagada,Odisha,1028217,3897.4,263.8,own_polygon
+368,Nuapada,Odisha,703465,3846.2,182.9,own_polygon
+369,Puri,Odisha,1820095,3471.7,524.3,own_polygon
+370,Rayagada,Odisha,1086744,7342.1,148.0,own_polygon
+371,Sambalpur,Odisha,1275611,6581.2,193.8,own_polygon
+372,Subarnapur,Odisha,652147,2362.4,276.0,own_polygon
+373,Sundaragada,Odisha,2341450,9724.4,240.8,own_polygon
+374,Bastar,Chhattisgarh,931876,5225.3,178.3,own_polygon
+375,Bilaspur,Chhattisgarh,1839163,3543.9,519.0,own_polygon
+376,Dakshin Bastar Dantewada,Chhattisgarh,322245,2793.8,115.3,own_polygon
+377,Dhamtari,Chhattisgarh,909675,4086.7,222.6,own_polygon
+378,Durg,Chhattisgarh,2006004,2297.6,873.1,own_polygon
+379,Janjgir-Champa,Chhattisgarh,1344202,2853.0,471.2,own_polygon
+380,Jashpur,Chhattisgarh,964310,5850.7,164.8,own_polygon
+381,Uttar Bastar Kanker,Chhattisgarh,890246,7190.7,123.8,own_polygon
+382,Kabeerdham,Chhattisgarh,1003074,4195.2,239.1,own_polygon
+383,Korba,Chhattisgarh,1401487,6597.8,212.4,own_polygon
+384,Korea,Chhattisgarh,281836,2131.0,132.3,own_polygon
+385,Mahasamund,Chhattisgarh,1143796,4752.1,240.7,own_polygon
+386,Raigarh,Chhattisgarh,1171681,5550.2,211.1,own_polygon
+387,Raipur,Chhattisgarh,2773617,2904.5,954.9,own_polygon
+388,Rajnandgaon,Chhattisgarh,1012473,3260.7,310.5,own_polygon
+389,Surguja,Chhattisgarh,965558,4010.3,240.8,own_polygon
+390,Anuppur,Madhya Pradesh,908722,3773.5,240.8,own_polygon
+391,Ashoknagar,Madhya Pradesh,1016754,4736.4,214.7,own_polygon
+392,Balaghat,Madhya Pradesh,1884672,9249.3,203.8,own_polygon
+393,Barwani,Madhya Pradesh,1722466,5429.0,317.3,own_polygon
+394,Betul,Madhya Pradesh,1804390,10053.5,179.5,own_polygon
+395,Bhind,Madhya Pradesh,1921558,4462.8,430.6,own_polygon
+396,Bhopal,Madhya Pradesh,3026496,2767.4,1093.6,own_polygon
+397,Burhanpur,Madhya Pradesh,880887,3225.1,273.1,own_polygon
+398,Chhatarpur,Madhya Pradesh,2036100,8677.2,234.6,own_polygon
+399,Chhindwara,Madhya Pradesh,1196701,5905.6,202.6,own_polygon
+400,Damoh,Madhya Pradesh,1439647,7302.9,197.1,own_polygon
+401,Datia,Madhya Pradesh,950263,2686.6,353.7,own_polygon
+402,Dewas,Madhya Pradesh,1801647,7012.3,256.9,own_polygon
+403,Dhar,Madhya Pradesh,2592274,8156.4,317.8,own_polygon
+404,Dindori,Madhya Pradesh,895094,5745.9,155.8,own_polygon
+405,Khandwa (East Nimar),Madhya Pradesh,1482537,7469.6,198.5,own_polygon
+406,Guna,Madhya Pradesh,1406591,6380.5,220.5,own_polygon
+407,Gwalior,Madhya Pradesh,2393513,4563.2,524.5,own_polygon
+408,Harda,Madhya Pradesh,667923,3341.4,199.9,own_polygon
+409,Narmadapuram,Madhya Pradesh,1423281,6686.0,212.9,own_polygon
+410,Indore,Madhya Pradesh,4186704,3908.2,1071.3,own_polygon
+411,Jabalpur,Madhya Pradesh,2911099,5093.9,571.5,own_polygon
+412,Jhabua,Madhya Pradesh,1206241,3443.3,350.3,own_polygon
+413,Katni,Madhya Pradesh,1460838,5054.5,289.0,own_polygon
+414,Khargone (West Nimar),Madhya Pradesh,2109146,8026.5,262.8,own_polygon
+415,Mandla,Madhya Pradesh,1108346,7512.0,147.5,own_polygon
+416,Mandsaur,Madhya Pradesh,1462585,5551.7,263.4,own_polygon
+417,Morena,Madhya Pradesh,2292460,4986.4,459.7,own_polygon
+418,Narsimhapur,Madhya Pradesh,1276661,5135.6,248.6,own_polygon
+419,Neemuch,Madhya Pradesh,931765,4290.8,217.2,own_polygon
+420,Panna,Madhya Pradesh,1183096,7099.1,166.7,own_polygon
+421,Raisen,Madhya Pradesh,1539204,8477.5,181.6,own_polygon
+422,Rajgarh,Madhya Pradesh,1741699,6166.8,282.4,own_polygon
+423,Ratlam,Madhya Pradesh,1636111,4857.4,336.8,own_polygon
+424,Rewa,Madhya Pradesh,2735649,6297.6,434.4,own_polygon
+425,Sagar,Madhya Pradesh,2755038,10267.7,268.3,own_polygon
+426,Satna,Madhya Pradesh,1275985,3762.6,339.1,own_polygon
+427,Sehore,Madhya Pradesh,1514174,6568.5,230.5,own_polygon
+428,Seoni,Madhya Pradesh,1580684,8760.6,180.4,own_polygon
+429,Shahdol,Madhya Pradesh,1122856,5680.7,197.7,own_polygon
+430,Shajapur,Madhya Pradesh,1098606,3462.1,317.3,own_polygon
+431,Sheopur,Madhya Pradesh,850848,6615.7,128.6,own_polygon
+432,Shivpuri,Madhya Pradesh,1968219,10285.4,191.4,own_polygon
+433,Sidhi,Madhya Pradesh,1285079,4775.7,269.1,own_polygon
+434,Tikamgarh,Madhya Pradesh,1195860,3723.1,321.2,own_polygon
+435,Ujjain,Madhya Pradesh,2265497,6101.5,371.3,own_polygon
+436,Umaria,Madhya Pradesh,792145,4578.3,173.0,own_polygon
+437,Vidisha,Madhya Pradesh,1681043,7303.6,230.2,own_polygon
+438,Ahmedabad,Gujarat,8869504,7242.0,1224.7,own_polygon
+439,Amreli,Gujarat,1696103,7314.9,231.9,own_polygon
+440,Anand,Gujarat,2817047,3174.4,887.4,own_polygon
+441,Banas Kantha,Gujarat,1799620,5381.8,334.4,own_polygon
+442,Bharuch,Gujarat,1736238,4928.9,352.3,own_polygon
+443,Bhavnagar,Gujarat,2778557,6763.4,410.8,own_polygon
+444,Dangs,Gujarat,282723,1766.3,160.1,own_polygon
+445,Dahod,Gujarat,2548572,3642.2,699.7,own_polygon
+446,Gandhinagar,Gujarat,1316785,2102.7,626.2,own_polygon
+447,Jamnagar,Gujarat,1523967,5917.3,257.5,own_polygon
+448,Junagadh,Gujarat,1695510,6146.6,275.8,own_polygon
+449,Kachchh,Gujarat,2435566,40697.5,59.8,own_polygon
+450,Kheda,Gujarat,2017800,3442.0,586.2,own_polygon
+451,Mahesana,Gujarat,2246268,4418.6,508.4,own_polygon
+452,Narmada,Gujarat,702376,2818.3,249.2,own_polygon
+453,Navsari,Gujarat,1496641,2204.6,678.9,own_polygon
+454,Panch Mahals,Gujarat,1916955,3283.9,583.8,own_polygon
+455,Patan,Gujarat,1468579,5785.3,253.8,own_polygon
+456,Porbandar,Gujarat,668962,2314.1,289.1,own_polygon
+457,Rajkot,Gujarat,3525256,7689.6,458.4,own_polygon
+458,Sabar Kantha,Gujarat,1598087,4244.8,376.5,own_polygon
+459,Surat,Gujarat,8052030,4333.6,1858.1,own_polygon
+460,Surendranagar,Gujarat,1805787,9175.4,196.8,own_polygon
+461,Vadodara,Gujarat,3520095,4092.9,860.1,own_polygon
+462,Valsad,Gujarat,2014430,2949.6,683.0,own_polygon
+463,Daman,The Dadra And Nagar Haveli And Daman And Diu,131321,71.5,1837.7,own_polygon
+464,Diu,The Dadra And Nagar Haveli And Daman And Diu,99581,38.9,2561.3,own_polygon
+465,Dadra And Nagar Haveli,The Dadra And Nagar Haveli And Daman And Diu,616516,490.1,1257.8,own_polygon
+466,Ahilyanagar,Maharashtra,5109976,17095.8,298.9,own_polygon
+467,Akola,Maharashtra,2029374,5440.2,373.0,own_polygon
+468,Amravati,Maharashtra,3202126,12204.8,262.4,own_polygon
+469,Chhatrapati Sambhajinagar,Maharashtra,4219011,10122.2,416.8,own_polygon
+470,Beed,Maharashtra,2904048,10607.3,273.8,own_polygon
+471,Bhandara,Maharashtra,1232408,4137.4,297.9,own_polygon
+472,Buldhana,Maharashtra,2902925,9742.3,298.0,own_polygon
+473,Chandrapur,Maharashtra,2419501,11364.4,212.9,own_polygon
+474,Dhule,Maharashtra,2327331,7188.7,323.7,own_polygon
+475,Gadchiroli,Maharashtra,1200088,14506.2,82.7,own_polygon
+476,Gondia,Maharashtra,1588660,5183.0,306.5,own_polygon
+477,Hingoli,Maharashtra,1315143,4711.3,279.1,own_polygon
+478,Jalgaon,Maharashtra,4716890,11792.1,400.0,own_polygon
+479,Jalna,Maharashtra,2220828,7676.8,289.3,own_polygon
+480,Kolhapur,Maharashtra,4036014,7676.4,525.8,own_polygon
+481,Latur,Maharashtra,2721097,7203.8,377.7,own_polygon
+482,Mumbai,Maharashtra,3110028,64.0,48571.9,own_polygon
+483,Mumbai Suburban,Maharashtra,10799830,431.7,25014.1,own_polygon
+484,Nagpur,Maharashtra,5312915,9897.3,536.8,own_polygon
+485,Nanded,Maharashtra,3790535,10532.4,359.9,own_polygon
+486,Nandurbar,Maharashtra,1900126,5959.2,318.9,own_polygon
+487,Nashik,Maharashtra,7088085,15515.0,456.9,own_polygon
+488,Dharashiv,Maharashtra,1897589,7576.7,250.5,own_polygon
+489,Parbhani,Maharashtra,2050890,6307.6,325.1,own_polygon
+490,Pune,Maharashtra,10973893,15651.6,701.1,own_polygon
+491,Raigad,Maharashtra,2912357,6980.6,417.2,own_polygon
+492,Ratnagiri,Maharashtra,1697956,8292.9,204.7,own_polygon
+493,Sangli,Maharashtra,3296382,8606.0,383.0,own_polygon
+494,Satara,Maharashtra,3249571,10477.3,310.2,own_polygon
+495,Sindhudurg,Maharashtra,897696,5106.5,175.8,own_polygon
+496,Solapur,Maharashtra,4830852,14857.5,325.1,own_polygon
+497,Thane,Maharashtra,9043156,4274.3,2115.7,own_polygon
+498,Wardha,Maharashtra,1408000,6307.6,223.2,own_polygon
+499,Washim,Maharashtra,1338613,5132.6,260.8,own_polygon
+500,Yavatmal,Maharashtra,3064055,13585.0,225.5,own_polygon
+501,Adilabad,Telangana,781714,3996.7,195.6,own_polygon
+502,Ananthapuramu,Andhra Pradesh,2435098,10186.3,239.1,own_polygon
+503,Chittoor,Andhra Pradesh,2014905,6695.5,300.9,own_polygon
+504,Y.S.R. Kadapa,Andhra Pradesh,2240185,10150.7,220.7,own_polygon
+505,East Godavari,Andhra Pradesh,1948762,2604.5,748.2,own_polygon
+506,Guntur,Andhra Pradesh,2268706,2421.6,936.9,own_polygon
+507,Hyderabad,Telangana,3755599,191.4,19618.3,own_polygon
+508,Karimnagar,Telangana,1087006,2003.8,542.5,own_polygon
+509,Khammam,Telangana,1532236,4678.2,327.5,own_polygon
+510,Krishna,Andhra Pradesh,1882282,3830.3,491.4,own_polygon
+511,Kurnool,Andhra Pradesh,2523662,7941.5,317.8,own_polygon
+512,Mahabubnagar,Telangana,1025057,2802.0,365.8,own_polygon
+513,Medak,Telangana,834055,2747.4,303.6,own_polygon
+514,Nalgonda,Telangana,1778954,7203.0,247.0,own_polygon
+515,Sri Potti Sriramulu Nellore,Andhra Pradesh,2650689,10390.6,255.1,own_polygon
+516,Nizamabad,Telangana,1712022,4211.1,406.5,own_polygon
+517,Prakasam,Andhra Pradesh,1237624,7135.8,173.4,own_polygon
+518,Ranga Reddy,Telangana,3256188,4996.6,651.7,own_polygon
+519,Srikakulam,Andhra Pradesh,2250128,4437.9,507.0,own_polygon
+520,Visakhapatnam,Andhra Pradesh,2085854,994.7,2096.9,own_polygon
+521,Vizianagaram,Andhra Pradesh,1979094,3952.3,500.7,own_polygon
+522,Warangal,Telangana,940778,1750.2,537.5,own_polygon
+523,West Godavari,Andhra Pradesh,2065181,2125.3,971.7,own_polygon
+524,Bagalkote,Karnataka,2032870,6563.6,309.7,own_polygon
+525,Bengaluru Urban,Karnataka,13763573,2196.2,6267.0,own_polygon
+526,Bengaluru Rural,Karnataka,1210030,2298.1,526.5,own_polygon
+527,Belagavi,Karnataka,5344083,13408.8,398.6,own_polygon
+528,Ballari,Karnataka,1612407,4252.9,379.1,own_polygon
+529,Bidar,Karnataka,1862485,5448.6,341.8,own_polygon
+530,Vijayapura,Karnataka,2515460,10495.3,239.7,own_polygon
+531,Chamarajanagar,Karnataka,1124376,5647.7,199.1,own_polygon
+532,Chikkamagaluru,Karnataka,1241174,7203.0,172.3,own_polygon
+533,Chitradurga,Karnataka,1815034,8436.1,215.2,own_polygon
+534,Dakshina Kannada,Karnataka,2393069,4858.5,492.6,own_polygon
+535,Davanagere,Karnataka,1828438,4488.8,407.3,own_polygon
+536,Dharwad,Karnataka,2062326,4258.7,484.3,own_polygon
+537,Gadag,Karnataka,1245585,4656.8,267.5,own_polygon
+538,Kalaburagi,Karnataka,2769958,10955.5,252.8,own_polygon
+539,Hassan,Karnataka,1916495,6813.6,281.3,own_polygon
+540,Haveri,Karnataka,1638039,4823.1,339.6,own_polygon
+541,Kodagu,Karnataka,651822,4102.7,158.9,own_polygon
+542,Kolar,Karnataka,1649396,3978.7,414.6,own_polygon
+543,Koppal,Karnataka,1524244,5576.3,273.3,own_polygon
+544,Mandya,Karnataka,2038834,4955.6,411.4,own_polygon
+545,Mysuru,Karnataka,3194553,6315.4,505.8,own_polygon
+546,Raichur,Karnataka,2117068,8442.7,250.8,own_polygon
+547,Shivamogga,Karnataka,1947595,8474.7,229.8,own_polygon
+548,Tumakuru,Karnataka,2896077,10598.7,273.2,own_polygon
+549,Udupi,Karnataka,1178403,3582.2,329.0,own_polygon
+550,Uttara Kannada,Karnataka,1592159,10295.3,154.6,own_polygon
+551,North Goa,Goa,849439,1743.3,487.3,own_polygon
+552,South Goa,Goa,344002,976.8,352.2,own_polygon
+553,Lakshadweep District,Lakshadweep,46368,29.9,1550.2,own_polygon
+554,Alappuzha,Kerala,2590818,1420.3,1824.2,own_polygon
+555,Ernakulam,Kerala,4411667,3060.0,1441.7,own_polygon
+556,Idukki,Kerala,1115207,4357.2,255.9,own_polygon
+557,Kannur,Kerala,2606185,2967.1,878.4,own_polygon
+558,Kasaragod,Kerala,1258414,1992.8,631.5,own_polygon
+559,Kollam,Kerala,3443288,2484.0,1386.2,own_polygon
+560,Kottayam,Kerala,2021962,2205.8,916.7,own_polygon
+561,Kozhikode,Kerala,4425730,2348.4,1884.5,own_polygon
+562,Malappuram,Kerala,6032603,3554.9,1697.0,own_polygon
+563,Palakkad,Kerala,2918921,4482.7,651.1,own_polygon
+564,Pathanamthitta,Kerala,1373476,2650.9,518.1,own_polygon
+565,Thiruvananthapuram,Kerala,4305250,2193.1,1963.1,own_polygon
+566,Thrissur,Kerala,4314694,3021.8,1427.9,own_polygon
+567,Wayanad,Kerala,1261114,2131.1,591.8,own_polygon
+568,Chennai,Tamil Nadu,6249349,334.4,18689.5,own_polygon
+569,Coimbatore,Tamil Nadu,4125136,4720.0,874.0,own_polygon
+570,Cuddalore,Tamil Nadu,2937453,3701.7,793.5,own_polygon
+571,Dharmapuri,Tamil Nadu,1732522,4496.1,385.3,own_polygon
+572,Dindigul,Tamil Nadu,2412341,6051.1,398.7,own_polygon
+573,Erode,Tamil Nadu,2288985,5109.4,448.0,own_polygon
+574,Kancheepuram,Tamil Nadu,2199807,1743.0,1262.1,own_polygon
+575,Kanniyakumari,Tamil Nadu,2045794,1678.9,1218.5,own_polygon
+576,Karur,Tamil Nadu,1205230,2903.4,415.1,own_polygon
+577,Krishnagiri,Tamil Nadu,2083202,5135.3,405.7,own_polygon
+578,Madurai,Tamil Nadu,3436459,3706.9,927.0,own_polygon
+579,Nagapattinam,Tamil Nadu,761976,1388.6,548.7,own_polygon
+580,Namakkal,Tamil Nadu,2000021,3418.9,585.0,own_polygon
+581,Perambalur,Tamil Nadu,584806,1756.1,333.0,own_polygon
+582,Pudukkottai,Tamil Nadu,1805777,4651.4,388.2,own_polygon
+583,Ramanathapuram,Tamil Nadu,1463814,4109.3,356.2,own_polygon
+584,Salem,Tamil Nadu,3905502,6004.0,650.5,own_polygon
+585,Sivaganga,Tamil Nadu,1520454,4241.8,358.4,own_polygon
+586,Thanjavur,Tamil Nadu,2570826,3425.7,750.5,own_polygon
+587,The Nilgiris,Tamil Nadu,769694,2431.0,316.6,own_polygon
+588,Theni,Tamil Nadu,1392297,2867.2,485.6,own_polygon
+589,Thiruvallur,Tamil Nadu,2916776,3230.1,903.0,own_polygon
+590,Thiruvarur,Tamil Nadu,1409269,2264.4,622.4,own_polygon
+591,Tiruchirappalli,Tamil Nadu,3077146,4492.8,684.9,own_polygon
+592,Tirunelveli,Tamil Nadu,1907093,3882.0,491.3,own_polygon
+593,Tiruvannamalai,Tamil Nadu,2873684,6198.8,463.6,own_polygon
+594,Thoothukkudi,Tamil Nadu,1853504,4739.7,391.1,own_polygon
+595,Vellore,Tamil Nadu,1725279,2107.6,818.6,own_polygon
+596,Viluppuram,Tamil Nadu,2101053,3671.0,572.3,own_polygon
+597,Virudhunagar,Tamil Nadu,2151152,4239.0,507.5,own_polygon
+598,Karaikal,Puducherry,235701,158.8,1484.5,own_polygon
+599,Mahe,Puducherry,73667,9.0,8212.5,own_polygon
+600,Puducherry,Puducherry,1245274,298.6,4171.0,own_polygon
+601,Yanam,Puducherry,95979,37.8,2538.2,own_polygon
+602,South Andamans,Andaman And Nicobar Islands,235353,2529.8,93.0,own_polygon
+603,Nicobars,Andaman And Nicobar Islands,30760,1778.0,17.3,own_polygon
+604,Nuh,Haryana,1178528,1515.1,777.9,own_polygon
+605,Barnala,Punjab,674033,1424.3,473.2,own_polygon
+606,Khunti,Jharkhand,639011,2635.8,242.4,own_polygon
+607,Ramgarh,Jharkhand,1082158,1393.6,776.5,own_polygon
+608,S.A.S Nagar,Punjab,1609538,1092.9,1472.8,own_polygon
+609,Tarn Taran,Punjab,1227700,2415.1,508.3,own_polygon
+610,Ariyalur,Tamil Nadu,794321,1935.3,410.4,own_polygon
+611,Arwal,Bihar,625168,637.8,980.2,own_polygon
+612,Chirang,Assam,677531,2037.3,332.6,own_polygon
+613,Peren,Nagaland,98584,1723.8,57.2,own_polygon
+614,Kiphire,Nagaland,65822,1141.2,57.7,own_polygon
+615,Longleng,Nagaland,39605,567.2,69.8,own_polygon
+616,Baksa,Assam,737187,1612.0,457.3,own_polygon
+617,Udalguri,Assam,952753,2067.7,460.8,own_polygon
+618,Kamrup Metro,Assam,1515148,960.7,1577.1,own_polygon
+619,Palwal,Haryana,1273746,1359.7,936.8,own_polygon
+620,Kishtwar,Jammu And Kashmir,211480,8176.5,25.9,own_polygon
+621,Ramban,Jammu And Kashmir,329974,1289.2,256.0,own_polygon
+622,Kulgam,Jammu And Kashmir,695462,1265.7,549.5,own_polygon
+623,Bandipora,Jammu And Kashmir,407682,4045.6,100.8,own_polygon
+624,Samba,Jammu And Kashmir,372226,928.4,400.9,own_polygon
+625,Shopian,Jammu And Kashmir,392062,505.9,774.9,own_polygon
+626,Ganderbal,Jammu And Kashmir,402721,1620.9,248.5,own_polygon
+627,Reasi,Jammu And Kashmir,340744,1933.8,176.2,own_polygon
+628,Anjaw,Arunachal Pradesh,24600,6048.4,4.1,own_polygon
+629,Pratapgarh,Rajasthan,1049662,4439.2,236.5,own_polygon
+630,Chikkaballapura,Karnataka,1306806,4243.7,307.9,own_polygon
+631,Bengaluru South,Karnataka,1178130,3513.0,335.4,own_polygon
+632,North And Middle Andaman,Andaman And Nicobar Islands,96384,3447.6,28.0,own_polygon
+633,Kasganj,Uttar Pradesh,1612915,1959.0,823.4,own_polygon
+634,Tiruppur,Tamil Nadu,2972510,5196.9,572.0,own_polygon
+635,Yadgir,Karnataka,1307112,5274.4,247.8,own_polygon
+636,Bijapur,Chhattisgarh,289781,9274.8,31.2,own_polygon
+637,Narayanpur,Chhattisgarh,133149,3900.6,34.1,own_polygon
+638,Singrauli,Madhya Pradesh,1446597,5766.1,250.9,own_polygon
+639,Alirajpur,Madhya Pradesh,890850,3336.9,267.0,own_polygon
+640,Amethi,Uttar Pradesh,2269084,2425.7,935.4,own_polygon
+641,Tapi,Gujarat,966529,3140.1,307.8,own_polygon
+642,Sukma,Chhattisgarh,300035,5652.8,53.1,own_polygon
+643,Kondagaon,Chhattisgarh,657840,5077.9,129.6,own_polygon
+644,Balodabazar-Bhatapara,Chhattisgarh,1293544,3964.8,326.3,own_polygon
+645,Gariyaband,Chhattisgarh,714892,4844.4,147.6,own_polygon
+646,Balod,Chhattisgarh,953290,3369.1,283.0,own_polygon
+647,Mungeli,Chhattisgarh,809082,2776.9,291.4,own_polygon
+648,Surajpur,Chhattisgarh,900066,5427.0,165.8,own_polygon
+649,Balrampur-Ramanujganj,Chhattisgarh,830601,6293.9,132.0,own_polygon
+650,Bemetara,Chhattisgarh,691555,2238.2,309.0,own_polygon
+651,Fazilka,Punjab,1140119,2875.8,396.5,own_polygon
+652,Khowai,Tripura,331882,1029.4,322.4,own_polygon
+653,Sepahijala,Tripura,519106,1059.2,490.1,own_polygon
+654,Gomati,Tripura,564464,1579.4,357.4,own_polygon
+655,Unakoti,Tripura,378229,705.5,536.1,own_polygon
+656,North Garo Hills,Meghalaya,163537,1249.0,130.9,own_polygon
+657,East Jaintia Hills,Meghalaya,143043,1928.0,74.2,own_polygon
+658,South West Khasi Hills,Meghalaya,112015,1258.5,89.0,own_polygon
+659,Sambhal,Uttar Pradesh,2686346,2428.2,1106.3,own_polygon
+660,Shamli,Uttar Pradesh,1375911,1263.7,1088.8,own_polygon
+661,Hapur,Uttar Pradesh,1716432,1117.0,1536.6,own_polygon
+662,Pathankot,Punjab,745600,949.9,785.0,own_polygon
+663,South West Garo Hills,Meghalaya,131513,805.8,163.2,own_polygon
+664,Alipurduar,West Bengal,1367078,2798.4,488.5,own_polygon
+665,Palghar,Maharashtra,3467093,5270.8,657.8,own_polygon
+666,Longding,Arunachal Pradesh,62640,936.1,66.9,own_polygon
+667,Agar-Malwa,Madhya Pradesh,654387,2732.2,239.5,own_polygon
+668,Chhotaudepur,Gujarat,1208381,3456.8,349.6,own_polygon
+669,Mahisagar,Gujarat,1049259,2511.9,417.7,own_polygon
+670,South East,Delhi,1883957,101.4,18577.1,own_polygon
+672,Arvalli,Gujarat,1214503,3151.5,385.4,own_polygon
+673,Morbi,Gujarat,1082855,4981.3,217.4,own_polygon
+674,Devbhumi Dwarka,Gujarat,880025,4158.9,211.6,own_polygon
+675,Gir Somnath,Gujarat,1322292,2644.2,500.1,own_polygon
+676,Botad,Gujarat,733487,2479.8,295.8,own_polygon
+677,Kra Daadi,Arunachal Pradesh,53742,1987.4,27.0,own_polygon
+678,Namsai,Arunachal Pradesh,118829,1178.3,100.8,own_polygon
+679,Siang,Arunachal Pradesh,37128,3090.2,12.0,own_polygon
+680,Nirmal,Telangana,741651,3714.7,199.7,own_polygon
+681,Jagitial,Telangana,1064099,2885.1,368.8,own_polygon
+682,Peddapalli,Telangana,897443,2193.9,409.1,own_polygon
+683,Rajanna Sircilla,Telangana,588501,1808.3,325.4,own_polygon
+684,Mancherial,Telangana,747412,3856.3,193.8,own_polygon
+685,Kamareddy,Telangana,1024003,3746.3,273.3,own_polygon
+686,Hanumakonda,Telangana,1026562,1657.1,619.5,own_polygon
+687,Jayashankar Bhupalapally,Telangana,423298,2873.9,147.3,own_polygon
+688,Mahabubabad,Telangana,777324,3541.7,219.5,own_polygon
+689,Jangoan,Telangana,637273,2396.5,265.9,own_polygon
+690,Bhadradri Kothagudem,Telangana,1112258,6906.8,161.0,own_polygon
+691,Sangareddy,Telangana,1655529,4452.0,371.9,own_polygon
+692,Siddipet,Telangana,1094204,3726.0,293.7,own_polygon
+693,Wanaparthy,Telangana,648645,2225.9,291.4,own_polygon
+694,Nagarkurnool,Telangana,911141,6199.4,147.0,own_polygon
+695,Jogulamba Gadwal,Telangana,646164,2572.3,251.2,own_polygon
+696,Suryapet,Telangana,1165287,3594.1,324.2,own_polygon
+697,Yadadri Bhuvanagiri,Telangana,767819,3228.7,237.8,own_polygon
+698,Vikarabad,Telangana,1173196,3704.2,316.7,own_polygon
+699,Kumuram Bheem Asifabad,Telangana,564532,4536.3,124.4,own_polygon
+700,Medchal Malkajgiri,Telangana,3668867,1075.3,3412.0,own_polygon
+701,Charkhi Dadri,Haryana,558076,1383.5,403.4,own_polygon
+702,Kalimpong,West Bengal,206658,1093.3,189.0,own_polygon
+703,Jhargram,West Bengal,1211711,3099.8,390.9,own_polygon
+704,Paschim Bardhaman,West Bengal,4128757,1809.6,2281.6,own_polygon
+705,Biswanath,Assam,946896,2453.1,386.0,own_polygon
+706,Majuli,Assam,160608,1013.4,158.5,own_polygon
+707,South Salmara Mancachar,Assam,563978,683.6,825.0,own_polygon
+708,Charaideo,Assam,483626,1074.5,450.1,own_polygon
+709,Hojai,Assam,1102795,1455.5,757.7,own_polygon
+710,West Karbi Anglong,Assam,327065,3072.7,106.4,own_polygon
+711,Kakching,Manipur,200505,289.8,691.8,own_polygon
+712,Kangpokpi,Manipur,151413,1668.8,90.7,own_polygon
+713,Jiribam,Manipur,61052,180.7,337.9,own_polygon
+714,Noney,Manipur,50058,1208.1,41.4,own_polygon
+715,Pherzawl,Manipur,54428,2288.8,23.8,own_polygon
+716,Tengnoupal,Manipur,65466,1201.7,54.5,own_polygon
+717,Kamjong,Manipur,54472,2180.5,25.0,own_polygon
+718,Kamle,Arunachal Pradesh,17326,1399.1,12.4,own_polygon
+719,Lower Siang,Arunachal Pradesh,15945,1813.5,8.8,own_polygon
+720,Mulugu,Telangana,299559,4289.8,69.8,own_polygon
+721,Narayanpet,Telangana,627574,2360.9,265.8,own_polygon
+722,Niwari,Madhya Pradesh,465143,1322.3,351.8,own_polygon
+723,Pakke Kessang,Arunachal Pradesh,18406,2028.5,9.1,own_polygon
+724,Leparada,Arunachal Pradesh,23270,766.7,30.4,own_polygon
+725,Shi Yomi,Arunachal Pradesh,14938,2617.5,5.7,own_polygon
+726,Hnahthial,Mizoram,30906,930.2,33.2,own_polygon
+727,Saitual,Mizoram,36247,1377.2,26.3,own_polygon
+728,Khawzawl,Mizoram,49295,1225.5,40.2,own_polygon
+729,Kallakurichi,Tamil Nadu,1715419,3504.2,489.5,own_polygon
+730,Chengalpattu,Tamil Nadu,3282270,2722.8,1205.5,own_polygon
+731,Ranipet,Tamil Nadu,1179279,1850.0,637.5,own_polygon
+732,Tirupathur,Tamil Nadu,1335492,2116.0,631.1,own_polygon
+733,Tenkasi,Tamil Nadu,1539901,2809.3,548.2,own_polygon
+734,Gaurela-Pendra-Marwahi,Chhattisgarh,382482,1994.3,191.8,own_polygon
+735,Mayiladuthurai,Tamil Nadu,1079916,1177.0,917.6,own_polygon
+736,Noklak,Nagaland,40585,847.3,47.9,own_polygon
+737,Malerkotla,Punjab,484887,682.0,711.0,own_polygon
+738,Vijayanagara,Karnataka,1517190,5638.2,269.1,own_polygon
+739,Bajali,Assam,237333,357.2,664.4,own_polygon
+740,Eastern West Khasi Hills,Meghalaya,173788,1366.3,127.2,own_polygon
+741,Pakyong,Sikkim,63999,364.6,175.5,own_polygon
+742,Soreng,Sikkim,49714,317.3,156.7,own_polygon
+743,Parvathipuram Manyam,Andhra Pradesh,1039113,3596.0,289.0,own_polygon
+744,Anakapalli,Andhra Pradesh,2101052,4030.7,521.3,own_polygon
+745,Alluri Sitharama Raju,Andhra Pradesh,473781,6340.3,74.7,own_polygon
+746,Kakinada,Andhra Pradesh,2207019,3053.6,722.8,own_polygon
+747,Dr. B.R. Ambedkar Konaseema,Andhra Pradesh,1763568,2384.1,739.7,own_polygon
+748,Eluru,Andhra Pradesh,2151816,6585.5,326.7,own_polygon
+749,Ntr,Andhra Pradesh,2247087,3288.9,683.2,own_polygon
+750,Bapatla,Andhra Pradesh,1603907,3879.6,413.4,own_polygon
+751,Palnadu,Andhra Pradesh,2295744,7300.7,314.5,own_polygon
+752,Tirupati,Andhra Pradesh,2371425,8486.8,279.4,own_polygon
+753,Annamayya,Andhra Pradesh,1831742,8983.4,203.9,own_polygon
+754,Sri Sathya Sai,Andhra Pradesh,2034409,8942.1,227.5,own_polygon
+755,Nandyal,Andhra Pradesh,1942655,9723.5,199.8,own_polygon
+756,Tamulpur,Assam,490452,859.1,570.9,own_polygon
+757,Tseminyu,Nagaland,56039,282.7,198.2,own_polygon
+758,Chumoukedima,Nagaland,115800,699.7,165.5,own_polygon
+759,Khairagarh-Chhuikhadan-Gandai,Chhattisgarh,414520,2320.4,178.6,own_polygon
+760,Manendragarh-Chirmiri-Bharatpur(M C B),Chhattisgarh,485684,4471.8,108.6,own_polygon
+761,Mohla-Manpur-Ambagarh Chouki,Chhattisgarh,332259,2489.4,133.5,own_polygon
+762,Sakti,Chhattisgarh,819386,1636.3,500.8,own_polygon
+763,Sarangarh-Bilaigarh,Chhattisgarh,715702,2198.0,325.6,own_polygon
+764,Niuland,Nagaland,5822,82.1,70.9,own_polygon
+765,Shamator,Nagaland,12244,129.3,94.7,own_polygon
+766,MAUGANJ,Madhya Pradesh,130147,319.1,407.8,own_polygon
+767,Deeg,Rajasthan,1258099,2165.5,581.0,own_polygon
+768,Didwana-Kuchaman,Rajasthan,1869511,6802.9,274.8,own_polygon
+770,Khairthal-Tijara,Rajasthan,1168062,2006.3,582.2,own_polygon
+772,Phalodi,Rajasthan,872725,9403.0,92.8,own_polygon
+774,Beawar,Rajasthan,1279384,4411.2,290.0,own_polygon
+775,Balotra,Rajasthan,1263359,10191.7,124.0,own_polygon
+777,Salumbar,Rajasthan,671956,2513.4,267.3,own_polygon
+782,Kotputli-Behror,Rajasthan,1538063,2919.9,526.8,own_polygon
+784,Maihar,Madhya Pradesh,1275985,3762.6,339.1,shared_with:426
+785,Pandhurna,Madhya Pradesh,1196701,5905.6,202.6,shared_with:399
+786,Keyi Panyor,Arunachal Pradesh,53714,890.4,60.3,shared_with:236
+787,Bichom,Arunachal Pradesh,59027,3069.4,19.2,shared_with:242+231
+788,Meluri,Nagaland,78235,929.8,84.1,shared_with:248
+789,Vav-Tharad,Gujarat,1799620,5381.8,334.4,shared_with:441
+790,Markapuram,Andhra Pradesh,1237624,7135.8,173.4,shared_with:517
+791,Polavaram,Andhra Pradesh,473781,6340.3,74.7,shared_with:745
+792,Hansi,Haryana,989350,2037.2,485.6,shared_with:63
+793,Kushavati,Goa,344002,976.8,352.2,shared_with:552
+794,Outer North,Delhi,866697,116.6,7435.0,shared_with:80
+795,Old Delhi,Delhi,877417,42.6,20577.5,shared_with:77
+796,Central North,Delhi,872057,79.6,10954.8,shared_with:80+77
+797,Sham,Ladakh,300374,38504.9,7.8,shared_with:9
+798,Changthang,Ladakh,300374,38504.9,7.8,shared_with:9
+799,Nubra,Ladakh,300374,38504.9,7.8,shared_with:9
+800,Zanskar,Ladakh,41759,3551.3,11.8,shared_with:6
+801,Drass,Ladakh,41759,3551.3,11.8,shared_with:6
+802,Sankoo,Ladakh,41759,3551.3,11.8,shared_with:6

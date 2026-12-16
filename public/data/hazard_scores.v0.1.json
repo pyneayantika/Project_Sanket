@@ -1,5 +1,5 @@
 {
-  "methodology_version": "v0.3",
+  "methodology_version": "v0.4",
   "perils_included": ["heat", "rain", "cyclone"],
   "perils_omitted": [],
   "cyclone_future_note": "Cyclone has no downscaled projection; future = baseline \u00d7 1 (A-08).",

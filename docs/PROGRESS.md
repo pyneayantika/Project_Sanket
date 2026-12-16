@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · 1.0–1.9 on `main`. **1.10 in progress** on `claude/dreamy-gates-v8bhw0`: generators, config and tests committed; outputs not yet generated (WorldPop download blocked; κ question open). |
+| Current phase / task | Phase 1 · 1.0–1.9 on `main`; **1.10 done** on `claude/dreamy-gates-v8bhw0` (methodology v0.4), not merged. Next: 1.11 BYOD templates + data dictionary. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `45c6ff2` on `main` (CI run 49866156033, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,13 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.10 done, methodology v0.4
+**Did:** WorldPop retried (empty reply again); PO-approved fallback GHSL GHS-POP 2020 1 km: host `jeodpp.jrc.ec.europa.eu` added to the environment, 14 tiles (47 MB) cached, `05_fetch_population.py` reprojects and sums per district → `pipeline/reference/district_population_ghsl2020.csv` (committed, 45 KB) and the `ghsl-pop-2020` manifest source (CC BY 4.0). Generated `public/data/synthetic/` (loans 48,000, policies 22,000, aggregated 4,208, DPD 67,800 rows, README label). PO decision: calibrate κ to targets, v0.4: `backtest_demo.py` (§12.2–12.4 metrics), `22_calibrate_kappa.py` → κ MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 (λ = 3.5 × v0.3). Version v0.4 in config, METHODOLOGY (header, §12.3 unflagged window, §12.5, A-16), all data files re-stamped. `90_manifest.py` now covers sub-folders and CSVs (synthetic outputs labelled). ADR-032; ADR-031 updated; DATA.md §4, pipeline README; ROADMAP 1.10 ticked. Banner text unchanged.
+**Results:** 2024 heatwave demo backtest (378 districts flagged, 777 with lending): recall 72.8%, precision 60.1%, lift 2.8, median lead 2.3 weeks (TP 227, FP 151, FN 85, TN 314); 20 of 20 other seeds in target. Population total 1,397.4 million. Clusters: Odisha coast 7 districts 2.7% of group exposure, Tamil Nadu coast 8 districts 7.3%, heat belt 71 districts 17.7%. Reports: `pipeline/qa/synthetic_portfolio_report.md`, `synthetic_dpd_report.md`, `kappa_calibration.md`.
+**Tests:** pipeline pytest 94 passed (4 new in `test_backtest_demo.py`, incl. same seed → identical committed files and the TESTING.md B-fixture). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 74 passed (new `synthetic.contract.test.ts`; manifest test covers sub-folders; config and version tests expect v0.4).
+**Next:** 1.11 BYOD templates + data dictionary; 1.12 QA script. Merge to `main` on request.
+**Open questions:** Public data grows by 6.9 MB (loans 3.0 MB, DPD 2.9 MB); the app should load `aggregated` by default and the DPD file only in the Backtest Lab.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.10 synthetic portfolio and DPD (in progress)
 **Did:** PO decisions: WorldPop 2020 for population; §12.5 demo values accepted (base DPD MSME 4 / 2W 5 / consumer 3 / home 1 pp, season ±0.3 pp, shocks +1.5–3.0 pp in 5% of district-months). Added `src/config/synthetic.ts` (+ test), `ts_config.ts_object` / `synthetic_config`, `pipeline/population.py`, `pipeline/synthetic.py`, `05_fetch_population.py`, `20_synthetic_portfolio.py`, `21_synthetic_dpd.py`. METHODOLOGY §12.5 values, DATA.md §4 rules, ADR-031, pipeline README. `data.worldpop.org` added to the environment's allowed hosts.

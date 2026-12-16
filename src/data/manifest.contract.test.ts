@@ -23,6 +23,7 @@ type Output = {
   produced_by: string;
   script_commit: string;
   sources: string[];
+  label?: string;
 };
 type Manifest = {
   methodology_version: string;
@@ -68,9 +69,18 @@ describe("manifest.json", () => {
   });
 
   it("lists every file in public/data, and only those", () => {
-    const committed = readdirSync(dataDir)
-      .filter((name) => !["manifest.json", ".gitkeep"].includes(name))
-      .map((name) => `public/data/${name}`)
+    const committed = readdirSync(dataDir, {
+      recursive: true,
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isFile())
+      .filter((entry) => !["manifest.json", ".gitkeep"].includes(entry.name))
+      .map((entry) =>
+        path
+          .relative(root, path.join(entry.parentPath, entry.name))
+          .split(path.sep)
+          .join("/"),
+      )
       .sort();
     expect(manifest.outputs.map((output) => output.file).sort()).toEqual(
       committed,
@@ -151,6 +161,28 @@ describe("manifest.json", () => {
     expect(
       Math.abs((scores?.lgd_master_districts ?? 0) - expected) / expected,
     ).toBeLessThanOrEqual(0.02);
+  });
+
+  it("labels every synthetic output and records the population source", () => {
+    const synthetic = manifest.outputs.filter((output) =>
+      output.file.startsWith("public/data/synthetic/"),
+    );
+    expect(synthetic.map((output) => output.file).sort()).toEqual([
+      "public/data/synthetic/README.md",
+      "public/data/synthetic/aggregated.v0.1.csv",
+      "public/data/synthetic/dpd_history.v0.1.csv",
+      "public/data/synthetic/loans.v0.1.csv",
+      "public/data/synthetic/policies.v0.1.csv",
+    ]);
+    for (const output of synthetic) {
+      expect(output.label).toMatch(
+        /^Synthetic, illustrative, not representative of any institution\./,
+      );
+    }
+    const population = manifest.sources.find(
+      (source) => source.id === "ghsl-pop-2020",
+    );
+    expect(String(population?.licence)).toMatch(/CC BY 4\.0/);
   });
 
   it("records the toolchain with no drift from requirements.txt", () => {
