@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **1.9 manifest done on `claude/dreamy-gates-v8bhw0`** (not merged). Waiting on the PO review of `pipeline/qa/report.md` to tick 1.3, 1.4, 1.7. Next task: 1.10 synthetic portfolio and DPD. |
+| Current phase / task | Phase 1 · 1.0–1.9 done (1.9 and the 1.3/1.4/1.7 sign-off on `claude/dreamy-gates-v8bhw0`, not merged). Next task: 1.10 synthetic portfolio and DPD. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `a957bc8` on `main` (CI run 49852599980, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,10 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PO sign-off of the hazard QA report
+**Did:** The PO approved `pipeline/qa/report.md` for 1.3, 1.4 and 1.7. Accepted: (1.3) ERA5 vs IMD hot days, correlation 0.884, IMD stays the baseline, gaps on the Gujarat coast / west Rajasthan (ERA5 higher) and Telangana / Chhattisgarh (IMD higher) kept as a documented limitation; (1.4) the 64 CCKP files as downloaded, including the different model sets per scenario (A-20); (1.7) the rx1day fallback for rare heavy-rain districts (144 published values) and the score maps. ROADMAP 1.3, 1.4, 1.7 ticked. No code or data changed.
+**Next:** 1.10 synthetic portfolio and DPD.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.9 manifest
 **Did:** Added `pipeline/90_manifest.py` (run last). `manifest.json` now has: one `imd-gridded` source (replaces `imd-event-windows`; URLs, 1991–2020 baseline, 2023–2024 events, resolution, citations, licence status), a licence or licence status on every source (`lgd-crosscheck`, `district-crosswalk` filled; crosswalk gains `compiled_on`), `outputs` for all 6 data files (bytes and SHA-256 over LF-normalised content, records, methodology version, producing step, last script commit, source ids), `toolchain` (Python 3.11.18 and 15 packages, no drift from `requirements.txt`; Node v22.23.5, pnpm 12.29.0, Prettier 3.10.2, mapshaper 0.8.23), `build` (HEAD commit, clean flag), `lgd_master_as_of`, `boundary_depiction`. ADR-030; DATA.md §1.1 and pipeline README updated; ROADMAP 1.9 ticked.
