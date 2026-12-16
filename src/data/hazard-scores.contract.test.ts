@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
  * Data contract for public/data/hazard_scores.v0.1.json. TESTING.md §6.
- * Every district with a centroid has every published score, and every score is in 0–100.
+ * Every LGD master district is valued (own polygon, or inherited from its parent via the
+ * district crosswalk, ADR-025), and every score is in 0–100.
  * The only allowed missing scores are the approved peril exclusions below (ADR-023,
  * pipeline/reference/excluded_perils.csv); missing is never 0.
  */
@@ -16,6 +17,9 @@ type District = {
   district_name: string;
   centroid: [number, number] | null;
   scores: Scores | null;
+  confidence: string;
+  inherited_from: string[] | null;
+  on_lgd_master: boolean;
   partial_hazard?: boolean;
   excluded_perils?: Record<string, string>;
 };
@@ -31,6 +35,18 @@ const EXCLUDED: Record<string, { name: string; perils: string[] }> = {
   "603": { name: "Nicobars", perils: ["rain"] },
   "632": { name: "North And Middle Andaman", perils: ["rain"] },
 };
+
+/** Polygons not on the 2026-12-16 LGD master: valued, flagged, outside the master count. */
+const NOT_ON_MASTER = { "599": "Mahe", "601": "Yanam" };
+
+const masterCsv = readFileSync(
+  path.resolve(
+    import.meta.dirname,
+    "../../pipeline/reference/lgd_districts_2026-12-16.csv",
+  ),
+  "utf-8",
+);
+const masterCount = masterCsv.trim().split("\n").length - 1;
 
 const file = path.resolve(
   import.meta.dirname,
@@ -61,9 +77,52 @@ function flatten(scores: Scores): { key: string; value: number | null }[] {
 describe("hazard_scores.v0.1.json", () => {
   const valued = data.districts.filter((row) => row.scores !== null);
 
-  it("has scores for every district that has a centroid", () => {
+  it("values every LGD master district", () => {
+    const master = data.districts.filter((row) => row.on_lgd_master);
+    expect(master).toHaveLength(masterCount);
+    expect(data.districts.every((row) => row.scores !== null)).toBe(true);
+  });
+
+  it("flags only Mahe and Yanam as not on the LGD master", () => {
+    const flagged = Object.fromEntries(
+      data.districts
+        .filter((row) => !row.on_lgd_master)
+        .map((row) => [row.district_code, row.district_name]),
+    );
+    expect(flagged).toEqual(NOT_ON_MASTER);
+  });
+
+  it("has a centroid unless inherited; inherited districts are low confidence with valid parents", () => {
+    const byCode = new Map(
+      data.districts.map((row) => [row.district_code, row]),
+    );
     for (const row of data.districts) {
-      expect(row.scores === null).toBe(row.centroid === null);
+      expect(row.centroid === null).toBe(row.inherited_from !== null);
+      if (row.inherited_from === null) continue;
+      expect(row.confidence).toBe("low");
+      expect(row.inherited_from.length).toBeGreaterThanOrEqual(1);
+      expect(row.inherited_from.length).toBeLessThanOrEqual(2);
+      for (const code of row.inherited_from) {
+        const parent = byCode.get(code);
+        expect(parent?.on_lgd_master).toBe(true);
+        expect(parent?.inherited_from).toBeNull();
+      }
+      const parentScores = row.inherited_from.map((code) =>
+        flatten(byCode.get(code)?.scores as Scores),
+      );
+      flatten(row.scores as Scores).forEach((item, index) => {
+        const values = parentScores.map(
+          (scores) => scores[index]?.value ?? null,
+        );
+        if (values.includes(null)) {
+          expect(item.value).toBeNull();
+          return;
+        }
+        const mean =
+          (values as number[]).reduce((sum, value) => sum + value, 0) /
+          values.length;
+        expect(item.value).toBeCloseTo(mean, 3);
+      });
     }
   });
 

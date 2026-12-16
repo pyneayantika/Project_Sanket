@@ -17,6 +17,7 @@ type CycloneRow = {
   district_code: string;
   district_name: string;
   cyclone_index: number | null;
+  inherited_from?: string[];
   tracks?: { weight: number; season: number }[];
 };
 
@@ -31,7 +32,11 @@ const cyclone = JSON.parse(
 const hazard = JSON.parse(
   readFileSync(path.join(dataDir, "hazard_scores.v0.1.json"), "utf-8"),
 ) as {
-  districts: { district_code: string; centroid: unknown }[];
+  districts: {
+    district_code: string;
+    centroid: unknown;
+    inherited_from: string[] | null;
+  }[];
 };
 
 const byCode = new Map(
@@ -50,20 +55,33 @@ describe("cyclone_index.v0.1.json", () => {
     );
   });
 
-  it("covers the same districts as the hazard file, null only where there is no centroid", () => {
+  it("covers the same districts as the hazard file and values every one", () => {
     expect([...byCode.keys()].sort()).toEqual(
       hazard.districts.map((row) => row.district_code).sort(),
     );
-    for (const row of hazard.districts) {
-      expect(byCode.get(row.district_code)?.cyclone_index === null).toBe(
-        row.centroid === null,
+    for (const row of cyclone.districts) {
+      expect(row.cyclone_index).not.toBeNull();
+    }
+  });
+
+  it("gives inherited districts their parent's index, or the mean of two parents (ADR-025)", () => {
+    const inherited = hazard.districts.filter((row) => row.inherited_from);
+    expect(inherited.length).toBeGreaterThan(0);
+    for (const row of inherited) {
+      const parents = row.inherited_from ?? [];
+      const values = parents.map(
+        (code) => byCode.get(code)?.cyclone_index ?? Number.NaN,
       );
+      const mean =
+        values.reduce((total, value) => total + value, 0) / values.length;
+      expect(byCode.get(row.district_code)?.inherited_from).toEqual(parents);
+      expect(byCode.get(row.district_code)?.cyclone_index).toBeCloseTo(mean, 5);
     }
   });
 
   it("has finite, non-negative values equal to the listed track weights over the period", () => {
     for (const row of cyclone.districts) {
-      if (row.cyclone_index === null) continue;
+      if (row.cyclone_index === null || row.inherited_from) continue;
       expect(Number.isFinite(row.cyclone_index)).toBe(true);
       expect(row.cyclone_index).toBeGreaterThanOrEqual(0);
       const tracks = row.tracks ?? [];

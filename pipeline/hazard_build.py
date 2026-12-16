@@ -1,9 +1,11 @@
 """District hazard values from IMD and the cropped CCKP climatologies.
 
 IMD 1991–2020 is the baseline. CCKP supplies the model change and the ERA5
-cross-check. Districts with no polygon are listed and left empty: the LGD
-master file has no parent code, and parents are not guessed. Cyclone is left
-out until IBTrACS is fetched.
+cross-check. Boundaries are reconciled with `pipeline/reference/district_crosswalk.csv`
+(`crosswalk.py`, DATA.md §1.2, ADR-025): abolished districts are dissolved into their
+parent, new districts inherit their parent's values, polygons not on the LGD master
+are valued but flagged, and code-0 polygons stay on the map only. Cyclone is merged
+in task 1.6.
 """
 
 from __future__ import annotations
@@ -20,11 +22,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from shapely import make_valid
 from shapely.geometry import Point
 
-from boundaries import MASTER_NAME, MASTER_STATE, join_master, normalise_code
 from cckp_fetch import catalog, open_cckp
+from crosswalk import CROSSWALK, inherit, reconcile
 from hazard_math import (
     HORIZONS,
     REFERENCE,
@@ -46,7 +47,6 @@ IMD_CACHE = ROOT / "pipeline" / "cache"
 CCKP_CACHE = ROOT / "pipeline" / "cache" / "cckp"
 PUBLIC = ROOT / "public" / "data"
 QA = ROOT / "pipeline" / "qa"
-EXCLUDED = QA / "polygons_not_in_master.csv"
 EXCLUDED_PERILS = ROOT / "pipeline" / "reference" / "excluded_perils.csv"
 BASELINE_YEARS = range(1991, 2021)
 HOT_DAY = 40.0
@@ -57,10 +57,7 @@ KM_PER_DEGREE = 111.0
 def load_districts():
     master = pd.read_csv(MASTER, dtype=str)
     polygons = gpd.read_parquet(POLYGONS)
-    matched, missing, _excluded = join_master(master, polygons, "dist_lgd")
-    matched = matched.set_crs(polygons.crs)
-    matched["geometry"] = matched.geometry.map(lambda geom: make_valid(geom) if geom is not None else geom)
-    return master, matched, missing
+    return reconcile(master, polygons, "dist_lgd", CROSSWALK)
 
 
 def annual_exceedance(variable: str, threshold: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -113,7 +110,8 @@ def _round(value: float) -> float | None:
 
 
 def build() -> dict:
-    master, matched, missing = load_districts()
+    reconciled = load_districts()
+    matched = reconciled.analysis
     projected = matched.to_crs(INDIA_ALBERS)
     geometries = list(projected.geometry)
     codes = [str(code) for code in matched["district_code"]]
@@ -162,6 +160,8 @@ def build() -> dict:
                 "district_name": row.district_name,
                 "state_name": row.state_name,
                 "centroid": [round(float(point.x), 5), round(float(point.y), 5)],
+                "on_lgd_master": bool(row.on_lgd_master),
+                "dissolved": list(row.dissolved),
                 "confidence": confidence,
                 "heat_cells": heat_cells,
                 "rain_cells": rain_cells,
@@ -181,17 +181,51 @@ def build() -> dict:
         )
 
     _apply_scores(rows)
-    unmatched = [
-        {
-            "district_code": normalise_code(code),
-            "district_name": name,
-            "state_name": state,
-            "reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed.",
-        }
-        for state, code, name in missing[[MASTER_STATE, "district_code", MASTER_NAME]].itertuples(index=False)
-    ]
-    excluded = pd.read_csv(EXCLUDED, dtype=str).to_dict(orient="records") if EXCLUDED.exists() else []
-    return {"rows": rows, "unmatched": unmatched, "excluded": excluded, "master_count": len(master), "matched": matched}
+    inherited = inherit_rows(rows, reconciled.inherited)
+    return {
+        "rows": rows,
+        "inherited": inherited,
+        "map_only": reconciled.map_only,
+        "changes": reconciled.changes,
+        "master_count": reconciled.master_count,
+        "matched": matched,
+    }
+
+
+INHERITED_KEYS = ("imd_heat", "imd_rain", "era5_hd40", "model", "scores", "futures", "rain_ratio_source", "exceeds_baseline")
+
+
+def inherit_rows(rows: list[dict], inherited: list[dict]) -> list[dict]:
+    """New districts with no polygon: the parent's values, or the mean of two parents (DATA.md §1.2)."""
+    by_code = {row["district_code"]: row for row in rows}
+    out = []
+    for item in inherited:
+        parents = [by_code[code] for code in item["parents"]]
+        values = {key: inherit({code: by_code[code][key] for code in item["parents"]}, tuple(item["parents"])) for key in INHERITED_KEYS}
+        excluded = {}
+        for parent in parents:
+            excluded.update(parent["excluded_perils"])
+        out.append(
+            {
+                "district_code": item["district_code"],
+                "district_name": item["district_name"],
+                "state_name": item["state_name"],
+                "centroid": None,
+                "on_lgd_master": True,
+                "dissolved": [],
+                "confidence": "low",
+                "inherited_from": item["parents"],
+                "inherited_names": [parent["district_name"] for parent in parents],
+                "inherit_note": item["note"],
+                "effective": item["effective"],
+                "heat_cells": 0,
+                "rain_cells": 0,
+                "fills": {"heat": None, "rain": None},
+                "excluded_perils": excluded,
+                **values,
+            }
+        )
+    return out
 
 
 def unapproved_nulls(codes: list[str], fills: dict[str, list], exclusions: dict) -> list[tuple[str, str]]:
@@ -244,10 +278,15 @@ def _model(row: dict, variable: str, period: str, scenario: str, percentile: str
 
 
 def _apply_scores(rows: list[dict]) -> None:
-    heat_base = np.array([row["imd_heat"] for row in rows], dtype=float)
-    rain_base = np.array([row["imd_rain"] for row in rows], dtype=float)
-    heat_scores = baseline_scores(heat_base)
-    rain_scores = baseline_scores(rain_base)
+    # The score distribution is the LGD master districts only; a polygon not on the master
+    # (Mahe, Yanam) is scored against it without changing anyone else's score.
+    reference = [row for row in rows if row["on_lgd_master"]]
+    heat_base = np.array([row["imd_heat"] for row in reference], dtype=float)
+    rain_base = np.array([row["imd_rain"] for row in reference], dtype=float)
+    heat_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(heat_base)))
+    rain_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(rain_base)))
+    heat_scores = [heat_ranks.get(row["district_code"], future_score(row["imd_heat"], heat_base)[0]) for row in rows]
+    rain_scores = [rain_ranks.get(row["district_code"], future_score(row["imd_rain"], rain_base)[0]) for row in rows]
     for index, row in enumerate(rows):
         futures = {"heat": {}, "rain": {}}
         sources = {}
@@ -294,7 +333,7 @@ def write_outputs(result: dict) -> None:
     QA.mkdir(parents=True, exist_ok=True)
     scores = []
     raw = []
-    for row in result["rows"]:
+    for row in result["rows"] + result["inherited"]:
         scores.append(
             {
                 "district_code": row["district_code"],
@@ -307,7 +346,8 @@ def write_outputs(result: dict) -> None:
                     "rain": {"baseline": _round(row["imd_rain"]), "unit": "days/year"},
                 },
                 "confidence": row["confidence"],
-                "inherited_from": None,
+                "inherited_from": row.get("inherited_from"),
+                "on_lgd_master": row["on_lgd_master"],
                 "exceeds_baseline": row["exceeds_baseline"],
                 "partial_hazard": bool(row["excluded_perils"]),
                 "excluded_perils": row["excluded_perils"],
@@ -322,7 +362,9 @@ def write_outputs(result: dict) -> None:
                 "heat_cells": row["heat_cells"],
                 "rain_cells": row["rain_cells"],
                 "fills": row["fills"],
-                "inherited_from": None,
+                "inherited_from": row.get("inherited_from"),
+                "on_lgd_master": row["on_lgd_master"],
+                "dissolved": row["dissolved"],
                 "heat": {
                     "imd_1991_2020": _round(row["imd_heat"]),
                     "era5_hd40_1991_2020": _round(row["era5_hd40"]),
@@ -338,20 +380,6 @@ def write_outputs(result: dict) -> None:
                 },
             }
         )
-    for item in result["unmatched"]:
-        empty = {
-            "district_code": item["district_code"],
-            "district_name": item["district_name"],
-            "state_name": item["state_name"],
-            "centroid": None,
-            "scores": None,
-            "raw": None,
-            "confidence": "low",
-            "inherited_from": None,
-            "missing_reason": item["reason"],
-        }
-        scores.append(empty)
-        raw.append({**item, "confidence": "low", "inherited_from": None, "heat": None, "rain": None})
     scores.sort(key=lambda item: item["district_code"])
     raw.sort(key=lambda item: item["district_code"])
     (PUBLIC / "hazard_scores.v0.1.json").write_text(
@@ -386,6 +414,8 @@ def _cckp_block(row: dict, variable: str) -> dict:
 
 def _write_report(result: dict) -> None:
     rows = result["rows"]
+    published = rows + result["inherited"]
+    master_valued = sum(1 for row in published if row["on_lgd_master"])
     heat = np.array([row["imd_heat"] for row in rows], dtype=float)
     era5 = np.array([row["era5_hd40"] for row in rows], dtype=float)
     both = np.isfinite(heat) & np.isfinite(era5)
@@ -420,10 +450,16 @@ def _write_report(result: dict) -> None:
         "## Counts",
         "",
         f"- LGD master districts: {result['master_count']}",
-        f"- Districts with a polygon and a value: {len(rows)}",
-        f"- Inherited from a parent: 0. The master file has no parent code, so none was guessed.",
-        f"- Master districts with no polygon: {len(result['unmatched'])}",
-        f"- Polygon rows excluded (code not on the master list): {len(result['excluded'])}",
+        f"- Master districts valued: {master_valued} of {result['master_count']}"
+        f" ({sum(1 for row in rows if row['on_lgd_master'])} from their own polygon, of which"
+        f" {sum(1 for row in rows if row['dissolved'])} include a dissolved abolished district;"
+        f" {len(result['inherited'])} inherited from a parent). Explicitly excluded: 0.",
+        f"- Valued but not on the LGD master (own polygon, flagged `on_lgd_master = false`, not in the master count):"
+        f" {sum(1 for row in rows if not row['on_lgd_master'])}"
+        f" ({', '.join(row['district_name'] for row in rows if not row['on_lgd_master'])})",
+        f"- Map outline only, not analysed (polygon code 0): {len(result['map_only'])}"
+        f" ({', '.join(str(name).title() for name in result['map_only']['dtname'])})",
+        f"- Records published in `hazard_scores.v0.1.json`: {len(published)}",
         f"- Districts with no IMD cell inside the polygon: heat {_fill_count(rows, 'heat')}, rain {_fill_count(rows, 'rain')} (filled as listed below)",
         f"- Still null after the fill: heat {null_heat}, rain {null_rain}",
         f"- Rain ratios that used rx1day because the r50mm reference was below 0.1 day: {rx_fallback} of {_ratio_total(rows)} (all horizons, scenarios and p10/median/p90); {_rx_median(rows)} in the published median",
@@ -431,12 +467,13 @@ def _write_report(result: dict) -> None:
         "",
         "## Sanity checks (TESTING.md §6)",
         "",
-        f"- Scores outside 0–100 for matched districts: {_scores_out_of_range(rows)}",
-        f"- Null scores outside the approved exclusion list: {_null_scores(rows)}",
+        f"- Scores outside 0–100 (all published records): {_scores_out_of_range(published)}",
+        f"- Null scores outside the approved exclusion list: {_null_scores(published)}",
         *_scenario_checks(rows),
-        f"- Partial hazard (perils excluded with an approved reason): {sum(1 for row in rows if row['excluded_perils'])} districts"
-        f" ({', '.join(sorted(row['district_name'] + ': ' + '/'.join(row['excluded_perils']) for row in rows if row['excluded_perils']))})",
-        f"- District count versus the master list: {len(rows)} valued of {result['master_count']} ({len(rows) / result['master_count']:.1%}). The ±2% check needs the 19 unmatched districts to have a parent.",
+        f"- Partial hazard (perils excluded with an approved reason): {sum(1 for row in published if row['excluded_perils'])} districts"
+        f" ({', '.join(sorted(row['district_name'] + ': ' + '/'.join(row['excluded_perils']) for row in published if row['excluded_perils']))})",
+        f"- District count versus the master list (±2%): {'pass' if abs(master_valued - result['master_count']) <= 0.02 * result['master_count'] else 'fail'}"
+        f" ({master_valued} of {result['master_count']}, {master_valued / result['master_count']:.1%})",
         "- Cyclone spot-check: pass (see `pipeline/qa/cyclone_report.md`).",
         "",
         *_fill_section(rows),
@@ -456,12 +493,7 @@ def _write_report(result: dict) -> None:
         lines.append(
             f"| {row['district_name']} | {row['state_name']} | {row['imd_heat']:.2f} | {row['era5_hd40']:.2f} | {diff:.2f} |"
         )
-    lines.extend(["", "## Districts with no polygon", ""])
-    for item in result["unmatched"]:
-        lines.append(f"- {item['district_code']} {item['district_name']}, {item['state_name']}")
-    lines.extend(["", "## Polygons not on the master list", ""])
-    for item in result["excluded"]:
-        lines.append(f"- {item.get('polygon_code')} {item.get('dtname')}, {item.get('stname')}")
+    lines.extend(_reconciliation_section(result))
     lines.extend(_limitations_section(rows))
     lines.extend(
         [
@@ -658,6 +690,64 @@ def _rx1day_section(rows: list[dict]) -> list[str]:
     return lines + [""]
 
 
+def _reconciliation_section(result: dict) -> list[str]:
+    """DATA.md §1.2 boundary reconciliation (crosswalk applied, ADR-025)."""
+    rows = result["rows"]
+    lines = [
+        "",
+        "## Boundary reconciliation (crosswalk applied)",
+        "",
+        "Source: `pipeline/reference/district_crosswalk.csv`, compiled from government notifications and news reports,"
+        " 2026-12-16; to be replaced by the official LGD modifications report before any pilot. Parent names resolved to"
+        " LGD codes; two aliases confirmed by the product owner: Sri Ganganagar = Ganganagar (100), Leh = Leh Ladakh (9).",
+        "",
+        "### Abolished districts dissolved into their parent (parent values recomputed on the dissolved shape)",
+        "",
+        "| Parent (LGD code) | State | Dissolved polygon(s) | Heat baseline | Rain baseline |",
+        "|---|---|---|---:|---:|",
+    ]
+    for row in rows:
+        if row["dissolved"]:
+            lines.append(
+                f"| {row['district_name']} ({row['district_code']}) | {row['state_name']} | {', '.join(row['dissolved'])} | "
+                f"{row['imd_heat']:.2f} | {row['imd_rain']:.2f} |"
+            )
+    lines += [
+        "",
+        "### New districts inheriting from their parent (confidence `low`, no centroid of their own)",
+        "",
+        "| District (LGD code) | State | Inherited from | Rule | Effective | Note |",
+        "|---|---|---|---|---|---|",
+    ]
+    for row in sorted(result["inherited"], key=lambda item: (item["state_name"], item["district_name"])):
+        parents = ", ".join(f"{name} ({code})" for name, code in zip(row["inherited_names"], row["inherited_from"]))
+        rule = "mean of both parents" if len(row["inherited_from"]) > 1 else "copy of parent"
+        lines.append(
+            f"| {row['district_name']} ({row['district_code']}) | {row['state_name']} | {parents} | {rule} | {row['effective']} | {row['inherit_note'] or ''} |"
+        )
+    lines += [
+        "",
+        "### Polygons not on the LGD master",
+        "",
+        "- Valued from their own polygon, flagged **not on LGD master** (`on_lgd_master = false`), kept on the map, left out"
+        " of the master count and of the score distribution (scored against the master districts' baseline):"
+        + " "
+        + "; ".join(
+            f"{row['district_name']} ({row['district_code']}, {row['state_name']}): heat {row['imd_heat']:.2f}, rain"
+            f" {row['imd_rain']:.2f} days/yr"
+            for row in rows
+            if not row["on_lgd_master"]
+        )
+        + ". The 2026-12-16 master lists only Karaikal (598) and Puducherry (600) under Puducherry; no spelling or"
+        " code variant of Mahe or Yanam is present.",
+        "- Map outline only, not analysed (polygon code 0, outside the area administered by India): "
+        + ", ".join(str(name).title() for name in result["map_only"]["dtname"])
+        + ". Kept so the map's outer boundary is unchanged.",
+        "",
+    ]
+    return lines
+
+
 def _limitations_section(rows: list[dict]) -> list[str]:
     coastal = [row for row in rows if row["district_name"] in ("Kachchh", "Bhavnagar")]
     detail = "; ".join(
@@ -677,8 +767,9 @@ def _limitations_section(rows: list[dict]) -> list[str]:
         "- **Cyclone is pending in these scores.** The district index is built (task 1.5) but is merged into"
         " `hazard_scores` only in task 1.6. Cyclone has no downscaled projection: future = baseline × 1.0 (A-08).",
         "- **Scenario medians use different CMIP6 model sets** (see the hothouse section).",
-        "- **Boundary reconciliation is pending** the LGD modifications crosswalk (review item 2): abolished districts with"
-        " polygons are still excluded and new districts without polygons are still empty.",
+        "- **The district crosswalk is provisional.** It was compiled from government notifications and news reports"
+        " (2026-12-16); four rows are marked VERIFY and Sankoo's parent is from geography. Inherited districts copy (or"
+        " average) their parent and carry confidence `low`. Replace with the official LGD modifications report before any pilot.",
         "",
     ]
 

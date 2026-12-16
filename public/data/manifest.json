@@ -38,8 +38,23 @@
       "master_rows_without_polygon": 19,
       "polygon_rows_excluded": 14,
       "output": "public/data/districts.topo.json",
-      "topojson_bytes": 1509346,
-      "simplification": "mapshaper visvalingam 8% keep-shapes. Mapshaper repaired 55 intersections and left 1 unrepaired."
+      "topojson_bytes": 1528656,
+      "simplification": "mapshaper -i snap, visvalingam 8% keep-shapes. Repaired 54 intersections, none left unrepaired.",
+      "reconciliation": "Crosswalk applied (ADR-025): 10 abolished-district polygons dissolved into 9 parents; 19 master districts without a polygon inherit their parent (1 or 2 parents); Mahe (599) and Yanam (601) valued from their own polygons and flagged not on the LGD master; Muzaffarabad and Mirpur (code 0) kept as map outline only.",
+      "topojson_features": 775,
+      "topojson_bytes_committed": 2875174,
+      "topojson_bytes_note": "topojson_bytes is mapshaper's output; the commit hook's Prettier formatting makes the committed file 2,875,174 bytes (budget < 3 MB)."
+    },
+    {
+      "id": "district-crosswalk",
+      "role": "boundary reconciliation between the LGD master (2026-12-16) and the 2023-12-11 polygons",
+      "file": "pipeline/reference/district_crosswalk.csv",
+      "rows": 29,
+      "abolished_merged_into": 10,
+      "new_from_split": 19,
+      "note": "crosswalk compiled from government notifications and news reports, 2026-12-16; to be replaced by the official LGD modifications report before any pilot.",
+      "aliases": "Sri Ganganagar = Ganganagar (100); Leh = Leh Ladakh (9). Confirmed by the product owner, 2026-12-16.",
+      "unverified_rows": "Maihar, Pandhurna, Kushavati, Meluri (marked VERIFY); Sankoo's parent is from geography, not a notification."
     },
     {
       "id": "cckp-era5-x0.25",
@@ -1042,7 +1057,7 @@
         "wind": "NEWDELHI_WIND"
       },
       "output": "public/data/cyclone_index.v0.1.json",
-      "districts_valued": 771
+      "districts_valued": 792
     }
   ]
 }

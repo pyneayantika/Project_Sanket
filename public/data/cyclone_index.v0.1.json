@@ -68,11 +68,11 @@
       "district_code": "100",
       "district_name": "Ganganagar",
       "state_name": "Rajasthan",
-      "centroid": [73.83379, 29.55007],
+      "centroid": [73.58792, 29.26383],
       "cyclone_index": 0.0,
-      "tracks_within_radius": 2,
+      "tracks_within_radius": 3,
       "tracks_by_weight": {
-        "depression": 2,
+        "depression": 3,
         "cyclonic-storm": 0,
         "severe-cyclonic-storm": 0,
         "very-severe-and-above": 0
@@ -98,7 +98,7 @@
       "district_code": "102",
       "district_name": "Jaipur",
       "state_name": "Rajasthan",
-      "centroid": [75.71649, 26.97442],
+      "centroid": [75.71289, 26.9792],
       "cyclone_index": 0.0,
       "tracks_within_radius": 4,
       "tracks_by_weight": {
@@ -173,11 +173,11 @@
       "district_code": "107",
       "district_name": "Jodhpur",
       "state_name": "Rajasthan",
-      "centroid": [73.04287, 26.33401],
+      "centroid": [72.96793, 26.41305],
       "cyclone_index": 0.0,
-      "tracks_within_radius": 8,
+      "tracks_within_radius": 7,
       "tracks_by_weight": {
-        "depression": 8,
+        "depression": 7,
         "cyclonic-storm": 0,
         "severe-cyclonic-storm": 0,
         "very-severe-and-above": 0
@@ -278,7 +278,7 @@
       "district_code": "113",
       "district_name": "Sawai Madhopur",
       "state_name": "Rajasthan",
-      "centroid": [76.42401, 26.11367],
+      "centroid": [76.40759, 26.37144],
       "cyclone_index": 0.0,
       "tracks_within_radius": 6,
       "tracks_by_weight": {
@@ -293,7 +293,7 @@
       "district_code": "114",
       "district_name": "Sikar",
       "state_name": "Rajasthan",
-      "centroid": [75.02745, 27.66237],
+      "centroid": [75.02745, 27.66256],
       "cyclone_index": 0.0,
       "tracks_within_radius": 4,
       "tracks_by_weight": {
@@ -13011,6 +13011,21 @@
       ]
     },
     {
+      "district_code": "599",
+      "district_name": "Mahe",
+      "state_name": "Puducherry",
+      "centroid": [75.53553, 11.70157],
+      "cyclone_index": 0.0,
+      "tracks_within_radius": 5,
+      "tracks_by_weight": {
+        "depression": 5,
+        "cyclonic-storm": 0,
+        "severe-cyclonic-storm": 0,
+        "very-severe-and-above": 0
+      },
+      "tracks": []
+    },
+    {
       "district_code": "6",
       "district_name": "Kargil",
       "state_name": "Ladakh",
@@ -13141,6 +13156,78 @@
           "max_wind_kmh": 79.6,
           "weight": 1.0,
           "closest_km": 8.7
+        }
+      ]
+    },
+    {
+      "district_code": "601",
+      "district_name": "Yanam",
+      "state_name": "Puducherry",
+      "centroid": [82.20518, 16.73321],
+      "cyclone_index": 0.266667,
+      "tracks_within_radius": 14,
+      "tracks_by_weight": {
+        "depression": 7,
+        "cyclonic-storm": 4,
+        "severe-cyclonic-storm": 2,
+        "very-severe-and-above": 1
+      },
+      "tracks": [
+        {
+          "sid": "1982287N13091",
+          "season": 1982,
+          "name": "UNNAMED",
+          "max_wind_kmh": 97.9,
+          "weight": 2.0,
+          "closest_km": 17.7
+        },
+        {
+          "sid": "1996163N08088",
+          "season": 1996,
+          "name": "UNNAMED",
+          "max_wind_kmh": 64.8,
+          "weight": 1.0,
+          "closest_km": 65.1
+        },
+        {
+          "sid": "1996306N15097",
+          "season": 1996,
+          "name": "UNNAMED",
+          "max_wind_kmh": 142.6,
+          "weight": 4.0,
+          "closest_km": 12.6
+        },
+        {
+          "sid": "1997263N14084",
+          "season": 1997,
+          "name": "UNNAMED",
+          "max_wind_kmh": 64.8,
+          "weight": 1.0,
+          "closest_km": 40.6
+        },
+        {
+          "sid": "2013322N13090",
+          "season": 2013,
+          "name": "HELEN",
+          "max_wind_kmh": 101.9,
+          "weight": 2.0,
+          "closest_km": 63.2
+        },
+        {
+          "sid": "2016138N10081",
+          "season": 2016,
+          "name": "ROANU",
+          "max_wind_kmh": 74.1,
+          "weight": 1.0,
+          "closest_km": 92.6
+        },
+        {
+          "sid": "2018347N07089",
+          "season": 2018,
+          "name": "PHETHAI",
+          "max_wind_kmh": 83.3,
+          "weight": 1.0,
+          "closest_km": 22.5
         }
       ]
     },
@@ -17765,48 +17852,48 @@
       "district_name": "Maihar",
       "state_name": "Madhya Pradesh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["426"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "785",
       "district_name": "Pandhurna",
       "state_name": "Madhya Pradesh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["399"],
+      "cyclone_index": 0.022222
     },
     {
       "district_code": "786",
       "district_name": "Keyi Panyor",
       "state_name": "Arunachal Pradesh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["236"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "787",
       "district_name": "Bichom",
       "state_name": "Arunachal Pradesh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["242", "231"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "788",
       "district_name": "Meluri",
       "state_name": "Nagaland",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["248"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "789",
       "district_name": "Vav-Tharad",
       "state_name": "Gujarat",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["441"],
+      "cyclone_index": 0.022222
     },
     {
       "district_code": "79",
@@ -17828,80 +17915,80 @@
       "district_name": "Markapuram",
       "state_name": "Andhra Pradesh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["517"],
+      "cyclone_index": 0.2
     },
     {
       "district_code": "791",
       "district_name": "Polavaram",
       "state_name": "Andhra Pradesh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["745"],
+      "cyclone_index": 0.133333
     },
     {
       "district_code": "792",
       "district_name": "Hansi",
       "state_name": "Haryana",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["63"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "793",
       "district_name": "Kushavati",
       "state_name": "Goa",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["552"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "794",
       "district_name": "Outer North",
       "state_name": "Delhi",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["80"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "795",
       "district_name": "Old Delhi",
       "state_name": "Delhi",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["77"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "796",
       "district_name": "Central North",
       "state_name": "Delhi",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["80", "77"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "797",
       "district_name": "Sham",
       "state_name": "Ladakh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["9"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "798",
       "district_name": "Changthang",
       "state_name": "Ladakh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["9"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "799",
       "district_name": "Nubra",
       "state_name": "Ladakh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["9"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "8",
@@ -17938,30 +18025,30 @@
       "district_name": "Zanskar",
       "state_name": "Ladakh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["6"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "801",
       "district_name": "Drass",
       "state_name": "Ladakh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["6"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "802",
       "district_name": "Sankoo",
       "state_name": "Ladakh",
       "centroid": null,
-      "cyclone_index": null,
-      "missing_reason": "No polygon in the 2023-12-11 boundary file, and the LGD master has no parent code. No parent was guessed."
+      "inherited_from": ["6"],
+      "cyclone_index": 0.0
     },
     {
       "district_code": "81",
       "district_name": "North East",
       "state_name": "Delhi",
-      "centroid": [77.26099, 28.72791],
+      "centroid": [77.26865, 28.71328],
       "cyclone_index": 0.0,
       "tracks_within_radius": 4,
       "tracks_by_weight": {
@@ -18036,7 +18123,7 @@
       "district_code": "86",
       "district_name": "Ajmer",
       "state_name": "Rajasthan",
-      "centroid": [74.80305, 26.56767],
+      "centroid": [74.71727, 26.33173],
       "cyclone_index": 0.0,
       "tracks_within_radius": 6,
       "tracks_by_weight": {
@@ -18150,11 +18237,11 @@
       "district_code": "92",
       "district_name": "Bhilwara",
       "state_name": "Rajasthan",
-      "centroid": [74.32935, 25.48848],
+      "centroid": [74.69633, 25.47091],
       "cyclone_index": 0.0,
-      "tracks_within_radius": 4,
+      "tracks_within_radius": 6,
       "tracks_by_weight": {
-        "depression": 4,
+        "depression": 6,
         "cyclonic-storm": 0,
         "severe-cyclonic-storm": 0,
         "very-severe-and-above": 0

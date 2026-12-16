@@ -38,8 +38,10 @@
 
 - **The LGD district list is the master list** (current districts, LGD codes). Freeze it with an as-of date in `manifest.json`.
 - Join polygons to the master list on LGD code (fallback: normalised state + district name, reviewed by you).
-- **District with no polygon** (created after the boundary vintage): assign the polygon of its **parent district** (the district it was carved from, per LGD history), copy the parent's hazard scores, and set `confidence = "low"` with `inherited_from = <parent LGD code>`. List these in the QA report.
-- **Polygon with no LGD match**: exclude from the app, list in the QA report.
+- **District with no polygon** (created after the boundary vintage): the map shows its **parent district** (the district it was carved from, per LGD history); copy the parent's hazard values (the mean of both parents when the crosswalk names two), and set `confidence = "low"`, `inherited_from = [<parent LGD code>, …]` and `centroid = null`. List these in the QA report.
+- **Abolished district that still has a polygon**: dissolve its polygon into its primary parent (`pipeline/reference/district_crosswalk.csv`) and recompute the parent's values on the dissolved shape. List these in the QA report.
+- **Polygon with no LGD match** and no crosswalk row: if it is a real district absent from the master (Mahe, Yanam), value it from its own polygon, flag it `on_lgd_master = false`, keep it on the map, and leave it out of the master count and the score distribution. A polygon with code 0 (outside the area administered by India) is kept as map outline only (`in_analysis = false`). List both in the QA report.
+- **Crosswalk**: `pipeline/reference/district_crosswalk.csv` (district, state, change_type, parent_primary, parent_secondary, effective, confidence, note), reviewed by the product owner. The build stops on any name that does not resolve to an LGD code. Provisional until replaced by the official LGD modifications report (ADR-025).
 - **Peril with no reliable data for a district** (no grid cell of the source within one grid step, and no like-for-like fallback): exclude that peril for that district and report it; never set it to 0. Each exclusion needs a reason and product-owner approval in `pipeline/reference/excluded_perils.csv`; the build stops on any unapproved null. The district gets `partial_hazard = true` and confidence `low` (ADR-023).
 - Checks: Ladakh is a separate UT; outer boundary matches the Survey of India depiction; district count within ±2% of the LGD master list.
 
@@ -111,11 +113,15 @@ interface DistrictHazard {
   district_code: string;          // LGD code
   district_name: string;
   state_name: string;
-  centroid: [number, number];     // [lon, lat]
+  centroid: [number, number] | null; // [lon, lat]; null for a district inherited from its parent
   scores: Record<Horizon, Partial<Record<Scenario | "observed", Record<Peril, number>>>>; // 0–100
   raw: Record<Peril, { baseline: number; unit: string }>;
   confidence: "high" | "medium" | "low";
   exceeds_baseline?: Partial<Record<Peril, boolean>>;
+  inherited_from: string[] | null; // parent LGD code(s) when the district has no polygon (DATA §1.2)
+  on_lgd_master: boolean;          // false for polygons valued but not on the LGD master (Mahe, Yanam)
+  partial_hazard: boolean;         // a peril is excluded with an approved reason (ADR-023)
+  excluded_perils: Partial<Record<Peril, string>>;
 }
 ```
 

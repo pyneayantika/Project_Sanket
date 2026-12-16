@@ -7,8 +7,8 @@ Source: IBTrACS v04r01 North Indian Ocean CSV, 27,959,848 bytes, sha256 `fcfb8b0
 - Main tracks in the period with IMD wind: 390
 - Main tracks in the period with no IMD wind at any fix (left out): 63
 - Spur tracks left out: 1
-- Districts with a centroid: 771 of 790; the other 19 have no polygon (see hazard QA report).
-- Districts with cyclone index > 0: 236; equal to 0: 535
+- Districts valued from their own centroid: 773 of 792 (includes Mahe and Yanam, not on the LGD master). The other 19 are new districts with no polygon that take their parent's index, or the mean of two parents (4 of them > 0; see the hazard QA report, boundary reconciliation).
+- Own-centroid districts with cyclone index > 0: 237; equal to 0: 536
 
 ## Spot-check (TESTING.md §6)
 
@@ -60,7 +60,7 @@ Map: `pipeline/qa/cyclone_top30.png`.
 
 ## Sensitivity: storms with no IMD wind (not published)
 
-63 main tracks have no `NEWDELHI_WIND` at any fix. By first sub-basin: AS 11, BB 23, MM 29 (MM = entered from the east, mostly West Pacific typhoons whose peak was outside the basin; BB = Bay of Bengal; AS = Arabian Sea). If they were scored with the US (JTWC) 1-minute wind scaled by the median IMD/US ratio (0.889, from 6,280 fixes where both report), 55 districts would change.
+63 main tracks have no `NEWDELHI_WIND` at any fix. By first sub-basin: AS 11, BB 23, MM 29 (MM = entered from the east, mostly West Pacific typhoons whose peak was outside the basin; BB = Bay of Bengal; AS = Arabian Sea). If they were scored with the US (JTWC) 1-minute wind scaled by the median IMD/US ratio (0.889, from 6,280 fixes where both report), 56 districts would change.
 
 | District | State | Published | With US fallback |
 |---|---|---:|---:|
@@ -79,7 +79,7 @@ Map: `pipeline/qa/cyclone_top30.png`.
 | Khordha | Odisha | 0.2889 | 0.3333 |
 | Nayagada | Odisha | 0.2000 | 0.2444 |
 | Bastar | Chhattisgarh | 0.0444 | 0.0667 |
-| … 40 more | | | |
+| … 41 more | | | |
 
 ## Notes
 

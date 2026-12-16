@@ -7,7 +7,7 @@ Python 3.11 virtualenv: `pipeline/.venv` (gitignored). Create it with `py -3.11 
 Geometry simplification uses [mapshaper](https://github.com/mbloch/mapshaper) through npx, at the step that builds `districts.topo.json`:
 
 ```text
-npx mapshaper input.geojson -simplify 10% keep-shapes -o format=topojson public/data/districts.topo.json
+npx mapshaper -i pipeline/cache/boundaries/districts.geojson snap -simplify visvalingam 8% keep-shapes -o format=topojson public/data/districts.topo.json
 ```
 
 `01_fetch_imd.py` downloads IMD rain and Tmax with `imdlib` into `pipeline/cache/archive/`. A year whose file is already the expected size is skipped. Three consecutive failures stop the run. Rain and Tmax for 1991–2024 are cached locally and are not committed. To rebuild a missing year:
@@ -17,6 +17,16 @@ pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --start 1991 --end 20
 ```
 
 The notebooks and `05_synthetic_portfolio.py` are specified here and are written in later roadmap tasks. `01_fetch_imd.py` is the only fetch script, and it has been run for 1991–2024.
+
+## District crosswalk (ADR-025)
+
+`crosswalk.py` reconciles the LGD master list (790) with the 2023 polygons using `pipeline/reference/district_crosswalk.csv`. Abolished districts that still have polygons are dissolved into their parent. New districts with no polygon inherit their parent's values (or the mean of two parents), with confidence `low` and `inherited_from`. Mahe and Yanam are valued but flagged `on_lgd_master = false`. Code-0 polygons stay on the map outline only. `00_boundaries.py` and `hazard_build.py` both use it. The build stops on any name that does not resolve. Rebuild the map layer after `00_boundaries.py` with:
+
+```text
+npx mapshaper -i pipeline/cache/boundaries/districts.geojson snap -simplify visvalingam 8% keep-shapes -o format=topojson public/data/districts.topo.json
+```
+
+Order after a crosswalk change: `00_boundaries.py`, then mapshaper, then `12_scores.py`, then `04_fetch_ibtracs.py`.
 
 ## Cyclone index (task 1.5)
 

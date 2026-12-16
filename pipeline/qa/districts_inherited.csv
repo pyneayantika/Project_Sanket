@@ -1,0 +1,20 @@
+district_code,district_name,state_name,parents,parent_names,effective,note
+790,Markapuram,Andhra Pradesh,['517'],['Prakasam'],2025-12-30,
+791,Polavaram,Andhra Pradesh,['745'],['Alluri Sitharama Raju'],2025-12-30,
+787,Bichom,Arunachal Pradesh,"['242', '231']","['West Kameng', 'East Kameng']",2024-03-07,average parents
+786,Keyi Panyor,Arunachal Pradesh,['236'],['Lower Subansiri'],2024-03-01,
+796,Central North,Delhi,"['80', '77']","['North', 'Central']",2026-01-01,approximate; average parents
+795,Old Delhi,Delhi,['77'],['Central'],2026-01-01,Delhi fully redrawn; approximate
+794,Outer North,Delhi,['80'],['North'],2026-01-01,approximate
+793,Kushavati,Goa,['552'],['South Goa'],2025,VERIFY
+789,Vav-Tharad,Gujarat,['441'],['Banaskantha'],2025-01-01,
+792,Hansi,Haryana,['63'],['Hisar'],2025-12-22,
+798,Changthang,Ladakh,['9'],['Leh'],2024/2026,
+801,Drass,Ladakh,['6'],['Kargil'],2024/2026,
+799,Nubra,Ladakh,['9'],['Leh'],2024/2026,
+802,Sankoo,Ladakh,['6'],['Kargil'],2024/2026,"parent from geography, not a notification; verify with LGD modifications report"
+797,Sham,Ladakh,['9'],['Leh'],2024/2026,
+800,Zanskar,Ladakh,['6'],['Kargil'],2024/2026,
+784,Maihar,Madhya Pradesh,['426'],['Satna'],2023,VERIFY
+785,Pandhurna,Madhya Pradesh,['399'],['Chhindwara'],2023,VERIFY
+788,Meluri,Nagaland,['248'],['Phek'],2024,VERIFY

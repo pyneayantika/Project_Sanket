@@ -104,6 +104,8 @@ def build(config) -> dict:
     rows = []
     for district in districts:
         base = {key: district[key] for key in ("district_code", "district_name", "state_name", "centroid")}
+        if district.get("inherited_from"):
+            continue  # valued from the parents below
         if district["centroid"] is None:
             rows.append({**base, "cyclone_index": None, "missing_reason": district.get("missing_reason")})
             continue
@@ -131,6 +133,20 @@ def build(config) -> dict:
                     for hit in counted
                 ],
                 "_sensitivity_index": round(ib.cyclone_index(hits + extra, config), 6),
+            }
+        )
+    # New districts with no polygon of their own (crosswalk, ADR-025): parent's index, or the mean of two parents.
+    by_code = {row["district_code"]: row for row in rows}
+    for district in districts:
+        parents = district.get("inherited_from")
+        if not parents:
+            continue
+        values = [by_code[code]["cyclone_index"] for code in parents]
+        rows.append(
+            {
+                **{key: district[key] for key in ("district_code", "district_name", "state_name", "centroid")},
+                "inherited_from": parents,
+                "cyclone_index": None if None in values else round(sum(values) / len(values), 6),
             }
         )
     first = frame[frame["SID"].isin(selected.no_imd_wind)].sort_values("ISO_TIME").groupby("SID")
@@ -183,7 +199,7 @@ def write_map(rows: list[dict]) -> None:
     shapes = gpd.read_file(TOPO)
     values = {row["district_code"]: row["cyclone_index"] for row in rows}
     shapes["cyclone_index"] = shapes["district_code"].map(values)
-    ranked = sorted((row for row in rows if row["cyclone_index"]), key=lambda row: -row["cyclone_index"])[:TOP_N]
+    ranked = sorted((row for row in rows if row["cyclone_index"] and row["centroid"]), key=lambda row: -row["cyclone_index"])[:TOP_N]
 
     figure, (axis, table_axis) = plt.subplots(1, 2, figsize=(15, 10), gridspec_kw={"width_ratios": [2.1, 1]})
     shapes.plot(ax=axis, color="#f2f2f2", edgecolor="#c8c8c8", linewidth=0.2)
@@ -216,7 +232,8 @@ def write_map(rows: list[dict]) -> None:
 
 def write_report(result: dict, config, meta: dict, checks) -> None:
     rows = result["rows"]
-    valued = [row for row in rows if row["cyclone_index"] is not None]
+    inherited = [row for row in rows if row.get("inherited_from")]
+    valued = [row for row in rows if row["cyclone_index"] is not None and not row.get("inherited_from")]
     positive = [row for row in valued if row["cyclone_index"] > 0]
     ranked = sorted(positive, key=lambda row: -row["cyclone_index"])
     changed = sorted(
@@ -237,8 +254,10 @@ def write_report(result: dict, config, meta: dict, checks) -> None:
         f"- Main tracks in the period with IMD wind: {len(selected.tracks)}",
         f"- Main tracks in the period with no IMD wind at any fix (left out): {no_wind}",
         f"- Spur tracks left out: {selected.spur_excluded}",
-        f"- Districts with a centroid: {len(valued)} of {len(rows)}; the other {len(rows) - len(valued)} have no polygon (see hazard QA report).",
-        f"- Districts with cyclone index > 0: {len(positive)}; equal to 0: {len(valued) - len(positive)}",
+        f"- Districts valued from their own centroid: {len(valued)} of {len(rows)} (includes Mahe and Yanam, not on the LGD master)."
+        f" The other {len(inherited)} are new districts with no polygon that take their parent's index, or the mean of two"
+        f" parents ({sum(1 for row in inherited if row['cyclone_index'])} of them > 0; see the hazard QA report, boundary reconciliation).",
+        f"- Own-centroid districts with cyclone index > 0: {len(positive)}; equal to 0: {len(valued) - len(positive)}",
         "",
         "## Spot-check (TESTING.md §6)",
         "",
