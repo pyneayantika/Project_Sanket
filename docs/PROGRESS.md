@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · 1.0–1.10 on `main`; **1.11 done** on `claude/dreamy-gates-v8bhw0`, not merged. Next: 1.12 QA script + data contract tests. |
+| Current phase / task | Phase 1 · 1.0–1.11 on `main` (1.11 merged by fast-forward on PO approval). Next: 1.12 QA script + data contract tests. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `d908afb` on `main` (CI run 49873272521, success). |
+| Last green CI commit | `b938b10` on `main` (CI run 49876965113, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
