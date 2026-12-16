@@ -51,9 +51,20 @@ pipeline/.venv/Scripts/python.exe pipeline/04_fetch_ibtracs.py  # Windows
 | 4 | `04_scores.ipynb` | Raw metrics | `public/data/hazard_scores.v0.1.json`; plots and null checks in `pipeline/qa/` | Minutes | A few MB of plots |
 | 5 | `05_synthetic_portfolio.py` | District list; IMD monthly excess hot days (1991–2020 means and 2023–2024) | `public/data/synthetic/loans.v0.1.csv`, `policies.v0.1.csv`, `aggregated.v0.1.csv` (seed 42); `dpd_history.v0.1.csv` (seed 7) | Seconds | The CSVs are a few tens of MB |
 
-`05_fetch_population.py` downloads the 14 GHSL GHS-POP 2020 1 km tiles covering India (47 MB) into `pipeline/cache/population/ghsl/`, merges them and writes `pipeline/reference/district_population_ghsl2020.csv` (committed) and the `ghsl-pop-2020` manifest source. `20_synthetic_portfolio.py` (seed 42) writes `public/data/synthetic/{loans,policies,aggregated}.v0.1.csv` and `pipeline/qa/synthetic_portfolio_report.md`; `21_synthetic_dpd.py` (seed 7) then writes `dpd_history.v0.1.csv` and `pipeline/qa/synthetic_dpd_report.md`, and exits non-zero if a check fails. `22_calibrate_kappa.py` re-runs the κ calibration and writes `pipeline/qa/kappa_calibration.md` (it reports; κ itself is set in `src/config/thresholds.ts`). Settings: `src/config/synthetic.ts` (ADR-031, ADR-032). `25_templates.py` writes the BYOD templates, `district_codes.csv` and `data_dictionary.md` to `public/data/templates/` from `src/data/templates.ts` (ADR-033). Run order: 05 → 20 → 21 → 22 → 25 → 90.
+`05_fetch_population.py` downloads the 14 GHSL GHS-POP 2020 1 km tiles covering India (47 MB) into `pipeline/cache/population/ghsl/`, merges them and writes `pipeline/reference/district_population_ghsl2020.csv` (committed) and the `ghsl-pop-2020` manifest source. `20_synthetic_portfolio.py` (seed 42) writes `public/data/synthetic/{loans,policies,aggregated}.v0.1.csv` and `pipeline/qa/synthetic_portfolio_report.md`; `21_synthetic_dpd.py` (seed 7) then writes `dpd_history.v0.1.csv` and `pipeline/qa/synthetic_dpd_report.md`, and exits non-zero if a check fails. `22_calibrate_kappa.py` re-runs the κ calibration and writes `pipeline/qa/kappa_calibration.md` (it reports; κ itself is set in `src/config/thresholds.ts`). Settings: `src/config/synthetic.ts` (ADR-031, ADR-032). `25_templates.py` writes the BYOD templates, `district_codes.csv` and `data_dictionary.md` to `public/data/templates/` from `src/data/templates.ts` (ADR-033). Run order: 05 → 20 → 21 → 22 → 25 → 90 → 30.
 
 `90_manifest.py` runs **last**, after any script that writes `public/data/`: it formats the JSON outputs with Prettier, then records every output (size, SHA-256 over LF-normalised bytes, records, producing script and its commit, sources), the toolchain versions, the IMD source entry and licence statuses in `manifest.json` (ADR-030). CI fails if a data file changes without it. BYOD templates come with task 1.11. Open-Meteo is the 7-day forecast and is V1, so this pipeline does not call it.
+
+## QA (task 1.12)
+
+`30_qa.py` runs after `90_manifest.py`. It reads only committed files, so it needs no cache, and runs in about 15 seconds:
+
+```text
+pipeline/.venv/bin/python pipeline/30_qa.py              # checks + plots + summary
+pipeline/.venv/bin/python pipeline/30_qa.py --no-plots   # checks + summary only
+```
+
+It runs the 17 blocking checks in `qa_checks.py` (district count, scores 0–100 with no NaN, approved nulls only, scenario sanity, cyclone spot-check, map layer, raw metrics, sample points, event districts, no personal-data columns, aggregation, same seed → same checksum, DPD panel, manifest checksums), writes `pipeline/qa/qa_summary.md` with a review checklist, and draws six plots into `pipeline/qa/review/`. It exits non-zero if a check fails (ADR-034).
 
 ## What each script computes
 

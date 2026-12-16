@@ -144,6 +144,10 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 - Coastal spot-check list (e.g., Puri, Ganjam, Chennai, Nellore) has cyclone score > 0; inland spot-check list (e.g., Jaipur, Bhopal) has cyclone score 0
 - Synthetic generator: same seed → identical checksum
 - QA plots reviewed and saved before committing new data
+- Map layer (`districts.topo.json` < 3 MB, one polygon per own-polygon district, uncoded polygons outline only), `hazard_raw` (same districts, finite values ≥ 0) and sample points (one centroid, ≤ 4 interior points): `src/data/map-layer.contract.test.ts`
+- Every public file listed in `manifest.json` with a current checksum and methodology version
+
+`pipeline/30_qa.py` runs all of these on the committed files (check IDs H-01–H-08, M-01–M-03, E-01, S-01–S-04, X-01), writes `pipeline/qa/qa_summary.md` and the review plots in `pipeline/qa/review/`, and exits non-zero on a failure (ADR-034). The TS contract tests in `src/data/*.contract.test.ts` check the same files in CI.
 
 ---
 

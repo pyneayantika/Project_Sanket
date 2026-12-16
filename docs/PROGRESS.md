@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · 1.0–1.11 on `main` (1.11 merged by fast-forward on PO approval). Next: 1.12 QA script + data contract tests. |
+| Current phase / task | Phase 1 · 1.0–1.11 on `main`. 1.12 built on `claude/dreamy-gates-v8bhw0` (not merged); waiting for PO review of the six plots in `pipeline/qa/review/` before ticking. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `b938b10` on `main` (CI run 49876965113, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.12 QA run + data contract tests
+**Did:** `pipeline/qa_checks.py` (17 pure checks: H-01–H-08 hazard, M-01–M-03 map/raw/sample points, E-01 events, S-01–S-04 synthetic, X-01 manifest) and `pipeline/30_qa.py` (runs them on committed files only, no cache; writes `pipeline/qa/qa_summary.md` with a PO review checklist and six plots in `pipeline/qa/review/`; exits non-zero on failure). `ts_config.score_bounds()`. New `src/data/map-layer.contract.test.ts` for `districts.topo.json`, `hazard_raw` and sample points (none had a contract test). TESTING.md §6, DATA.md §2 and §6, pipeline README, ADR-034. No data file changed.
+**Result:** 17 of 17 checks pass. Planted effect visible: flagged districts' mean ΔDPD30 +0.52 pp in May 2024 vs +0.15 pp unflagged; share stressed peaks 31% vs 11%. July 2024 dips below 0 for flagged districts because June 2023 was hotter than June 2024 there (4.8 vs 4.0 excess hot days, real IMD) and DPD lags heat by one month.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 117 passed (8 new); pipeline pytest 110 passed (14 new, incl. one failing-fixture case per check and the committed data passing every check). CI does not run Python (ADR-034); the TS contract tests are the CI gate.
+**Next:** PO reviews `pipeline/qa/qa_summary.md` and the six plots; tick 1.12 if accepted. Then Phase 2 (2.1 types + Zod schemas). Open: 0.8 Vercel.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.11 BYOD templates + data dictionary
 **Did:** Column spec `src/data/templates.ts` (loans, policies, aggregated, DPD history; `FORBIDDEN_COLUMN_TERMS`); `isForbiddenColumn` in `src/data/privacy.ts`; `securedByDefault` per lending segment in `src/config/segments.ts`; `pipeline/25_templates.py` writes `public/data/templates/` (4 templates with `EXAMPLE-` rows from the synthetic Chennai book, `district_codes.csv` 792 rows, generated `data_dictionary.md`); `ts_object` protects string contents; templates registered in the manifest. DATA.md §2–3, pipeline README, ADR-033; ROADMAP 1.11 ticked.

@@ -184,6 +184,12 @@
 - **Alternatives:** Hand-written CSVs and dictionary (drift); header-only templates (units unclear); an XLSX workbook (binary file and SheetJS/openpyxl output to maintain; upload of XLSX is still supported per M2).
 - **Consequences:** Contract tests check headers against the spec, example rows against their own rules, the district list against `hazard_scores`, and the dictionary against every column and blocked word. The upload screen should warn when IDs start with `EXAMPLE-` (note for 3.6).
 
+### ADR-034 · 2026-12-16 · One QA run over committed files (ROADMAP 1.12)
+- **Decision:** `pipeline/30_qa.py` runs 17 blocking checks (`qa_checks.py`, IDs H-01–H-08, M-01–M-03, E-01, S-01–S-04, X-01) on the committed files only (public/data, pipeline/reference, src/config), draws six review plots into `pipeline/qa/review/` and writes `pipeline/qa/qa_summary.md` with a review checklist for the product owner. It exits non-zero on any failure. The same rules are TS contract tests in `src/data/*.contract.test.ts`, which CI runs; the map layer, raw metrics and sample points got their own contract test (`map-layer.contract.test.ts`). The scenario checks use own-polygon districts only (773), as the hazard build does; inherited districts repeat their parent.
+- **Why:** QA was spread over the build scripts, several of which need the IMD, CCKP or GHSL caches. A run over committed files works on any clone, gives one place to look before merging new data, and gives the plots TESTING.md §6 asks to be reviewed.
+- **Alternatives:** Run the Python QA in CI (needs geopandas, matplotlib and the population table in CI; heavier, and duplicates the TS contract tests); keep checks only inside build scripts (needs caches, no single report).
+- **Consequences:** Run order ends `… → 90_manifest.py → 30_qa.py`. CI does not run Python; the TS contract tests are the CI gate and `30_qa.py` is the pre-merge gate for data changes. ROADMAP 1.12 is ticked once the product owner accepts the six plots.
+
 ---
 
 <!-- Template

@@ -107,6 +107,12 @@ def rag_bounds(path: Path = THRESHOLDS_TS) -> tuple[float, float]:
     return _number(block, "amberMin"), _number(block, "redAbove")
 
 
+def score_bounds(path: Path = THRESHOLDS_TS) -> tuple[float, float]:
+    """(scoreMin, scoreMax) from `HAZARD` in `src/config/thresholds.ts`. METHODOLOGY §3.4."""
+    block = _block(path.read_text(encoding="utf-8"), "HAZARD", "{", "}")
+    return _number(block, "scoreMin"), _number(block, "scoreMax")
+
+
 @dataclass(frozen=True)
 class EventThresholds:
     hot_day_c: float  # HAZARD.hotDayTmaxC, METHODOLOGY §3.1

@@ -73,10 +73,12 @@ pipeline/
 ├── 13_event_windows.py       # dated daily hazard for 2024 heat and Dec 2023 Chennai floods
 ├── 20_synthetic_portfolio.py # seeded loans, policies, aggregated file
 ├── 21_synthetic_dpd.py       # seeded DPD history (METHODOLOGY §12.5)
-├── 30_qa.py                  # QA checks + plots → pipeline/qa/
+├── 25_templates.py           # BYOD templates, district codes, data dictionary
+├── 30_qa.py                  # blocking QA checks on committed files + review plots → pipeline/qa/ (ADR-034)
+├── 90_manifest.py            # manifest.json (run after any data change; then 30_qa.py)
 ├── requirements.txt
 ├── cache/                    # raw downloads (git-ignored)
-└── qa/                       # QA plots and report (committed)
+└── qa/                       # QA reports; qa_summary.md and review/ plots from 30_qa.py (committed)
 ```
 
 Runs locally (Python 3.11 venv). If a step is too heavy for the laptop (mainly NEX-GDDP in V1), run the same script in Google Colab.
@@ -248,5 +250,6 @@ Pipeline (blocking):
 - Inland districts have cyclone score 0 unless within 100 km of a track (spot-check list)
 - Future scores ≥ 0; `hothouse` 2050 heat score ≥ `orderly` 2050 for ≥ 90% of districts (sanity)
 - QA maps visually reviewed and saved in `pipeline/qa/`
+- All of the above run together in `pipeline/30_qa.py` (summary `pipeline/qa/qa_summary.md`, plots `pipeline/qa/review/`); the product owner ticks the review checklist in the summary
 
 Upload (in app): see PRD M2 and TESTING.md §4.
