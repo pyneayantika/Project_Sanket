@@ -1,6 +1,15 @@
 {
   "methodology_version": "v0.3",
   "generated_on": "2026-12-16",
+  "data_mode": "demo",
+  "mock": false,
+  "build": {
+    "built_from_commit": "a957bc8618a083c5d1b1f2d6d6f546738d91b8f1",
+    "pipeline_and_config_clean": false,
+    "note": "built_from_commit is the commit checked out when the files were generated; the files are committed on top of it."
+  },
+  "lgd_master_as_of": "2026-12-16",
+  "boundary_depiction": "District polygons from LGD / Bharatmaps (Government of India); the outer boundary includes the areas the polygon file codes 0 (Muzaffarabad, Mirpur), kept as map outline only (ADR-025). RULES.md §9.",
   "sources": [
     {
       "id": "lgd-district-list",
@@ -23,7 +32,8 @@
       "observed_on": "2026-12-08",
       "rows": 790,
       "cached_file": "pipeline/cache/lgd-crosscheck/districts.8edd1bf95e5bfeec.parquet",
-      "result": "Same 790 district codes and the same district names as the 2026-12-16 master CSV. The dates differ: this snapshot was observed on 2026-12-08 and the master file was downloaded on 2026-12-16."
+      "result": "Same 790 district codes and the same district names as the 2026-12-16 master CSV. The dates differ: this snapshot was observed on 2026-12-08 and the master file was downloaded on 2026-12-16.",
+      "licence": "Not recorded. Used only to cross-check codes and names; nothing from it is redistributed."
     },
     {
       "id": "lgd-district-polygons",
@@ -54,7 +64,33 @@
       "new_from_split": 19,
       "note": "crosswalk compiled from government notifications and news reports, 2026-12-16; to be replaced by the official LGD modifications report before any pilot.",
       "aliases": "Sri Ganganagar = Ganganagar (100); Leh = Leh Ladakh (9). Confirmed by the product owner, 2026-12-16.",
-      "unverified_rows": "Maihar, Pandhurna, Kushavati, Meluri (marked VERIFY); Sankoo's parent is from geography, not a notification."
+      "unverified_rows": "Maihar, Pandhurna, Kushavati, Meluri (marked VERIFY); Sankoo's parent is from geography, not a notification.",
+      "licence": "Project reference file compiled by the product owner from public government notifications and news reports; no third-party data copied.",
+      "compiled_on": "2026-12-16"
+    },
+    {
+      "id": "imd-gridded",
+      "role": "observed baseline (1991-2020 hot days and very heavy rain days) and dated event windows (2023-2024)",
+      "source": "India Meteorological Department, Pune: gridded daily rainfall and maximum temperature",
+      "url": {
+        "rain": "https://imdpune.gov.in/cmpg/Griddata/rainfall.php",
+        "tmax": "https://imdpune.gov.in/cmpg/Griddata/maxtemp.php"
+      },
+      "client": "imdlib 0.4.0 (pipeline/01_fetch_imd.py)",
+      "resolution": {
+        "rain": "0.25 degree",
+        "tmax": "1 degree"
+      },
+      "years": {
+        "baseline": "1991-2020 (rain and tmax)",
+        "event_windows": "2023 rain (1 Nov - 31 Dec), 2024 tmax (1 Mar - 31 Jul)",
+        "monthly_hot_days": "tmax 2023-2024",
+        "cached_on_pipeline_machine": "1991-2024 (task 1.2)"
+      },
+      "download_date": "2026-12-16",
+      "cached_files": "pipeline/cache/archive/{rain,tmax}/YYYY.grd (gitignored)",
+      "citation": "Pai, D. S., et al. (2014): Development of a new high spatial resolution (0.25 x 0.25 degree) long period (1901-2010) daily gridded rainfall data set over India. Mausam 65(1), 1-18. Srivastava, A. K., et al. (2009): Development of a high resolution daily gridded temperature data set (1969-2005) for the Indian region. Atmos. Sci. Lett. 10, 249-254. India Meteorological Department, Pune.",
+      "licence": "Not stated on the download pages. Free download from IMD Pune for the gridded products; cite as above and attribute IMD. Open item: confirm IMD's terms before any commercial or pilot use."
     },
     {
       "id": "cckp-era5-x0.25",
@@ -1039,23 +1075,6 @@
       ]
     },
     {
-      "id": "imd-event-windows",
-      "role": "dated daily district hazard for the backtest and event presets (ROADMAP 1.8, DATA.md §3.6)",
-      "source": "IMD Pune gridded daily rainfall 0.25° and maximum temperature 1° via imdlib 0.4.0 (https://imdpune.gov.in)",
-      "years_used": {
-        "heat_2024": "tmax 2024-03-01 to 2024-07-31",
-        "chennai_floods_2023": "rain 2023-11-01 to 2023-12-31",
-        "monthly_hot_days": "tmax 2023-2024 and 1991-2020"
-      },
-      "download_date": "2026-12-16",
-      "cached_files": "pipeline/cache/archive/{rain,tmax}/YYYY.grd (gitignored)",
-      "script": "pipeline/13_event_windows.py",
-      "output": "public/data/hazard_daily_events.v0.1.json",
-      "bytes": 1149040,
-      "citation": "Pai et al. (2014), Mausam 65(1), 1-18 (rainfall); Srivastava et al. (2009), Atmos. Sci. Lett. 10, 249-254 (temperature). IMD Pune.",
-      "note": "Full IMD source entry (baseline 1991-2020) to be completed in task 1.9."
-    },
-    {
       "id": "ibtracs-ni",
       "role": "cyclone tracks for the district cyclone index (METHODOLOGY.md §3.1)",
       "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
@@ -1076,5 +1095,129 @@
       "output": "public/data/cyclone_index.v0.1.json",
       "districts_valued": 792
     }
-  ]
+  ],
+  "outputs": [
+    {
+      "file": "public/data/cyclone_index.v0.1.json",
+      "bytes_lf": 468276,
+      "sha256_lf": "7a4f9cff4bba776d2922b6594c371e160c7bf111fce3a3ca90946989c43a1e4a",
+      "methodology_version": "v0.3",
+      "records": 792,
+      "produced_by": "04_fetch_ibtracs.py",
+      "script_commit": "e27ae89",
+      "sources": [
+        "ibtracs-ni",
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/district_sample_points.v0.1.geojson",
+      "bytes_lf": 798005,
+      "sha256_lf": "14d59ddf898efd3d044cb6e9e082a33536f97ee7b6b965888664e3c919d483e1",
+      "methodology_version": null,
+      "records": 3843,
+      "produced_by": "00_boundaries.py",
+      "script_commit": "e471067",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/districts.topo.json",
+      "bytes_lf": 2875174,
+      "sha256_lf": "c29d079b8c740262caa4899a380e0a413c6d01506eff4b16ece58bdb9ff5b427",
+      "methodology_version": null,
+      "records": 775,
+      "produced_by": "00_boundaries.py, then mapshaper (pipeline/README.md)",
+      "script_commit": "e471067",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/hazard_daily_events.v0.1.json",
+      "bytes_lf": 1149040,
+      "sha256_lf": "56e54987fbd1a998ba68e9af4550cb0c5d5245b8bf7080f17c901e3f8241d663",
+      "methodology_version": "v0.3",
+      "records": 792,
+      "days": 214,
+      "produced_by": "13_event_windows.py",
+      "script_commit": "05de048",
+      "sources": [
+        "imd-gridded",
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/hazard_raw.v0.1.json",
+      "bytes_lf": 4750884,
+      "sha256_lf": "56d540a8edf80cd9bbbd09599c1178ec9f0017ffaba962b0a6c1ec8fc6b2fea7",
+      "methodology_version": "v0.3",
+      "records": 792,
+      "lgd_master_districts": 790,
+      "produced_by": "12_scores.py",
+      "script_commit": "e27ae89",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk",
+        "imd-gridded",
+        "cckp-era5-x0.25",
+        "cckp-cmip6-x0.25",
+        "ibtracs-ni"
+      ]
+    },
+    {
+      "file": "public/data/hazard_scores.v0.1.json",
+      "bytes_lf": 1332501,
+      "sha256_lf": "b97b84b5932589066bfaa5c3fb4c21d8c4554b28a3fa1520505de9f3128da090",
+      "methodology_version": "v0.3",
+      "records": 792,
+      "lgd_master_districts": 790,
+      "produced_by": "12_scores.py",
+      "script_commit": "e27ae89",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk",
+        "imd-gridded",
+        "cckp-era5-x0.25",
+        "cckp-cmip6-x0.25",
+        "ibtracs-ni"
+      ]
+    }
+  ],
+  "toolchain": {
+    "python": "3.11.18",
+    "packages": {
+      "pandas": "3.1.2",
+      "numpy": "2.4.6",
+      "xarray": "2026.9.0",
+      "geopandas": "1.2.1",
+      "shapely": "2.2.0",
+      "rioxarray": "0.19.0",
+      "requests": "2.34.2",
+      "requests-cache": "1.3.3",
+      "imdlib": "0.4.0",
+      "matplotlib": "3.11.2",
+      "pytest": "9.2.0",
+      "openpyxl": "3.1.5",
+      "pyarrow": "26.0.1",
+      "h5py": "3.16.0",
+      "h5netcdf": "1.9.0"
+    },
+    "requirements_mismatches": [],
+    "node": "v22.23.5",
+    "pnpm": "12.29.0",
+    "prettier": "3.10.2",
+    "mapshaper": "0.8.23"
+  }
 }

@@ -31,7 +31,7 @@
 - Prefer precomputed climatology files over daily series. Throttle any API calls; cache every download under `pipeline/cache/`; never re-download what is cached.
 - Do **not** use the Open-Meteo free tier for bulk historical or climate series (quota counts long series as many calls). Open-Meteo is for the V1 7-day forecast only.
 - Never commit raw downloads (`pipeline/cache/` and `pipeline/raw/` are in `.gitignore`); commit only processed outputs in `public/data/`.
-- Record source URL, download date, package version and script commit in `manifest.json`.
+- Record source URL, download date, package version and script commit in `manifest.json` (`pipeline/90_manifest.py`, run last; it adds per-file SHA-256, the toolchain and licence statuses, ADR-030).
 - Stop and ask before any step that needs a login, a paid tier, or more than ~5 GB of disk.
 
 ### 1.2 District list and boundary reconciliation

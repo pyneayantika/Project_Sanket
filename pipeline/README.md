@@ -51,7 +51,7 @@ pipeline/.venv/Scripts/python.exe pipeline/04_fetch_ibtracs.py  # Windows
 | 4 | `04_scores.ipynb` | Raw metrics | `public/data/hazard_scores.v0.1.json`; plots and null checks in `pipeline/qa/` | Minutes | A few MB of plots |
 | 5 | `05_synthetic_portfolio.py` | District list; IMD monthly excess hot days (1991–2020 means and 2023–2024) | `public/data/synthetic/loans.v0.1.csv`, `policies.v0.1.csv`, `aggregated.v0.1.csv` (seed 42); `dpd_history.v0.1.csv` (seed 7) | Seconds | The CSVs are a few tens of MB |
 
-`manifest.json`, BYOD templates, and the daily event file for the backtest windows are written with steps 2 and 5, in tasks 1.7–1.9. Open-Meteo is the 7-day forecast and is V1, so this pipeline does not call it.
+`90_manifest.py` runs **last**, after any script that writes `public/data/`: it formats the JSON outputs with Prettier, then records every output (size, SHA-256 over LF-normalised bytes, records, producing script and its commit, sources), the toolchain versions, the IMD source entry and licence statuses in `manifest.json` (ADR-030). CI fails if a data file changes without it. BYOD templates come with task 1.11. Open-Meteo is the 7-day forecast and is V1, so this pipeline does not call it.
 
 ## What each script computes
 

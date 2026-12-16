@@ -11,15 +11,23 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **1.8 event windows and methodology v0.3 merged to `main`.** Waiting on the PO review of `pipeline/qa/report.md` to tick 1.3, 1.4, 1.7. Next task: 1.9 manifest. |
+| Current phase / task | Phase 1 · **1.9 manifest done on `claude/dreamy-gates-v8bhw0`** (not merged). Waiting on the PO review of `pipeline/qa/report.md` to tick 1.3, 1.4, 1.7. Next task: 1.10 synthetic portfolio and DPD. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
+| Last green CI commit | `a957bc8` on `main` (CI run 49852599980, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.9 manifest
+**Did:** Added `pipeline/90_manifest.py` (run last). `manifest.json` now has: one `imd-gridded` source (replaces `imd-event-windows`; URLs, 1991–2020 baseline, 2023–2024 events, resolution, citations, licence status), a licence or licence status on every source (`lgd-crosscheck`, `district-crosswalk` filled; crosswalk gains `compiled_on`), `outputs` for all 6 data files (bytes and SHA-256 over LF-normalised content, records, methodology version, producing step, last script commit, source ids), `toolchain` (Python 3.11.18 and 15 packages, no drift from `requirements.txt`; Node v22.23.5, pnpm 12.29.0, Prettier 3.10.2, mapshaper 0.8.23), `build` (HEAD commit, clean flag), `lgd_master_as_of`, `boundary_depiction`. ADR-030; DATA.md §1.1 and pipeline README updated; ROADMAP 1.9 ticked.
+**Tests:** pipeline pytest 79 passed (5 new in `test_manifest.py`). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 58 passed (14 new in `src/data/manifest.contract.test.ts`: file list, per-file checksum, versions, sources' dates and licences, boundary source, IMD entry, district count ±2%, toolchain).
+**Next:** 1.10 synthetic portfolio and DPD (its checksums go into `outputs` by registering the files in `90_manifest.py`).
+**Open questions / decisions needed:**
+- IMD gridded data: no licence is stated on the download pages. Recorded as "not stated; cite IMD". Confirm IMD terms before any pilot or commercial use.
+- `lgd-crosscheck` licence not recorded (nothing from it is redistributed).
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · methodology v0.3: acute rule per peril
 **Did:** PO decision: acute flag needs ≥ 1 day ≥ Amber for rain, ≥ 3 for heat (METHODOLOGY §12.2). `BACKTEST.acuteMinDays = { heat: 3, rain: 1 }`; `METHODOLOGY_VERSION` v0.3; pipeline reads the per-peril values; `13_event_windows.py` applies them and gains a pre-specified check (Chennai flags by 4 Dec 2023). All data files and the manifest re-stamped v0.3 (content verified identical otherwise). ADR-029; ADR-028 consequence updated.
