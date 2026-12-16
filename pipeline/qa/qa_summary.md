@@ -28,19 +28,21 @@ Source rules: TESTING.md §6 (H-01–H-07, S-03), DATA.md §6, RULES §1 (S-01),
 
 ## Plots for product-owner review
 
-Plots are in `pipeline/qa/review/`. For each, tick the box if the plot shows what is described; otherwise note what looks wrong. ROADMAP 1.12 is ticked once all are accepted.
+**Accepted by the product owner on 2026-12-16** (all six plots, as generated at commit `781d5b1`).
 
-- [ ] **Baseline score maps (heat, rain, cyclone) in RAG bands** (`review/01_baseline_scores_map.png`)  
+Plots are in `pipeline/qa/review/`. For each, tick the box if the plot shows what is described; otherwise note what looks wrong. ROADMAP 1.12 is ticked once all are accepted. Re-running this script resets the boxes: a regenerated plot needs a fresh review.
+
+- [x] **Baseline score maps (heat, rain, cyclone) in RAG bands** (`review/01_baseline_scores_map.png`)  
   Expect: Heat Red across the north-west and central plains (Rajasthan, Punjab–Haryana, UP, MP, Vidarbha) and Green in the Himalaya, the north-east and the far south coast. Rain Red along the Western Ghats coast (Konkan, coastal Karnataka, Kerala), Meghalaya and the north-east, coastal Odisha and Gujarat. Cyclone > 0 only near the coast (east coast from Tamil Nadu to West Bengal, Gujarat, parts of the west coast) and Green inland. Grey only for the four island districts' rain (approved exclusion) and the two outline-only polygons.
-- [ ] **2050 hothouse score maps** (`review/02_2050_hothouse_scores_map.png`)  
+- [x] **2050 hothouse score maps** (`review/02_2050_hothouse_scores_map.png`)  
   Expect: Same broad pattern as the baseline, with more heat Amber/Red pushing east and south. Cyclone identical to the baseline (future multiplier 1, A-08).
-- [ ] **Score distributions** (`review/03_score_distributions.png`)  
+- [x] **Score distributions** (`review/03_score_distributions.png`)  
   Expect: Baseline roughly flat (percentile scores) with a spike at 0 where the raw value is 0 (about 220 districts for heat, about 550 for cyclone). 2050 heat and rain move right, and heat piles up at 100: future values above the baseline maximum are capped at 100 and flagged `exceeds_baseline`. Cyclone 2050 equals baseline.
-- [ ] **Districts per RAG band** (`review/04_rag_band_counts.png`)  
+- [x] **Districts per RAG band** (`review/04_rag_band_counts.png`)  
   Expect: Red and Amber counts for heat grow from baseline to 2030 to 2050; cyclone bars equal across horizons.
-- [ ] **Synthetic portfolio exposure** (`review/05_synthetic_exposure_map.png`)  
+- [x] **Synthetic portfolio exposure** (`review/05_synthetic_exposure_map.png`)  
   Expect: Exposure follows population (Indo-Gangetic plain, big metros) with visible concentrations on the Odisha and Tamil Nadu coasts and the UP–Rajasthan heat belt (the planted clusters, ADR-031). The 19 districts without their own polygon are drawn on their parent. No real institution's book.
-- [ ] **Synthetic DPD planted heat effect (method demo)** (`review/06_dpd_planted_effect.png`)  
+- [x] **Synthetic DPD planted heat effect (method demo)** (`review/06_dpd_planted_effect.png`)  
   Expect: Panels A and B: the flagged line is clearly above the unflagged line in May and June 2024 (DPD lags hot days by one month, so April–May heat shows in May–June). In July the flagged line can dip below 0: June 2023 was hotter than June 2024 in these districts (4.8 vs 4.0 excess hot days on average, real IMD data), and the comparison is year on year. Outside the season both lines sit near 0 (noise and non-climate shocks). The red method-demo banner must be visible: this is a planted effect, not evidence.
 
 Plot 6 numbers: 378 flagged and 399 unflagged districts with lending; flagged mean ΔDPD30 peaks at 0.52 pp in 2024-05, unflagged at 0.15 pp in 2024-05. Share stressed peaks at 31% of flagged and 11% of unflagged districts.

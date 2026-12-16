@@ -31,7 +31,7 @@
 - [x] 1.9 `manifest.json` (sources, URLs, dates, package versions, commit)
 - [x] 1.10 Synthetic portfolio (seed 42) + aggregated file + synthetic DPD (seed 7) + checksums
 - [x] 1.11 BYOD templates + data dictionary
-- [ ] 1.12 QA script + plots reviewed by user; data contract tests (TESTING.md §6)
+- [x] 1.12 QA script + plots reviewed by user; data contract tests (TESTING.md §6)
 
 > Shortcut if Phase 1 blocks progress: generate a **mock hazard file** with plausible patterns (coastal cyclone, north-central heat, Western Ghats / northeast rain) so Phase 2–4 can proceed. Label it `mock` in the manifest and replace later.
 

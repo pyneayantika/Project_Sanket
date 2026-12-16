@@ -356,7 +356,8 @@ def write_summary(checks: list[qa.Check], version: str, planted: dict) -> None:
         "The TS data contract tests in `src/data/*.contract.test.ts` check the same files in CI.", "",
         "## Plots for product-owner review", "",
         "Plots are in `pipeline/qa/review/`. For each, tick the box if the plot shows what is described; otherwise note "
-        "what looks wrong. ROADMAP 1.12 is ticked once all are accepted.", "",
+        "what looks wrong. ROADMAP 1.12 is ticked once all are accepted. Re-running this script resets the boxes: "
+        "a regenerated plot needs a fresh review.", "",
     ]
     for name, title, expect in PLOTS:
         lines += [f"- [ ] **{title}** (`review/{name}`)  ", f"  Expect: {expect}"]
