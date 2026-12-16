@@ -267,6 +267,15 @@ def checks(result: dict) -> list[tuple[str, str, bool]]:
             f"highest {result['names'][best]} {peaks[best]:.1f} °C vs {t.heat_red_c:g}",
             peaks[best] >= t.heat_red_c,
         ))
+    # v0.3 acute rule (ADR-029): rain needs 1 day ≥ Amber, so Chennai flags on the day of the peak.
+    flag = ev.acute_flag_dates(
+        rain["columns"][CHENNAI][:, None], rain["dates"], t.rain_amber_mm, t.acute_min_days["rain"], t.acute_window_days
+    )[0]
+    out.append((
+        "Chennai acute rain flag (v0.3 rule) by 4 Dec 2023",
+        f"flag date {flag.isoformat() if flag else 'none'}",
+        flag is not None and flag <= date(2023, 12, 4),
+    ))
     for code, name in COOL_CONTROL.items():
         value = peak(heat, code, heat["start"], heat["end"])
         out.append((f"{name} (cool control): no day ≥ Amber in the heat window", f"max {value:.1f} °C vs {t.heat_amber_c:g}", value < t.heat_amber_c))
@@ -320,14 +329,15 @@ def write_report(result: dict, results: list[tuple[str, str, bool]]) -> None:
     for window in result["windows"]:
         threshold = t.heat_amber_c if window["peril"] == "heat" else t.rain_amber_mm
         matrix = np.stack([window["columns"][code] for code in codes], axis=1)
-        flags = ev.acute_flag_dates(matrix, window["dates"], threshold, t.acute_min_days, t.acute_window_days)
+        min_days = t.acute_min_days[window["peril"]]
+        flags = ev.acute_flag_dates(matrix, window["dates"], threshold, min_days, t.acute_window_days)
         flagged = [(code, flag) for code, flag in zip(codes, flags) if flag is not None]
         by_state: dict[str, int] = {}
         for code, _flag in flagged:
             by_state[result["states"][code]] = by_state.get(result["states"][code], 0) + 1
         first = sorted(flagged, key=lambda item: item[1])[:5]
         lines.append(
-            f"- `{window['id']}`: {len(flagged)} of {len(codes)} districts meet ≥ {t.acute_min_days} days ≥ {threshold:g} in"
+            f"- `{window['id']}`: {len(flagged)} of {len(codes)} districts meet ≥ {min_days} day(s) ≥ {threshold:g} in"
             f" {t.acute_window_days} days. By state: "
             + ", ".join(f"{state} {count}" for state, count in sorted(by_state.items(), key=lambda item: -item[1])[:10])
             + ". Earliest: "

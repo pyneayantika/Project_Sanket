@@ -58,7 +58,8 @@ export const CONCENTRATION = {
 
 /** Backtest defaults. METHODOLOGY.md §12. Rates that the text states in percentage points stay in percentage points. */
 export const BACKTEST = {
-  acuteMinDays: 3,
+  /** Per peril (v0.3, ADR-029): floods come in one or two extreme days. */
+  acuteMinDays: { heat: 3, rain: 1 },
   acuteRollingWindowDays: 14,
   stressThresholdPp: 1.5,
   observationWindowStartMonth: 1,

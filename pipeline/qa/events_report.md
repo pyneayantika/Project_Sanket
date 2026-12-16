@@ -17,13 +17,14 @@ Source: IMD gridded daily data (imdlib cache), area-weighted district means over
 | Rajasthan: a district with Tmax ≥ Red, 15 May – 20 Jun 2024 | highest Sawai Madhopur 48.0 °C vs 45 | pass |
 | Uttar Pradesh: a district with Tmax ≥ Red, 15 May – 20 Jun 2024 | highest Mathura 47.8 °C vs 45 | pass |
 | Delhi: a district with Tmax ≥ Red, 15 May – 20 Jun 2024 | highest South West 46.9 °C vs 45 | pass |
+| Chennai acute rain flag (v0.3 rule) by 4 Dec 2023 | flag date 2023-12-04 | pass |
 | Wayanad (cool control): no day ≥ Amber in the heat window | max 35.8 °C vs 42 | pass |
 | Σ monthly 1991–2020 hot days = published annual baseline | max |difference| 0.0000 days over 788 districts | pass |
 
 ## Acute flags (METHODOLOGY §12.2, information)
 
-- `heat_2024`: 376 of 792 districts meet ≥ 3 days ≥ 42 in 14 days. By state: Uttar Pradesh 73, Madhya Pradesh 54, Rajasthan 41, Telangana 33, Chhattisgarh 30, Jharkhand 23, Haryana 20, Maharashtra 19, Bihar 18, Gujarat 16. Earliest: Kumuram Bheem Asifabad 2024-04-18, Nandyal 2024-04-18, Purulia 2024-04-21, Bokaro 2024-04-21, East Singhbum 2024-04-24.
-- `chennai_floods_2023`: 0 of 792 districts meet ≥ 3 days ≥ 115.6 in 14 days. By state: . Earliest: .
+- `heat_2024`: 376 of 792 districts meet ≥ 3 day(s) ≥ 42 in 14 days. By state: Uttar Pradesh 73, Madhya Pradesh 54, Rajasthan 41, Telangana 33, Chhattisgarh 30, Jharkhand 23, Haryana 20, Maharashtra 19, Bihar 18, Gujarat 16. Earliest: Kumuram Bheem Asifabad 2024-04-18, Nandyal 2024-04-18, Purulia 2024-04-21, Bokaro 2024-04-21, East Singhbum 2024-04-24.
+- `chennai_floods_2023`: 27 of 792 districts meet ≥ 1 day(s) ≥ 115.6 in 14 days. By state: Andhra Pradesh 12, Tamil Nadu 10, Telangana 2, Puducherry 2, Kerala 1. Earliest: Nagapattinam 2023-11-14, Karaikal 2023-11-14, Chennai 2023-12-04, Kancheepuram 2023-12-04, Thiruvallur 2023-12-04.
 
 ## Notes
 

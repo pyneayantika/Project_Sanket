@@ -1,9 +1,10 @@
-# Sanket: Scoring Methodology (v0.2)
+# Sanket: Scoring Methodology (v0.3)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.2 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.3 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -359,7 +360,7 @@ For every flag, the engine may use **only hazard data dated on or before the fla
 | Method | Flag rule | Flag date |
 |---|---|---|
 | `chronic` | District composite CRS (for the segment) is Red or Amber, using baseline climatology only (1991–2020) | Start of event season (e.g., 1 April for heat, 1 October for northeast-monsoon floods) |
-| `acute` | Observed daily hazard crosses the §7 Amber threshold on ≥ `n_days` days (default 3) in a rolling 14-day window | First date the rule is met |
+| `acute` | Observed daily hazard crosses the §7 Amber threshold on ≥ `n_days` days in a rolling 14-day window; `n_days` per peril: heat 3, rain 1 (v0.3) | First date the rule is met |
 
 ### 12.3 Stress definition
 

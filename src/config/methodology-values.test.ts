@@ -26,8 +26,8 @@ import {
 } from "@/config";
 
 describe("methodology values", () => {
-  it("uses methodology v0.2 and assumptions A-01 through A-16 only", () => {
-    expect(METHODOLOGY_VERSION).toBe("v0.2");
+  it("uses methodology v0.3 and assumptions A-01 through A-16 only", () => {
+    expect(METHODOLOGY_VERSION).toBe("v0.3");
     expect(ASSUMPTION_IDS).toEqual([
       "A-01",
       "A-02",
@@ -134,7 +134,7 @@ describe("methodology values", () => {
       hotspotMinEntities: 2,
     });
     expect(BACKTEST.stressThresholdPp).toBe(1.5);
-    expect(BACKTEST.acuteMinDays).toBe(3);
+    expect(BACKTEST.acuteMinDays).toEqual({ heat: 3, rain: 1 });
     expect(BACKTEST.acuteRollingWindowDays).toBe(14);
     expect(BACKTEST.observationWindowStartMonth).toBe(1);
     expect(BACKTEST.observationWindowEndMonth).toBe(3);

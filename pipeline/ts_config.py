@@ -113,7 +113,7 @@ class EventThresholds:
     heat_red_c: float
     rain_amber_mm: float  # FORECAST_THRESHOLDS.rain
     rain_red_mm: float
-    acute_min_days: int  # BACKTEST.acuteMinDays, METHODOLOGY §12.2
+    acute_min_days: dict[str, int]  # BACKTEST.acuteMinDays per peril, METHODOLOGY §12.2 (v0.3)
     acute_window_days: int  # BACKTEST.acuteRollingWindowDays
 
 
@@ -133,6 +133,13 @@ def event_thresholds(path: Path = THRESHOLDS_TS) -> EventThresholds:
         heat_red_c=_number(heat.group(1), "redTmaxC"),
         rain_amber_mm=_number(rain.group(1), "amberMm"),
         rain_red_mm=_number(rain.group(1), "redMm"),
-        acute_min_days=int(_number(backtest, "acuteMinDays")),
+        acute_min_days=_acute_min_days(backtest),
         acute_window_days=int(_number(backtest, "acuteRollingWindowDays")),
     )
+
+
+def _acute_min_days(backtest: str) -> dict[str, int]:
+    match = re.search(r"acuteMinDays\s*:\s*\{([^{}]*)\}", backtest)
+    if match is None:
+        raise ValueError(f"acuteMinDays per peril not found in {THRESHOLDS_TS.name}")
+    return {peril: int(_number(match.group(1), peril)) for peril in ("heat", "rain")}

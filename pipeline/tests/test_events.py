@@ -17,7 +17,7 @@ def test_thresholds_are_read_from_the_ts_config():
     t = event_thresholds()
     assert (t.hot_day_c, t.heat_amber_c, t.heat_red_c) == (40.0, 42.0, 45.0)
     assert (t.rain_amber_mm, t.rain_red_mm) == (115.6, 204.5)
-    assert (t.acute_min_days, t.acute_window_days) == (3, 14)
+    assert (t.acute_min_days, t.acute_window_days) == ({"heat": 3, "rain": 1}, 14)
 
 
 def test_district_series_is_area_weighted_per_day_skips_nan_and_fills():
@@ -62,3 +62,17 @@ def test_acute_flag_needs_min_days_in_the_rolling_window_and_uses_no_future_data
     # Point in time: truncating the data after the flag date does not change the flag.
     assert ev.acute_flag_dates(series[:16], dates[:16], 42.0, 3, 14)[0] == dates[15]
     assert ev.acute_flag_dates(series[:15], dates[:15], 42.0, 3, 14)[0] is None
+
+
+def test_one_day_rule_for_rain_flags_on_the_first_extreme_day():
+    """v0.3 (ADR-029): rain n_days = 1, so a single day ≥ Amber flags on that day."""
+    start = date(2023, 12, 1)
+    dates = [start + timedelta(days=i) for i in range(10)]
+    series = np.zeros((10, 2))
+    series[3, 0] = 180.8
+    series[:, 1] = 115.5  # never reaches Amber
+    t = event_thresholds()
+    flags = ev.acute_flag_dates(series, dates, t.rain_amber_mm, t.acute_min_days["rain"], t.acute_window_days)
+    assert flags == [dates[3], None]
+    # The heat rule (3 days) would not flag the same single day.
+    assert ev.acute_flag_dates(series, dates, t.rain_amber_mm, t.acute_min_days["heat"], t.acute_window_days)[0] is None

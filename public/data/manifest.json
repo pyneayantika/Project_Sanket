@@ -1,5 +1,5 @@
 {
-  "methodology_version": "v0.2",
+  "methodology_version": "v0.3",
   "generated_on": "2026-12-16",
   "sources": [
     {
@@ -1039,6 +1039,23 @@
       ]
     },
     {
+      "id": "imd-event-windows",
+      "role": "dated daily district hazard for the backtest and event presets (ROADMAP 1.8, DATA.md §3.6)",
+      "source": "IMD Pune gridded daily rainfall 0.25° and maximum temperature 1° via imdlib 0.4.0 (https://imdpune.gov.in)",
+      "years_used": {
+        "heat_2024": "tmax 2024-03-01 to 2024-07-31",
+        "chennai_floods_2023": "rain 2023-11-01 to 2023-12-31",
+        "monthly_hot_days": "tmax 2023-2024 and 1991-2020"
+      },
+      "download_date": "2026-12-16",
+      "cached_files": "pipeline/cache/archive/{rain,tmax}/YYYY.grd (gitignored)",
+      "script": "pipeline/13_event_windows.py",
+      "output": "public/data/hazard_daily_events.v0.1.json",
+      "bytes": 1149040,
+      "citation": "Pai et al. (2014), Mausam 65(1), 1-18 (rainfall); Srivastava et al. (2009), Atmos. Sci. Lett. 10, 249-254 (temperature). IMD Pune.",
+      "note": "Full IMD source entry (baseline 1991-2020) to be completed in task 1.9."
+    },
+    {
       "id": "ibtracs-ni",
       "role": "cyclone tracks for the district cyclone index (METHODOLOGY.md §3.1)",
       "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
@@ -1058,23 +1075,6 @@
       },
       "output": "public/data/cyclone_index.v0.1.json",
       "districts_valued": 792
-    },
-    {
-      "id": "imd-event-windows",
-      "role": "dated daily district hazard for the backtest and event presets (ROADMAP 1.8, DATA.md §3.6)",
-      "source": "IMD Pune gridded daily rainfall 0.25° and maximum temperature 1° via imdlib 0.4.0 (https://imdpune.gov.in)",
-      "years_used": {
-        "heat_2024": "tmax 2024-03-01 to 2024-07-31",
-        "chennai_floods_2023": "rain 2023-11-01 to 2023-12-31",
-        "monthly_hot_days": "tmax 2023-2024 and 1991-2020"
-      },
-      "download_date": "2026-12-16",
-      "cached_files": "pipeline/cache/archive/{rain,tmax}/YYYY.grd (gitignored)",
-      "script": "pipeline/13_event_windows.py",
-      "output": "public/data/hazard_daily_events.v0.1.json",
-      "bytes": 1149040,
-      "citation": "Pai et al. (2014), Mausam 65(1), 1-18 (rainfall); Srivastava et al. (2009), Atmos. Sci. Lett. 10, 249-254 (temperature). IMD Pune.",
-      "note": "Full IMD source entry (baseline 1991-2020) to be completed in task 1.9."
     }
   ]
 }
