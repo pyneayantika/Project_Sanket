@@ -61,7 +61,7 @@ def baseline_scores(values: np.ndarray) -> np.ndarray:
         if value <= 0:
             scores[index] = 0.0
         else:
-            scores[index] = 100.0 * float(np.mean(finite <= value))
+            scores[index] = _bounded(100.0 * float(np.mean(finite <= value)))
     return scores
 
 
@@ -76,7 +76,12 @@ def future_score(value: float, baseline: np.ndarray) -> tuple[float, bool]:
     exceeds = bool(value > float(np.max(finite)))
     if exceeds:
         return 100.0, True
-    return 100.0 * float(np.mean(finite <= value)), False
+    return _bounded(100.0 * float(np.mean(finite <= value))), False
+
+
+def _bounded(score: float) -> float:
+    """METHODOLOGY §3.2: H = min(100, …), floored at 0."""
+    return float(min(100.0, max(0.0, score)))
 
 
 def confidence_from_cells(cell_count: int) -> str:

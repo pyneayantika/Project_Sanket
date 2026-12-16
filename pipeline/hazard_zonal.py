@@ -63,3 +63,39 @@ def reduce_field(field: np.ndarray, index: np.ndarray, area: np.ndarray) -> tupl
         return float("nan"), 0
     chosen = area[ok]
     return float(np.dot(values[ok], chosen / chosen.sum())), count
+
+
+def nearest_cell(
+    geometry, field: np.ndarray, lats: np.ndarray, lons: np.ndarray, max_km: float
+) -> tuple[float, float | None]:
+    """Value of the finite grid cell whose centre is nearest the projected polygon.
+
+    Used only when no finite cell intersects the district. Returns (nan, None)
+    when the nearest finite cell centre is farther than `max_km` from the polygon.
+    """
+    import geopandas as gpd
+
+    values = np.asarray(field, dtype=float)
+    rows, cols = np.nonzero(np.isfinite(values))
+    if rows.size == 0:
+        return float("nan"), None
+    lat = np.asarray(lats, dtype=float)[rows]
+    lon = np.asarray(lons, dtype=float)[cols]
+    # Coarse prefilter in degrees (1° ≈ 111 km) before projecting.
+    centre = geometry_centroid_lonlat(geometry)
+    near = (np.abs(lat - centre[1]) <= max_km / 111.0 + 3) & (np.abs(lon - centre[0]) <= max_km / 111.0 + 3)
+    if not near.any():
+        return float("nan"), None
+    points = gpd.GeoSeries(gpd.points_from_xy(lon[near], lat[near]), crs="EPSG:4326").to_crs(INDIA_ALBERS)
+    distance = points.distance(geometry).to_numpy() / 1000.0
+    best = int(np.argmin(distance))
+    if distance[best] > max_km:
+        return float("nan"), None
+    return float(values[rows[near][best], cols[near][best]]), float(distance[best])
+
+
+def geometry_centroid_lonlat(geometry) -> tuple[float, float]:
+    import geopandas as gpd
+
+    point = gpd.GeoSeries([geometry.centroid], crs=INDIA_ALBERS).to_crs("EPSG:4326").iloc[0]
+    return float(point.x), float(point.y)

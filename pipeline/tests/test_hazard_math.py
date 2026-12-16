@@ -57,3 +57,53 @@ def test_one_cell_inside_a_polygon_keeps_that_cells_value() -> None:
     assert value == pytest.approx(10)
     assert hm.confidence_from_cells(count) == "medium"
     assert hm.confidence_from_cells(3) == "high"
+
+
+def _albers(geometry):
+    import geopandas as gpd
+
+    return gpd.GeoSeries([geometry], crs="EPSG:4326").to_crs(hz.INDIA_ALBERS).iloc[0]
+
+
+def test_nearest_cell_fills_from_the_closest_finite_cell_within_the_limit() -> None:
+    lats = np.array([10.0, 11.0])
+    lons = np.array([80.0, 81.0])
+    field = np.array([[np.nan, 7.0], [np.nan, np.nan]])
+    island = _albers(box(80.4, 9.9, 80.5, 10.1))  # no cell centre inside; (10, 81) is ~55 km east
+    value, km = hz.nearest_cell(island, field, lats, lons, max_km=111)
+    assert value == 7.0
+    assert 50 < km < 60
+    assert np.isnan(hz.nearest_cell(island, field, lats, lons, max_km=30)[0])
+    assert np.isnan(hz.nearest_cell(island, np.full((2, 2), np.nan), lats, lons, max_km=500)[0])
+
+
+def _random_baseline(rng: np.random.Generator) -> np.ndarray:
+    size = int(rng.integers(1, 400))
+    values = rng.choice([0.0, 1.0, 1e-9, 5.0, 1e6], size=size) * rng.random(size) * rng.choice([1, 100], size=size)
+    values[rng.random(size) < 0.1] = np.nan
+    values[rng.random(size) < 0.2] = 0.0
+    if size > 3:
+        values[: size // 3] = values[0]  # ties
+    return values
+
+
+def test_property_every_score_is_within_0_and_100_or_nan_only_for_nan_input() -> None:
+    """METHODOLOGY §3.2: baseline percentile and future ECDF are capped at 100 and floored at 0."""
+    rng = np.random.default_rng(20261216)
+    for _ in range(500):
+        baseline = _random_baseline(rng)
+        scores = hm.baseline_scores(baseline)
+        finite_input = np.isfinite(baseline)
+        assert np.all(np.isnan(scores[~finite_input]))
+        if np.isfinite(baseline).any():
+            assert np.all((scores[finite_input] >= 0) & (scores[finite_input] <= 100))
+        for value in np.concatenate([rng.normal(0, 1e6, 5), [-1.0, 0.0, np.inf, -np.inf, 1e12, np.nan]]):
+            score, exceeds = hm.future_score(float(value), baseline)
+            if not np.isfinite(value) or not np.isfinite(baseline).any():
+                assert np.isnan(score)
+                continue
+            assert 0 <= score <= 100
+            if exceeds:
+                assert score == 100
+            if value <= 0:
+                assert score == 0

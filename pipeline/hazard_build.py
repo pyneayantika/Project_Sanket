@@ -35,7 +35,7 @@ from hazard_math import (
     heat_future,
     rain_future,
 )
-from hazard_zonal import INDIA_ALBERS, cell_weights, reduce_field
+from hazard_zonal import INDIA_ALBERS, cell_weights, nearest_cell, reduce_field
 
 log = logging.getLogger("hazard")
 
@@ -50,6 +50,7 @@ EXCLUDED = QA / "polygons_not_in_master.csv"
 BASELINE_YEARS = range(1991, 2021)
 HOT_DAY = 40.0
 VERY_HEAVY = 115.6
+KM_PER_DEGREE = 111.0
 
 
 def load_districts():
@@ -130,14 +131,22 @@ def build() -> dict:
             geometries, field, lat, lon, weight_cache
         )
 
+    era5_heat = [value for value, _cells in model[("era5-x0.25", "hd40", "1991-2020", "historical", "mean")]]
+    heat_fill = fill_missing("heat", geometries, imd_heat, heat_grid, heat_lat, heat_lon, era5_heat)
+    rain_fill = fill_missing("rain", geometries, imd_rain, rain_grid, rain_lat, rain_lon, None)
+
     rows = []
     for position, code in enumerate(codes):
         row = matched.iloc[position]
         point: Point = row.geometry.representative_point()
         heat_cells = imd_heat[position][1]
         rain_cells = imd_rain[position][1]
+        fills = {"heat": heat_fill[position], "rain": rain_fill[position]}
         confidence = confidence_from_cells(min(heat_cells, rain_cells))
-        era5 = model[("era5-x0.25", "hd40", "1991-2020", "historical", "mean")][position][0]
+        if any(fill is not None for fill in fills.values()):
+            unresolved = any(fill is not None and fill["source"] is None for fill in fills.values())
+            confidence = "low" if unresolved else "medium"
+        era5 = era5_heat[position]
         rows.append(
             {
                 "district_code": code,
@@ -150,6 +159,7 @@ def build() -> dict:
                 "imd_heat": imd_heat[position][0],
                 "imd_rain": imd_rain[position][0],
                 "era5_hd40": era5,
+                "fills": fills,
                 "model": {
                     key: model[key][position][0]
                     for key in model
@@ -170,6 +180,33 @@ def build() -> dict:
     ]
     excluded = pd.read_csv(EXCLUDED, dtype=str).to_dict(orient="records") if EXCLUDED.exists() else []
     return {"rows": rows, "unmatched": unmatched, "excluded": excluded, "master_count": len(master), "matched": matched}
+
+
+def fill_missing(peril, geometries, zonal_values, grid, lats, lons, era5) -> list[dict | None]:
+    """Fill districts with no finite IMD cell inside the polygon. Changes `zonal_values` in place.
+
+    Order: the nearest finite IMD cell whose centre is within one grid step of the
+    polygon; else the CCKP ERA5 value for the same metric (heat only: `hd40` is
+    days ≥ 40 °C; CCKP has no ERA5 count of days ≥ 115.6 mm). A district that
+    neither fills stays null and is listed in the report.
+    """
+    step_km = float(np.median(np.abs(np.diff(lats)))) * KM_PER_DEGREE
+    fills: list[dict | None] = []
+    for position, (value, _cells) in enumerate(zonal_values):
+        if np.isfinite(value):
+            fills.append(None)
+            continue
+        filled, km = nearest_cell(geometries[position], grid, lats, lons, max_km=step_km)
+        if np.isfinite(filled):
+            zonal_values[position] = (filled, 0)
+            fills.append({"source": "imd_nearest_cell", "distance_km": round(km, 1), "limit_km": round(step_km, 1)})
+        elif era5 is not None and np.isfinite(era5[position]):
+            zonal_values[position] = (float(era5[position]), 0)
+            fills.append({"source": "cckp_era5_hd40", "distance_km": None, "limit_km": round(step_km, 1)})
+        else:
+            fills.append({"source": None, "distance_km": None, "limit_km": round(step_km, 1)})
+        log.info("%s fill %s: %s", peril, position, fills[-1])
+    return fills
 
 
 def _model(row: dict, variable: str, period: str, scenario: str, percentile: str) -> float:
@@ -252,6 +289,7 @@ def write_outputs(result: dict) -> None:
                 "confidence": row["confidence"],
                 "heat_cells": row["heat_cells"],
                 "rain_cells": row["rain_cells"],
+                "fills": row["fills"],
                 "inherited_from": None,
                 "heat": {
                     "imd_1991_2020": _round(row["imd_heat"]),
@@ -354,18 +392,22 @@ def _write_report(result: dict) -> None:
         f"- Inherited from a parent: 0. The master file has no parent code, so none was guessed.",
         f"- Master districts with no polygon: {len(result['unmatched'])}",
         f"- Polygon rows excluded (code not on the master list): {len(result['excluded'])}",
-        f"- Null IMD heat among matched districts: {null_heat}",
-        f"- Null IMD rain among matched districts: {null_rain}",
-        f"- Rain ratios that used rx1day because r50mm reference was below 0.1 day: {rx_fallback}",
-        "- Cyclone: not computed. IBTrACS has not been fetched, so the coastal and inland spot-check cannot be run.",
+        f"- Districts with no IMD cell inside the polygon: heat {_fill_count(rows, 'heat')}, rain {_fill_count(rows, 'rain')} (filled as listed below)",
+        f"- Still null after the fill: heat {null_heat}, rain {null_rain}",
+        f"- Rain ratios that used rx1day because the r50mm reference was below 0.1 day: {rx_fallback} of {_ratio_total(rows)} (all horizons, scenarios and p10/median/p90); {_rx_median(rows)} in the published median",
+        "- Cyclone: index built separately in `public/data/cyclone_index.v0.1.json` (task 1.5, `pipeline/qa/cyclone_report.md`). Not yet merged into these scores.",
         "",
         "## Sanity checks (TESTING.md §6)",
         "",
-        f"- Scores in 0–100 for matched districts: {_scores_in_range(rows)}",
-        f"- 2050 hothouse heat ≥ 2050 orderly heat: {share:.1%} of {int(comparable.sum())} districts. Pass is ≥ 90%.",
+        f"- Scores outside 0–100 for matched districts: {_scores_out_of_range(rows)}",
+        f"- Null scores for matched districts: {_null_scores(rows)}",
+        f"- 2050 hothouse heat ≥ 2050 orderly heat, on published scores: {share:.1%} of {int(comparable.sum())} districts. Pass is ≥ 90%. (On raw hot days, see the hothouse section.)",
         f"- District count versus the master list: {len(rows)} valued of {result['master_count']} ({len(rows) / result['master_count']:.1%}). The ±2% check needs the 19 unmatched districts to have a parent.",
-        "- Cyclone spot-check: not run.",
+        "- Cyclone spot-check: pass (see `pipeline/qa/cyclone_report.md`).",
         "",
+        *_fill_section(rows),
+        *_hothouse_section(rows),
+        *_rx1day_section(rows),
         "## ERA5 hd40 (1991–2020) versus IMD hot days",
         "",
         f"Pearson correlation across {int(both.sum())} districts: **{correlation:.3f}**.",
@@ -386,6 +428,7 @@ def _write_report(result: dict) -> None:
     lines.extend(["", "## Polygons not on the master list", ""])
     for item in result["excluded"]:
         lines.append(f"- {item.get('polygon_code')} {item.get('dtname')}, {item.get('stname')}")
+    lines.extend(_limitations_section(rows))
     lines.extend(
         [
             "",
@@ -403,17 +446,168 @@ def _write_report(result: dict) -> None:
     log.info("correlation %.3f; hothouse>=orderly %.1f%%", correlation, 100 * share)
 
 
-def _scores_in_range(rows: list[dict]) -> str:
-    bad = 0
-    total = 0
+def _score_values(rows: list[dict]):
     for row in rows:
         for horizon in row["scores"].values():
             for perils in horizon.values():
-                for value in perils.values():
-                    total += 1
-                    if value is None or not 0 <= value <= 100:
-                        bad += 1
-    return "pass" if bad == 0 else f"fail ({bad} of {total})"
+                yield from perils.values()
+
+
+def _scores_out_of_range(rows: list[dict]) -> str:
+    values = [value for value in _score_values(rows) if value is not None]
+    bad = sum(1 for value in values if not 0 <= value <= 100)
+    return f"{'pass' if bad == 0 else 'fail'} ({bad} of {len(values)} non-null scores; min {min(values):.1f}, max {max(values):.1f})"
+
+
+def _null_scores(rows: list[dict]) -> str:
+    values = list(_score_values(rows))
+    nulls = sum(1 for value in values if value is None)
+    return f"{'pass' if nulls == 0 else 'fail'} ({nulls} of {len(values)})"
+
+
+def _fill_count(rows: list[dict], peril: str) -> int:
+    return sum(1 for row in rows if row["fills"][peril] is not None)
+
+
+def _ratio_total(rows: list[dict]) -> int:
+    return sum(len(row["rain_ratio_source"]) for row in rows)
+
+
+def _rx_median(rows: list[dict]) -> int:
+    return sum(1 for row in rows for key, source in row["rain_ratio_source"].items() if source == "rx1day" and key.endswith(".median"))
+
+
+def _fill_section(rows: list[dict]) -> list[str]:
+    lines = [
+        "## Districts filled because no IMD cell falls inside the polygon",
+        "",
+        "Order: nearest finite IMD cell whose centre is within one grid step of the polygon (Tmax 1° ≈ 111 km, rain 0.25° ≈ 28 km);"
+        " else CCKP ERA5 `hd40` 1991–2020 for heat. CCKP has no ERA5 count of days ≥ 115.6 mm, so rain has no ERA5 fallback."
+        " Filled districts have confidence `medium`; a district still null has `low`.",
+        "",
+        "| District | State | Peril | Source | Distance (km) | Value (days/yr) |",
+        "|---|---|---|---|---:|---:|",
+    ]
+    for row in rows:
+        for peril in ("heat", "rain"):
+            fill = row["fills"][peril]
+            if fill is None:
+                continue
+            value = row[f"imd_{peril}"]
+            lines.append(
+                f"| {row['district_name']} | {row['state_name']} | {peril} | {fill['source'] or 'not filled'} | "
+                f"{'—' if fill['distance_km'] is None else fill['distance_km']} | {'—' if not np.isfinite(value) else f'{value:.2f}'} |"
+            )
+    return lines + [""]
+
+
+def _model_sets() -> dict[str, list[str]]:
+    sets = {}
+    for spec in catalog():
+        if spec.variable == "hd40" and spec.percentile == "median" and spec.collection == "cmip6-x0.25" and spec.period in (REFERENCE, "2040-2059"):
+            dataset = open_cckp(CCKP_CACHE / spec.name)
+            name = next(item for item in dataset.data_vars if not str(item).endswith("bnds"))
+            sets[spec.scenario] = sorted(str(dataset[name].attrs.get("models_in_ensemble", "")).split(","))
+            dataset.close()
+    return sets
+
+
+def _hothouse_section(rows: list[dict]) -> list[str]:
+    pairs = [
+        (row, row["futures"]["heat"]["2050.hothouse"]["median"], row["futures"]["heat"]["2050.orderly"]["median"])
+        for row in rows
+    ]
+    pairs = [(row, hot, ord_) for row, hot, ord_ in pairs if hot is not None and ord_ is not None]
+    diff = np.array([hot - ord_ for _row, hot, ord_ in pairs])
+    reversals = diff < 0
+    bins = [-np.inf, -5, -2, -1, -0.5, 0, 0.5, 1, 2, 5, np.inf]
+    counts, _ = np.histogram(diff, bins=bins)
+    labels = ["< −5", "−5 to −2", "−2 to −1", "−1 to −0.5", "−0.5 to 0", "0 to 0.5", "0.5 to 1", "1 to 2", "2 to 5", "≥ 5"]
+    states: dict[str, int] = {}
+    for (row, _hot, _ord), flag in zip(pairs, reversals):
+        if flag:
+            states[row["state_name"]] = states.get(row["state_name"], 0) + 1
+    sets = _model_sets()
+    ssp126, ssp370 = set(sets.get("ssp126", [])), set(sets.get("ssp370", []))
+    lines = [
+        "## 2050 heat: hothouse (SSP3-7.0) minus orderly (SSP1-2.6), raw hot days per year (review item 3)",
+        "",
+        f"- Districts compared: {len(diff)}. Hothouse ≥ orderly on raw days: {int((~reversals).sum())} ({np.mean(~reversals):.1%}; the sanity"
+        " check above uses scores, where districts tied at the top of the scale also count); "
+        f"{int(np.sum(diff == 0))} of these are equal (most are 0 vs 0).",
+        f"- Reversals (hothouse < orderly): {int(reversals.sum())}. Within 1 day: {int(np.sum(reversals & (diff >= -1)))}; "
+        f"within 0.5 day: {int(np.sum(reversals & (diff >= -0.5)))}; more than 2 days: {int(np.sum(diff < -2))}. Minimum {diff.min():.2f} days.",
+        "- Percentiles of the difference (days): "
+        + ", ".join(f"p{p} {np.percentile(diff, p):.2f}" for p in (1, 5, 10, 25, 50, 75, 90, 95, 99)),
+        "- Reversals by state: " + ", ".join(f"{name} {count}" for name, count in sorted(states.items(), key=lambda item: -item[1])),
+        "- The difference equals SSP3-7.0 minus SSP1-2.6 in the CCKP `hd40` 2040–2059 medians (the IMD baseline and the"
+        " 1995–2014 reference cancel), so reversals come from the CCKP inputs, not from the delta code.",
+        "",
+        "| Difference (days) | Districts |",
+        "|---|---:|",
+        *[f"| {label} | {int(count)} |" for label, count in zip(labels, counts)],
+        "",
+        "**Model sets (CCKP `models_in_ensemble`, `hd40` median).** "
+        + ", ".join(f"{scenario}: {len(models)}" for scenario, models in sorted(sets.items()))
+        + f". In SSP1-2.6 but not SSP3-7.0: {', '.join(sorted(ssp126 - ssp370)) or 'none'}."
+        f" In SSP3-7.0 but not SSP1-2.6: {', '.join(sorted(ssp370 - ssp126)) or 'none'}."
+        f" In the 1995–2014 reference but in neither scenario: {', '.join(sorted(set(sets.get('historical', [])) - ssp126 - ssp370)) or 'none'}."
+        " The scenario medians are therefore taken over different models, so part of the hothouse − orderly"
+        " difference is model composition, not forcing. The ≥ 90% test is unchanged pending review.",
+        "",
+    ]
+    return lines
+
+
+def _rx1day_section(rows: list[dict]) -> list[str]:
+    by_state: dict[str, dict] = {}
+    for row in rows:
+        for key, source in row["rain_ratio_source"].items():
+            if source != "rx1day":
+                continue
+            item = by_state.setdefault(row["state_name"], {"cases": 0, "median": 0, "districts": set()})
+            item["cases"] += 1
+            item["median"] += key.endswith(".median")
+            item["districts"].add(row["district_name"])
+    lines = [
+        "## rx1day fallback by state (review item 5)",
+        "",
+        "Rain uses the CCKP `rx1day` ratio when the 1995–2014 `r50mm` reference is below 0.1 day (METHODOLOGY §3.3).",
+        "A case is one district × horizon × scenario × percentile (18 per district). Only the median is published.",
+        "",
+        "| State | Districts | Cases | In published median | Districts (names) |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for state, item in sorted(by_state.items(), key=lambda pair: -pair[1]["cases"]):
+        names = sorted(item["districts"])
+        lines.append(
+            f"| {state} | {len(names)} | {item['cases']} | {item['median']} | {', '.join(names[:12])}{' …' if len(names) > 12 else ''} |"
+        )
+    return lines + [""]
+
+
+def _limitations_section(rows: list[dict]) -> list[str]:
+    coastal = [row for row in rows if row["district_name"] in ("Kachchh", "Bhavnagar")]
+    detail = "; ".join(
+        f"{row['district_name']} IMD {row['imd_heat']:.1f} vs ERA5 {row['era5_hd40']:.1f} days/yr" for row in coastal
+    )
+    return [
+        "",
+        "## Known limitations",
+        "",
+        "- **IMD Tmax is a 1° grid (≈ 111 km).** A coastal district's value often comes from cells that are mostly sea or"
+        " that mix a cool coast with a hot interior. Hot days are understated on some coasts and overstated on others;"
+        f" the largest ERA5 − IMD gaps above include coastal Gujarat ({detail}). Rain is 0.25° and less affected.",
+        "- **Small and island districts** have few or no cells. Filled values carry `medium` confidence. Rain for the three"
+        " Andaman and Nicobar districts and Lakshadweep is still null (nearest IMD rain cell 194–1,373 km away), so those"
+        " districts are `low`.",
+        "- **Cyclone is pending in these scores.** The district index is built (task 1.5) but is merged into"
+        " `hazard_scores` only in task 1.6. Cyclone has no downscaled projection: future = baseline × 1.0 (A-08).",
+        "- **Scenario medians use different CMIP6 model sets** (see the hothouse section).",
+        "- **Boundary reconciliation is pending** the LGD modifications crosswalk (review item 2): abolished districts with"
+        " polygons are still excluded and new districts without polygons are still empty.",
+        "",
+    ]
 
 
 def _maps(matched: gpd.GeoDataFrame, rows: list[dict]) -> None:
