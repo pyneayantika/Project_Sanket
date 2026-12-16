@@ -11,15 +11,29 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **CCKP 64 files downloaded and cropped.** District values not started. |
+| Current phase / task | Phase 1 · **District hazard scores v0.1 (heat, rain) built; QA review pending.** Cyclone (1.5) not started. |
 | Active branch | `main` |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
-| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. |
-| Blockers | 19 master districts have no polygon, including six new Ladakh districts. Parent districts were not guessed. 0.8 (Vercel) is still open. |
+| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. CCKP 64 files cropped and cached. `public/data/hazard_raw.v0.1.json` and `hazard_scores.v0.1.json` committed (heat and rain only). |
+| Blockers | QA sanity checks fail: 56 of 10,794 scores outside 0–100; hothouse ≥ orderly heat 2050 holds for 82.1% (target ≥ 90%). IBTrACS not fetched. 19 master districts have no polygon (six new Ladakh districts); parents not guessed. 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · docs catch-up
+**Did:** Brought the docs in line with the code on `main` (`de4c835`). Commit `de4c835` had reset every roadmap tick when the new doc pack was copied in; restored 0.1–0.7, 1.0, 1.1 and 1.2 from the ticks in `89dfc32`. Recorded the work in `de4c835` that the previous entry did not cover: `pipeline/02_fetch_cckp_era5.py`, `03_fetch_cckp_cmip6.py`, `10_hazard_baseline.py`, `11_hazard_future.py`, `12_scores.py`, with `hazard_build.py`, `hazard_math.py` and `hazard_zonal.py`; outputs `public/data/hazard_raw.v0.1.json` and `hazard_scores.v0.1.json`; QA plots and `pipeline/qa/report.md`.
+**QA report (from `pipeline/qa/report.md`, not re-run here):** Baseline IMD 1991–2020; future uses CCKP median change from 1995–2014. 771 of 790 districts valued; 4 matched districts have null IMD heat and 4 null IMD rain. ERA5 hd40 vs IMD hot days: Pearson 0.884 across 767 districts. Sanity checks: scores in 0–100 **fail** (56 of 10,794); hothouse ≥ orderly heat 2050 **82.1%** (pass is ≥ 90%); district count 97.6% (±2% check needs parents for the 19). Cyclone not computed.
+**Tests:** Docs only; no code changed and no tests run.
+**Stopped at:** 1.3 and 1.4 deliverables exist (files cropped, correlation report written) but are left unticked until the product owner reviews the QA report. 1.6 and 1.7 have a v0.1 output but fail the sanity checks above.
+**Next:**
+1. Product owner reviews `pipeline/qa/report.md` and the plots in `pipeline/qa/`; then tick 1.3 and 1.4 if accepted.
+2. Fix the out-of-range scores and the hothouse-versus-orderly ordering before 1.6 and 1.7 can be ticked.
+3. After approval, fetch IBTrACS (1.5) and add cyclone scores.
+**Open questions / decisions needed:**
+- Accept the v0.1 heat and rain scores as a base to fix forward, or rework the method first?
+- Parents for the 19 unmatched master districts (unchanged).
+**Notes for the next tool:** When copying a new doc pack, keep the existing ROADMAP ticks and PROGRESS entries; this is the second time a copy has reset them.
 
 ### 2026-12-16 · Cursor · branch `main` · CCKP download
 **Did:** Downloaded the approved 64 CCKP climatologies into `pipeline/cache/cckp/`, cropped each to 6°N–38°N, 68°E–98°E, and deleted the global originals. 186,226,506 bytes before cropping, 6,177,317 bytes after. Every file opened in xarray with the expected variable, period, scenario, percentile, and statistic. Citation and sizes are in `manifest.json`. Comparison map: `pipeline/qa/cckp_hd40_1995-2014_vs_2040-2059_ssp370.png`. Added `h5py` and `h5netcdf` so xarray can read these NetCDFs.

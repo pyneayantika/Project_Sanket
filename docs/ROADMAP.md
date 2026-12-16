@@ -8,20 +8,20 @@
 
 ## Phase 0: Setup (2–3 days)
 
-- [ ] 0.1 Create Next.js + TypeScript (strict) app with pnpm; Tailwind; shadcn/ui init
-- [ ] 0.2 Add ESLint, Prettier, Husky + lint-staged; scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:coverage`
-- [ ] 0.3 Add Vitest, Testing Library, fast-check, Playwright, axe
-- [ ] 0.4 GitHub Actions CI per TESTING.md §8
-- [ ] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
-- [ ] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
-- [ ] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
+- [x] 0.1 Create Next.js + TypeScript (strict) app with pnpm; Tailwind; shadcn/ui init
+- [x] 0.2 Add ESLint, Prettier, Husky + lint-staged; scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:coverage`
+- [x] 0.3 Add Vitest, Testing Library, fast-check, Playwright, axe
+- [x] 0.4 GitHub Actions CI per TESTING.md §8
+- [x] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
+- [x] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
+- [x] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
 - [ ] 0.8 Connect repo to Vercel; first preview deploy
 
 ## Phase 1: Data (≈1 week; scripts in `pipeline/`, see DATA.md §1–2)
 
-- [ ] 1.0 Python venv + `pipeline/requirements.txt`; `.gitignore` for `pipeline/cache/` and `pipeline/raw/`
-- [ ] 1.1 Boundaries: download, confirm source/licence with user, attach LGD codes, sample points, simplify to TopoJSON < 3 MB
-- [ ] 1.2 IMD rain + Tmax 1991–2024 via `imdlib` / `imddata` (cached)
+- [x] 1.0 Python venv + `pipeline/requirements.txt`; `.gitignore` for `pipeline/cache/` and `pipeline/raw/`
+- [x] 1.1 Boundaries: download, confirm source/licence with user, attach LGD codes, sample points, simplify to TopoJSON < 3 MB
+- [x] 1.2 IMD rain + Tmax 1991–2024 via `imdlib` / `imddata` (cached)
 - [ ] 1.3 CCKP ERA5 `hd40` climatology 1991–2020 → cross-check vs IMD hot days (correlation report)
 - [ ] 1.4 CCKP CMIP6 climatologies (`hd40`, `r50mm`, `rx1day`; 1995–2014 ref; 2020–39 and 2040–59 × SSP1-2.6 / 2-4.5 / 3-7.0; median, p10, p90), cropped to India
 - [ ] 1.5 IBTrACS North Indian Ocean CSV → cyclone index per district
