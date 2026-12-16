@@ -205,7 +205,7 @@ Null only where the district has no IMD cell within one grid step (islands; ADR-
 
 ## 4. Synthetic portfolio generator
 
-`pipeline/05_synthetic_portfolio.py`, seed `42`, outputs clearly labelled **"Synthetic, illustrative, not representative of any institution."**
+`pipeline/20_synthetic_portfolio.py` (and `21_synthetic_dpd.py`), seed `42`, outputs clearly labelled **"Synthetic, illustrative, not representative of any institution."**
 
 | Segment | Rows | Ticket size (₹) | PD base | LGD base | Geography weighting |
 |---|---|---|---|---|---|
@@ -217,8 +217,9 @@ Null only where the district has no IMD cell within one grid step (islands; ADR-
 | `GI_PROPERTY` | 7,000 | SI 10L–1Cr | — | — | Urban and coastal-tilted |
 
 Requirements:
+- Generator rules (ADR-031; settings in `src/config/synthetic.ts`): ticket ranges are the 5th–95th percentile of a log-normal, clipped to the range; PD and LGD uniform in their ranges; `NBFC_2W` and `HFC_HOME` secured (collateral insured 60% and 70%), MSME and consumer unsecured; district weight = WorldPop 2020 population × (density ÷ median density)^e, e = −0.3 rural-tilted, 0 population, +0.5 urban, ×1.5 where the cyclone index > 0 for urban-and-coastal; districts without a polygon share their parent's population (`pipeline/05_fetch_population.py` → `pipeline/reference/district_population_worldpop2020.csv`). Labelled by `public/data/synthetic/README.md` and the manifest (a comment line in the CSV would break parsing).
 - Deterministic (same seed → identical files; checksum in manifest)
-- Must include deliberate concentrations in at least two coastal (Odisha, Tamil Nadu) and one heat-belt (e.g., Uttar Pradesh / Rajasthan) cluster so demo hotspots are meaningful
+- Must include deliberate concentrations in at least two coastal (Odisha, Tamil Nadu) and one heat-belt (e.g., Uttar Pradesh / Rajasthan) cluster so demo hotspots are meaningful. Coastal clusters are listed districts (7 in Odisha, 8 in Tamil Nadu, weight ×3); the heat belt is Uttar Pradesh and Rajasthan districts with baseline heat score > 70 (×2)
 - Also produce `aggregated.v0.1.csv` from the loan / policy files
 - Also produce `synthetic/dpd_history.v0.1.csv` (Jan 2023 – Dec 2024, district × lending segment) per METHODOLOGY.md §12.5, seed `7`, using **real** IMD excess hot days for 2024 so the heatwave backtest uses genuine hazard timing
 

@@ -34,3 +34,8 @@ export type {
   RegulatoryRelation,
 } from "@/config/regulatory-map";
 export type { EntityCode, SegmentCode } from "@/config/segments";
+export {
+  SYNTHETIC_DPD,
+  SYNTHETIC_LABEL,
+  SYNTHETIC_PORTFOLIO,
+} from "@/config/synthetic";

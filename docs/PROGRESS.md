@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · 1.0–1.9 done and merged to `main`. Next task: 1.10 synthetic portfolio and DPD. |
+| Current phase / task | Phase 1 · 1.0–1.9 on `main`. **1.10 in progress** on `claude/dreamy-gates-v8bhw0`: generators, config and tests committed; outputs not yet generated (WorldPop download blocked; κ question open). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `45c6ff2` on `main` (CI run 49866156033, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,15 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.10 synthetic portfolio and DPD (in progress)
+**Did:** PO decisions: WorldPop 2020 for population; §12.5 demo values accepted (base DPD MSME 4 / 2W 5 / consumer 3 / home 1 pp, season ±0.3 pp, shocks +1.5–3.0 pp in 5% of district-months). Added `src/config/synthetic.ts` (+ test), `ts_config.ts_object` / `synthetic_config`, `pipeline/population.py`, `pipeline/synthetic.py`, `05_fetch_population.py`, `20_synthetic_portfolio.py`, `21_synthetic_dpd.py`. METHODOLOGY §12.5 values, DATA.md §4 rules, ADR-031, pipeline README. `data.worldpop.org` added to the environment's allowed hosts.
+**Results:** Dry run with a stand-in population (scratch, not committed): 48,000 loans, 22,000 policies, 4,732 aggregated rows, 75,768 DPD rows (3.0 MB loans, 3.2 MB DPD); all checks pass. Planted signal: MSME districts whose May–June 2024 excess hot days rose ≥ 5 days are stressed (ΔDPD ≥ 1.5 pp in May–Jul) 18% of the time vs 13% for others; 2W 12% vs 14%.
+**Tests:** pipeline pytest 90 passed (11 new in `test_synthetic.py`). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 61 passed (3 new).
+**Blockers / open questions:**
+- `data.worldpop.org` accepts the connection through the proxy but returns an empty reply (server side), so the population table and the real outputs are not generated yet.
+- κ vs τ: with §12.5 κ and real 2024 hot days, the planted effect (≤ ≈ 1.2 pp) is below the 1.5 pp stress threshold, so the demo backtest barely separates hot districts. PO decision needed (methodology change if κ or τ changes).
+**Next:** Generate outputs once WorldPop answers; register `public/data/synthetic/*` in `90_manifest.py` (make it recurse) with contract tests; tick 1.10.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PO sign-off of the hazard QA report
 **Did:** The PO approved `pipeline/qa/report.md` for 1.3, 1.4 and 1.7. Accepted: (1.3) ERA5 vs IMD hot days, correlation 0.884, IMD stays the baseline, gaps on the Gujarat coast / west Rajasthan (ERA5 higher) and Telangana / Chhattisgarh (IMD higher) kept as a documented limitation; (1.4) the 64 CCKP files as downloaded, including the different model sets per scenario (A-20); (1.7) the rx1day fallback for rare heavy-rain districts (144 published values) and the score maps. ROADMAP 1.3, 1.4, 1.7 ticked. No code or data changed.

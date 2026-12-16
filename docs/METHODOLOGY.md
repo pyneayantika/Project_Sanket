@@ -397,7 +397,12 @@ DPD30 = base_seg + season_m + κ_seg × ExcessHotDays_d,(m − lag) + shock_d,m 
 ExcessHotDays = max(0, hot days in month − 1991–2020 mean for that month)   (real IMD data)
 lag = 1 month;  ε ~ N(0, 0.3 pp);  shock = random non-climate shocks in 5% of district-months
 κ (pp per excess hot day): NBFC_MSME 0.12, NBFC_2W 0.10, NBFC_CONSUMER 0.04, HFC_HOME 0.01
+base_seg (pp): NBFC_MSME 4.0, NBFC_2W 5.0, NBFC_CONSUMER 3.0, HFC_HOME 1.0
+season_m (pp, Jan–Dec): 0.2, 0.1, −0.1, −0.2, −0.3, −0.2, 0, 0.1, 0.2, 0.3, 0.2, 0.1   (same each year)
+shock = U(1.5, 3.0) pp for one month, same for every segment in the district-month
+exposure_m = exposure at Dec 2024 × 1.01^(m − Dec 2024);   DPD30 floored at 0, rate = DPD30 / 100
 ```
+Demo-only generator values, approved by the product owner 2026-12-16 (ADR-031); they do not change the engine, so no version change. Settings in `src/config/synthetic.ts`; κ, lag, ε and the shock share in `BACKTEST`. Excess hot days for January 2023 (lag to December 2022, outside the event file) are taken as 0.
 Because the effect is planted, a demo backtest proves only that the method recovers a known signal. The UI must say so (PRD M12).
 
 ---

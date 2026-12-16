@@ -8,6 +8,7 @@ so a change in the config file cannot be silently ignored.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -143,3 +144,46 @@ def _acute_min_days(backtest: str) -> dict[str, int]:
     if match is None:
         raise ValueError(f"acuteMinDays per peril not found in {THRESHOLDS_TS.name}")
     return {peril: int(_number(match.group(1), peril)) for peril in ("heat", "rain")}
+
+
+SYNTHETIC_TS = THRESHOLDS_TS.with_name("synthetic.ts")
+
+
+def ts_object(name: str, path: Path) -> object:
+    """A plain `export const NAME = { ... } as const` literal (or array) as Python data.
+
+    Handles what Prettier writes for data-only literals: comments, bare or quoted keys,
+    double-quoted strings, numbers and trailing commas. Anything else fails to parse.
+    """
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    match = re.search(rf"export const {name}\s*=\s*([\[{{])", text)
+    if match is None:
+        raise ValueError(f"{name} not found in {path.name}")
+    opener = match.group(1)
+    closer = "]" if opener == "[" else "}"
+    body = _block(text, name, opener, closer)
+    literal = opener + body + closer
+    literal = re.sub(r'(?<=[{,\s])([A-Za-z_][A-Za-z0-9_]*)\s*:', r'"\1":', literal)
+    literal = re.sub(r",(\s*[}\]])", r"\1", literal)
+
+    return json.loads(literal)
+
+
+def ts_string(name: str, path: Path) -> str:
+    match = re.search(rf'export const {name}\s*=\s*"([^"]*)"', path.read_text(encoding="utf-8"))
+    if match is None:
+        raise ValueError(f"{name} not found in {path.name}")
+    return match.group(1)
+
+
+def synthetic_config() -> dict:
+    """SYNTHETIC_PORTFOLIO, SYNTHETIC_DPD, SYNTHETIC_LABEL and the BACKTEST values §12.5 uses."""
+    backtest = ts_object("BACKTEST", THRESHOLDS_TS)
+    return {
+        "label": ts_string("SYNTHETIC_LABEL", SYNTHETIC_TS),
+        "portfolio": ts_object("SYNTHETIC_PORTFOLIO", SYNTHETIC_TS),
+        "dpd": ts_object("SYNTHETIC_DPD", SYNTHETIC_TS),
+        "backtest": backtest,
+    }

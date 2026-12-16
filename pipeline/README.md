@@ -51,6 +51,8 @@ pipeline/.venv/Scripts/python.exe pipeline/04_fetch_ibtracs.py  # Windows
 | 4 | `04_scores.ipynb` | Raw metrics | `public/data/hazard_scores.v0.1.json`; plots and null checks in `pipeline/qa/` | Minutes | A few MB of plots |
 | 5 | `05_synthetic_portfolio.py` | District list; IMD monthly excess hot days (1991–2020 means and 2023–2024) | `public/data/synthetic/loans.v0.1.csv`, `policies.v0.1.csv`, `aggregated.v0.1.csv` (seed 42); `dpd_history.v0.1.csv` (seed 7) | Seconds | The CSVs are a few tens of MB |
 
+`05_fetch_population.py` downloads WorldPop 2020 (India, 1 km) into `pipeline/cache/population/` and writes `pipeline/reference/district_population_worldpop2020.csv` (committed). `20_synthetic_portfolio.py` (seed 42) writes `public/data/synthetic/{loans,policies,aggregated}.v0.1.csv` and `pipeline/qa/synthetic_portfolio_report.md`; `21_synthetic_dpd.py` (seed 7) then writes `dpd_history.v0.1.csv` and `pipeline/qa/synthetic_dpd_report.md`, and exits non-zero if a check fails. Settings: `src/config/synthetic.ts` (ADR-031).
+
 `90_manifest.py` runs **last**, after any script that writes `public/data/`: it formats the JSON outputs with Prettier, then records every output (size, SHA-256 over LF-normalised bytes, records, producing script and its commit, sources), the toolchain versions, the IMD source entry and licence statuses in `manifest.json` (ADR-030). CI fails if a data file changes without it. BYOD templates come with task 1.11. Open-Meteo is the 7-day forecast and is V1, so this pipeline does not call it.
 
 ## What each script computes

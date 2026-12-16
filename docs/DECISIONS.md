@@ -166,6 +166,12 @@
 - **Alternatives:** Add `.gitattributes` with `-text` for `public/data/` (changes line-ending behaviour for the Cursor machine; not needed with normalised hashes); a script commit per output from inside each script (each would need to know its own commit before it is made).
 - **Consequences:** Any change to a data file without re-running `90_manifest.py` fails CI (checksum test). `build.pipeline_and_config_clean` is false when the manifest is generated from uncommitted pipeline changes, as now (the script itself is new); the per-output `script_commit` is the authoritative link. IMD terms of use are an open item before any pilot.
 
+### ADR-031 · Dec 2026 · Synthetic portfolio and DPD generator
+- **Decision:** Product owner, 2026-12-16: place the synthetic portfolio by **WorldPop 2020** (1 km, UN-adjusted, CC BY 4.0) summed over our current district polygons (`05_fetch_population.py`; per-district table committed under `pipeline/reference/`), with density for the urban/rural tilts; accept the §12.5 demo values (base DPD, season, shock 1.5–3.0 pp) without a version change. Engineering choices: generator settings in `src/config/synthetic.ts`, read by the pipeline through `ts_config.ts_object`; log-normal tickets with the DATA.md ranges as 5th–95th percentiles; coastal clusters as explicit district lists (the v0.2 cyclone score is above 70 for 16 districts in each of Odisha and Tamil Nadu, including inland ones such as Dhenkanal and Namakkal); districts without a polygon share the parent's population equally; scripts numbered 20/21 as in DATA.md §2 (§4 said 05).
+- **Why:** DATA.md §4 asks for population weighting and the repo had none. A gridded source sums cleanly over the 2026 boundaries; Census 2011 would leave 152 post-2011 districts to split by hand.
+- **Alternatives:** Census 2011 totals; no population (equal weights). Rejected by the product owner.
+- **Consequences:** One more source in the manifest (`worldpop-2020`). With the §12.5 κ values and the real 2024 hot days (largest monthly excess ≈ 10 days, 90th percentile ≈ 4.7 days), the planted effect is at most ≈ 1.2 pp for MSME, below the 1.5 pp stress threshold, so the demo backtest separates hot districts only weakly. Raised with the product owner (open).
+
 ---
 
 <!-- Template
