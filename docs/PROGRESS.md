@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **1.8 event windows and methodology v0.3 (acute rule: rain 1 day, heat 3) done on `claude/dreamy-gates-v8bhw0`** (not yet merged to `main`). Waiting on the PO: merge; QA review to tick 1.3, 1.4, 1.7. Next: 1.9 manifest. |
+| Current phase / task | Phase 1 · **1.8 event windows and methodology v0.3 merged to `main`.** Waiting on the PO review of `pipeline/qa/report.md` to tick 1.3, 1.4, 1.7. Next task: 1.9 manifest. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -25,7 +25,7 @@
 **Did:** PO decision: acute flag needs ≥ 1 day ≥ Amber for rain, ≥ 3 for heat (METHODOLOGY §12.2). `BACKTEST.acuteMinDays = { heat: 3, rain: 1 }`; `METHODOLOGY_VERSION` v0.3; pipeline reads the per-peril values; `13_event_windows.py` applies them and gains a pre-specified check (Chennai flags by 4 Dec 2023). All data files and the manifest re-stamped v0.3 (content verified identical otherwise). ADR-029; ADR-028 consequence updated.
 **Results:** Flood window: 27 districts flag (AP 12, TN 10, Telangana 2, Puducherry 2, Kerala 1); Chennai on 2023-12-04. Heat window unchanged (376). All 7 event checks pass.
 **Tests:** pipeline pytest 74 passed (1 new). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 44 passed (`methodology-values`, `shell` and the pipeline version test now expect v0.3; `acuteMinDays` expects `{ heat: 3, rain: 1 }`).
-**Next:** PO: merge to `main`. Then 1.9 manifest.
+**Next:** Merged to `main` on PO approval (fast-forward). Then 1.9 manifest.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.8 event windows
 **Did:** Downloaded IMD rain and Tmax 2023–2024 into this container (4 files, 54 MB, gitignored; task 1.2 scope). Added `pipeline/events.py` (daily district series, inheritance, monthly exceedance, §12.2 acute rule) and `pipeline/13_event_windows.py`; `ts_config.event_thresholds()` reads the hot-day, §7 and BACKTEST thresholds. Wrote `public/data/hazard_daily_events.v0.1.json` (1.15 MB; heat_2024 Tmax 153 days, chennai_floods_2023 rain 61 days, × 792 districts; monthly hot days 2023–2024 + 1991–2020 climatology), `pipeline/qa/events_report.md`, `events_heat_2024.png`, `events_rain_2023.png`. Manifest `imd-event-windows` entry; DATA.md §3.6 schema; ADR-028; `.prettierignore` entry for the file; ROADMAP 1.8 ticked.
