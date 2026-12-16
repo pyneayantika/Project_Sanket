@@ -20,6 +20,7 @@ type District = {
   confidence: string;
   inherited_from: string[] | null;
   on_lgd_master: boolean;
+  raw: Record<string, { baseline: number | null; unit: string }>;
   partial_hazard?: boolean;
   excluded_perils?: Record<string, string>;
 };
@@ -53,8 +54,25 @@ const file = path.resolve(
   "../../public/data/hazard_scores.v0.1.json",
 );
 const data = JSON.parse(readFileSync(file, "utf-8")) as {
+  perils_included: string[];
+  perils_omitted: string[];
   districts: District[];
 };
+const cycloneIndex = new Map(
+  (
+    JSON.parse(
+      readFileSync(
+        path.resolve(
+          import.meta.dirname,
+          "../../public/data/cyclone_index.v0.1.json",
+        ),
+        "utf-8",
+      ),
+    ) as { districts: { district_code: string; cyclone_index: number }[] }
+  ).districts.map((row) => [row.district_code, row.cyclone_index]),
+);
+const COASTAL = ["369", "354", "568", "515"]; // Puri, Ganjam, Chennai, Nellore
+const INLAND = ["102", "396"]; // Jaipur, Bhopal
 const rawFile = path.resolve(
   import.meta.dirname,
   "../../public/data/hazard_raw.v0.1.json",
@@ -197,5 +215,53 @@ describe("hazard_scores.v0.1.json", () => {
     const share =
       heat.filter((row) => row.hot50 >= row.hot30).length / heat.length;
     expect(share).toBeGreaterThanOrEqual(0.9);
+  });
+
+  describe("cyclone (task 1.6, METHODOLOGY §3.1–3.3)", () => {
+    const baseline = (row: District) =>
+      (row.scores as Scores).baseline?.observed?.cyclone ?? null;
+
+    it("is a published peril with a score and raw index for every district", () => {
+      expect(data.perils_included).toEqual(["heat", "rain", "cyclone"]);
+      expect(data.perils_omitted).toEqual([]);
+      for (const row of data.districts) {
+        expect(baseline(row)).not.toBeNull();
+        expect(row.raw.cyclone?.baseline).not.toBeNull();
+      }
+    });
+
+    it("uses the same index as cyclone_index.v0.1.json", () => {
+      for (const row of data.districts) {
+        expect(row.raw.cyclone?.baseline).toBe(
+          cycloneIndex.get(row.district_code),
+        );
+      }
+    });
+
+    it("scores 0 where the index is 0, and every horizon equals the baseline (A-08 multiplier)", () => {
+      expect(HAZARD.cycloneFutureMultiplier).toBe(1);
+      for (const row of data.districts) {
+        if (row.inherited_from === null && row.raw.cyclone?.baseline === 0) {
+          expect(baseline(row)).toBe(0);
+        }
+        for (const item of flatten(row.scores as Scores)) {
+          if (item.key.endsWith(".cyclone")) {
+            expect(item.value).toBe(baseline(row));
+          }
+        }
+      }
+    });
+
+    it("passes the coastal / inland spot-check on the published score (TESTING §6)", () => {
+      const byCode = new Map(
+        data.districts.map((row) => [row.district_code, row]),
+      );
+      for (const code of COASTAL) {
+        expect(baseline(byCode.get(code) as District)).toBeGreaterThan(0);
+      }
+      for (const code of INLAND) {
+        expect(baseline(byCode.get(code) as District)).toBe(0);
+      }
+    });
   });
 });

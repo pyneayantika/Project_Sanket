@@ -26,7 +26,7 @@ The notebooks and `05_synthetic_portfolio.py` are specified here and are written
 npx mapshaper -i pipeline/cache/boundaries/districts.geojson snap -simplify visvalingam 8% keep-shapes -o format=topojson public/data/districts.topo.json
 ```
 
-Order after a crosswalk change: `00_boundaries.py`, then mapshaper, then `12_scores.py`, then `04_fetch_ibtracs.py`.
+Order after a crosswalk change: `00_boundaries.py`, then mapshaper, then `12_scores.py`, then `04_fetch_ibtracs.py`. `12_scores.py` computes the cyclone index itself (task 1.6, ADR-026) and needs the IBTrACS CSV that `04_fetch_ibtracs.py` downloads; the contract test checks the two files agree.
 
 ## Cyclone index (task 1.5)
 

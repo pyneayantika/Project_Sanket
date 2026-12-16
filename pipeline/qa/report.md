@@ -12,17 +12,18 @@ Baseline is IMD 1991–2020. Future values use the CCKP median change from 1995�
 - Districts with no IMD cell inside the polygon: heat 4, rain 4 (filled as listed below)
 - Still null after the fill: heat 0, rain 4
 - Rain ratios that used rx1day because the r50mm reference was below 0.1 day: 822 of 13914 (all horizons, scenarios and p10/median/p90); 144 in the published median
-- Cyclone: index built separately in `public/data/cyclone_index.v0.1.json` (task 1.5, `pipeline/qa/cyclone_report.md`). Not yet merged into these scores.
+- Cyclone (task 1.6): IBTrACS index at each own-polygon centroid, 237 of 773 > 0; inherited districts take the parent mean. Future = baseline × 1 (A-08), so every cyclone score equals its baseline score. Detail: `pipeline/qa/cyclone_report.md`.
 
 ## Sanity checks (TESTING.md §6)
 
-- Scores outside 0–100 (all published records): pass (0 of 11060 non-null scores; min 0.0, max 100.0)
-- Null scores outside the approved exclusion list: pass (0 of 11088; 28 excluded with an approved reason)
+- Scores outside 0–100 (all published records): pass (0 of 16604 non-null scores; min 0.0, max 100.0)
+- Null scores outside the approved exclusion list: pass (0 of 16632; 28 excluded with an approved reason)
 - All-India mean 2050 heat, hothouse ≥ orderly: pass (26.75 vs 26.39 hot days/yr, unweighted mean of 773 districts)
 - 2050 hothouse heat ≥ 2030 hothouse heat in ≥ 90% of districts: pass (100.0%; 0 below)
 - Partial hazard (perils excluded with an approved reason): 4 districts (Lakshadweep District: rain, Nicobars: rain, North And Middle Andaman: rain, South Andamans: rain)
 - District count versus the master list (±2%): pass (790 of 790, 100.0%)
-- Cyclone spot-check: pass (see `pipeline/qa/cyclone_report.md`).
+- Cyclone spot-check (score = 0, > 0): pass (Puri 96.8, Ganjam 97.7, Chennai 98.4, Sri Potti Sriramulu Nellore 94.7, Jaipur 0.0, Bhopal 0.0)
+- Cyclone index agrees with `cyclone_index.v0.1.json`: pass (792 of 792)
 
 ## Districts filled because no IMD cell falls inside the polygon
 
@@ -164,7 +165,7 @@ Source: `pipeline/reference/district_crosswalk.csv`, compiled from government no
 
 - **IMD Tmax is a 1° grid (≈ 111 km).** A coastal district's value often comes from cells that are mostly sea or that mix a cool coast with a hot interior. Hot days are understated on some coasts and overstated on others; the largest ERA5 − IMD gaps above include coastal Gujarat (Bhavnagar IMD 6.9 vs ERA5 30.8 days/yr; Kachchh IMD 3.8 vs ERA5 31.5 days/yr). Rain is 0.25° and less affected.
 - **Small and island districts** have few or no cells. Filled values carry `medium` confidence. Rain for the three Andaman and Nicobar districts and Lakshadweep is excluded and reported, not set to 0 (nearest IMD rain cell 194–1,373 km away; ADR-023). Those districts carry `partial_hazard = true`, confidence `low`, and the map shows "No reliable rain data".
-- **Cyclone is pending in these scores.** The district index is built (task 1.5) but is merged into `hazard_scores` only in task 1.6. Cyclone has no downscaled projection: future = baseline × 1.0 (A-08).
+- **Cyclone has no projection.** Future = baseline × 1.0 (A-08), flagged in the UI. The index is measured at one point per district (100 km radius), so a large district's coast and interior get the same value. 63 storms with no IMD wind score 0 (ADR-022). Because 536 of 773 own-polygon districts are 0, the lowest non-zero cyclone score is 76.9: percentile rank over all districts (§3.2) puts every exposed district (237) above the Red line (> 70), including those with one cyclonic storm in 45 years. As specified in v0.1; a change (for example ranking among exposed districts only) is a methodology decision for the product owner.
 - **Scenario medians use different CMIP6 model sets** (see the hothouse section).
 - **The district crosswalk is provisional.** It was compiled from government notifications and news reports (2026-12-16); four rows are marked VERIFY and Sankoo's parent is from geography. Inherited districts copy (or average) their parent and carry confidence `low`. Replace with the official LGD modifications report before any pilot.
 
@@ -174,5 +175,7 @@ Source: `pipeline/reference/district_crosswalk.csv`, compiled from government no
 ![Heat scores](hazard_heat_scores.png)
 
 ![Rain scores](hazard_rain_scores.png)
+
+![Cyclone scores](hazard_cyclone_scores.png)
 
 ![Histograms](hazard_histograms.png)

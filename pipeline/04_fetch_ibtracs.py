@@ -59,9 +59,8 @@ CITATION = (
     "Bull. Amer. Meteor. Soc., 91, 363–376. doi:10.1175/2009BAMS2755.1. Gahtan, J., et al., 2024: "
     "IBTrACS Project, Version 4r01. NOAA National Centers for Environmental Information. doi:10.25921/82ty-9e16."
 )
-# TESTING.md §6 spot-check (district_code: name). Coastal must be > 0, inland must be 0.
-COASTAL = {"369": "Puri", "354": "Ganjam", "568": "Chennai", "515": "Sri Potti Sriramulu Nellore"}
-INLAND = {"102": "Jaipur", "396": "Bhopal"}
+COASTAL = ib.SPOT_CHECK_COASTAL
+INLAND = ib.SPOT_CHECK_INLAND
 TOP_N = 30
 
 
@@ -300,7 +299,7 @@ def write_report(result: dict, config, meta: dict, checks) -> None:
         "- Wind is rounded to whole km/h before banding, so 48 kt (88.9 km/h) is a severe cyclonic storm, as IMD classifies it.",
         "- Missing IMD wind between two reported fixes is interpolated in time; it is never extrapolated past the first or last report.",
         "- Tracks are densified to 5 km steps so a pass between two 3-hourly fixes is caught.",
-        "- Future cyclone values use multiplier 1.0 (A-08). Scores (§3.2) are built with the other perils in task 1.6.",
+        "- Future cyclone values use `HAZARD.cycloneFutureMultiplier` (1.0, A-08). Scores (§3.2) are in `hazard_scores.v0.1.json` (task 1.6); the build computes the same index from the same centroids and the contract test checks they agree.",
         "",
     ]
     (QA / "cyclone_report.md").write_text("\n".join(lines), encoding="utf-8")

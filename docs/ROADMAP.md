@@ -25,7 +25,7 @@
 - [ ] 1.3 CCKP ERA5 `hd40` climatology 1991–2020 → cross-check vs IMD hot days (correlation report)
 - [ ] 1.4 CCKP CMIP6 climatologies (`hd40`, `r50mm`, `rx1day`; 1995–2014 ref; 2020–39 and 2040–59 × SSP1-2.6 / 2-4.5 / 3-7.0; median, p10, p90), cropped to India
 - [x] 1.5 IBTrACS North Indian Ocean CSV → cyclone index per district
-- [ ] 1.6 Baseline raw metrics + scores + confidence (METHODOLOGY §3)
+- [x] 1.6 Baseline raw metrics + scores + confidence (METHODOLOGY §3)
 - [ ] 1.7 Future deltas → 2030 / 2050 × 3 scenarios (§3.3, §4, A-18, A-19), with p10–p90 range
 - [ ] 1.8 Event windows: 2024 heatwave, Dec 2023 Chennai floods (dated daily)
 - [ ] 1.9 `manifest.json` (sources, URLs, dates, package versions, commit)

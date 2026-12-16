@@ -4,8 +4,9 @@ IMD 1991–2020 is the baseline. CCKP supplies the model change and the ERA5
 cross-check. Boundaries are reconciled with `pipeline/reference/district_crosswalk.csv`
 (`crosswalk.py`, DATA.md §1.2, ADR-025): abolished districts are dissolved into their
 parent, new districts inherit their parent's values, polygons not on the LGD master
-are valued but flagged, and code-0 polygons stay on the map only. Cyclone is merged
-in task 1.6.
+are valued but flagged, and code-0 polygons stay on the map only. Cyclone (task 1.6)
+is the IBTrACS index at each published centroid (`ibtracs.py`, the same code and
+points as `04_fetch_ibtracs.py`), scored by §3.2; future = baseline × A-08.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ from shapely.geometry import Point
 
 from cckp_fetch import catalog, open_cckp
 from crosswalk import CROSSWALK, inherit, reconcile
+import ibtracs as ib
+from ts_config import cyclone_config
 from hazard_math import (
     HORIZONS,
     REFERENCE,
@@ -52,6 +55,10 @@ BASELINE_YEARS = range(1991, 2021)
 HOT_DAY = 40.0
 VERY_HEAVY = 115.6
 KM_PER_DEGREE = 111.0
+IBTRACS_CSV = ROOT / "pipeline" / "cache" / "ibtracs" / "ibtracs.NI.list.v04r01.csv"
+CYCLONE_FILE = PUBLIC / "cyclone_index.v0.1.json"
+CYCLONE_UNIT = "intensity-weighted tracks/year"
+PERILS = ("heat", "rain", "cyclone")
 
 
 def load_districts():
@@ -101,6 +108,13 @@ def zonal(geometries, field: np.ndarray, lats, lons, cache: dict) -> list[tuple[
         log.info("weights for grid %s", key)
         cache[key] = cell_weights(geometries, lats, lons)
     return [reduce_field(field, index, area) for index, area in cache[key]]
+
+
+def _round6(value: float) -> float | None:
+    """Cyclone index keeps 6 decimals, as in `cyclone_index.v0.1.json`."""
+    if value is None or not np.isfinite(value):
+        return None
+    return round(float(value), 6)
 
 
 def _round(value: float) -> float | None:
@@ -180,7 +194,11 @@ def build() -> dict:
             }
         )
 
-    _apply_scores(rows)
+    config = cyclone_config()
+    cyclone = cyclone_baseline(rows, config)
+    for row in rows:
+        row["cyclone"] = cyclone[row["district_code"]]
+    _apply_scores(rows, config.future_multiplier)
     inherited = inherit_rows(rows, reconciled.inherited)
     return {
         "rows": rows,
@@ -188,11 +206,21 @@ def build() -> dict:
         "map_only": reconciled.map_only,
         "changes": reconciled.changes,
         "master_count": reconciled.master_count,
+        "cyclone_multiplier": config.future_multiplier,
         "matched": matched,
     }
 
 
-INHERITED_KEYS = ("imd_heat", "imd_rain", "era5_hd40", "model", "scores", "futures", "rain_ratio_source", "exceeds_baseline")
+def cyclone_baseline(rows: list[dict], config) -> dict[str, float]:
+    """METHODOLOGY §3.1 cyclone index at each district's published centroid (ADR-022)."""
+    if not IBTRACS_CSV.exists():
+        raise FileNotFoundError(f"{IBTRACS_CSV} is missing: run pipeline/04_fetch_ibtracs.py once to download it.")
+    tracks = ib.select_tracks(ib.read_ibtracs(str(IBTRACS_CSV)), config).tracks
+    log.info("cyclone index for %d districts from %d tracks", len(rows), len(tracks))
+    return ib.district_indices({row["district_code"]: tuple(row["centroid"]) for row in rows}, tracks, config)
+
+
+INHERITED_KEYS = ("imd_heat", "imd_rain", "cyclone", "era5_hd40", "model", "scores", "futures", "rain_ratio_source", "exceeds_baseline")
 
 
 def inherit_rows(rows: list[dict], inherited: list[dict]) -> list[dict]:
@@ -202,6 +230,8 @@ def inherit_rows(rows: list[dict], inherited: list[dict]) -> list[dict]:
     for item in inherited:
         parents = [by_code[code] for code in item["parents"]]
         values = {key: inherit({code: by_code[code][key] for code in item["parents"]}, tuple(item["parents"])) for key in INHERITED_KEYS}
+        cyclone = [by_code[code]["cyclone"] for code in item["parents"]]
+        values["cyclone"] = round(sum(cyclone) / len(cyclone), 6)  # same rounding as cyclone_index.v0.1.json
         excluded = {}
         for parent in parents:
             excluded.update(parent["excluded_perils"])
@@ -277,7 +307,7 @@ def _model(row: dict, variable: str, period: str, scenario: str, percentile: str
     return row["model"].get(("cmip6-x0.25", variable, period, scenario, percentile), float("nan"))
 
 
-def _apply_scores(rows: list[dict]) -> None:
+def _apply_scores(rows: list[dict], cyclone_multiplier: float = 1.0) -> None:
     # The score distribution is the LGD master districts only; a polygon not on the master
     # (Mahe, Yanam) is scored against it without changing anyone else's score.
     reference = [row for row in rows if row["on_lgd_master"]]
@@ -285,14 +315,25 @@ def _apply_scores(rows: list[dict]) -> None:
     rain_base = np.array([row["imd_rain"] for row in reference], dtype=float)
     heat_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(heat_base)))
     rain_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(rain_base)))
+    cyclone_base = np.array([row["cyclone"] for row in reference], dtype=float)
+    cyclone_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(cyclone_base)))
+    cyclone_scores = [
+        cyclone_ranks.get(row["district_code"], future_score(row["cyclone"], cyclone_base)[0]) for row in rows
+    ]
     heat_scores = [heat_ranks.get(row["district_code"], future_score(row["imd_heat"], heat_base)[0]) for row in rows]
     rain_scores = [rain_ranks.get(row["district_code"], future_score(row["imd_rain"], rain_base)[0]) for row in rows]
     for index, row in enumerate(rows):
-        futures = {"heat": {}, "rain": {}}
+        futures = {"heat": {}, "rain": {}, "cyclone": {}}
         sources = {}
-        exceeds = {"heat": False, "rain": False}
+        exceeds = {"heat": False, "rain": False, "cyclone": False}
         scores = {
-            "baseline": {"observed": {"heat": _round(heat_scores[index]), "rain": _round(rain_scores[index])}},
+            "baseline": {
+                "observed": {
+                    "heat": _round(heat_scores[index]),
+                    "rain": _round(rain_scores[index]),
+                    "cyclone": _round(cyclone_scores[index]),
+                }
+            },
             "2030": {},
             "2050": {},
         }
@@ -317,9 +358,18 @@ def _apply_scores(rows: list[dict]) -> None:
                     sources[f"{horizon}.{scenario}.{percentile}"] = source
                 heat_score, heat_flag = future_score(heat_values["median"], heat_base)
                 rain_score, rain_flag = future_score(rain_values["median"], rain_base)
+                # A-08: no downscaled cyclone projection; future raw = baseline × multiplier (1.0).
+                cyclone_future = row["cyclone"] * cyclone_multiplier
+                cyclone_score, cyclone_flag = future_score(cyclone_future, cyclone_base)
                 exceeds["heat"] = exceeds["heat"] or heat_flag
                 exceeds["rain"] = exceeds["rain"] or rain_flag
-                scores[horizon][scenario] = {"heat": _round(heat_score), "rain": _round(rain_score)}
+                exceeds["cyclone"] = exceeds["cyclone"] or cyclone_flag
+                scores[horizon][scenario] = {
+                    "heat": _round(heat_score),
+                    "rain": _round(rain_score),
+                    "cyclone": _round(cyclone_score),
+                }
+                futures["cyclone"][f"{horizon}.{scenario}"] = _round6(cyclone_future)
                 futures["heat"][f"{horizon}.{scenario}"] = {key: _round(value) for key, value in heat_values.items()}
                 futures["rain"][f"{horizon}.{scenario}"] = {key: _round(value) for key, value in rain_values.items()}
         row["scores"] = scores
@@ -344,6 +394,7 @@ def write_outputs(result: dict) -> None:
                 "raw": {
                     "heat": {"baseline": _round(row["imd_heat"]), "unit": "days/year"},
                     "rain": {"baseline": _round(row["imd_rain"]), "unit": "days/year"},
+                    "cyclone": {"baseline": _round6(row["cyclone"]), "unit": CYCLONE_UNIT},
                 },
                 "confidence": row["confidence"],
                 "inherited_from": row.get("inherited_from"),
@@ -378,6 +429,11 @@ def write_outputs(result: dict) -> None:
                     "future": row["futures"]["rain"],
                     "ratio_source": row["rain_ratio_source"],
                 },
+                "cyclone": {
+                    "ibtracs_1980_2024": _round6(row["cyclone"]),
+                    "unit": CYCLONE_UNIT,
+                    "future": row["futures"]["cyclone"],
+                },
             }
         )
     scores.sort(key=lambda item: item["district_code"])
@@ -386,8 +442,11 @@ def write_outputs(result: dict) -> None:
         json.dumps(
             {
                 "methodology_version": "v0.1",
-                "perils_included": ["heat", "rain"],
-                "perils_omitted": ["cyclone"],
+                "perils_included": list(PERILS),
+                "perils_omitted": [],
+                "cyclone_future_note": (
+                    f"Cyclone has no downscaled projection; future = baseline × {result['cyclone_multiplier']:g} (A-08)."
+                ),
                 "districts": scores,
             },
             indent=2,
@@ -463,7 +522,9 @@ def _write_report(result: dict) -> None:
         f"- Districts with no IMD cell inside the polygon: heat {_fill_count(rows, 'heat')}, rain {_fill_count(rows, 'rain')} (filled as listed below)",
         f"- Still null after the fill: heat {null_heat}, rain {null_rain}",
         f"- Rain ratios that used rx1day because the r50mm reference was below 0.1 day: {rx_fallback} of {_ratio_total(rows)} (all horizons, scenarios and p10/median/p90); {_rx_median(rows)} in the published median",
-        "- Cyclone: index built separately in `public/data/cyclone_index.v0.1.json` (task 1.5, `pipeline/qa/cyclone_report.md`). Not yet merged into these scores.",
+        f"- Cyclone (task 1.6): IBTrACS index at each own-polygon centroid, {sum(1 for row in rows if row['cyclone'] > 0)} of {len(rows)}"
+        f" > 0; inherited districts take the parent mean. Future = baseline × {result['cyclone_multiplier']:g} (A-08), so every"
+        " cyclone score equals its baseline score. Detail: `pipeline/qa/cyclone_report.md`.",
         "",
         "## Sanity checks (TESTING.md §6)",
         "",
@@ -474,7 +535,7 @@ def _write_report(result: dict) -> None:
         f" ({', '.join(sorted(row['district_name'] + ': ' + '/'.join(row['excluded_perils']) for row in published if row['excluded_perils']))})",
         f"- District count versus the master list (±2%): {'pass' if abs(master_valued - result['master_count']) <= 0.02 * result['master_count'] else 'fail'}"
         f" ({master_valued} of {result['master_count']}, {master_valued / result['master_count']:.1%})",
-        "- Cyclone spot-check: pass (see `pipeline/qa/cyclone_report.md`).",
+        *_cyclone_checks(published),
         "",
         *_fill_section(rows),
         *_hothouse_section(rows),
@@ -504,12 +565,46 @@ def _write_report(result: dict) -> None:
             "",
             "![Rain scores](hazard_rain_scores.png)",
             "",
+            "![Cyclone scores](hazard_cyclone_scores.png)",
+            "",
             "![Histograms](hazard_histograms.png)",
             "",
         ]
     )
     (QA / "report.md").write_text("\n".join(lines), encoding="utf-8")
     log.info("correlation %.3f; hothouse>=orderly %.1f%%", correlation, 100 * share)
+
+
+def _cyclone_checks(published: list[dict]) -> list[str]:
+    """TESTING.md §6 spot-check on the published cyclone score, and agreement with cyclone_index.v0.1.json."""
+    by_code = {row["district_code"]: row for row in published}
+    results = []
+    for codes, rule in ((ib.SPOT_CHECK_COASTAL, "> 0"), (ib.SPOT_CHECK_INLAND, "= 0")):
+        for code, name in codes.items():
+            score = by_code[code]["scores"]["baseline"]["observed"]["cyclone"]
+            ok = score is not None and (score > 0 if rule == "> 0" else score == 0)
+            results.append((name, rule, score, ok))
+    lines = [
+        f"- Cyclone spot-check (score {', '.join(sorted({rule for _n, rule, _s, _ok in results}))}): "
+        f"{'pass' if all(ok for *_rest, ok in results) else 'fail'} ("
+        + ", ".join(f"{name} {score:.1f}" for name, _rule, score, _ok in results)
+        + ")"
+    ]
+    if CYCLONE_FILE.exists():
+        published_index = {
+            row["district_code"]: row["cyclone_index"]
+            for row in json.loads(CYCLONE_FILE.read_text(encoding="utf-8"))["districts"]
+        }
+        differ = [
+            code for code, row in by_code.items() if published_index.get(code) != round(float(row["cyclone"]), 6)
+        ]
+        lines.append(
+            f"- Cyclone index agrees with `cyclone_index.v0.1.json`: {'pass' if not differ else 'fail'}"
+            f" ({len(by_code) - len(differ)} of {len(by_code)}"
+            + (f"; differ: {', '.join(differ[:10])}. Re-run 04_fetch_ibtracs.py after this build" if differ else "")
+            + ")"
+        )
+    return lines
 
 
 def _score_values(rows: list[dict]):
@@ -749,6 +844,10 @@ def _reconciliation_section(result: dict) -> list[str]:
 
 
 def _limitations_section(rows: list[dict]) -> list[str]:
+    zero_cyclone = sum(1 for row in rows if row["cyclone"] == 0)
+    min_cyclone = min(
+        row["scores"]["baseline"]["observed"]["cyclone"] for row in rows if row["cyclone"] > 0
+    )
     coastal = [row for row in rows if row["district_name"] in ("Kachchh", "Bhavnagar")]
     detail = "; ".join(
         f"{row['district_name']} IMD {row['imd_heat']:.1f} vs ERA5 {row['era5_hd40']:.1f} days/yr" for row in coastal
@@ -764,8 +863,13 @@ def _limitations_section(rows: list[dict]) -> list[str]:
         " Andaman and Nicobar districts and Lakshadweep is excluded and reported, not set to 0 (nearest IMD rain cell"
         " 194–1,373 km away; ADR-023). Those districts carry `partial_hazard = true`, confidence `low`, and the map shows"
         " \"No reliable rain data\".",
-        "- **Cyclone is pending in these scores.** The district index is built (task 1.5) but is merged into"
-        " `hazard_scores` only in task 1.6. Cyclone has no downscaled projection: future = baseline × 1.0 (A-08).",
+        "- **Cyclone has no projection.** Future = baseline × 1.0 (A-08), flagged in the UI. The index is measured at one"
+        " point per district (100 km radius), so a large district's coast and interior get the same value. 63 storms with"
+        f" no IMD wind score 0 (ADR-022). Because {zero_cyclone} of {len(rows)} own-polygon districts are 0, the lowest"
+        f" non-zero cyclone score is {min_cyclone:.1f}: percentile rank over all districts (§3.2) puts every exposed"
+        f" district ({len(rows) - zero_cyclone}) above the Red line (> 70), including those with one cyclonic storm in"
+        " 45 years. As specified in v0.1; a change (for example ranking among exposed districts only) is a"
+        " methodology decision for the product owner.",
         "- **Scenario medians use different CMIP6 model sets** (see the hothouse section).",
         "- **The district crosswalk is provisional.** It was compiled from government notifications and news reports"
         " (2026-12-16); four rows are marked VERIFY and Sankoo's parent is from geography. Inherited districts copy (or"
@@ -796,6 +900,16 @@ def _maps(matched: gpd.GeoDataFrame, rows: list[dict]) -> None:
         figure.tight_layout()
         figure.savefig(QA / filename, dpi=110)
         plt.close(figure)
+    # Cyclone: one panel; every horizon and scenario equals the baseline (A-08).
+    frame["cyclone"] = [by_code[str(code)]["scores"]["baseline"]["observed"]["cyclone"] for code in frame["district_code"]]
+    figure, axis = plt.subplots(figsize=(7, 8))
+    frame.plot(column="cyclone", ax=axis, cmap="Blues", vmin=0, vmax=100, linewidth=0, legend=True,
+               legend_kwds={"label": "score (0–100)", "shrink": 0.6})
+    axis.set_title("cyclone score, baseline (all horizons and scenarios equal, A-08)")
+    axis.set_axis_off()
+    figure.tight_layout()
+    figure.savefig(QA / "hazard_cyclone_scores.png", dpi=110)
+    plt.close(figure)
 
 
 def _histograms(rows: list[dict]) -> None:

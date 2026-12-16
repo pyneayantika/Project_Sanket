@@ -40,6 +40,9 @@ KNOT_TO_KMH = 1.852
 EARTH_RADIUS_KM = 6371.0088
 STEP_KM = 5.0
 WIND_COLUMN = "NEWDELHI_WIND"
+# TESTING.md §6 spot-check (district_code: name). Coastal must be > 0, inland must be 0.
+SPOT_CHECK_COASTAL = {"369": "Puri", "354": "Ganjam", "568": "Chennai", "515": "Sri Potti Sriramulu Nellore"}
+SPOT_CHECK_INLAND = {"102": "Jaipur", "396": "Bhopal"}
 COLUMNS = ["SID", "SEASON", "SUBBASIN", "NAME", "ISO_TIME", "LAT", "LON", "TRACK_TYPE", WIND_COLUMN, "USA_WIND"]
 
 
@@ -183,3 +186,11 @@ def hits_for_point(lat: float, lon: float, tracks: list[Track], config: CycloneC
 
 def cyclone_index(hits: list[DistrictHit], config: CycloneConfig) -> float:
     return float(sum(hit.weight for hit in hits) / config.years)
+
+
+def district_indices(points: dict[str, tuple[float, float]], tracks: list[Track], config: CycloneConfig) -> dict[str, float]:
+    """Cyclone index per district code from its (lon, lat) centroid, rounded to 6 decimals as published."""
+    return {
+        code: round(cyclone_index(hits_for_point(lat, lon, tracks, config), config), 6)
+        for code, (lon, lat) in points.items()
+    }

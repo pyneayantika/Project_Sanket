@@ -11,15 +11,26 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **Hazard QA review complete on `claude/dreamy-gates-v8bhw0`: items 1–6 done, district crosswalk applied, every TESTING §6 sanity check passes.** Next: 1.6, merge cyclone into `hazard_scores`. Do not merge to `main` until cyclone is merged into the scores and all tests pass. |
+| Current phase / task | Phase 1 · **1.6 done on `claude/dreamy-gates-v8bhw0`: cyclone merged into `hazard_scores`; all QA checks and tests pass.** Waiting on the PO: (a) cyclone score cliff (all exposed districts > 70), (b) merge to `main`, (c) review to tick 1.3, 1.4, 1.7. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
-| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat and rain only. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
+| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.6 cyclone merged into hazard_scores
+**Did:** `hazard_build.py` computes the cyclone index at each own-polygon centroid via `ibtracs.district_indices` (same code and file as `04_fetch_ibtracs.py`), scores it by §3.2 (percentile rank over master own-polygon districts; zero → 0), future = baseline × `HAZARD.cycloneFutureMultiplier` (parsed by `ts_config.py`), inherited districts = parent mean. `hazard_scores`: `perils_included` heat/rain/cyclone, `raw.cyclone`; `hazard_raw`: `cyclone` block. QA report: cyclone spot-check on the published score, agreement with `cyclone_index.v0.1.json`, cyclone map `pipeline/qa/hazard_cyclone_scores.png`, limitation on the score cliff. Spot-check lists moved to `ibtracs.py` (shared). ADR-026; ROADMAP 1.6 ticked.
+**Results:** All sanity checks pass: 0 of 16,604 scores outside 0–100; 0 unapproved nulls (28 approved); cyclone spot-check Puri 96.8, Ganjam 97.7, Chennai 98.4, Nellore 94.7, Jaipur 0, Bhopal 0; cyclone index agrees with `cyclone_index.v0.1.json` 792 of 792 (its data unchanged). Heat and rain unchanged.
+**Tests:** pipeline pytest 66 passed (4 new in `test_cyclone_scores.py`). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 38 passed (4 new cyclone contract tests).
+**Next:**
+1. PO decision on the cyclone score cliff (below), then merge the branch to `main`.
+2. PO review of `pipeline/qa/report.md` to tick 1.3, 1.4 and 1.7 (deliverables exist and pass QA).
+3. 1.8 event windows.
+**Open questions / decisions needed:**
+- Cyclone score cliff: by §3.2 (rank over all districts) every exposed district scores > 70, including 58 with one cyclonic storm in 45 years (76.9). Options: keep (v0.1); rank among exposed districts only, zeros stay 0 (would give 25–100, 72 Red); or scale by the index. A change is a methodology change (v0.2).
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · district crosswalk applied (review item 2)
 **Did:** Added `pipeline/crosswalk.py`, used by `00_boundaries.py` and `hazard_build.py`. Applied the PO-reviewed `pipeline/reference/district_crosswalk.csv` (28 rows + Sankoo → Kargil; aliases Sri Ganganagar = Ganganagar 100, Leh = Leh Ladakh 9). 10 abolished polygons dissolved into 9 parents and recomputed; 19 new districts inherit 1 parent (or the mean of 2: Bichom, Central North), confidence `low`, `inherited_from` = parent codes, no centroid. Mahe (599) and Yanam (601): checked, truly absent from the master (only 598 Karaikal and 600 Puducherry; no spelling or code variant), so valued from their own polygons, `on_lgd_master = false`, kept on the map, outside the 790 count and the score distribution. Muzaffarabad and Mirpur (code 0): map outline only (`in_analysis = false`). Regenerated `districts.topo.json` (mapshaper with `snap`: 0 unrepaired intersections), sample points, `hazard_scores` / `hazard_raw`, `cyclone_index` (inherited = parent mean), QA reports. Manifest: `district-crosswalk` entry with the PO's provisional note; polygon entry updated. Docs: DATA.md §1.2 and §3.1 schema, ADR-025, pipeline README.

@@ -86,4 +86,4 @@ Map: `pipeline/qa/cyclone_top30.png`.
 - Wind is rounded to whole km/h before banding, so 48 kt (88.9 km/h) is a severe cyclonic storm, as IMD classifies it.
 - Missing IMD wind between two reported fixes is interpolated in time; it is never extrapolated past the first or last report.
 - Tracks are densified to 5 km steps so a pass between two 3-hourly fixes is caught.
-- Future cyclone values use multiplier 1.0 (A-08). Scores (§3.2) are built with the other perils in task 1.6.
+- Future cyclone values use `HAZARD.cycloneFutureMultiplier` (1.0, A-08). Scores (§3.2) are in `hazard_scores.v0.1.json` (task 1.6); the build computes the same index from the same centroids and the contract test checks they agree.

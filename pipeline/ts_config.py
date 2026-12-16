@@ -30,6 +30,7 @@ class CycloneConfig:
     year_start: int
     year_end: int
     bands: tuple[IntensityBand, ...]
+    future_multiplier: float = 1.0  # A-08; METHODOLOGY §3.3
 
     @property
     def years(self) -> int:
@@ -86,4 +87,5 @@ def cyclone_config(path: Path = THRESHOLDS_TS) -> CycloneConfig:
         year_start=int(_number(hazard, "cycloneYearStart")),
         year_end=int(_number(hazard, "cycloneYearEnd")),
         bands=tuple(bands),
+        future_multiplier=_number(hazard, "cycloneFutureMultiplier"),
     )
