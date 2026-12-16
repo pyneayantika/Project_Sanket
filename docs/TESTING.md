@@ -103,7 +103,13 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | ID | Input | Expected |
 |---|---|---|
 | V-01 | Valid loan template | All rows accepted |
-| V-02 | PD given as 3 (percent) | Auto-converted to 0.03 with warning |
+| V-02 | `pd_base` column with every value in [0, 100] and one above 1 (e.g. PD given as 3) | Whole column read as percentages: 3 → 0.03, warning names the column |
+| V-10 | `lgd_base` column of percentages (e.g. 45, 65) or mixed (0.45, 65) | Whole column divided by 100 with warning (0.45 → 0.0045) |
+| V-11 | `dpd30_rate` column with a value above 100 or below 0 (e.g. 2 and 150) | No conversion; every value outside [0, 1] rejects its row |
+| V-12 | DPD history with fewer than 13 months, or no month with the same month a year earlier | Rejected with a clear message: no year-on-year comparison possible |
+| V-13 | DPD history of 13–23 months | Runs with a warning; only months with a same-month-last-year value evaluated; count reported |
+| V-14 | DPD history of 24 months | Runs without warning; 12 months evaluated |
+| V-15 | `secured = true` for `NBFC_MSME` (no γ) | No LGD haircut; warning "no collateral haircut defined for this segment" |
 | V-03 | Negative EAD | Row rejected, reason shown |
 | V-04 | Unknown district name | Suggest closest match; row held until confirmed |
 | V-05 | Column `PAN` or `customer_name` present | Upload blocked with privacy message |

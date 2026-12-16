@@ -136,9 +136,9 @@ interface DistrictHazard {
 | `segment` | enum | yes | `NBFC_MSME`, `NBFC_2W`, `NBFC_CONSUMER`, `HFC_HOME` |
 | `district_code` | string | yes* | LGD code (*or `district_name` + `state_name`, matched by fuzzy lookup with confirmation) |
 | `ead_inr` | number | yes | ≥ 0, rupees |
-| `pd_base` | number | yes | 0 ≤ x ≤ 1 (percent input auto-detected and converted with warning) |
-| `lgd_base` | number | yes | 0 ≤ x ≤ 1 |
-| `secured` | boolean | no | default by segment |
+| `pd_base` | number | yes | 0 ≤ x ≤ 1; percent column detected and converted with warning (see percent rule below) |
+| `lgd_base` | number | yes | 0 ≤ x ≤ 1; percent rule below |
+| `secured` | boolean | no | default by segment; `true` in a segment without γ (MSME, consumer) → no haircut, warning "no collateral haircut defined for this segment" |
 | `collateral_insured` | boolean | no | default false |
 
 ### 3.3 Policy (policy-level template)
@@ -158,7 +158,7 @@ interface DistrictHazard {
 | `entity`, `segment`, `district_code` | as above |
 | `exposure_inr` | EAD for lending, SI for insurance |
 | `count` | number of loans / policies (optional) |
-| `pd_base`, `lgd_base` | exposure-weighted averages (lending only) |
+| `pd_base`, `lgd_base` | exposure-weighted averages (lending only); percent rule below |
 
 ### 3.5 DPD history template (for Backtest Lab)
 
@@ -167,13 +167,13 @@ interface DistrictHazard {
 | `entity` | string | e.g., `NBFC`, `HFC` |
 | `segment` | enum | lending segments only |
 | `district_code` | string | LGD code |
-| `month` | `YYYY-MM` | ≥ 24 consecutive months recommended (needs same month last year) |
+| `month` | `YYYY-MM` | < 13 months (or no month with the same month a year earlier) → rejected, no year-on-year comparison possible; 13–23 → runs with a warning; ≥ 24 consecutive recommended. Only months with a same-month-last-year value are evaluated, and their number is reported |
 | `exposure_inr` | number | Outstanding at month end |
-| `dpd30_rate` | number | 0 ≤ x ≤ 1, share of exposure 30+ days past due |
+| `dpd30_rate` | number | 0 ≤ x ≤ 1, share of exposure 30+ days past due; percent rule below |
 
 Aggregated only. No loan-level rows, no personal data. This is the dataset to request from a risk team for the real backtest.
 
-**Template source (ADR-033).** The columns, types, allowed values and rules of §3.2–3.5 are defined once in `src/data/templates.ts`, which the upload schemas (ROADMAP 2.1) and `pipeline/25_templates.py` both use. The script writes `public/data/templates/`: the four templates (header plus a few `EXAMPLE-` rows from the synthetic book), `district_codes.csv` (the 790 LGD master districts plus Mahe and Yanam, flagged `on_lgd_master = false`) and `data_dictionary.md`. `secured` blank → `SEGMENTS[segment].securedByDefault` (`src/config/segments.ts`): home and two-wheeler loans true (the segments with an LGD haircut, METHODOLOGY §6.2), MSME and consumer false. Blocked column names: `FORBIDDEN_COLUMN_TERMS`, applied word by word by `isForbiddenColumn` (`src/data/privacy.ts`), with `district_name` and `state_name` allowed. A PD above 1 is read as a percentage (TESTING V-02); LGD, DPD rate or aggregated PD outside [0, 1] is rejected.
+**Template source (ADR-033).** The columns, types, allowed values and rules of §3.2–3.5 are defined once in `src/data/templates.ts`, which the upload schemas (ROADMAP 2.1) and `pipeline/25_templates.py` both use. The script writes `public/data/templates/`: the four templates (header plus a few `EXAMPLE-` rows from the synthetic book), `district_codes.csv` (the 790 LGD master districts plus Mahe and Yanam, flagged `on_lgd_master = false`) and `data_dictionary.md`. `secured` blank → `SEGMENTS[segment].securedByDefault` (`src/config/segments.ts`): home and two-wheeler loans true (the segments with an LGD haircut, METHODOLOGY §6.2), MSME and consumer false. Blocked column names: `FORBIDDEN_COLUMN_TERMS`, applied word by word by `isForbiddenColumn` (`src/data/privacy.ts`), with `district_name` and `state_name` allowed. **Percent rule (ADR-033, revised 2026-12-16).** Checked per column for `pd_base`, `lgd_base` and `dpd30_rate`, blanks ignored: if every value is in [0, 100] and at least one is above 1, the whole column is read as percentages, divided by 100, and a warning is shown; otherwise any value outside [0, 1] rejects its row (TESTING V-02, V-10, V-11). A column that mixes decimals and percentages (e.g. 0.45 and 65) is read entirely as percentages, so 0.45 becomes 0.0045; the warning names the column so the user can check. Secured loans in a segment without γ get no haircut and a warning. DPD history length: V-12 to V-14. Rules: `src/data/upload-rules.ts`, thresholds in `UPLOAD_RULES` (`src/config/thresholds.ts`).
 
 ### 3.6 Dated hazard observations (for point-in-time backtests)
 

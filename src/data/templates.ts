@@ -77,7 +77,7 @@ export const TEMPLATES = {
         required: "yes",
         min: 0,
         max: 1,
-        rule: "12-month probability of default as a decimal (0.03 = 3%). A value above 1 is read as a percentage, converted, and flagged with a warning.",
+        rule: "12-month probability of default as a decimal (0.03 = 3%). Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row.",
       },
       {
         name: "lgd_base",
@@ -85,13 +85,13 @@ export const TEMPLATES = {
         required: "yes",
         min: 0,
         max: 1,
-        rule: "Loss given default as a decimal.",
+        rule: "Loss given default as a decimal. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row.",
       },
       {
         name: "secured",
         type: "boolean",
         required: "no",
-        rule: "true or false. Blank uses the segment default (home and two-wheeler loans secured).",
+        rule: "true or false. Blank uses the segment default (home and two-wheeler loans secured). Secured in a segment without a collateral haircut (MSME, consumer) applies no haircut, with the warning: no collateral haircut defined for this segment.",
       },
       {
         name: "collateral_insured",
@@ -223,7 +223,7 @@ export const TEMPLATES = {
         required: "conditional",
         min: 0,
         max: 1,
-        rule: "Lending only: exposure-weighted average PD as a decimal. Leave blank for insurance.",
+        rule: "Lending only: exposure-weighted average PD as a decimal. Leave blank for insurance. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row.",
       },
       {
         name: "lgd_base",
@@ -231,7 +231,7 @@ export const TEMPLATES = {
         required: "conditional",
         min: 0,
         max: 1,
-        rule: "Lending only: exposure-weighted average LGD as a decimal. Leave blank for insurance.",
+        rule: "Lending only: exposure-weighted average LGD as a decimal. Leave blank for insurance. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row.",
       },
     ],
   },
@@ -239,7 +239,7 @@ export const TEMPLATES = {
     file: "dpd_history_template.csv",
     title: "DPD history for the Backtest Lab (lending, aggregated)",
     purpose:
-      "Monthly DPD30+ by entity × lending segment × district. Aggregated only. At least 24 consecutive months are recommended, because stress compares each month with the same month a year earlier (METHODOLOGY 12.3).",
+      "Monthly DPD30+ by entity × lending segment × district. Aggregated only. Stress compares each month with the same month a year earlier (METHODOLOGY 12.3): at least 13 months are required and 24 consecutive months are recommended.",
     columns: [
       {
         name: "entity",
@@ -265,7 +265,7 @@ export const TEMPLATES = {
         name: "month",
         type: "month",
         required: "yes",
-        rule: "Calendar month as YYYY-MM (for example 2024-06).",
+        rule: "Calendar month as YYYY-MM (for example 2024-06). At least 13 months are needed (fewer is rejected); 13 to 23 months run with a warning; only months with the same month a year earlier are evaluated.",
       },
       {
         name: "exposure_inr",
@@ -280,7 +280,7 @@ export const TEMPLATES = {
         required: "yes",
         min: 0,
         max: 1,
-        rule: "Share of exposure 30+ days past due at month end, as a decimal.",
+        rule: "Share of exposure 30+ days past due at month end, as a decimal. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row.",
       },
     ],
   },

@@ -121,8 +121,9 @@ def dictionary(templates: dict, segments: dict, forbidden: list[str], label: str
               "- CSV (UTF-8, comma-separated, one header row) or Excel (first sheet). Column order does not matter; "
               "headers that differ from the template can be mapped on the upload screen.",
               "- Money in **rupees** as plain numbers (2500000, not 25 lakh, 0.25 crore or 25,00,000).",
-              "- Probabilities and rates as **decimals** in [0, 1] (0.03, not 3%). A PD above 1 is read as a percentage, "
-              "converted, and flagged.",
+              "- Probabilities and rates as **decimals** in [0, 1] (0.03, not 3%). `pd_base`, `lgd_base` and `dpd30_rate` "
+              "are checked per column: if every value is between 0 and 100 and at least one is above 1, the column is read "
+              "as percentages, divided by 100 and flagged; otherwise a value outside 0 to 1 rejects the row.",
               "- Districts by **LGD code** (`district_codes.csv`). Where codes are missing in the loan or policy "
               "templates, `district_name` + `state_name` are accepted; the app proposes a match and holds the row until "
               "you confirm it.",
@@ -144,13 +145,19 @@ def dictionary(templates: dict, segments: dict, forbidden: list[str], label: str
               "## Upload checks (PRD M2)", "",
               "| Problem | What happens |", "|---|---|",
               "| Negative amount | Row rejected, reason shown |",
-              "| PD above 1 | Read as a percentage, converted, warning shown |",
-              "| LGD, DPD rate or aggregated PD outside 0 to 1 | Row rejected, reason shown |",
+              "| `pd_base`, `lgd_base` or `dpd30_rate` column: all values 0 to 100, at least one above 1 | Whole column read "
+              "as percentages, divided by 100, warning shown |",
+              "| Otherwise a PD, LGD or DPD rate outside 0 to 1 | Row rejected, reason shown |",
+              "| `secured = true` in a segment without a collateral haircut (MSME, consumer) | No LGD haircut; warning: "
+              "no collateral haircut defined for this segment |",
               "| Unknown segment or entity | Row rejected, allowed values listed |",
               "| Unknown district code or name | Closest match suggested; row held until you confirm |",
               "| Forbidden column (above) | Upload blocked with a privacy message |",
               "| Empty file or wrong format | Friendly error, nothing is scored |",
-              "| Fewer than 24 months of DPD history | Backtest runs where the same month last year exists; warning shown |", ""]
+              "| DPD history shorter than 13 months (or no month with the same month a year earlier) | Rejected: no "
+              "year-on-year comparison possible |",
+              "| DPD history of 13 to 23 months | Backtest runs with a warning; only months with a same-month-last-year "
+              "value are evaluated, and their number is shown |", ""]
     return "\n".join(lines)
 
 

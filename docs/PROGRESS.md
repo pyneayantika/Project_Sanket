@@ -11,15 +11,21 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 complete: 1.0–1.11 on `main`; 1.12 done and accepted on `claude/dreamy-gates-v8bhw0` (not merged). Next: Phase 2, 2.1 types + Zod schemas. |
+| Current phase / task | Phase 1 complete and on `main` (`b578b79`). ADR-033 revision (upload rules) on `claude/dreamy-gates-v8bhw0`. Next: 2.1 types + Zod schemas. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `b938b10` on `main` (CI run 49876965113, success). |
+| Last green CI commit | `b578b79` on `main` (CI run 49891667267, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ADR-033 revision: upload rules
+**Did:** Phase 1 merged to `main` (fast-forward to `b578b79`, CI green). PO revised ADR-033: (1) secured in a segment without γ → no haircut + warning "no collateral haircut defined for this segment"; (2) column-level percent detection for `pd_base`, `lgd_base`, `dpd30_rate` (all values in [0, 100] and one > 1 → ÷ 100 with warning; else outside [0, 1] rejected); (3) DPD history < 13 months (or no same-month-last-year pair) rejected, 13–23 warned, only months with last year's value evaluated and counted. New `src/data/upload-rules.ts` (`collateralHaircut`, `readRateColumn`, `dpdCoverage`), `UPLOAD_RULES` in `src/config/thresholds.ts`; template rule texts, `data_dictionary.md` and manifest regenerated; DATA.md §3, TESTING V-02 and new V-10 to V-15, ADR-033 revision.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 132 passed (15 new in `upload-rules.test.ts`); pipeline pytest 110 passed.
+**Note:** a mixed column (0.45 and 65) is read entirely as percentages (0.45 → 0.0045), as the rule specifies; the warning names the column.
+**Next:** 2.1 types + Zod schemas (uses `templates.ts` and `upload-rules.ts`).
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.12 QA run + data contract tests
 **Did:** `pipeline/qa_checks.py` (17 pure checks: H-01–H-08 hazard, M-01–M-03 map/raw/sample points, E-01 events, S-01–S-04 synthetic, X-01 manifest) and `pipeline/30_qa.py` (runs them on committed files only, no cache; writes `pipeline/qa/qa_summary.md` with a PO review checklist and six plots in `pipeline/qa/review/`; exits non-zero on failure). `ts_config.score_bounds()`. New `src/data/map-layer.contract.test.ts` for `districts.topo.json`, `hazard_raw` and sample points (none had a contract test). TESTING.md §6, DATA.md §2 and §6, pipeline README, ADR-034. No data file changed.

@@ -22,7 +22,7 @@ Every template has a header row and a few example rows (IDs start with `EXAMPLE-
 
 - CSV (UTF-8, comma-separated, one header row) or Excel (first sheet). Column order does not matter; headers that differ from the template can be mapped on the upload screen.
 - Money in **rupees** as plain numbers (2500000, not 25 lakh, 0.25 crore or 25,00,000).
-- Probabilities and rates as **decimals** in [0, 1] (0.03, not 3%). A PD above 1 is read as a percentage, converted, and flagged.
+- Probabilities and rates as **decimals** in [0, 1] (0.03, not 3%). `pd_base`, `lgd_base` and `dpd30_rate` are checked per column: if every value is between 0 and 100 and at least one is above 1, the column is read as percentages, divided by 100 and flagged; otherwise a value outside 0 to 1 rejects the row.
 - Districts by **LGD code** (`district_codes.csv`). Where codes are missing in the loan or policy templates, `district_name` + `state_name` are accepted; the app proposes a match and holds the row until you confirm it.
 - Booleans as `true` / `false` (blank uses the default stated for the column).
 
@@ -48,9 +48,9 @@ One row per loan. Use when loan-level data is allowed to be used in the browser;
 | `segment` | enum | yes | `NBFC_MSME`, `NBFC_2W`, `NBFC_CONSUMER`, `HFC_HOME` | Lending segment code (see the segment table). |
 | `district_code` | string | conditional |  | LGD district code from district_codes.csv. If you do not have it, give district_name and state_name instead; the app suggests the closest match and asks you to confirm. |
 | `ead_inr` | number | yes | 0 to no upper limit | Exposure at default in rupees (not lakh or crore). Negative values are rejected. |
-| `pd_base` | number | yes | 0 to 1 | 12-month probability of default as a decimal (0.03 = 3%). A value above 1 is read as a percentage, converted, and flagged with a warning. |
-| `lgd_base` | number | yes | 0 to 1 | Loss given default as a decimal. |
-| `secured` | boolean | no | `true`, `false` | true or false. Blank uses the segment default (home and two-wheeler loans secured). |
+| `pd_base` | number | yes | 0 to 1 | 12-month probability of default as a decimal (0.03 = 3%). Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row. |
+| `lgd_base` | number | yes | 0 to 1 | Loss given default as a decimal. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row. |
+| `secured` | boolean | no | `true`, `false` | true or false. Blank uses the segment default (home and two-wheeler loans secured). Secured in a segment without a collateral haircut (MSME, consumer) applies no haircut, with the warning: no collateral haircut defined for this segment. |
 | `collateral_insured` | boolean | no | `true`, `false` | true if the collateral is insured against damage (halves the LGD haircut, METHODOLOGY 6.2). Blank means false. |
 
 Accepted instead of `district_code`:
@@ -90,21 +90,21 @@ One row per entity × segment × district. Carries no loan- or policy-level deta
 | `district_code` | string | yes |  | LGD district code from district_codes.csv. |
 | `exposure_inr` | number | yes | 0 to no upper limit | Total EAD in rupees for lending; total sum insured for insurance. |
 | `count` | number | no | 0 to no upper limit | Number of loans or policies (optional). |
-| `pd_base` | number | conditional | 0 to 1 | Lending only: exposure-weighted average PD as a decimal. Leave blank for insurance. |
-| `lgd_base` | number | conditional | 0 to 1 | Lending only: exposure-weighted average LGD as a decimal. Leave blank for insurance. |
+| `pd_base` | number | conditional | 0 to 1 | Lending only: exposure-weighted average PD as a decimal. Leave blank for insurance. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row. |
+| `lgd_base` | number | conditional | 0 to 1 | Lending only: exposure-weighted average LGD as a decimal. Leave blank for insurance. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row. |
 
 ## DPD history for the Backtest Lab (lending, aggregated): `dpd_history_template.csv`
 
-Monthly DPD30+ by entity × lending segment × district. Aggregated only. At least 24 consecutive months are recommended, because stress compares each month with the same month a year earlier (METHODOLOGY 12.3).
+Monthly DPD30+ by entity × lending segment × district. Aggregated only. Stress compares each month with the same month a year earlier (METHODOLOGY 12.3): at least 13 months are required and 24 consecutive months are recommended.
 
 | Column | Type | Required | Allowed values / range | Rule |
 |---|---|---|---|---|
 | `entity` | enum | yes | `NBFC`, `HFC` | The group entity. |
 | `segment` | enum | yes | `NBFC_MSME`, `NBFC_2W`, `NBFC_CONSUMER`, `HFC_HOME` | Lending segment code only. |
 | `district_code` | string | yes |  | LGD district code from district_codes.csv. |
-| `month` | month | yes | `YYYY-MM` | Calendar month as YYYY-MM (for example 2024-06). |
+| `month` | month | yes | `YYYY-MM` | Calendar month as YYYY-MM (for example 2024-06). At least 13 months are needed (fewer is rejected); 13 to 23 months run with a warning; only months with the same month a year earlier are evaluated. |
 | `exposure_inr` | number | yes | 0 to no upper limit | Outstanding exposure at month end in rupees. |
-| `dpd30_rate` | number | yes | 0 to 1 | Share of exposure 30+ days past due at month end, as a decimal. |
+| `dpd30_rate` | number | yes | 0 to 1 | Share of exposure 30+ days past due at month end, as a decimal. Percent columns: if every value in the column is between 0 and 100 and at least one is above 1, the whole column is read as percentages, divided by 100 and flagged with a warning; otherwise a value outside 0 to 1 rejects the row. |
 
 ## Columns that block an upload
 
@@ -119,10 +119,12 @@ Columns the mapper cannot match to a template column are also rejected.
 | Problem | What happens |
 |---|---|
 | Negative amount | Row rejected, reason shown |
-| PD above 1 | Read as a percentage, converted, warning shown |
-| LGD, DPD rate or aggregated PD outside 0 to 1 | Row rejected, reason shown |
+| `pd_base`, `lgd_base` or `dpd30_rate` column: all values 0 to 100, at least one above 1 | Whole column read as percentages, divided by 100, warning shown |
+| Otherwise a PD, LGD or DPD rate outside 0 to 1 | Row rejected, reason shown |
+| `secured = true` in a segment without a collateral haircut (MSME, consumer) | No LGD haircut; warning: no collateral haircut defined for this segment |
 | Unknown segment or entity | Row rejected, allowed values listed |
 | Unknown district code or name | Closest match suggested; row held until you confirm |
 | Forbidden column (above) | Upload blocked with a privacy message |
 | Empty file or wrong format | Friendly error, nothing is scored |
-| Fewer than 24 months of DPD history | Backtest runs where the same month last year exists; warning shown |
+| DPD history shorter than 13 months (or no month with the same month a year earlier) | Rejected: no year-on-year comparison possible |
+| DPD history of 13 to 23 months | Backtest runs with a warning; only months with a same-month-last-year value are evaluated, and their number is shown |

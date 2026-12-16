@@ -78,3 +78,17 @@ export const BACKTEST = {
     HFC_HOME: 0.035,
   },
 } as const;
+
+/**
+ * Upload rules (DATA.md §3, ADR-033 as revised by the product owner 2026-12-16; TESTING.md V-02).
+ * Percent columns: a rate column is read as percentages only when every value is in
+ * [0, percentMax] and at least one is above 1. DPD history: fewer than dpdMinMonths
+ * months is rejected (no year-on-year comparison); fewer than dpdFullMonths runs with a warning.
+ */
+export const UPLOAD_RULES = {
+  percentColumns: ["pd_base", "lgd_base", "dpd30_rate"],
+  percentMax: 100,
+  dpdMinMonths: 13,
+  dpdFullMonths: 24,
+  yearOnYearLagMonths: 12,
+} as const;
