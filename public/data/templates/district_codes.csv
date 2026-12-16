@@ -1,0 +1,793 @@
+district_code,district_name,state_code,state_name,on_lgd_master
+1,Anantnag,1,Jammu And Kashmir,true
+2,Budgam,1,Jammu And Kashmir,true
+3,Baramulla,1,Jammu And Kashmir,true
+4,Doda,1,Jammu And Kashmir,true
+5,Jammu,1,Jammu And Kashmir,true
+6,Kargil,37,Ladakh,true
+7,Kathua,1,Jammu And Kashmir,true
+8,Kupwara,1,Jammu And Kashmir,true
+9,Leh Ladakh,37,Ladakh,true
+10,Poonch,1,Jammu And Kashmir,true
+11,Pulwama,1,Jammu And Kashmir,true
+12,Rajouri,1,Jammu And Kashmir,true
+13,Srinagar,1,Jammu And Kashmir,true
+14,Udhampur,1,Jammu And Kashmir,true
+15,Bilaspur,2,Himachal Pradesh,true
+16,Chamba,2,Himachal Pradesh,true
+17,Hamirpur,2,Himachal Pradesh,true
+18,Kangra,2,Himachal Pradesh,true
+19,Kinnaur,2,Himachal Pradesh,true
+20,Kullu,2,Himachal Pradesh,true
+21,Lahaul And Spiti,2,Himachal Pradesh,true
+22,Mandi,2,Himachal Pradesh,true
+23,Shimla,2,Himachal Pradesh,true
+24,Sirmaur,2,Himachal Pradesh,true
+25,Solan,2,Himachal Pradesh,true
+26,Una,2,Himachal Pradesh,true
+27,Amritsar,3,Punjab,true
+28,Bathinda,3,Punjab,true
+29,Faridkot,3,Punjab,true
+30,Fatehgarh Sahib,3,Punjab,true
+31,Ferozepur,3,Punjab,true
+32,Gurdaspur,3,Punjab,true
+33,Hoshiarpur,3,Punjab,true
+34,Jalandhar,3,Punjab,true
+35,Kapurthala,3,Punjab,true
+36,Ludhiana,3,Punjab,true
+37,Mansa,3,Punjab,true
+38,Moga,3,Punjab,true
+39,Sri Muktsar Sahib,3,Punjab,true
+40,Shahid Bhagat Singh Nagar,3,Punjab,true
+41,Patiala,3,Punjab,true
+42,Rupnagar,3,Punjab,true
+43,Sangrur,3,Punjab,true
+44,Chandigarh,4,Chandigarh,true
+45,Almora,5,Uttarakhand,true
+46,Bageshwar,5,Uttarakhand,true
+47,Chamoli,5,Uttarakhand,true
+48,Champawat,5,Uttarakhand,true
+49,Dehradun,5,Uttarakhand,true
+50,Haridwar,5,Uttarakhand,true
+51,Nainital,5,Uttarakhand,true
+52,Pauri Garhwal,5,Uttarakhand,true
+53,Pithoragarh,5,Uttarakhand,true
+54,Rudraprayag,5,Uttarakhand,true
+55,Tehri Garhwal,5,Uttarakhand,true
+56,Udham Singh Nagar,5,Uttarakhand,true
+57,Uttarkashi,5,Uttarakhand,true
+58,Ambala,6,Haryana,true
+59,Bhiwani,6,Haryana,true
+60,Faridabad,6,Haryana,true
+61,Fatehabad,6,Haryana,true
+62,Gurugram,6,Haryana,true
+63,Hisar,6,Haryana,true
+64,Jhajjar,6,Haryana,true
+65,Jind,6,Haryana,true
+66,Kaithal,6,Haryana,true
+67,Karnal,6,Haryana,true
+68,Kurukshetra,6,Haryana,true
+69,Mahendragarh,6,Haryana,true
+70,Panchkula,6,Haryana,true
+71,Panipat,6,Haryana,true
+72,Rewari,6,Haryana,true
+73,Rohtak,6,Haryana,true
+74,Sirsa,6,Haryana,true
+75,Sonipat,6,Haryana,true
+76,Yamunanagar,6,Haryana,true
+77,Central,7,Delhi,true
+78,East,7,Delhi,true
+79,New Delhi,7,Delhi,true
+80,North,7,Delhi,true
+81,North East,7,Delhi,true
+82,North West,7,Delhi,true
+83,South,7,Delhi,true
+84,South West,7,Delhi,true
+85,West,7,Delhi,true
+86,Ajmer,8,Rajasthan,true
+87,Alwar,8,Rajasthan,true
+88,Banswara,8,Rajasthan,true
+89,Baran,8,Rajasthan,true
+90,Barmer,8,Rajasthan,true
+91,Bharatpur,8,Rajasthan,true
+92,Bhilwara,8,Rajasthan,true
+93,Bikaner,8,Rajasthan,true
+94,Bundi,8,Rajasthan,true
+95,Chittorgarh,8,Rajasthan,true
+96,Churu,8,Rajasthan,true
+97,Dausa,8,Rajasthan,true
+98,Dholpur,8,Rajasthan,true
+99,Dungarpur,8,Rajasthan,true
+100,Ganganagar,8,Rajasthan,true
+101,Hanumangarh,8,Rajasthan,true
+102,Jaipur,8,Rajasthan,true
+103,Jaisalmer,8,Rajasthan,true
+104,Jalore,8,Rajasthan,true
+105,Jhalawar,8,Rajasthan,true
+106,Jhunjhunu,8,Rajasthan,true
+107,Jodhpur,8,Rajasthan,true
+108,Karauli,8,Rajasthan,true
+109,Kota,8,Rajasthan,true
+110,Nagaur,8,Rajasthan,true
+111,Pali,8,Rajasthan,true
+112,Rajsamand,8,Rajasthan,true
+113,Sawai Madhopur,8,Rajasthan,true
+114,Sikar,8,Rajasthan,true
+115,Sirohi,8,Rajasthan,true
+116,Tonk,8,Rajasthan,true
+117,Udaipur,8,Rajasthan,true
+118,Agra,9,Uttar Pradesh,true
+119,Aligarh,9,Uttar Pradesh,true
+120,Prayagraj,9,Uttar Pradesh,true
+121,Ambedkar Nagar,9,Uttar Pradesh,true
+122,Auraiya,9,Uttar Pradesh,true
+123,Azamgarh,9,Uttar Pradesh,true
+124,Baghpat,9,Uttar Pradesh,true
+125,Bahraich,9,Uttar Pradesh,true
+126,Ballia,9,Uttar Pradesh,true
+127,Balrampur,9,Uttar Pradesh,true
+128,Banda,9,Uttar Pradesh,true
+129,Bara Banki,9,Uttar Pradesh,true
+130,Bareilly,9,Uttar Pradesh,true
+131,Basti,9,Uttar Pradesh,true
+132,Bijnor,9,Uttar Pradesh,true
+133,Budaun,9,Uttar Pradesh,true
+134,Bulandshahr,9,Uttar Pradesh,true
+135,Chandauli,9,Uttar Pradesh,true
+136,Chitrakoot,9,Uttar Pradesh,true
+137,Deoria,9,Uttar Pradesh,true
+138,Etah,9,Uttar Pradesh,true
+139,Etawah,9,Uttar Pradesh,true
+140,Ayodhya,9,Uttar Pradesh,true
+141,Farrukhabad,9,Uttar Pradesh,true
+142,Fatehpur,9,Uttar Pradesh,true
+143,Firozabad,9,Uttar Pradesh,true
+144,Gautam Buddha Nagar,9,Uttar Pradesh,true
+145,Ghaziabad,9,Uttar Pradesh,true
+146,Ghazipur,9,Uttar Pradesh,true
+147,Gonda,9,Uttar Pradesh,true
+148,Gorakhpur,9,Uttar Pradesh,true
+149,Hamirpur,9,Uttar Pradesh,true
+150,Hardoi,9,Uttar Pradesh,true
+151,Jalaun,9,Uttar Pradesh,true
+152,Jaunpur,9,Uttar Pradesh,true
+153,Jhansi,9,Uttar Pradesh,true
+154,Amroha,9,Uttar Pradesh,true
+155,Kannauj,9,Uttar Pradesh,true
+156,Kanpur Dehat,9,Uttar Pradesh,true
+157,Kanpur Nagar,9,Uttar Pradesh,true
+158,Kaushambi,9,Uttar Pradesh,true
+159,Kheri,9,Uttar Pradesh,true
+160,Kushinagar,9,Uttar Pradesh,true
+161,Lalitpur,9,Uttar Pradesh,true
+162,Lucknow,9,Uttar Pradesh,true
+163,Hathras,9,Uttar Pradesh,true
+164,Mahrajganj,9,Uttar Pradesh,true
+165,Mahoba,9,Uttar Pradesh,true
+166,Mainpuri,9,Uttar Pradesh,true
+167,Mathura,9,Uttar Pradesh,true
+168,Mau,9,Uttar Pradesh,true
+169,Meerut,9,Uttar Pradesh,true
+170,Mirzapur,9,Uttar Pradesh,true
+171,Moradabad,9,Uttar Pradesh,true
+172,Muzaffarnagar,9,Uttar Pradesh,true
+173,Pilibhit,9,Uttar Pradesh,true
+174,Pratapgarh,9,Uttar Pradesh,true
+175,Rae Bareli,9,Uttar Pradesh,true
+176,Rampur,9,Uttar Pradesh,true
+177,Saharanpur,9,Uttar Pradesh,true
+178,Sant Kabir Nagar,9,Uttar Pradesh,true
+179,Bhadohi,9,Uttar Pradesh,true
+180,Shahjahanpur,9,Uttar Pradesh,true
+181,Shrawasti,9,Uttar Pradesh,true
+182,Siddharthnagar,9,Uttar Pradesh,true
+183,Sitapur,9,Uttar Pradesh,true
+184,Sonbhadra,9,Uttar Pradesh,true
+185,Sultanpur,9,Uttar Pradesh,true
+186,Unnao,9,Uttar Pradesh,true
+187,Varanasi,9,Uttar Pradesh,true
+188,Araria,10,Bihar,true
+189,Aurangabad,10,Bihar,true
+190,Banka,10,Bihar,true
+191,Begusarai,10,Bihar,true
+192,Bhagalpur,10,Bihar,true
+193,Bhojpur,10,Bihar,true
+194,Buxar,10,Bihar,true
+195,Darbhanga,10,Bihar,true
+196,Gaya,10,Bihar,true
+197,Gopalganj,10,Bihar,true
+198,Jamui,10,Bihar,true
+199,Jehanabad,10,Bihar,true
+200,Kaimur (Bhabua),10,Bihar,true
+201,Katihar,10,Bihar,true
+202,Khagaria,10,Bihar,true
+203,Kishanganj,10,Bihar,true
+204,Lakhisarai,10,Bihar,true
+205,Madhepura,10,Bihar,true
+206,Madhubani,10,Bihar,true
+207,Munger,10,Bihar,true
+208,Muzaffarpur,10,Bihar,true
+209,Nalanda,10,Bihar,true
+210,Nawada,10,Bihar,true
+211,Pashchim Champaran,10,Bihar,true
+212,Patna,10,Bihar,true
+213,Purbi Champaran,10,Bihar,true
+214,Purnia,10,Bihar,true
+215,Rohtas,10,Bihar,true
+216,Saharsa,10,Bihar,true
+217,Samastipur,10,Bihar,true
+218,Saran,10,Bihar,true
+219,Sheikhpura,10,Bihar,true
+220,Sheohar,10,Bihar,true
+221,Sitamarhi,10,Bihar,true
+222,Siwan,10,Bihar,true
+223,Supaul,10,Bihar,true
+224,Vaishali,10,Bihar,true
+225,Gangtok,11,Sikkim,true
+226,Mangan,11,Sikkim,true
+227,Namchi,11,Sikkim,true
+228,Gyalshing,11,Sikkim,true
+229,Changlang,12,Arunachal Pradesh,true
+230,Dibang Valley,12,Arunachal Pradesh,true
+231,East Kameng,12,Arunachal Pradesh,true
+232,East Siang,12,Arunachal Pradesh,true
+233,Kurung Kumey,12,Arunachal Pradesh,true
+234,Lohit,12,Arunachal Pradesh,true
+235,Lower Dibang Valley,12,Arunachal Pradesh,true
+236,Lower Subansiri,12,Arunachal Pradesh,true
+237,Papum Pare,12,Arunachal Pradesh,true
+238,Tawang,12,Arunachal Pradesh,true
+239,Tirap,12,Arunachal Pradesh,true
+240,Upper Siang,12,Arunachal Pradesh,true
+241,Upper Subansiri,12,Arunachal Pradesh,true
+242,West Kameng,12,Arunachal Pradesh,true
+243,West Siang,12,Arunachal Pradesh,true
+244,Dimapur,13,Nagaland,true
+245,Kohima,13,Nagaland,true
+246,Mokokchung,13,Nagaland,true
+247,Mon,13,Nagaland,true
+248,Phek,13,Nagaland,true
+249,Tuensang,13,Nagaland,true
+250,Wokha,13,Nagaland,true
+251,Zunheboto,13,Nagaland,true
+252,Bishnupur,14,Manipur,true
+253,Chandel,14,Manipur,true
+254,Churachandpur,14,Manipur,true
+255,Imphal East,14,Manipur,true
+256,Imphal West,14,Manipur,true
+257,Senapati,14,Manipur,true
+258,Tamenglong,14,Manipur,true
+259,Thoubal,14,Manipur,true
+260,Ukhrul,14,Manipur,true
+261,Aizawl,15,Mizoram,true
+262,Champhai,15,Mizoram,true
+263,Kolasib,15,Mizoram,true
+264,Lawngtlai,15,Mizoram,true
+265,Lunglei,15,Mizoram,true
+266,Mamit,15,Mizoram,true
+267,Siaha,15,Mizoram,true
+268,Serchhip,15,Mizoram,true
+269,Dhalai,16,Tripura,true
+270,North Tripura,16,Tripura,true
+271,South Tripura,16,Tripura,true
+272,West Tripura,16,Tripura,true
+273,East Garo Hills,17,Meghalaya,true
+274,East Khasi Hills,17,Meghalaya,true
+275,West Jaintia Hills,17,Meghalaya,true
+276,Ri Bhoi,17,Meghalaya,true
+277,South Garo Hills,17,Meghalaya,true
+278,West Garo Hills,17,Meghalaya,true
+279,West Khasi Hills,17,Meghalaya,true
+280,Barpeta,18,Assam,true
+281,Bongaigaon,18,Assam,true
+282,Cachar,18,Assam,true
+283,Darrang,18,Assam,true
+284,Dhemaji,18,Assam,true
+285,Dhubri,18,Assam,true
+286,Dibrugarh,18,Assam,true
+287,Goalpara,18,Assam,true
+288,Golaghat,18,Assam,true
+289,Hailakandi,18,Assam,true
+290,Jorhat,18,Assam,true
+291,Kamrup,18,Assam,true
+292,Karbi Anglong,18,Assam,true
+293,Sribhumi,18,Assam,true
+294,Kokrajhar,18,Assam,true
+295,Lakhimpur,18,Assam,true
+296,Marigaon,18,Assam,true
+297,Nagaon,18,Assam,true
+298,Nalbari,18,Assam,true
+299,Dima Hasao,18,Assam,true
+300,Sivasagar,18,Assam,true
+301,Sonitpur,18,Assam,true
+302,Tinsukia,18,Assam,true
+303,North 24 Parganas,19,West Bengal,true
+304,South 24 Parganas,19,West Bengal,true
+305,Bankura,19,West Bengal,true
+306,Purba Bardhaman,19,West Bengal,true
+307,Birbhum,19,West Bengal,true
+308,Cooch Behar,19,West Bengal,true
+309,Darjeeling,19,West Bengal,true
+310,Dakshin Dinajpur,19,West Bengal,true
+311,Uttar Dinajpur,19,West Bengal,true
+312,Hooghly,19,West Bengal,true
+313,Howrah,19,West Bengal,true
+314,Jalpaiguri,19,West Bengal,true
+315,Kolkata,19,West Bengal,true
+316,Malda,19,West Bengal,true
+317,Purba Medinipur,19,West Bengal,true
+318,Paschim Medinipur,19,West Bengal,true
+319,Murshidabad,19,West Bengal,true
+320,Nadia,19,West Bengal,true
+321,Purulia,19,West Bengal,true
+322,Bokaro,20,Jharkhand,true
+323,Chatra,20,Jharkhand,true
+324,Deoghar,20,Jharkhand,true
+325,Dhanbad,20,Jharkhand,true
+326,Dumka,20,Jharkhand,true
+327,East Singhbum,20,Jharkhand,true
+328,Garhwa,20,Jharkhand,true
+329,Giridih,20,Jharkhand,true
+330,Godda,20,Jharkhand,true
+331,Gumla,20,Jharkhand,true
+332,Hazaribagh,20,Jharkhand,true
+333,Jamtara,20,Jharkhand,true
+334,Koderma,20,Jharkhand,true
+335,Latehar,20,Jharkhand,true
+336,Lohardaga,20,Jharkhand,true
+337,Pakur,20,Jharkhand,true
+338,Palamu,20,Jharkhand,true
+339,Ranchi,20,Jharkhand,true
+340,Sahebganj,20,Jharkhand,true
+341,Saraikela Kharsawan,20,Jharkhand,true
+342,Simdega,20,Jharkhand,true
+343,West Singhbhum,20,Jharkhand,true
+344,Anugola,21,Odisha,true
+345,Balangir,21,Odisha,true
+346,Baleshwar,21,Odisha,true
+347,Baragada,21,Odisha,true
+348,Bhadrak,21,Odisha,true
+349,Boudh,21,Odisha,true
+350,Kataka,21,Odisha,true
+351,Debagada,21,Odisha,true
+352,Dhenkanal,21,Odisha,true
+353,Gajapati,21,Odisha,true
+354,Ganjam,21,Odisha,true
+355,Jagatsinghapur,21,Odisha,true
+356,Jajpur,21,Odisha,true
+357,Jharsuguda,21,Odisha,true
+358,Kalahandi,21,Odisha,true
+359,Kandhamala,21,Odisha,true
+360,Kendrapada,21,Odisha,true
+361,Kendujhar,21,Odisha,true
+362,Khordha,21,Odisha,true
+363,Koraput,21,Odisha,true
+364,Malkangiri,21,Odisha,true
+365,Mayurbhanj,21,Odisha,true
+366,Nabarangpur,21,Odisha,true
+367,Nayagada,21,Odisha,true
+368,Nuapada,21,Odisha,true
+369,Puri,21,Odisha,true
+370,Rayagada,21,Odisha,true
+371,Sambalpur,21,Odisha,true
+372,Subarnapur,21,Odisha,true
+373,Sundaragada,21,Odisha,true
+374,Bastar,22,Chhattisgarh,true
+375,Bilaspur,22,Chhattisgarh,true
+376,Dakshin Bastar Dantewada,22,Chhattisgarh,true
+377,Dhamtari,22,Chhattisgarh,true
+378,Durg,22,Chhattisgarh,true
+379,Janjgir-Champa,22,Chhattisgarh,true
+380,Jashpur,22,Chhattisgarh,true
+381,Uttar Bastar Kanker,22,Chhattisgarh,true
+382,Kabeerdham,22,Chhattisgarh,true
+383,Korba,22,Chhattisgarh,true
+384,Korea,22,Chhattisgarh,true
+385,Mahasamund,22,Chhattisgarh,true
+386,Raigarh,22,Chhattisgarh,true
+387,Raipur,22,Chhattisgarh,true
+388,Rajnandgaon,22,Chhattisgarh,true
+389,Surguja,22,Chhattisgarh,true
+390,Anuppur,23,Madhya Pradesh,true
+391,Ashoknagar,23,Madhya Pradesh,true
+392,Balaghat,23,Madhya Pradesh,true
+393,Barwani,23,Madhya Pradesh,true
+394,Betul,23,Madhya Pradesh,true
+395,Bhind,23,Madhya Pradesh,true
+396,Bhopal,23,Madhya Pradesh,true
+397,Burhanpur,23,Madhya Pradesh,true
+398,Chhatarpur,23,Madhya Pradesh,true
+399,Chhindwara,23,Madhya Pradesh,true
+400,Damoh,23,Madhya Pradesh,true
+401,Datia,23,Madhya Pradesh,true
+402,Dewas,23,Madhya Pradesh,true
+403,Dhar,23,Madhya Pradesh,true
+404,Dindori,23,Madhya Pradesh,true
+405,Khandwa (East Nimar),23,Madhya Pradesh,true
+406,Guna,23,Madhya Pradesh,true
+407,Gwalior,23,Madhya Pradesh,true
+408,Harda,23,Madhya Pradesh,true
+409,Narmadapuram,23,Madhya Pradesh,true
+410,Indore,23,Madhya Pradesh,true
+411,Jabalpur,23,Madhya Pradesh,true
+412,Jhabua,23,Madhya Pradesh,true
+413,Katni,23,Madhya Pradesh,true
+414,Khargone (West Nimar),23,Madhya Pradesh,true
+415,Mandla,23,Madhya Pradesh,true
+416,Mandsaur,23,Madhya Pradesh,true
+417,Morena,23,Madhya Pradesh,true
+418,Narsimhapur,23,Madhya Pradesh,true
+419,Neemuch,23,Madhya Pradesh,true
+420,Panna,23,Madhya Pradesh,true
+421,Raisen,23,Madhya Pradesh,true
+422,Rajgarh,23,Madhya Pradesh,true
+423,Ratlam,23,Madhya Pradesh,true
+424,Rewa,23,Madhya Pradesh,true
+425,Sagar,23,Madhya Pradesh,true
+426,Satna,23,Madhya Pradesh,true
+427,Sehore,23,Madhya Pradesh,true
+428,Seoni,23,Madhya Pradesh,true
+429,Shahdol,23,Madhya Pradesh,true
+430,Shajapur,23,Madhya Pradesh,true
+431,Sheopur,23,Madhya Pradesh,true
+432,Shivpuri,23,Madhya Pradesh,true
+433,Sidhi,23,Madhya Pradesh,true
+434,Tikamgarh,23,Madhya Pradesh,true
+435,Ujjain,23,Madhya Pradesh,true
+436,Umaria,23,Madhya Pradesh,true
+437,Vidisha,23,Madhya Pradesh,true
+438,Ahmedabad,24,Gujarat,true
+439,Amreli,24,Gujarat,true
+440,Anand,24,Gujarat,true
+441,Banas Kantha,24,Gujarat,true
+442,Bharuch,24,Gujarat,true
+443,Bhavnagar,24,Gujarat,true
+444,Dangs,24,Gujarat,true
+445,Dahod,24,Gujarat,true
+446,Gandhinagar,24,Gujarat,true
+447,Jamnagar,24,Gujarat,true
+448,Junagadh,24,Gujarat,true
+449,Kachchh,24,Gujarat,true
+450,Kheda,24,Gujarat,true
+451,Mahesana,24,Gujarat,true
+452,Narmada,24,Gujarat,true
+453,Navsari,24,Gujarat,true
+454,Panch Mahals,24,Gujarat,true
+455,Patan,24,Gujarat,true
+456,Porbandar,24,Gujarat,true
+457,Rajkot,24,Gujarat,true
+458,Sabar Kantha,24,Gujarat,true
+459,Surat,24,Gujarat,true
+460,Surendranagar,24,Gujarat,true
+461,Vadodara,24,Gujarat,true
+462,Valsad,24,Gujarat,true
+463,Daman,38,The Dadra And Nagar Haveli And Daman And Diu,true
+464,Diu,38,The Dadra And Nagar Haveli And Daman And Diu,true
+465,Dadra And Nagar Haveli,38,The Dadra And Nagar Haveli And Daman And Diu,true
+466,Ahilyanagar,27,Maharashtra,true
+467,Akola,27,Maharashtra,true
+468,Amravati,27,Maharashtra,true
+469,Chhatrapati Sambhajinagar,27,Maharashtra,true
+470,Beed,27,Maharashtra,true
+471,Bhandara,27,Maharashtra,true
+472,Buldhana,27,Maharashtra,true
+473,Chandrapur,27,Maharashtra,true
+474,Dhule,27,Maharashtra,true
+475,Gadchiroli,27,Maharashtra,true
+476,Gondia,27,Maharashtra,true
+477,Hingoli,27,Maharashtra,true
+478,Jalgaon,27,Maharashtra,true
+479,Jalna,27,Maharashtra,true
+480,Kolhapur,27,Maharashtra,true
+481,Latur,27,Maharashtra,true
+482,Mumbai,27,Maharashtra,true
+483,Mumbai Suburban,27,Maharashtra,true
+484,Nagpur,27,Maharashtra,true
+485,Nanded,27,Maharashtra,true
+486,Nandurbar,27,Maharashtra,true
+487,Nashik,27,Maharashtra,true
+488,Dharashiv,27,Maharashtra,true
+489,Parbhani,27,Maharashtra,true
+490,Pune,27,Maharashtra,true
+491,Raigad,27,Maharashtra,true
+492,Ratnagiri,27,Maharashtra,true
+493,Sangli,27,Maharashtra,true
+494,Satara,27,Maharashtra,true
+495,Sindhudurg,27,Maharashtra,true
+496,Solapur,27,Maharashtra,true
+497,Thane,27,Maharashtra,true
+498,Wardha,27,Maharashtra,true
+499,Washim,27,Maharashtra,true
+500,Yavatmal,27,Maharashtra,true
+501,Adilabad,36,Telangana,true
+502,Ananthapuramu,28,Andhra Pradesh,true
+503,Chittoor,28,Andhra Pradesh,true
+504,Y.S.R. Kadapa,28,Andhra Pradesh,true
+505,East Godavari,28,Andhra Pradesh,true
+506,Guntur,28,Andhra Pradesh,true
+507,Hyderabad,36,Telangana,true
+508,Karimnagar,36,Telangana,true
+509,Khammam,36,Telangana,true
+510,Krishna,28,Andhra Pradesh,true
+511,Kurnool,28,Andhra Pradesh,true
+512,Mahabubnagar,36,Telangana,true
+513,Medak,36,Telangana,true
+514,Nalgonda,36,Telangana,true
+515,Sri Potti Sriramulu Nellore,28,Andhra Pradesh,true
+516,Nizamabad,36,Telangana,true
+517,Prakasam,28,Andhra Pradesh,true
+518,Ranga Reddy,36,Telangana,true
+519,Srikakulam,28,Andhra Pradesh,true
+520,Visakhapatnam,28,Andhra Pradesh,true
+521,Vizianagaram,28,Andhra Pradesh,true
+522,Warangal,36,Telangana,true
+523,West Godavari,28,Andhra Pradesh,true
+524,Bagalkote,29,Karnataka,true
+525,Bengaluru Urban,29,Karnataka,true
+526,Bengaluru Rural,29,Karnataka,true
+527,Belagavi,29,Karnataka,true
+528,Ballari,29,Karnataka,true
+529,Bidar,29,Karnataka,true
+530,Vijayapura,29,Karnataka,true
+531,Chamarajanagar,29,Karnataka,true
+532,Chikkamagaluru,29,Karnataka,true
+533,Chitradurga,29,Karnataka,true
+534,Dakshina Kannada,29,Karnataka,true
+535,Davanagere,29,Karnataka,true
+536,Dharwad,29,Karnataka,true
+537,Gadag,29,Karnataka,true
+538,Kalaburagi,29,Karnataka,true
+539,Hassan,29,Karnataka,true
+540,Haveri,29,Karnataka,true
+541,Kodagu,29,Karnataka,true
+542,Kolar,29,Karnataka,true
+543,Koppal,29,Karnataka,true
+544,Mandya,29,Karnataka,true
+545,Mysuru,29,Karnataka,true
+546,Raichur,29,Karnataka,true
+547,Shivamogga,29,Karnataka,true
+548,Tumakuru,29,Karnataka,true
+549,Udupi,29,Karnataka,true
+550,Uttara Kannada,29,Karnataka,true
+551,North Goa,30,Goa,true
+552,South Goa,30,Goa,true
+553,Lakshadweep District,31,Lakshadweep,true
+554,Alappuzha,32,Kerala,true
+555,Ernakulam,32,Kerala,true
+556,Idukki,32,Kerala,true
+557,Kannur,32,Kerala,true
+558,Kasaragod,32,Kerala,true
+559,Kollam,32,Kerala,true
+560,Kottayam,32,Kerala,true
+561,Kozhikode,32,Kerala,true
+562,Malappuram,32,Kerala,true
+563,Palakkad,32,Kerala,true
+564,Pathanamthitta,32,Kerala,true
+565,Thiruvananthapuram,32,Kerala,true
+566,Thrissur,32,Kerala,true
+567,Wayanad,32,Kerala,true
+568,Chennai,33,Tamil Nadu,true
+569,Coimbatore,33,Tamil Nadu,true
+570,Cuddalore,33,Tamil Nadu,true
+571,Dharmapuri,33,Tamil Nadu,true
+572,Dindigul,33,Tamil Nadu,true
+573,Erode,33,Tamil Nadu,true
+574,Kancheepuram,33,Tamil Nadu,true
+575,Kanniyakumari,33,Tamil Nadu,true
+576,Karur,33,Tamil Nadu,true
+577,Krishnagiri,33,Tamil Nadu,true
+578,Madurai,33,Tamil Nadu,true
+579,Nagapattinam,33,Tamil Nadu,true
+580,Namakkal,33,Tamil Nadu,true
+581,Perambalur,33,Tamil Nadu,true
+582,Pudukkottai,33,Tamil Nadu,true
+583,Ramanathapuram,33,Tamil Nadu,true
+584,Salem,33,Tamil Nadu,true
+585,Sivaganga,33,Tamil Nadu,true
+586,Thanjavur,33,Tamil Nadu,true
+587,The Nilgiris,33,Tamil Nadu,true
+588,Theni,33,Tamil Nadu,true
+589,Thiruvallur,33,Tamil Nadu,true
+590,Thiruvarur,33,Tamil Nadu,true
+591,Tiruchirappalli,33,Tamil Nadu,true
+592,Tirunelveli,33,Tamil Nadu,true
+593,Tiruvannamalai,33,Tamil Nadu,true
+594,Thoothukkudi,33,Tamil Nadu,true
+595,Vellore,33,Tamil Nadu,true
+596,Viluppuram,33,Tamil Nadu,true
+597,Virudhunagar,33,Tamil Nadu,true
+598,Karaikal,34,Puducherry,true
+599,Mahe,34,Puducherry,false
+600,Puducherry,34,Puducherry,true
+601,Yanam,34,Puducherry,false
+602,South Andamans,35,Andaman And Nicobar Islands,true
+603,Nicobars,35,Andaman And Nicobar Islands,true
+604,Nuh,6,Haryana,true
+605,Barnala,3,Punjab,true
+606,Khunti,20,Jharkhand,true
+607,Ramgarh,20,Jharkhand,true
+608,S.A.S Nagar,3,Punjab,true
+609,Tarn Taran,3,Punjab,true
+610,Ariyalur,33,Tamil Nadu,true
+611,Arwal,10,Bihar,true
+612,Chirang,18,Assam,true
+613,Peren,13,Nagaland,true
+614,Kiphire,13,Nagaland,true
+615,Longleng,13,Nagaland,true
+616,Baksa,18,Assam,true
+617,Udalguri,18,Assam,true
+618,Kamrup Metro,18,Assam,true
+619,Palwal,6,Haryana,true
+620,Kishtwar,1,Jammu And Kashmir,true
+621,Ramban,1,Jammu And Kashmir,true
+622,Kulgam,1,Jammu And Kashmir,true
+623,Bandipora,1,Jammu And Kashmir,true
+624,Samba,1,Jammu And Kashmir,true
+625,Shopian,1,Jammu And Kashmir,true
+626,Ganderbal,1,Jammu And Kashmir,true
+627,Reasi,1,Jammu And Kashmir,true
+628,Anjaw,12,Arunachal Pradesh,true
+629,Pratapgarh,8,Rajasthan,true
+630,Chikkaballapura,29,Karnataka,true
+631,Bengaluru South,29,Karnataka,true
+632,North And Middle Andaman,35,Andaman And Nicobar Islands,true
+633,Kasganj,9,Uttar Pradesh,true
+634,Tiruppur,33,Tamil Nadu,true
+635,Yadgir,29,Karnataka,true
+636,Bijapur,22,Chhattisgarh,true
+637,Narayanpur,22,Chhattisgarh,true
+638,Singrauli,23,Madhya Pradesh,true
+639,Alirajpur,23,Madhya Pradesh,true
+640,Amethi,9,Uttar Pradesh,true
+641,Tapi,24,Gujarat,true
+642,Sukma,22,Chhattisgarh,true
+643,Kondagaon,22,Chhattisgarh,true
+644,Balodabazar-Bhatapara,22,Chhattisgarh,true
+645,Gariyaband,22,Chhattisgarh,true
+646,Balod,22,Chhattisgarh,true
+647,Mungeli,22,Chhattisgarh,true
+648,Surajpur,22,Chhattisgarh,true
+649,Balrampur-Ramanujganj,22,Chhattisgarh,true
+650,Bemetara,22,Chhattisgarh,true
+651,Fazilka,3,Punjab,true
+652,Khowai,16,Tripura,true
+653,Sepahijala,16,Tripura,true
+654,Gomati,16,Tripura,true
+655,Unakoti,16,Tripura,true
+656,North Garo Hills,17,Meghalaya,true
+657,East Jaintia Hills,17,Meghalaya,true
+658,South West Khasi Hills,17,Meghalaya,true
+659,Sambhal,9,Uttar Pradesh,true
+660,Shamli,9,Uttar Pradesh,true
+661,Hapur,9,Uttar Pradesh,true
+662,Pathankot,3,Punjab,true
+663,South West Garo Hills,17,Meghalaya,true
+664,Alipurduar,19,West Bengal,true
+665,Palghar,27,Maharashtra,true
+666,Longding,12,Arunachal Pradesh,true
+667,Agar-Malwa,23,Madhya Pradesh,true
+668,Chhotaudepur,24,Gujarat,true
+669,Mahisagar,24,Gujarat,true
+670,South East,7,Delhi,true
+672,Arvalli,24,Gujarat,true
+673,Morbi,24,Gujarat,true
+674,Devbhumi Dwarka,24,Gujarat,true
+675,Gir Somnath,24,Gujarat,true
+676,Botad,24,Gujarat,true
+677,Kra Daadi,12,Arunachal Pradesh,true
+678,Namsai,12,Arunachal Pradesh,true
+679,Siang,12,Arunachal Pradesh,true
+680,Nirmal,36,Telangana,true
+681,Jagitial,36,Telangana,true
+682,Peddapalli,36,Telangana,true
+683,Rajanna Sircilla,36,Telangana,true
+684,Mancherial,36,Telangana,true
+685,Kamareddy,36,Telangana,true
+686,Hanumakonda,36,Telangana,true
+687,Jayashankar Bhupalapally,36,Telangana,true
+688,Mahabubabad,36,Telangana,true
+689,Jangoan,36,Telangana,true
+690,Bhadradri Kothagudem,36,Telangana,true
+691,Sangareddy,36,Telangana,true
+692,Siddipet,36,Telangana,true
+693,Wanaparthy,36,Telangana,true
+694,Nagarkurnool,36,Telangana,true
+695,Jogulamba Gadwal,36,Telangana,true
+696,Suryapet,36,Telangana,true
+697,Yadadri Bhuvanagiri,36,Telangana,true
+698,Vikarabad,36,Telangana,true
+699,Kumuram Bheem Asifabad,36,Telangana,true
+700,Medchal Malkajgiri,36,Telangana,true
+701,Charkhi Dadri,6,Haryana,true
+702,Kalimpong,19,West Bengal,true
+703,Jhargram,19,West Bengal,true
+704,Paschim Bardhaman,19,West Bengal,true
+705,Biswanath,18,Assam,true
+706,Majuli,18,Assam,true
+707,South Salmara Mancachar,18,Assam,true
+708,Charaideo,18,Assam,true
+709,Hojai,18,Assam,true
+710,West Karbi Anglong,18,Assam,true
+711,Kakching,14,Manipur,true
+712,Kangpokpi,14,Manipur,true
+713,Jiribam,14,Manipur,true
+714,Noney,14,Manipur,true
+715,Pherzawl,14,Manipur,true
+716,Tengnoupal,14,Manipur,true
+717,Kamjong,14,Manipur,true
+718,Kamle,12,Arunachal Pradesh,true
+719,Lower Siang,12,Arunachal Pradesh,true
+720,Mulugu,36,Telangana,true
+721,Narayanpet,36,Telangana,true
+722,Niwari,23,Madhya Pradesh,true
+723,Pakke Kessang,12,Arunachal Pradesh,true
+724,Leparada,12,Arunachal Pradesh,true
+725,Shi Yomi,12,Arunachal Pradesh,true
+726,Hnahthial,15,Mizoram,true
+727,Saitual,15,Mizoram,true
+728,Khawzawl,15,Mizoram,true
+729,Kallakurichi,33,Tamil Nadu,true
+730,Chengalpattu,33,Tamil Nadu,true
+731,Ranipet,33,Tamil Nadu,true
+732,Tirupathur,33,Tamil Nadu,true
+733,Tenkasi,33,Tamil Nadu,true
+734,Gaurela-Pendra-Marwahi,22,Chhattisgarh,true
+735,Mayiladuthurai,33,Tamil Nadu,true
+736,Noklak,13,Nagaland,true
+737,Malerkotla,3,Punjab,true
+738,Vijayanagara,29,Karnataka,true
+739,Bajali,18,Assam,true
+740,Eastern West Khasi Hills,17,Meghalaya,true
+741,Pakyong,11,Sikkim,true
+742,Soreng,11,Sikkim,true
+743,Parvathipuram Manyam,28,Andhra Pradesh,true
+744,Anakapalli,28,Andhra Pradesh,true
+745,Alluri Sitharama Raju,28,Andhra Pradesh,true
+746,Kakinada,28,Andhra Pradesh,true
+747,Dr. B.R. Ambedkar Konaseema,28,Andhra Pradesh,true
+748,Eluru,28,Andhra Pradesh,true
+749,Ntr,28,Andhra Pradesh,true
+750,Bapatla,28,Andhra Pradesh,true
+751,Palnadu,28,Andhra Pradesh,true
+752,Tirupati,28,Andhra Pradesh,true
+753,Annamayya,28,Andhra Pradesh,true
+754,Sri Sathya Sai,28,Andhra Pradesh,true
+755,Nandyal,28,Andhra Pradesh,true
+756,Tamulpur,18,Assam,true
+757,Tseminyu,13,Nagaland,true
+758,Chumoukedima,13,Nagaland,true
+759,Khairagarh-Chhuikhadan-Gandai,22,Chhattisgarh,true
+760,Manendragarh-Chirmiri-Bharatpur(M C B),22,Chhattisgarh,true
+761,Mohla-Manpur-Ambagarh Chouki,22,Chhattisgarh,true
+762,Sakti,22,Chhattisgarh,true
+763,Sarangarh-Bilaigarh,22,Chhattisgarh,true
+764,Niuland,13,Nagaland,true
+765,Shamator,13,Nagaland,true
+766,MAUGANJ,23,Madhya Pradesh,true
+767,Deeg,8,Rajasthan,true
+768,Didwana-Kuchaman,8,Rajasthan,true
+770,Khairthal-Tijara,8,Rajasthan,true
+772,Phalodi,8,Rajasthan,true
+774,Beawar,8,Rajasthan,true
+775,Balotra,8,Rajasthan,true
+777,Salumbar,8,Rajasthan,true
+782,Kotputli-Behror,8,Rajasthan,true
+784,Maihar,23,Madhya Pradesh,true
+785,Pandhurna,23,Madhya Pradesh,true
+786,Keyi Panyor,12,Arunachal Pradesh,true
+787,Bichom,12,Arunachal Pradesh,true
+788,Meluri,13,Nagaland,true
+789,Vav-Tharad,24,Gujarat,true
+790,Markapuram,28,Andhra Pradesh,true
+791,Polavaram,28,Andhra Pradesh,true
+792,Hansi,6,Haryana,true
+793,Kushavati,30,Goa,true
+794,Outer North,7,Delhi,true
+795,Old Delhi,7,Delhi,true
+796,Central North,7,Delhi,true
+797,Sham,37,Ladakh,true
+798,Changthang,37,Ladakh,true
+799,Nubra,37,Ladakh,true
+800,Zanskar,37,Ladakh,true
+801,Drass,37,Ladakh,true
+802,Sankoo,37,Ladakh,true

@@ -1,0 +1,3 @@
+policy_id,entity,segment,district_code,sum_insured_inr
+EXAMPLE-P-001,GI,GI_MOTOR,568,64502
+EXAMPLE-P-002,GI,GI_PROPERTY,568,1233463

@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · 1.0–1.10 done and merged to `main` (methodology v0.4). Next: 1.11 BYOD templates + data dictionary. |
+| Current phase / task | Phase 1 · 1.0–1.10 on `main`; **1.11 done** on `claude/dreamy-gates-v8bhw0`, not merged. Next: 1.12 QA script + data contract tests. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `d908afb` on `main` (CI run 49873272521, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.11 BYOD templates + data dictionary
+**Did:** Column spec `src/data/templates.ts` (loans, policies, aggregated, DPD history; `FORBIDDEN_COLUMN_TERMS`); `isForbiddenColumn` in `src/data/privacy.ts`; `securedByDefault` per lending segment in `src/config/segments.ts`; `pipeline/25_templates.py` writes `public/data/templates/` (4 templates with `EXAMPLE-` rows from the synthetic Chennai book, `district_codes.csv` 792 rows, generated `data_dictionary.md`); `ts_object` protects string contents; templates registered in the manifest. DATA.md §2–3, pipeline README, ADR-033; ROADMAP 1.11 ticked.
+**Tests:** pipeline pytest 96 passed (2 new: regeneration is byte-identical; parser keeps colons in strings). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 109 passed (new `templates.contract.test.ts`, `privacy.test.ts` incl. V-05 cases).
+**Next:** 1.12 QA script + plots reviewed by you; data contract tests (TESTING.md §6). Note for 3.6: warn on `EXAMPLE-` IDs.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.10 done, methodology v0.4
 **Did:** WorldPop retried (empty reply again); PO-approved fallback GHSL GHS-POP 2020 1 km: host `jeodpp.jrc.ec.europa.eu` added to the environment, 14 tiles (47 MB) cached, `05_fetch_population.py` reprojects and sums per district → `pipeline/reference/district_population_ghsl2020.csv` (committed, 45 KB) and the `ghsl-pop-2020` manifest source (CC BY 4.0). Generated `public/data/synthetic/` (loans 48,000, policies 22,000, aggregated 4,208, DPD 67,800 rows, README label). PO decision: calibrate κ to targets, v0.4: `backtest_demo.py` (§12.2–12.4 metrics), `22_calibrate_kappa.py` → κ MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 (λ = 3.5 × v0.3). Version v0.4 in config, METHODOLOGY (header, §12.3 unflagged window, §12.5, A-16), all data files re-stamped. `90_manifest.py` now covers sub-folders and CSVs (synthetic outputs labelled). ADR-032; ADR-031 updated; DATA.md §4, pipeline README; ROADMAP 1.10 ticked. Banner text unchanged.

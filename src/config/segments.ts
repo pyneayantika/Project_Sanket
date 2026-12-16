@@ -2,26 +2,35 @@ export const ENTITIES = ["NBFC", "HFC", "GI"] as const;
 
 export type EntityCode = (typeof ENTITIES)[number];
 
+/**
+ * `securedByDefault`: value used when an upload leaves `secured` blank (DATA.md §3.2).
+ * Secured segments are those with an LGD haircut in METHODOLOGY.md §6.2: home loans
+ * (property) and two-wheeler loans (vehicle collateral).
+ */
 export const SEGMENTS = {
   NBFC_MSME: {
     entity: "NBFC",
     book: "lending",
     label: "MSME / small business loans",
+    securedByDefault: false,
   },
   NBFC_2W: {
     entity: "NBFC",
     book: "lending",
     label: "Two-wheeler loans",
+    securedByDefault: true,
   },
   NBFC_CONSUMER: {
     entity: "NBFC",
     book: "lending",
     label: "Consumer durable loans",
+    securedByDefault: false,
   },
   HFC_HOME: {
     entity: "HFC",
     book: "lending",
     label: "Home loans",
+    securedByDefault: true,
   },
   GI_MOTOR: {
     entity: "GI",

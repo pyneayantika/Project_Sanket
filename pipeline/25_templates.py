@@ -1,0 +1,175 @@
+"""BYOD templates, district code list and data dictionary (ROADMAP 1.11, DATA.md §3.2–3.5, PRD M2).
+
+Column definitions come from `src/data/templates.ts` (the same source the upload
+schemas will use), segments from `src/config/segments.ts`. Example rows are taken
+from the synthetic files (`public/data/synthetic/`) and relabelled EXAMPLE-…, so
+the templates contain no real data. Run after 20 and 21; then 90_manifest.py.
+
+Writes public/data/templates/:
+    loans_template.csv, policies_template.csv, aggregated_template.csv,
+    dpd_history_template.csv, district_codes.csv, data_dictionary.md
+
+    pipeline/.venv/bin/python pipeline/25_templates.py
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from ts_config import methodology_version, ts_object, ts_string
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = ROOT / "src" / "data" / "templates.ts"
+SEGMENTS_TS = ROOT / "src" / "config" / "segments.ts"
+SYNTHETIC_TS = ROOT / "src" / "config" / "synthetic.ts"
+SYNTHETIC = ROOT / "public" / "data" / "synthetic"
+SCORES = ROOT / "public" / "data" / "hazard_scores.v0.1.json"
+MASTER = ROOT / "pipeline" / "reference" / "lgd_districts_2026-12-16.csv"
+OUT = ROOT / "public" / "data" / "templates"
+EXAMPLE_DISTRICT = "568"  # Chennai: has every segment in the synthetic book
+DPD_EXAMPLE_MONTHS = ("2023-06", "2024-05", "2024-06")
+
+
+def read_csv(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(columns)
+        for row in rows:
+            writer.writerow([row.get(c, "") for c in columns])
+
+
+def examples() -> dict[str, list[dict]]:
+    loans = read_csv(SYNTHETIC / "loans.v0.1.csv")
+    policies = read_csv(SYNTHETIC / "policies.v0.1.csv")
+    aggregated = read_csv(SYNTHETIC / "aggregated.v0.1.csv")
+    dpd = read_csv(SYNTHETIC / "dpd_history.v0.1.csv")
+    out: dict[str, list[dict]] = {"loans": [], "policies": [], "aggregated": [], "dpd_history": []}
+    for segment in ("NBFC_MSME", "NBFC_2W", "NBFC_CONSUMER", "HFC_HOME"):
+        row = next(r for r in loans if r["segment"] == segment and r["district_code"] == EXAMPLE_DISTRICT)
+        out["loans"].append({**row, "loan_id": f"EXAMPLE-L-{len(out['loans']) + 1:03d}"})
+    for segment in ("GI_MOTOR", "GI_PROPERTY"):
+        row = next(r for r in policies if r["segment"] == segment and r["district_code"] == EXAMPLE_DISTRICT)
+        out["policies"].append({**row, "policy_id": f"EXAMPLE-P-{len(out['policies']) + 1:03d}"})
+    out["aggregated"] = [r for r in aggregated if r["district_code"] == EXAMPLE_DISTRICT]
+    out["dpd_history"] = [r for r in dpd if r["district_code"] == EXAMPLE_DISTRICT and r["segment"] == "NBFC_MSME"
+                          and r["month"] in DPD_EXAMPLE_MONTHS]
+    return out
+
+
+def district_codes() -> list[dict]:
+    rows = []
+    for row in read_csv(MASTER):
+        rows.append({"district_code": row["District Code"].strip(), "district_name": row["District Name(In English)"].strip(),
+                     "state_code": row["State Code"].strip(), "state_name": row["State Name (In English)"].strip(),
+                     "on_lgd_master": "true"})
+    master = {r["district_code"] for r in rows}
+    state_code = {r["state_name"]: r["state_code"] for r in rows}
+    for record in json.loads(SCORES.read_text(encoding="utf-8"))["districts"]:
+        if record["district_code"] not in master:
+            rows.append({"district_code": record["district_code"], "district_name": record["district_name"],
+                         "state_code": state_code.get(record["state_name"], ""), "state_name": record["state_name"],
+                         "on_lgd_master": "false"})
+    return sorted(rows, key=lambda r: int(r["district_code"]))
+
+
+def column_table(columns: list[dict]) -> list[str]:
+    lines = ["| Column | Type | Required | Allowed values / range | Rule |", "|---|---|---|---|---|"]
+    for c in columns:
+        if c.get("allowed"):
+            allowed = ", ".join(f"`{a}`" for a in c["allowed"])
+        elif "min" in c or "max" in c:
+            allowed = f"{c.get('min', '')} to {c.get('max', 'no upper limit')}".strip()
+        elif c["type"] == "boolean":
+            allowed = "`true`, `false`"
+        elif c["type"] == "month":
+            allowed = "`YYYY-MM`"
+        else:
+            allowed = ""
+        lines.append(f"| `{c['name']}` | {c['type']} | {c['required']} | {allowed} | {c['rule']} |")
+    return lines
+
+
+def dictionary(templates: dict, segments: dict, forbidden: list[str], label: str, version: str, district_count: int) -> str:
+    lines = [
+        "# Sanket data dictionary: Bring-Your-Own-Data templates", "",
+        f"Methodology {version}. Generated by `pipeline/25_templates.py` from `src/data/templates.ts`; do not edit by hand.", "",
+        "> **Privacy.** In the public app, uploaded files are read and scored **in your browser only**. Nothing is sent "
+        "over the network, stored, or shared with the AI Analyst except aggregates. Do not put names, account numbers, "
+        "PAN, Aadhaar, phone numbers, email or addresses in any file. Prefer the aggregated template for real data.", "",
+        "> Outputs are illustrative estimates on assumptions that have not been independently reviewed. They support, "
+        "and do not replace, your own risk processes.", "",
+        "## Files", "",
+        "| File | Use |", "|---|---|",
+    ]
+    for spec in templates.values():
+        lines.append(f"| `{spec['file']}` | {spec['title']} |")
+    lines += [f"| `district_codes.csv` | LGD district codes ({district_count} rows; `on_lgd_master = false` for districts "
+              "valued from their own boundary but not on the 2026-12-16 LGD list) |", "",
+              "Every template has a header row and a few example rows (IDs start with `EXAMPLE-`; values from the "
+              f"synthetic demo book: {label}). **Delete the example rows** before adding your own.", "",
+              "## General rules", "",
+              "- CSV (UTF-8, comma-separated, one header row) or Excel (first sheet). Column order does not matter; "
+              "headers that differ from the template can be mapped on the upload screen.",
+              "- Money in **rupees** as plain numbers (2500000, not 25 lakh, 0.25 crore or 25,00,000).",
+              "- Probabilities and rates as **decimals** in [0, 1] (0.03, not 3%). A PD above 1 is read as a percentage, "
+              "converted, and flagged.",
+              "- Districts by **LGD code** (`district_codes.csv`). Where codes are missing in the loan or policy "
+              "templates, `district_name` + `state_name` are accepted; the app proposes a match and holds the row until "
+              "you confirm it.",
+              "- Booleans as `true` / `false` (blank uses the default stated for the column).", "",
+              "## Segments", "",
+              "| Segment | Entity | Book | Description | Secured by default |", "|---|---|---|---|---|"]
+    for code, s in segments.items():
+        secured = ("yes" if s["securedByDefault"] else "no") if "securedByDefault" in s else "n/a"
+        lines.append(f"| `{code}` | `{s['entity']}` | {s['book']} | {s['label']} | {secured} |")
+    for key, spec in templates.items():
+        lines += ["", f"## {spec['title']}: `{spec['file']}`", "", spec["purpose"], ""] + column_table(spec["columns"])
+        if spec.get("alternativeColumns"):
+            lines += ["", "Accepted instead of `district_code`:", ""] + column_table(spec["alternativeColumns"])
+    lines += ["", "## Columns that block an upload", "",
+              "A column whose name contains any of these words (split on spaces, underscores, hyphens and dots; case "
+              "ignored) stops the upload with a privacy message, unless it is a template column (`district_name`, "
+              "`state_name`):", "", ", ".join(f"`{t}`" for t in forbidden), "",
+              "Columns the mapper cannot match to a template column are also rejected.", "",
+              "## Upload checks (PRD M2)", "",
+              "| Problem | What happens |", "|---|---|",
+              "| Negative amount | Row rejected, reason shown |",
+              "| PD above 1 | Read as a percentage, converted, warning shown |",
+              "| LGD, DPD rate or aggregated PD outside 0 to 1 | Row rejected, reason shown |",
+              "| Unknown segment or entity | Row rejected, allowed values listed |",
+              "| Unknown district code or name | Closest match suggested; row held until you confirm |",
+              "| Forbidden column (above) | Upload blocked with a privacy message |",
+              "| Empty file or wrong format | Friendly error, nothing is scored |",
+              "| Fewer than 24 months of DPD history | Backtest runs where the same month last year exists; warning shown |", ""]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    templates = ts_object("TEMPLATES", SPEC)
+    forbidden = ts_object("FORBIDDEN_COLUMN_TERMS", SPEC)
+    segments = ts_object("SEGMENTS", SEGMENTS_TS)
+    label = ts_string("SYNTHETIC_LABEL", SYNTHETIC_TS)
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows = examples()
+    for key, spec in templates.items():
+        write_csv(OUT / spec["file"], [c["name"] for c in spec["columns"]], rows[key])
+    codes = district_codes()
+    write_csv(OUT / "district_codes.csv", ["district_code", "district_name", "state_code", "state_name", "on_lgd_master"], codes)
+    (OUT / "data_dictionary.md").write_text(
+        dictionary(templates, segments, forbidden, label, methodology_version(), len(codes)), encoding="utf-8")
+    print(f"{len(templates)} templates, {len(codes)} district codes, dictionary written to {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

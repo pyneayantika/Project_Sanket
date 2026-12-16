@@ -96,6 +96,19 @@ OUTPUTS.update(
     }
 )
 
+TEMPLATE_SPEC = {
+    "scripts": ["pipeline/25_templates.py", "src/data/templates.ts", "src/config/segments.ts"],
+    "step": "25_templates.py, after 20 and 21",
+    "sources": ["lgd-district-list", "lgd-district-polygons", "district-crosswalk"],
+}
+OUTPUTS.update(
+    {
+        f"templates/{name}": TEMPLATE_SPEC
+        for name in ("loans_template.csv", "policies_template.csv", "aggregated_template.csv",
+                     "dpd_history_template.csv", "district_codes.csv", "data_dictionary.md")
+    }
+)
+
 IMD_SOURCE = {
     "id": "imd-gridded",
     "role": "observed baseline (1991-2020 hot days and very heavy rain days) and dated event windows (2023-2024)",

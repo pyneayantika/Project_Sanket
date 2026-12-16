@@ -4,7 +4,7 @@
   "data_mode": "demo",
   "mock": false,
   "build": {
-    "built_from_commit": "027d2e60721f695d5fdee81d75186d6107d5015b",
+    "built_from_commit": "a49ee75380cf5c93d4fe62ffd81f6479d31e9f16",
     "pipeline_and_config_clean": false,
     "note": "built_from_commit is the commit checked out when the files were generated; the files are committed on top of it."
   },
@@ -1305,7 +1305,7 @@
       "methodology_version": null,
       "label": "Synthetic, illustrative, not representative of any institution.",
       "produced_by": "20_synthetic_portfolio.py (seed 42)",
-      "script_commit": "027d2e6",
+      "script_commit": "d908afb",
       "sources": [
         "ghsl-pop-2020",
         "lgd-district-list",
@@ -1323,7 +1323,7 @@
       "records": 4208,
       "label": "Synthetic, illustrative, not representative of any institution.",
       "produced_by": "20_synthetic_portfolio.py (seed 42)",
-      "script_commit": "027d2e6",
+      "script_commit": "d908afb",
       "sources": [
         "ghsl-pop-2020",
         "lgd-district-list",
@@ -1341,7 +1341,7 @@
       "records": 67800,
       "label": "Synthetic, illustrative, not representative of any institution. Planted heat effect (METHODOLOGY §12.5): a backtest on it is a method demo, not evidence.",
       "produced_by": "21_synthetic_dpd.py (seed 7), after 20",
-      "script_commit": "027d2e6",
+      "script_commit": "d908afb",
       "sources": ["imd-gridded", "ghsl-pop-2020", "lgd-district-list"]
     },
     {
@@ -1352,7 +1352,7 @@
       "records": 48000,
       "label": "Synthetic, illustrative, not representative of any institution.",
       "produced_by": "20_synthetic_portfolio.py (seed 42)",
-      "script_commit": "027d2e6",
+      "script_commit": "d908afb",
       "sources": [
         "ghsl-pop-2020",
         "lgd-district-list",
@@ -1370,7 +1370,7 @@
       "records": 22000,
       "label": "Synthetic, illustrative, not representative of any institution.",
       "produced_by": "20_synthetic_portfolio.py (seed 42)",
-      "script_commit": "027d2e6",
+      "script_commit": "d908afb",
       "sources": [
         "ghsl-pop-2020",
         "lgd-district-list",
@@ -1378,6 +1378,89 @@
         "district-crosswalk",
         "imd-gridded",
         "ibtracs-ni"
+      ]
+    },
+    {
+      "file": "public/data/templates/aggregated_template.csv",
+      "bytes_lf": 333,
+      "sha256_lf": "d7f62986cdae25530bd25b58861b34937f19e63954508f163d60c4afd5ee5812",
+      "methodology_version": null,
+      "records": 6,
+      "produced_by": "25_templates.py, after 20 and 21",
+      "script_commit": "731e80c",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/templates/data_dictionary.md",
+      "bytes_lf": 8664,
+      "sha256_lf": "55ed25b2eee187ccfe0b99186985d606c68bb590be1cfceeee1dff4ab0dd7d52",
+      "methodology_version": null,
+      "produced_by": "25_templates.py, after 20 and 21",
+      "script_commit": "731e80c",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/templates/district_codes.csv",
+      "bytes_lf": 25778,
+      "sha256_lf": "1731be17630f3a3bffd738b42f2dd24e896a4fb52105ff20e75a9de66031d66a",
+      "methodology_version": null,
+      "records": 792,
+      "produced_by": "25_templates.py, after 20 and 21",
+      "script_commit": "731e80c",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/templates/dpd_history_template.csv",
+      "bytes_lf": 191,
+      "sha256_lf": "810ce7fefe5180fd24f53ae3e01314c3f9327d73d9eaef209334d04ff0995e28",
+      "methodology_version": null,
+      "records": 3,
+      "produced_by": "25_templates.py, after 20 and 21",
+      "script_commit": "731e80c",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/templates/loans_template.csv",
+      "bytes_lf": 347,
+      "sha256_lf": "20dd03409d68b54eb1a0cd2487bff7cb6104844179757c710e96707b01244a3b",
+      "methodology_version": null,
+      "records": 4,
+      "produced_by": "25_templates.py, after 20 and 21",
+      "script_commit": "731e80c",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
+      ]
+    },
+    {
+      "file": "public/data/templates/policies_template.csv",
+      "bytes_lf": 132,
+      "sha256_lf": "4fbab21541361d62564d369b78f9ad4adefd98d06845a89667b8b90e8809729b",
+      "methodology_version": null,
+      "records": 2,
+      "produced_by": "25_templates.py, after 20 and 21",
+      "script_commit": "731e80c",
+      "sources": [
+        "lgd-district-list",
+        "lgd-district-polygons",
+        "district-crosswalk"
       ]
     }
   ],

@@ -165,8 +165,16 @@ def ts_object(name: str, path: Path) -> object:
     closer = "]" if opener == "[" else "}"
     body = _block(text, name, opener, closer)
     literal = opener + body + closer
-    literal = re.sub(r'(?<=[{,\s])([A-Za-z_][A-Za-z0-9_]*)\s*:', r'"\1":', literal)
+    strings: list[str] = []
+
+    def keep(match: re.Match) -> str:
+        strings.append(match.group(0))
+        return f"\x00{len(strings) - 1}\x00"
+
+    literal = re.sub(r'"(?:[^"\\]|\\.)*"', keep, literal)  # protect string contents (colons, commas)
+    literal = re.sub(r"(?<=[{,\s])([A-Za-z_][A-Za-z0-9_]*)\s*:", r'"\1":', literal)
     literal = re.sub(r",(\s*[}\]])", r"\1", literal)
+    literal = re.sub("\x00(\\d+)\x00", lambda m: strings[int(m.group(1))], literal)
 
     return json.loads(literal)
 

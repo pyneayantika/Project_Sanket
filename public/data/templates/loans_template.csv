@@ -1,0 +1,5 @@
+loan_id,entity,segment,district_code,ead_inr,pd_base,lgd_base,secured,collateral_insured
+EXAMPLE-L-001,NBFC,NBFC_MSME,568,1554973,0.0442,0.661,false,false
+EXAMPLE-L-002,NBFC,NBFC_2W,568,104390,0.0446,0.458,true,false
+EXAMPLE-L-003,NBFC,NBFC_CONSUMER,568,40798,0.0273,0.626,false,false
+EXAMPLE-L-004,HFC,HFC_HOME,568,5147530,0.0069,0.215,true,true

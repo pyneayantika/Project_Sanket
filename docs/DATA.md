@@ -92,7 +92,7 @@ public/data/
 │   ├── loans.v0.1.csv
 │   ├── policies.v0.1.csv
 │   └── aggregated.v0.1.csv
-├── templates/                   # BYOD templates + data_dictionary.md
+├── templates/                   # BYOD templates (4 CSVs with EXAMPLE rows), district_codes.csv, data_dictionary.md (pipeline/25_templates.py)
 └── manifest.json                # versions, sources, dates, commit hashes
 ```
 
@@ -170,6 +170,8 @@ interface DistrictHazard {
 | `dpd30_rate` | number | 0 ≤ x ≤ 1, share of exposure 30+ days past due |
 
 Aggregated only. No loan-level rows, no personal data. This is the dataset to request from a risk team for the real backtest.
+
+**Template source (ADR-033).** The columns, types, allowed values and rules of §3.2–3.5 are defined once in `src/data/templates.ts`, which the upload schemas (ROADMAP 2.1) and `pipeline/25_templates.py` both use. The script writes `public/data/templates/`: the four templates (header plus a few `EXAMPLE-` rows from the synthetic book), `district_codes.csv` (the 790 LGD master districts plus Mahe and Yanam, flagged `on_lgd_master = false`) and `data_dictionary.md`. `secured` blank → `SEGMENTS[segment].securedByDefault` (`src/config/segments.ts`): home and two-wheeler loans true (the segments with an LGD haircut, METHODOLOGY §6.2), MSME and consumer false. Blocked column names: `FORBIDDEN_COLUMN_TERMS`, applied word by word by `isForbiddenColumn` (`src/data/privacy.ts`), with `district_name` and `state_name` allowed. A PD above 1 is read as a percentage (TESTING V-02); LGD, DPD rate or aggregated PD outside [0, 1] is rejected.
 
 ### 3.6 Dated hazard observations (for point-in-time backtests)
 
