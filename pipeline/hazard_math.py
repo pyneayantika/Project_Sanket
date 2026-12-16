@@ -48,10 +48,20 @@ def rain_future(
     return float(max(0.0, imd_very_heavy_days * ratio)), source
 
 
-def baseline_scores(values: np.ndarray) -> np.ndarray:
-    """Percentile rank within the finite baseline values. Non-positive values score 0."""
-    values = np.asarray(values, dtype=float)
+def _reference(values: np.ndarray, exposed_only: bool) -> np.ndarray:
+    """Finite baseline values; with `exposed_only`, only those > 0 (METHODOLOGY §3.2, cyclone, v0.2)."""
     finite = values[np.isfinite(values)]
+    return finite[finite > 0] if exposed_only else finite
+
+
+def baseline_scores(values: np.ndarray, exposed_only: bool = False) -> np.ndarray:
+    """Percentile rank within the finite baseline values. Non-positive values score 0.
+
+    `exposed_only` ranks among the districts with a value > 0 (cyclone, v0.2), so a
+    district with any exposure is not lifted above every zero district.
+    """
+    values = np.asarray(values, dtype=float)
+    finite = _reference(values, exposed_only)
     scores = np.full(values.shape, np.nan)
     if finite.size == 0:
         return scores
@@ -65,10 +75,10 @@ def baseline_scores(values: np.ndarray) -> np.ndarray:
     return scores
 
 
-def future_score(value: float, baseline: np.ndarray) -> tuple[float, bool]:
-    """Score a future raw value on the baseline distribution."""
+def future_score(value: float, baseline: np.ndarray, exposed_only: bool = False) -> tuple[float, bool]:
+    """Score a future raw value on the baseline distribution (exposed districts only with `exposed_only`)."""
     baseline = np.asarray(baseline, dtype=float)
-    finite = baseline[np.isfinite(baseline)]
+    finite = _reference(baseline, exposed_only)
     if not np.isfinite(value) or finite.size == 0:
         return float("nan"), False
     if value <= 0:

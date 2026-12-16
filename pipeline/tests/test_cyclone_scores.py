@@ -1,4 +1,4 @@
-"""Cyclone in hazard_scores (task 1.6): METHODOLOGY §3.1–3.3, A-08."""
+"""Cyclone in hazard_scores (task 1.6): METHODOLOGY §3.1–3.3 (v0.2: rank among exposed), A-08."""
 
 import sys
 from pathlib import Path
@@ -49,9 +49,10 @@ def test_cyclone_scores_follow_percentile_rank_zero_and_multiplier():
     hazard_build._apply_scores(rows, 1.0)
     base = {row["district_code"]: row["scores"]["baseline"]["observed"]["cyclone"] for row in rows}
     assert base["a"] == 0 and base["b"] == 0  # zero → 0, not a percentile
-    assert base["c"] == pytest.approx(75.0)  # 3 of 4 master values ≤ 0.1
+    # v0.2: ranked among exposed master districts only (0.1 and 0.4).
+    assert base["c"] == pytest.approx(50.0)
     assert base["d"] == pytest.approx(100.0)
-    assert base["x"] == pytest.approx(75.0)  # not on master: scored against the master values only
+    assert base["x"] == pytest.approx(50.0)  # not on master: scored against the exposed master values only
     for row in rows:
         for horizon in ("2030", "2050"):
             for scenario in ("orderly", "delayed", "hothouse"):
@@ -69,5 +70,5 @@ def test_inherited_cyclone_is_parent_mean_with_six_places():
         rows, [{"district_code": "n", "district_name": "N", "state_name": "S", "parents": ["p", "q"], "note": "", "effective": ""}]
     )
     assert inherited[0]["cyclone"] == 0.033333
-    assert inherited[0]["scores"]["baseline"]["observed"]["cyclone"] == pytest.approx(75.0)
+    assert inherited[0]["scores"]["baseline"]["observed"]["cyclone"] == pytest.approx(75.0)  # mean of 50 and 100
     assert inherited[0]["confidence"] == "low"

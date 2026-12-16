@@ -34,7 +34,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import ibtracs as ib
-from ts_config import cyclone_config
+from ts_config import cyclone_config, methodology_version
 
 log = logging.getLogger("ibtracs")
 
@@ -52,7 +52,7 @@ OUTPUT = PUBLIC / "cyclone_index.v0.1.json"
 MANIFEST = PUBLIC / "manifest.json"
 TOPO = PUBLIC / "districts.topo.json"
 QA = ROOT / "pipeline" / "qa"
-METHODOLOGY_VERSION = "v0.1"
+METHODOLOGY_VERSION = methodology_version()
 CITATION = (
     "Knapp, K. R., M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010: The International "
     "Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data. "

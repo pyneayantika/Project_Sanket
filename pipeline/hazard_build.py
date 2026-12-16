@@ -28,7 +28,7 @@ from shapely.geometry import Point
 from cckp_fetch import catalog, open_cckp
 from crosswalk import CROSSWALK, inherit, reconcile
 import ibtracs as ib
-from ts_config import cyclone_config
+from ts_config import cyclone_config, methodology_version, rag_bounds
 from hazard_math import (
     HORIZONS,
     REFERENCE,
@@ -59,6 +59,8 @@ IBTRACS_CSV = ROOT / "pipeline" / "cache" / "ibtracs" / "ibtracs.NI.list.v04r01.
 CYCLONE_FILE = PUBLIC / "cyclone_index.v0.1.json"
 CYCLONE_UNIT = "intensity-weighted tracks/year"
 PERILS = ("heat", "rain", "cyclone")
+METHODOLOGY_VERSION = methodology_version()
+RAG_AMBER, RAG_RED = rag_bounds()  # src/config/thresholds.ts RAG (amberMin, redAbove)
 
 
 def load_districts():
@@ -316,9 +318,13 @@ def _apply_scores(rows: list[dict], cyclone_multiplier: float = 1.0) -> None:
     heat_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(heat_base)))
     rain_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(rain_base)))
     cyclone_base = np.array([row["cyclone"] for row in reference], dtype=float)
-    cyclone_ranks = dict(zip((row["district_code"] for row in reference), baseline_scores(cyclone_base)))
+    # v0.2 (ADR-027): cyclone ranks among exposed districts only (index > 0); zero stays 0.
+    cyclone_ranks = dict(
+        zip((row["district_code"] for row in reference), baseline_scores(cyclone_base, exposed_only=True))
+    )
     cyclone_scores = [
-        cyclone_ranks.get(row["district_code"], future_score(row["cyclone"], cyclone_base)[0]) for row in rows
+        cyclone_ranks.get(row["district_code"], future_score(row["cyclone"], cyclone_base, exposed_only=True)[0])
+        for row in rows
     ]
     heat_scores = [heat_ranks.get(row["district_code"], future_score(row["imd_heat"], heat_base)[0]) for row in rows]
     rain_scores = [rain_ranks.get(row["district_code"], future_score(row["imd_rain"], rain_base)[0]) for row in rows]
@@ -360,7 +366,7 @@ def _apply_scores(rows: list[dict], cyclone_multiplier: float = 1.0) -> None:
                 rain_score, rain_flag = future_score(rain_values["median"], rain_base)
                 # A-08: no downscaled cyclone projection; future raw = baseline × multiplier (1.0).
                 cyclone_future = row["cyclone"] * cyclone_multiplier
-                cyclone_score, cyclone_flag = future_score(cyclone_future, cyclone_base)
+                cyclone_score, cyclone_flag = future_score(cyclone_future, cyclone_base, exposed_only=True)
                 exceeds["heat"] = exceeds["heat"] or heat_flag
                 exceeds["rain"] = exceeds["rain"] or rain_flag
                 exceeds["cyclone"] = exceeds["cyclone"] or cyclone_flag
@@ -441,7 +447,7 @@ def write_outputs(result: dict) -> None:
     (PUBLIC / "hazard_scores.v0.1.json").write_text(
         json.dumps(
             {
-                "methodology_version": "v0.1",
+                "methodology_version": METHODOLOGY_VERSION,
                 "perils_included": list(PERILS),
                 "perils_omitted": [],
                 "cyclone_future_note": (
@@ -455,7 +461,7 @@ def write_outputs(result: dict) -> None:
         encoding="utf-8",
     )
     (PUBLIC / "hazard_raw.v0.1.json").write_text(
-        json.dumps({"methodology_version": "v0.1", "districts": raw}, indent=2) + "\n",
+        json.dumps({"methodology_version": METHODOLOGY_VERSION, "districts": raw}, indent=2) + "\n",
         encoding="utf-8",
     )
     _write_report(result)
@@ -844,10 +850,18 @@ def _reconciliation_section(result: dict) -> list[str]:
 
 
 def _limitations_section(rows: list[dict]) -> list[str]:
-    zero_cyclone = sum(1 for row in rows if row["cyclone"] == 0)
-    min_cyclone = min(
-        row["scores"]["baseline"]["observed"]["cyclone"] for row in rows if row["cyclone"] > 0
-    )
+    exposed = [row for row in rows if row["cyclone"] > 0]
+    zero_cyclone = len(rows) - len(exposed)
+    exposed_scores = [row["scores"]["baseline"]["observed"]["cyclone"] for row in exposed]
+    min_cyclone = min(exposed_scores)
+    bands = {
+        "green": sum(1 for score in exposed_scores if score < RAG_AMBER),
+        "amber": sum(1 for score in exposed_scores if RAG_AMBER <= score <= RAG_RED),
+        "red": sum(1 for score in exposed_scores if score > RAG_RED),
+    }
+    cyclone_years = cyclone_config().years
+    zero_heat = sum(1 for row in rows if row["imd_heat"] <= 0)
+    min_heat = min(row["scores"]["baseline"]["observed"]["heat"] for row in rows if row["imd_heat"] > 0)
     coastal = [row for row in rows if row["district_name"] in ("Kachchh", "Bhavnagar")]
     detail = "; ".join(
         f"{row['district_name']} IMD {row['imd_heat']:.1f} vs ERA5 {row['era5_hd40']:.1f} days/yr" for row in coastal
@@ -865,11 +879,15 @@ def _limitations_section(rows: list[dict]) -> list[str]:
         " \"No reliable rain data\".",
         "- **Cyclone has no projection.** Future = baseline × 1.0 (A-08), flagged in the UI. The index is measured at one"
         " point per district (100 km radius), so a large district's coast and interior get the same value. 63 storms with"
-        f" no IMD wind score 0 (ADR-022). Because {zero_cyclone} of {len(rows)} own-polygon districts are 0, the lowest"
-        f" non-zero cyclone score is {min_cyclone:.1f}: percentile rank over all districts (§3.2) puts every exposed"
-        f" district ({len(rows) - zero_cyclone}) above the Red line (> 70), including those with one cyclonic storm in"
-        " 45 years. As specified in v0.1; a change (for example ranking among exposed districts only) is a"
-        " methodology decision for the product owner.",
+        " no IMD wind score 0 (ADR-022).",
+        f"- **Cyclone is ranked among exposed districts only (v0.2, ADR-027).** {zero_cyclone} of {len(rows)} own-polygon"
+        f" districts have index 0 and score 0; the {len(exposed)} exposed districts are ranked among themselves:"
+        f" lowest score {min_cyclone:.1f} (index {min(row['cyclone'] for row in exposed):.3f}, one cyclonic storm in"
+        f" {cyclone_years} years, shared by {sum(1 for row in exposed if row['cyclone'] == min(r['cyclone'] for r in exposed))}"
+        f" districts); RAG among exposed: Green {bands['green']}, Amber {bands['amber']}, Red {bands['red']}. Under v0.1"
+        " (rank over all districts) every exposed district scored above 76.",
+        f"- **Heat has many zero districts too** ({zero_heat} of {len(rows)} with no day ≥ 40 °C); the lowest non-zero heat"
+        f" score is {min_heat:.1f} (Green). Heat still ranks over all districts (§3.2, unchanged in v0.2).",
         "- **Scenario medians use different CMIP6 model sets** (see the hothouse section).",
         "- **The district crosswalk is provisional.** It was compiled from government notifications and news reports"
         " (2026-12-16); four rows are marked VERIFY and Sankoo's parent is from geography. Inherited districts copy (or"

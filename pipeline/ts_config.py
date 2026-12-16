@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 THRESHOLDS_TS = Path(__file__).resolve().parents[1] / "src" / "config" / "thresholds.ts"
+VERSION_TS = THRESHOLDS_TS.with_name("version.ts")
 
 _NUMBER = r"-?\d+(?:\.\d+)?"
 
@@ -89,3 +90,17 @@ def cyclone_config(path: Path = THRESHOLDS_TS) -> CycloneConfig:
         bands=tuple(bands),
         future_multiplier=_number(hazard, "cycloneFutureMultiplier"),
     )
+
+
+def methodology_version(path: Path = VERSION_TS) -> str:
+    """`METHODOLOGY_VERSION` from `src/config/version.ts`, stamped on every data file (RULES §1.7)."""
+    match = re.search(r'export const METHODOLOGY_VERSION\s*=\s*"(v\d+\.\d+)"', path.read_text(encoding="utf-8"))
+    if match is None:
+        raise ValueError(f"METHODOLOGY_VERSION not found in {path.name}")
+    return match.group(1)
+
+
+def rag_bounds(path: Path = THRESHOLDS_TS) -> tuple[float, float]:
+    """(amberMin, redAbove) from `RAG` in `src/config/thresholds.ts`. METHODOLOGY §3.4."""
+    block = _block(path.read_text(encoding="utf-8"), "RAG", "{", "}")
+    return _number(block, "amberMin"), _number(block, "redAbove")

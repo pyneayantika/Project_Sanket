@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **1.6 done on `claude/dreamy-gates-v8bhw0`: cyclone merged into `hazard_scores`; all QA checks and tests pass.** Waiting on the PO: (a) cyclone score cliff (all exposed districts > 70), (b) merge to `main`, (c) review to tick 1.3, 1.4, 1.7. |
+| Current phase / task | Phase 1 · **1.6 done and methodology v0.2 (cyclone ranked among exposed districts) applied on `claude/dreamy-gates-v8bhw0`; all QA checks and tests pass.** Waiting on the PO: merge to `main`; review to tick 1.3, 1.4, 1.7. Then 1.8. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,15 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · methodology v0.2: cyclone ranked among exposed districts
+**Did:** PO decision: cyclone scores rank among districts with index > 0, zeros stay 0 (METHODOLOGY §3.2), methodology bumped to v0.2. `hazard_math.baseline_scores` / `future_score` take `exposed_only`; `hazard_build` uses it for cyclone. `METHODOLOGY_VERSION` now `v0.2` in `src/config/version.ts`; the pipeline reads it (and the RAG bounds) via `ts_config.py`, so data files and the manifest carry v0.2. Regenerated `hazard_scores`, `hazard_raw`, `cyclone_index` (version stamp only), QA reports. ADR-027; ADR-026 consequence updated.
+**Results:** Exposed districts score 24.6–100 (Green 58, Amber 106, Red 73 of 237); zeros 0. Spot-check: Puri 89.4, Ganjam 92.4, Chennai 94.9, Nellore 82.6, Jaipur 0, Bhopal 0. All other QA checks unchanged and passing; heat and rain scores unchanged.
+**Tests:** pipeline pytest 68 passed (2 new). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 38 passed (`methodology-values.test.ts` and `shell.test.tsx` now expect v0.2).
+**Next:** PO: merge to `main`; review QA to tick 1.3, 1.4, 1.7. Then 1.8 event windows.
+**Open questions / decisions needed:**
+- Data file names keep `.v0.1.json` (schema unchanged). Rename to `.v0.2.json` if the PO wants file names to track the methodology version.
+- Heat has 208 zero districts (lowest non-zero heat score 27.0, Green); left ranking over all districts.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.6 cyclone merged into hazard_scores
 **Did:** `hazard_build.py` computes the cyclone index at each own-polygon centroid via `ibtracs.district_indices` (same code and file as `04_fetch_ibtracs.py`), scores it by §3.2 (percentile rank over master own-polygon districts; zero → 0), future = baseline × `HAZARD.cycloneFutureMultiplier` (parsed by `ts_config.py`), inherited districts = parent mean. `hazard_scores`: `perils_included` heat/rain/cyclone, `raw.cyclone`; `hazard_raw`: `cyclone` block. QA report: cyclone spot-check on the published score, agreement with `cyclone_index.v0.1.json`, cyclone map `pipeline/qa/hazard_cyclone_scores.png`, limitation on the score cliff. Spot-check lists moved to `ibtracs.py` (shared). ADR-026; ROADMAP 1.6 ticked.

@@ -22,7 +22,7 @@ Baseline is IMD 1991–2020. Future values use the CCKP median change from 1995�
 - 2050 hothouse heat ≥ 2030 hothouse heat in ≥ 90% of districts: pass (100.0%; 0 below)
 - Partial hazard (perils excluded with an approved reason): 4 districts (Lakshadweep District: rain, Nicobars: rain, North And Middle Andaman: rain, South Andamans: rain)
 - District count versus the master list (±2%): pass (790 of 790, 100.0%)
-- Cyclone spot-check (score = 0, > 0): pass (Puri 96.8, Ganjam 97.7, Chennai 98.4, Sri Potti Sriramulu Nellore 94.7, Jaipur 0.0, Bhopal 0.0)
+- Cyclone spot-check (score = 0, > 0): pass (Puri 89.4, Ganjam 92.4, Chennai 94.9, Sri Potti Sriramulu Nellore 82.6, Jaipur 0.0, Bhopal 0.0)
 - Cyclone index agrees with `cyclone_index.v0.1.json`: pass (792 of 792)
 
 ## Districts filled because no IMD cell falls inside the polygon
@@ -165,7 +165,9 @@ Source: `pipeline/reference/district_crosswalk.csv`, compiled from government no
 
 - **IMD Tmax is a 1° grid (≈ 111 km).** A coastal district's value often comes from cells that are mostly sea or that mix a cool coast with a hot interior. Hot days are understated on some coasts and overstated on others; the largest ERA5 − IMD gaps above include coastal Gujarat (Bhavnagar IMD 6.9 vs ERA5 30.8 days/yr; Kachchh IMD 3.8 vs ERA5 31.5 days/yr). Rain is 0.25° and less affected.
 - **Small and island districts** have few or no cells. Filled values carry `medium` confidence. Rain for the three Andaman and Nicobar districts and Lakshadweep is excluded and reported, not set to 0 (nearest IMD rain cell 194–1,373 km away; ADR-023). Those districts carry `partial_hazard = true`, confidence `low`, and the map shows "No reliable rain data".
-- **Cyclone has no projection.** Future = baseline × 1.0 (A-08), flagged in the UI. The index is measured at one point per district (100 km radius), so a large district's coast and interior get the same value. 63 storms with no IMD wind score 0 (ADR-022). Because 536 of 773 own-polygon districts are 0, the lowest non-zero cyclone score is 76.9: percentile rank over all districts (§3.2) puts every exposed district (237) above the Red line (> 70), including those with one cyclonic storm in 45 years. As specified in v0.1; a change (for example ranking among exposed districts only) is a methodology decision for the product owner.
+- **Cyclone has no projection.** Future = baseline × 1.0 (A-08), flagged in the UI. The index is measured at one point per district (100 km radius), so a large district's coast and interior get the same value. 63 storms with no IMD wind score 0 (ADR-022).
+- **Cyclone is ranked among exposed districts only (v0.2, ADR-027).** 536 of 773 own-polygon districts have index 0 and score 0; the 237 exposed districts are ranked among themselves: lowest score 24.6 (index 0.022, one cyclonic storm in 45 years, shared by 58 districts); RAG among exposed: Green 58, Amber 106, Red 73. Under v0.1 (rank over all districts) every exposed district scored above 76.
+- **Heat has many zero districts too** (208 of 773 with no day ≥ 40 °C); the lowest non-zero heat score is 27.0 (Green). Heat still ranks over all districts (§3.2, unchanged in v0.2).
 - **Scenario medians use different CMIP6 model sets** (see the hothouse section).
 - **The district crosswalk is provisional.** It was compiled from government notifications and news reports (2026-12-16); four rows are marked VERIFY and Sankoo's parent is from geography. Inherited districts copy (or average) their parent and carry confidence `low`. Replace with the official LGD modifications report before any pilot.
 

@@ -129,3 +129,25 @@ def test_approved_exclusion_file_lists_only_rain_for_the_four_island_districts()
     assert sorted(table["district_code"]) == ["553", "602", "603", "632"]
     assert set(table["peril"]) == {"rain"}
     assert table["reason"].str.startswith("No reliable rain data").all()
+
+
+def test_exposed_only_ranks_among_nonzero_values_and_keeps_zero_at_zero() -> None:
+    """METHODOLOGY §3.2 v0.2 (cyclone): rank among districts with a value > 0."""
+    values = np.array([0.0, 0.0, 0.0, 0.0, 0.1, 0.1, 0.2, 0.4])
+    scores = hm.baseline_scores(values, exposed_only=True)
+    assert list(scores[:4]) == [0.0, 0.0, 0.0, 0.0]
+    assert scores[4] == pytest.approx(50.0)  # 2 of 4 exposed values ≤ 0.1
+    assert scores[6] == pytest.approx(75.0)
+    assert scores[7] == pytest.approx(100.0)
+    # Over all districts (v0.1, heat and rain) the same value would sit above every zero.
+    assert hm.baseline_scores(values)[4] == pytest.approx(75.0)
+    assert hm.future_score(0.1, values, exposed_only=True) == (pytest.approx(50.0), False)
+    assert hm.future_score(0.0, values, exposed_only=True) == (0.0, False)
+    assert hm.future_score(0.5, values, exposed_only=True) == (100.0, True)
+
+
+def test_methodology_version_and_rag_are_read_from_the_ts_config() -> None:
+    from ts_config import methodology_version, rag_bounds
+
+    assert methodology_version() == "v0.2"
+    assert rag_bounds() == (40.0, 70.0)

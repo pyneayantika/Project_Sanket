@@ -1,8 +1,9 @@
-# Sanket: Scoring Methodology (v0.1)
+# Sanket: Scoring Methodology (v0.2)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
-> **All coefficients in v0.1 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
+> **All coefficients in v0.2 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -85,6 +86,18 @@ H_p,d,h,s = min(100, 100 × ECDF_baseline_p( raw_p,d,h,s ))
 If the future raw value exceeds the baseline maximum, `H = 100` and flag `exceeds_baseline = true`.
 
 Districts with raw value 0 for a peril (e.g., inland districts for cyclone) get `H = 0`, not a percentile.
+
+**Cyclone ranks among exposed districts only (v0.2).** For `cyclone`, the reference distribution in both formulas is
+the districts with `cyclone_index > 0`, not all districts:
+
+```
+H_cyclone,d,baseline = 0                                                                  if cyclone_index_d = 0
+                     = 100 × percentile_rank(cyclone_index_d  among  districts with cyclone_index > 0)   otherwise
+H_cyclone,d,h,s      = min(100, 100 × ECDF_exposed( cyclone_index_d × cyclone_future_multiplier ))
+```
+
+Why: about 70% of districts have no cyclone track within 100 km, so ranking over all districts put every exposed district
+above 76 (Red), including districts with one cyclonic storm in 45 years. Heat and rain still rank over all districts.
 
 ### 3.3 Future change (delta method)
 
