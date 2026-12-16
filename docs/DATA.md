@@ -40,6 +40,7 @@
 - Join polygons to the master list on LGD code (fallback: normalised state + district name, reviewed by you).
 - **District with no polygon** (created after the boundary vintage): assign the polygon of its **parent district** (the district it was carved from, per LGD history), copy the parent's hazard scores, and set `confidence = "low"` with `inherited_from = <parent LGD code>`. List these in the QA report.
 - **Polygon with no LGD match**: exclude from the app, list in the QA report.
+- **Peril with no reliable data for a district** (no grid cell of the source within one grid step, and no like-for-like fallback): exclude that peril for that district and report it; never set it to 0. Each exclusion needs a reason and product-owner approval in `pipeline/reference/excluded_perils.csv`; the build stops on any unapproved null. The district gets `partial_hazard = true` and confidence `low` (ADR-023).
 - Checks: Ladakh is a separate UT; outer boundary matches the Survey of India depiction; district count within ±2% of the LGD master list.
 
 ### 1.3 District sampling (MVP)

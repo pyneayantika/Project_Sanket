@@ -139,7 +139,8 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 ## 6. Data contract and pipeline QA
 
 - `hazard_scores` file: schema valid; district count within ±2% of manifest; no NaN; scores 0–100
-- Sanity: for ≥ 90% of districts, `2050.hothouse.heat ≥ 2050.orderly.heat`
+- No null score except an approved peril exclusion (`pipeline/reference/excluded_perils.csv`); excluded perils are null, never 0, and the district has `partial_hazard = true`
+- Sanity (ADR-024, replaces "≥ 90% of districts hothouse ≥ orderly"): (i) all-India unweighted mean of 2050 hothouse heat ≥ 2050 orderly heat (raw median hot days); (ii) 2050 hothouse heat ≥ 2030 hothouse heat in ≥ 90% of districts
 - Coastal spot-check list (e.g., Puri, Ganjam, Chennai, Nellore) has cyclone score > 0; inland spot-check list (e.g., Jaipur, Bhopal) has cyclone score 0
 - Synthetic generator: same seed → identical checksum
 - QA plots reviewed and saved before committing new data

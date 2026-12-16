@@ -107,6 +107,12 @@ CRS_d,seg = Σ_p  w_p,seg × H_p,d
 
 For the map's "All perils" view (no segment): `CRS_d = max_p(H_p,d)`.
 
+**Missing peril (excluded and reported, RULES §2.6).** A peril with no reliable data for a district (approved list in
+`pipeline/reference/excluded_perils.csv`) is never set to 0. The sums and the max above run over the perils that have
+data, `P_d`, and the weights are renormalised over them: `w_p,seg = β_p,seg / Σ_{p∈P_d} β_p,seg`. The district carries
+`partial_hazard = true`; every output that uses it shows the flag, and the map shows the missing peril in grey labelled
+"No reliable rain data" (or the peril concerned).
+
 **RAG bands:** Green < 40 · Amber 40–70 · Red > 70.
 
 ### 3.5 Confidence flag
@@ -115,7 +121,7 @@ For the map's "All perils" view (no segment): `CRS_d = max_p(H_p,d)`.
 |---|---|
 | `high` | ≥ 3 grid cells intersect the district; no imputation |
 | `medium` | Centroid fallback, or 1–2 grid cells |
-| `low` | Value imputed from state mean (missing data) |
+| `low` | Value imputed from state mean (missing data), or a peril excluded for the district (`partial_hazard`) |
 
 ---
 
@@ -157,6 +163,8 @@ PD_climate = min( PD_CAP,  PD_base × U )
 
 - `U_MAX = 3.0` (A-03), `PD_CAP = 0.99`
 - In **event mode**, only footprint districts get non-zero `h_p`, and only for the event's peril; `h = event_intensity / 100`.
+- **Missing peril:** the sum runs only over the perils with data for the district (§3.4). The uplift therefore has no
+  term for the excluded peril; the result is flagged `partial_hazard` and the excluded peril is shown as missing, never as 0.
 
 **β matrix (A-01, illustrative):**
 
@@ -292,6 +300,7 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-20 | Scenario medians use different CCKP model sets (SSP1-2.6: 28 models, SSP3-7.0: 24, 1995–2014 reference: 29) | accepted for MVP | ESG / risk | 2050 heat can be lower under hothouse than orderly by up to ~6 days/yr, mainly in Uttar Pradesh, Bihar, West Bengal and Jharkhand; V1 recomputes on a common model subset |
 
 Every assumption is editable in the Assumptions Panel (M8). Changing any value stamps outputs as `custom assumptions`.
 

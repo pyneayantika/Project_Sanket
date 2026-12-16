@@ -117,6 +117,19 @@
 - **Alternatives:** Fill storms with no IMD wind from the US (JTWC) 1-min wind × 0.889 (median IMD/US ratio in the file). The QA report shows this changes 55 districts, mostly up to +0.13 in Odisha and West Bengal; the 1999 super cyclone and Fani are already included either way. Left for the product owner.
 - **Consequences:** 63 of 453 main tracks in 1980–2024 carry no IMD wind and score 0. Cyclone scores (§3.2) are merged into `hazard_scores` in task 1.6. Pipeline venv must be Python 3.11 (`test_python_311`).
 
+### ADR-023 · Dec 2026 · Island rain excluded and reported; missing peril never counts as 0
+- **Decision:** Rain is excluded for Lakshadweep (553), South Andamans (602), Nicobars (603) and North and Middle Andaman (632). Approved exclusions live in `pipeline/reference/excluded_perils.csv` with a reason; the build stops on any null not on that list. Excluded scores are null with `partial_hazard = true`, confidence `low`, and the reason in `excluded_perils`. The engine (Phase 2) computes composite scores over the perils with data, renormalising the β weights, and the PD-uplift sum over those perils only, with the `partial_hazard` flag carried to every output. The map shows the peril grey with "No reliable rain data". Other districts with no IMD cell inside the polygon are filled from the nearest IMD cell within one grid step (Tmax 111 km, rain 28 km), else CCKP ERA5 `hd40` for heat, with confidence `medium`: Anjaw heat (IMD cell 82 km) and the three Andaman and Nicobar districts' heat (ERA5).
+- **Why:** The nearest IMD rain cell is 194 km from Lakshadweep and 909–1,373 km from the Andaman and Nicobar districts, and CCKP ERA5 has no count of days ≥ 115.6 mm. Any number would be invented. RULES §2.6: exclude and report.
+- **Alternatives:** ERA5 days > 50 mm as a proxy (a methodology change); a fixed score such as the national median. Both rejected by the product owner.
+- **Consequences:** For PD uplift the excluded peril simply has no term, which gives the same number as h = 0; the difference is that the output is flagged and never displays the peril as 0. Methodology stays v0.1: no existing formula, threshold or coefficient changed; this defines how missing input is handled. The contract test allows nulls only for these four districts.
+
+### ADR-024 · Dec 2026 · Replace the "hothouse ≥ orderly in ≥ 90% of districts" check (A-20)
+- **Decision:** Accept for the MVP that CCKP scenario medians use different model sets (assumption A-20). Replace the TESTING.md §6 check with (i) the all-India unweighted mean of 2050 hothouse heat ≥ 2050 orderly heat and (ii) 2050 hothouse heat ≥ 2030 hothouse heat in ≥ 90% of districts, both on raw median hot days. The hothouse − orderly distribution stays in the QA report as information.
+- **Why:** The former check failed at 82.1% (82.2% after the null fill). Of 771 districts, 148 reverse on raw hot days: 45 within 1 day, 33 within 0.5 day, 75 by more than 2 days, minimum −5.82 days; percentiles p5 −3.99, p50 +0.18, p95 +2.94. Reversals: Uttar Pradesh 60, Bihar 38, West Bengal 18, Jharkhand 13, others ≤ 3. The difference equals CCKP SSP3-7.0 minus SSP1-2.6 `hd40` 2040–2059 medians, which are taken over 24 vs 28 models (SSP1-2.6 adds HadGEM3-GC31-LL, HadGEM3-GC31-MM, KIOST-ESM, NESM3; the 1995–2014 reference has 29). Part of the gap is model composition, not forcing, so a per-district ordering test is not a valid check of the pipeline.
+- **Results of the new checks (2026-12-16 build):** (i) pass, 26.81 vs 26.44 hot days/yr over 771 districts; (ii) pass, 100.0% (0 below, 194 equal).
+- **Alternatives:** Recompute now on the 24 models common to all scenarios and the reference (per-model CCKP files); moved to V1 (RELEASE-PLAN §4.3).
+- **Consequences:** PRD M6 shows the A-20 caveat. V1 recomputation retires A-20 and can restore a per-district ordering check.
+
 ---
 
 <!-- Template

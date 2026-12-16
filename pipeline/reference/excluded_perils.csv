@@ -1,0 +1,5 @@
+district_code,district_name,state_name,peril,reason,approved_on
+553,Lakshadweep District,Lakshadweep,rain,"No reliable rain data: no IMD 0.25° rain cell intersects the islands; the nearest is 194 km away, and CCKP ERA5 has no count of days >= 115.6 mm.",2026-12-16
+602,South Andamans,Andaman And Nicobar Islands,rain,"No reliable rain data: no IMD 0.25° rain cell intersects the islands; the nearest is 1059 km away, and CCKP ERA5 has no count of days >= 115.6 mm.",2026-12-16
+603,Nicobars,Andaman And Nicobar Islands,rain,"No reliable rain data: no IMD 0.25° rain cell intersects the islands; the nearest is 1373 km away, and CCKP ERA5 has no count of days >= 115.6 mm.",2026-12-16
+632,North And Middle Andaman,Andaman And Nicobar Islands,rain,"No reliable rain data: no IMD 0.25° rain cell intersects the islands; the nearest is 909 km away, and CCKP ERA5 has no count of days >= 115.6 mm.",2026-12-16

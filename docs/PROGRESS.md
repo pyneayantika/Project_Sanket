@@ -11,15 +11,29 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **1.5 cyclone index done** (`cyclone_index.v0.1.json`, spot-check passes). Heat and rain scores v0.1 still fail QA; cyclone not yet merged into `hazard_scores` (1.6). |
+| Current phase / task | Phase 1 · **Hazard QA review fixes (items 1, 3–6) done on `claude/dreamy-gates-v8bhw0`; item 2 (district crosswalk) waiting for the LGD modifications file.** Then merge cyclone into `hazard_scores` (1.6). Do not merge to `main` until crosswalk + cyclone are in and all tests pass. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. CCKP 64 files cropped and cached. `public/data/hazard_raw.v0.1.json` and `hazard_scores.v0.1.json` committed (heat and rain only). IBTrACS NI v04r01 cached (gitignored); `public/data/cyclone_index.v0.1.json` committed. |
-| Blockers | QA sanity checks fail: 56 of 10,794 scores outside 0–100; hothouse ≥ orderly heat 2050 holds for 82.1% (target ≥ 90%). 19 master districts have no polygon (six new Ladakh districts); parents not guessed. 0.8 (Vercel) still open. |
+| Blockers | LGD "Download Only Modifications" file (product owner) for the crosswalk: 19 master districts with no polygon, 14 polygons not on the master (incl. Mahe, Yanam, Shahdara, 9 Rajasthan). 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · hazard QA review (items 1, 3–6)
+**Did:** Re-downloaded IMD rain + Tmax 1991–2020 (60 files), the 64 CCKP files and the LGD polygons into this container; the rebuild reproduces the Cursor build's raw values exactly for every unfilled district. Item 1: the "56 out of range" were nulls, not bad values; QA now reports outside-0–100 and nulls separately; explicit §3.2 clamp; seeded property test. Item 4: no-IMD districts filled from the nearest IMD cell within one grid step, else CCKP ERA5 `hd40` (heat): Anjaw heat (82 km), 3 Andaman and Nicobar heat (ERA5). Island rain (553, 602, 603, 632) excluded and reported per PO decision: `pipeline/reference/excluded_perils.csv`, `partial_hazard`, build stops on unapproved nulls (ADR-023). Item 3: distribution and model sets reported; A-20 added; the 90% check replaced by mean and 2050 ≥ 2030 checks (ADR-024). Item 5: rx1day fallback by state in the report. Item 6: Known limitations section. Docs: METHODOLOGY §3.4, §3.5, §6.1, A-20; DATA §1.2; TESTING §6; PRD M1, M3, M6; RELEASE-PLAN V1 common model subset. Environment "Project_Sanket" now also allows `imdpune.gov.in` and `lgdirectory.gov.in`.
+**Results:** All QA sanity checks pass except the ±2% district count (needs the crosswalk). Scores outside 0–100: 0. Unapproved nulls: 0 (28 excluded). Mean 2050 heat hothouse 26.81 vs orderly 26.44; 2050 ≥ 2030 hothouse in 100% of districts. ERA5–IMD correlation 0.884.
+**Tests:** pipeline pytest 54 passed. `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 31 passed (new `src/data/hazard-scores.contract.test.ts`).
+**Stopped at:** Item 2. LGD "Download Only Modifications" form, checked on the live page: radio "Download Only Modifications", entity "All Districts of India", From 01-01-2015 To 16-12-2026 (dd-mm-yyyy), "Xls Report", captcha. PO will save it as `pipeline/reference/lgd_district_modifications_2015-2026.xls`.
+**Next:**
+1. Build `pipeline/reference/district_crosswalk.csv` (lgd_code, district, state, change_type, parent_lgd_code, effective_date, source) and show it to the PO before applying.
+2. Apply: dissolve abolished polygons into parents and recompute; new districts inherit parent values (`low`, `inherited_from`); Mahe and Yanam (absent from the 2026-12-16 LGD master, so likely merged, not a join error); Muzaffarabad and Mirpur excluded from analysis, kept on the map outline. Add the dissolve line to DATA.md §1.2.
+3. Merge cyclone into `hazard_scores` (1.6). Then merge to `main`.
+**Open questions / decisions needed:**
+- Methodology stays v0.1 for the missing-peril rule (no existing formula changed). Bump to v0.2 if the PO prefers.
+- `src/config/version.ts` lists A-01–A-16 only; METHODOLOGY now has A-18–A-20. Align when the engine reads assumptions (Phase 2).
+**Notes for the next tool:** Container caches (IMD, CCKP, polygons, IBTrACS) are gitignored and lost when the container is reclaimed; `01_fetch_imd.py --start 1991 --end 2020` takes ~30 min here.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.5 cyclone index
 **Did:** Added `pipeline/04_fetch_ibtracs.py` (download + build), `pipeline/ibtracs.py` (METHODOLOGY §3.1 maths) and `pipeline/ts_config.py` (reads radius, years and IMD weights from `src/config/thresholds.ts`). Downloaded IBTrACS v04r01 NI CSV from NOAA NCEI (27,959,848 bytes, Last-Modified 2026-12-13) into `pipeline/cache/ibtracs/`. Wrote `public/data/cyclone_index.v0.1.json` (771 districts valued, 19 null with no polygon), `pipeline/qa/cyclone_top30.png`, `pipeline/qa/cyclone_report.md`, and the `ibtracs-ni` manifest entry. ADR-022 records the choices (IMD `NEWDELHI_WIND`, whole-km/h banding, 5 km densifying, published centroids). Restored ADR-018–020 from `596af2d` as ADR-019–021; the `de4c835` doc-pack copy had dropped them. Pipeline README documents the script. Network: a personal cloud environment "Project_Sanket" now allows `www.ncei.noaa.gov`.

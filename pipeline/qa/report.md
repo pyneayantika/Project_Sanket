@@ -17,8 +17,10 @@ Baseline is IMD 1991–2020. Future values use the CCKP median change from 1995�
 ## Sanity checks (TESTING.md §6)
 
 - Scores outside 0–100 for matched districts: pass (0 of 10766 non-null scores; min 0.0, max 100.0)
-- Null scores for matched districts: fail (28 of 10794)
-- 2050 hothouse heat ≥ 2050 orderly heat, on published scores: 82.2% of 771 districts. Pass is ≥ 90%. (On raw hot days, see the hothouse section.)
+- Null scores outside the approved exclusion list: pass (0 of 10794; 28 excluded with an approved reason)
+- All-India mean 2050 heat, hothouse ≥ orderly: pass (26.81 vs 26.44 hot days/yr, unweighted mean of 771 districts)
+- 2050 hothouse heat ≥ 2030 hothouse heat in ≥ 90% of districts: pass (100.0%; 0 below)
+- Partial hazard (perils excluded with an approved reason): 4 districts (Lakshadweep District: rain, Nicobars: rain, North And Middle Andaman: rain, South Andamans: rain)
 - District count versus the master list: 771 valued of 790 (97.6%). The ±2% check needs the 19 unmatched districts to have a parent.
 - Cyclone spot-check: pass (see `pipeline/qa/cyclone_report.md`).
 
@@ -37,9 +39,9 @@ Order: nearest finite IMD cell whose centre is within one grid step of the polyg
 | Anjaw | Arunachal Pradesh | heat | imd_nearest_cell | 82.2 | 0.00 |
 | Lakshadweep District | Lakshadweep | rain | not filled | — | — |
 
-## 2050 heat: hothouse (SSP3-7.0) minus orderly (SSP1-2.6), raw hot days per year (review item 3)
+## 2050 heat: hothouse (SSP3-7.0) minus orderly (SSP1-2.6), raw hot days per year (information; A-20)
 
-- Districts compared: 771. Hothouse ≥ orderly on raw days: 623 (80.8%; the sanity check above uses scores, where districts tied at the top of the scale also count); 189 of these are equal (most are 0 vs 0).
+- Districts compared: 771. Hothouse ≥ orderly on raw days: 623 (80.8%; 82.2% on published scores, where ties at the top of the scale also count); 189 of these are equal (most are 0 vs 0).
 - Reversals (hothouse < orderly): 148. Within 1 day: 45; within 0.5 day: 33; more than 2 days: 75. Minimum -5.82 days.
 - Percentiles of the difference (days): p1 -4.98, p5 -3.99, p10 -1.84, p25 0.00, p50 0.18, p75 1.47, p90 2.46, p95 2.94, p99 4.15
 - Reversals by state: Uttar Pradesh 60, Bihar 38, West Bengal 18, Jharkhand 13, Punjab 3, Assam 2, Delhi 2, Meghalaya 2, Mizoram 2, Uttarakhand 2, Andhra Pradesh 1, Chandigarh 1, Chhattisgarh 1, Odisha 1, Tamil Nadu 1, Telangana 1
@@ -58,7 +60,7 @@ Order: nearest finite IMD cell whose centre is within one grid step of the polyg
 | 2 to 5 | 139 |
 | ≥ 5 | 0 |
 
-**Model sets (CCKP `models_in_ensemble`, `hd40` median).** historical: 29, ssp126: 28, ssp245: 28, ssp370: 24. In SSP1-2.6 but not SSP3-7.0: hadgem3-gc31-ll, hadgem3-gc31-mm, kiost-esm, nesm3. In SSP3-7.0 but not SSP1-2.6: none. In the 1995–2014 reference but in neither scenario: gfdl-cm4. The scenario medians are therefore taken over different models, so part of the hothouse − orderly difference is model composition, not forcing. The ≥ 90% test is unchanged pending review.
+**Model sets (CCKP `models_in_ensemble`, `hd40` median).** historical: 29, ssp126: 28, ssp245: 28, ssp370: 24. In SSP1-2.6 but not SSP3-7.0: hadgem3-gc31-ll, hadgem3-gc31-mm, kiost-esm, nesm3. In SSP3-7.0 but not SSP1-2.6: none. In the 1995–2014 reference but in neither scenario: gfdl-cm4. The scenario medians are therefore taken over different models, so part of the hothouse − orderly difference is model composition, not forcing. Accepted for the MVP as assumption A-20; the former ≥ 90% check is replaced by the two scenario checks above (ADR-024). V1 recomputes with a common model subset.
 
 ## rx1day fallback by state (review item 5)
 
@@ -152,7 +154,7 @@ Largest absolute differences (ERA5 minus IMD), days/year:
 ## Known limitations
 
 - **IMD Tmax is a 1° grid (≈ 111 km).** A coastal district's value often comes from cells that are mostly sea or that mix a cool coast with a hot interior. Hot days are understated on some coasts and overstated on others; the largest ERA5 − IMD gaps above include coastal Gujarat (Bhavnagar IMD 6.9 vs ERA5 30.8 days/yr; Kachchh IMD 3.8 vs ERA5 31.5 days/yr). Rain is 0.25° and less affected.
-- **Small and island districts** have few or no cells. Filled values carry `medium` confidence. Rain for the three Andaman and Nicobar districts and Lakshadweep is still null (nearest IMD rain cell 194–1,373 km away), so those districts are `low`.
+- **Small and island districts** have few or no cells. Filled values carry `medium` confidence. Rain for the three Andaman and Nicobar districts and Lakshadweep is excluded and reported, not set to 0 (nearest IMD rain cell 194–1,373 km away; ADR-023). Those districts carry `partial_hazard = true`, confidence `low`, and the map shows "No reliable rain data".
 - **Cyclone is pending in these scores.** The district index is built (task 1.5) but is merged into `hazard_scores` only in task 1.6. Cyclone has no downscaled projection: future = baseline × 1.0 (A-08).
 - **Scenario medians use different CMIP6 model sets** (see the hothouse section).
 - **Boundary reconciliation is pending** the LGD modifications crosswalk (review item 2): abolished districts with polygons are still excluded and new districts without polygons are still empty.

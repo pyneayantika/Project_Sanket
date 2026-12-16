@@ -107,3 +107,25 @@ def test_property_every_score_is_within_0_and_100_or_nan_only_for_nan_input() ->
                 assert score == 100
             if value <= 0:
                 assert score == 0
+
+
+def test_unapproved_nulls_are_reported_and_approved_ones_pass() -> None:
+    pytest.importorskip("imdlib")
+    import hazard_build as hb
+
+    unresolved = {"source": None, "distance_km": None, "limit_km": 27.8}
+    filled = {"source": "imd_nearest_cell", "distance_km": 10.0, "limit_km": 27.8}
+    fills = {"heat": [None, filled, None], "rain": [unresolved, None, unresolved]}
+    codes = ["553", "100", "999"]
+    approved = {("553", "rain"): "No reliable rain data: test"}
+    assert hb.unapproved_nulls(codes, fills, approved) == [("999", "rain")]
+    assert hb.unapproved_nulls(codes, fills, {**approved, ("999", "rain"): "x"}) == []
+
+
+def test_approved_exclusion_file_lists_only_rain_for_the_four_island_districts() -> None:
+    import pandas as pd
+
+    table = pd.read_csv(Path(__file__).resolve().parents[1] / "reference" / "excluded_perils.csv", dtype=str)
+    assert sorted(table["district_code"]) == ["553", "602", "603", "632"]
+    assert set(table["peril"]) == {"rain"}
+    assert table["reason"].str.startswith("No reliable rain data").all()

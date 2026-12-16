@@ -41,6 +41,7 @@ Acceptance criteria:
 - [ ] Choropleth of ≈780 districts; peril toggle: Heat · Rain · Cyclone · All perils (max)
 - [ ] Colour scale 0–100 with RAG legend (Green < 40, Amber 40–70, Red > 70), colour-blind-safe palette
 - [ ] Hover tooltip: district, state, score per peril, raw metric with units, confidence flag
+- [ ] A peril excluded for a district (`partial_hazard`) is drawn grey with the label "No reliable rain data" (or the peril concerned), in the map, tooltip, legend and table alternative; never coloured as 0 / Green
 - [ ] Click a district → side panel: scores, group exposure in that district by entity, top segments
 - [ ] Responds to scenario / horizon selector
 - [ ] Optional overlay: exposure bubbles (size = group exposure)
@@ -72,6 +73,7 @@ Acceptance criteria:
 - [ ] Segment table: segment × KPIs, sortable
 - [ ] Top 10 districts by ΔECL / claims, with "why this score" (top peril contributions)
 - [ ] Every number traceable to formula in METHODOLOGY.md (info icon links to section)
+- [ ] Districts with `partial_hazard` are flagged wherever their composite score, PD uplift or ΔECL is shown (METHODOLOGY §3.4, §6.1)
 
 ### M3b Insurance Exposure Layer (Must)
 
@@ -117,6 +119,7 @@ Acceptance criteria:
 - [ ] Map compare (baseline vs selected) with change layer
 - [ ] Districts with biggest score increase
 - [ ] Caveat panel: proxy mapping, cyclone multiplier assumption
+- [ ] Caveat (A-20): scenario medians use different CMIP6 model sets (orderly 28, hothouse 24, reference 29), so 2050 heat can be lower under hothouse than orderly in some districts (up to ~6 hot days/yr, mainly Uttar Pradesh, Bihar, West Bengal, Jharkhand). Shown next to the scenario matrix and the biggest-movers list
 
 ### M7 Early Warning (V1, not in MVP; see RELEASE-PLAN.md §4)
 

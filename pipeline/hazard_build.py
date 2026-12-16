@@ -47,6 +47,7 @@ CCKP_CACHE = ROOT / "pipeline" / "cache" / "cckp"
 PUBLIC = ROOT / "public" / "data"
 QA = ROOT / "pipeline" / "qa"
 EXCLUDED = QA / "polygons_not_in_master.csv"
+EXCLUDED_PERILS = ROOT / "pipeline" / "reference" / "excluded_perils.csv"
 BASELINE_YEARS = range(1991, 2021)
 HOT_DAY = 40.0
 VERY_HEAVY = 115.6
@@ -135,6 +136,14 @@ def build() -> dict:
     heat_fill = fill_missing("heat", geometries, imd_heat, heat_grid, heat_lat, heat_lon, era5_heat)
     rain_fill = fill_missing("rain", geometries, imd_rain, rain_grid, rain_lat, rain_lon, None)
 
+    exclusions = load_exclusions()
+    unapproved = unapproved_nulls(codes, {"heat": heat_fill, "rain": rain_fill}, exclusions)
+    if unapproved:
+        raise ValueError(
+            f"Null hazard values without an approved exclusion in {EXCLUDED_PERILS.name}: {unapproved}. "
+            "Add a row with a reason after product-owner approval, or fix the data."
+        )
+
     rows = []
     for position, code in enumerate(codes):
         row = matched.iloc[position]
@@ -160,6 +169,9 @@ def build() -> dict:
                 "imd_rain": imd_rain[position][0],
                 "era5_hd40": era5,
                 "fills": fills,
+                "excluded_perils": {
+                    peril: exclusions[(code, peril)] for peril in ("heat", "rain") if (code, peril) in exclusions
+                },
                 "model": {
                     key: model[key][position][0]
                     for key in model
@@ -180,6 +192,24 @@ def build() -> dict:
     ]
     excluded = pd.read_csv(EXCLUDED, dtype=str).to_dict(orient="records") if EXCLUDED.exists() else []
     return {"rows": rows, "unmatched": unmatched, "excluded": excluded, "master_count": len(master), "matched": matched}
+
+
+def unapproved_nulls(codes: list[str], fills: dict[str, list], exclusions: dict) -> list[tuple[str, str]]:
+    """(district_code, peril) pairs left null after the fill that have no approved exclusion."""
+    return [
+        (codes[position], peril)
+        for peril, per_district in fills.items()
+        for position, fill in enumerate(per_district)
+        if fill is not None and fill["source"] is None and (codes[position], peril) not in exclusions
+    ]
+
+
+def load_exclusions() -> dict[tuple[str, str], str]:
+    """Approved (district_code, peril) → reason for perils published as missing (DATA.md §1.2, ADR-023)."""
+    if not EXCLUDED_PERILS.exists():
+        return {}
+    table = pd.read_csv(EXCLUDED_PERILS, dtype=str)
+    return {(row.district_code, row.peril): row.reason for row in table.itertuples(index=False)}
 
 
 def fill_missing(peril, geometries, zonal_values, grid, lats, lons, era5) -> list[dict | None]:
@@ -279,6 +309,8 @@ def write_outputs(result: dict) -> None:
                 "confidence": row["confidence"],
                 "inherited_from": None,
                 "exceeds_baseline": row["exceeds_baseline"],
+                "partial_hazard": bool(row["excluded_perils"]),
+                "excluded_perils": row["excluded_perils"],
             }
         )
         raw.append(
@@ -400,8 +432,10 @@ def _write_report(result: dict) -> None:
         "## Sanity checks (TESTING.md §6)",
         "",
         f"- Scores outside 0–100 for matched districts: {_scores_out_of_range(rows)}",
-        f"- Null scores for matched districts: {_null_scores(rows)}",
-        f"- 2050 hothouse heat ≥ 2050 orderly heat, on published scores: {share:.1%} of {int(comparable.sum())} districts. Pass is ≥ 90%. (On raw hot days, see the hothouse section.)",
+        f"- Null scores outside the approved exclusion list: {_null_scores(rows)}",
+        *_scenario_checks(rows),
+        f"- Partial hazard (perils excluded with an approved reason): {sum(1 for row in rows if row['excluded_perils'])} districts"
+        f" ({', '.join(sorted(row['district_name'] + ': ' + '/'.join(row['excluded_perils']) for row in rows if row['excluded_perils']))})",
         f"- District count versus the master list: {len(rows)} valued of {result['master_count']} ({len(rows) / result['master_count']:.1%}). The ±2% check needs the 19 unmatched districts to have a parent.",
         "- Cyclone spot-check: pass (see `pipeline/qa/cyclone_report.md`).",
         "",
@@ -460,9 +494,19 @@ def _scores_out_of_range(rows: list[dict]) -> str:
 
 
 def _null_scores(rows: list[dict]) -> str:
-    values = list(_score_values(rows))
-    nulls = sum(1 for value in values if value is None)
-    return f"{'pass' if nulls == 0 else 'fail'} ({nulls} of {len(values)})"
+    total = 0
+    unexpected = 0
+    excluded = 0
+    for row in rows:
+        for horizon in row["scores"].values():
+            for perils in horizon.values():
+                for peril, value in perils.items():
+                    total += 1
+                    if value is None and peril in row["excluded_perils"]:
+                        excluded += 1
+                    elif value is None:
+                        unexpected += 1
+    return f"{'pass' if unexpected == 0 else 'fail'} ({unexpected} of {total}; {excluded} excluded with an approved reason)"
 
 
 def _fill_count(rows: list[dict], peril: str) -> int:
@@ -512,6 +556,25 @@ def _model_sets() -> dict[str, list[str]]:
     return sets
 
 
+def _scenario_checks(rows: list[dict]) -> list[str]:
+    """ADR-024: replaces the former "hothouse ≥ orderly in ≥ 90% of districts" check. Raw median hot days."""
+    def heat(row, key):
+        return row["futures"]["heat"][key]["median"]
+
+    usable = [row for row in rows if None not in (heat(row, "2050.hothouse"), heat(row, "2050.orderly"), heat(row, "2030.hothouse"))]
+    hot50 = np.array([heat(row, "2050.hothouse") for row in usable])
+    ord50 = np.array([heat(row, "2050.orderly") for row in usable])
+    hot30 = np.array([heat(row, "2030.hothouse") for row in usable])
+    mean_ok = hot50.mean() >= ord50.mean()
+    share = float(np.mean(hot50 >= hot30))
+    return [
+        f"- All-India mean 2050 heat, hothouse ≥ orderly: {'pass' if mean_ok else 'fail'} "
+        f"({hot50.mean():.2f} vs {ord50.mean():.2f} hot days/yr, unweighted mean of {len(usable)} districts)",
+        f"- 2050 hothouse heat ≥ 2030 hothouse heat in ≥ 90% of districts: {'pass' if share >= 0.9 else 'fail'} "
+        f"({share:.1%}; {int(np.sum(hot50 < hot30))} below)",
+    ]
+
+
 def _hothouse_section(rows: list[dict]) -> list[str]:
     pairs = [
         (row, row["futures"]["heat"]["2050.hothouse"]["median"], row["futures"]["heat"]["2050.orderly"]["median"])
@@ -530,10 +593,10 @@ def _hothouse_section(rows: list[dict]) -> list[str]:
     sets = _model_sets()
     ssp126, ssp370 = set(sets.get("ssp126", [])), set(sets.get("ssp370", []))
     lines = [
-        "## 2050 heat: hothouse (SSP3-7.0) minus orderly (SSP1-2.6), raw hot days per year (review item 3)",
+        "## 2050 heat: hothouse (SSP3-7.0) minus orderly (SSP1-2.6), raw hot days per year (information; A-20)",
         "",
-        f"- Districts compared: {len(diff)}. Hothouse ≥ orderly on raw days: {int((~reversals).sum())} ({np.mean(~reversals):.1%}; the sanity"
-        " check above uses scores, where districts tied at the top of the scale also count); "
+        f"- Districts compared: {len(diff)}. Hothouse ≥ orderly on raw days: {int((~reversals).sum())} ({np.mean(~reversals):.1%}; "
+        f"{np.mean([s_hot >= s_ord for s_hot, s_ord in _score_pairs(rows)]):.1%} on published scores, where ties at the top of the scale also count); "
         f"{int(np.sum(diff == 0))} of these are equal (most are 0 vs 0).",
         f"- Reversals (hothouse < orderly): {int(reversals.sum())}. Within 1 day: {int(np.sum(reversals & (diff >= -1)))}; "
         f"within 0.5 day: {int(np.sum(reversals & (diff >= -0.5)))}; more than 2 days: {int(np.sum(diff < -2))}. Minimum {diff.min():.2f} days.",
@@ -553,10 +616,19 @@ def _hothouse_section(rows: list[dict]) -> list[str]:
         f" In SSP3-7.0 but not SSP1-2.6: {', '.join(sorted(ssp370 - ssp126)) or 'none'}."
         f" In the 1995–2014 reference but in neither scenario: {', '.join(sorted(set(sets.get('historical', [])) - ssp126 - ssp370)) or 'none'}."
         " The scenario medians are therefore taken over different models, so part of the hothouse − orderly"
-        " difference is model composition, not forcing. The ≥ 90% test is unchanged pending review.",
+        " difference is model composition, not forcing. Accepted for the MVP as assumption A-20; the former"
+        " ≥ 90% check is replaced by the two scenario checks above (ADR-024). V1 recomputes with a common model subset.",
         "",
     ]
     return lines
+
+
+def _score_pairs(rows: list[dict]):
+    for row in rows:
+        hot = row["scores"]["2050"]["hothouse"]["heat"]
+        orderly = row["scores"]["2050"]["orderly"]["heat"]
+        if hot is not None and orderly is not None:
+            yield hot, orderly
 
 
 def _rx1day_section(rows: list[dict]) -> list[str]:
@@ -599,8 +671,9 @@ def _limitations_section(rows: list[dict]) -> list[str]:
         " that mix a cool coast with a hot interior. Hot days are understated on some coasts and overstated on others;"
         f" the largest ERA5 − IMD gaps above include coastal Gujarat ({detail}). Rain is 0.25° and less affected.",
         "- **Small and island districts** have few or no cells. Filled values carry `medium` confidence. Rain for the three"
-        " Andaman and Nicobar districts and Lakshadweep is still null (nearest IMD rain cell 194–1,373 km away), so those"
-        " districts are `low`.",
+        " Andaman and Nicobar districts and Lakshadweep is excluded and reported, not set to 0 (nearest IMD rain cell"
+        " 194–1,373 km away; ADR-023). Those districts carry `partial_hazard = true`, confidence `low`, and the map shows"
+        " \"No reliable rain data\".",
         "- **Cyclone is pending in these scores.** The district index is built (task 1.5) but is merged into"
         " `hazard_scores` only in task 1.6. Cyclone has no downscaled projection: future = baseline × 1.0 (A-08).",
         "- **Scenario medians use different CMIP6 model sets** (see the hothouse section).",
