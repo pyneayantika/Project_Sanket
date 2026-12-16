@@ -27,7 +27,7 @@
 - [x] 1.5 IBTrACS North Indian Ocean CSV → cyclone index per district
 - [x] 1.6 Baseline raw metrics + scores + confidence (METHODOLOGY §3)
 - [ ] 1.7 Future deltas → 2030 / 2050 × 3 scenarios (§3.3, §4, A-18, A-19), with p10–p90 range
-- [ ] 1.8 Event windows: 2024 heatwave, Dec 2023 Chennai floods (dated daily)
+- [x] 1.8 Event windows: 2024 heatwave, Dec 2023 Chennai floods (dated daily)
 - [ ] 1.9 `manifest.json` (sources, URLs, dates, package versions, commit)
 - [ ] 1.10 Synthetic portfolio (seed 42) + aggregated file + synthetic DPD (seed 7) + checksums
 - [ ] 1.11 BYOD templates + data dictionary

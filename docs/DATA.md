@@ -175,6 +175,30 @@ Aggregated only. No loan-level rows, no personal data. This is the dataset to re
 
 `public/data/hazard_daily_events.v0.1.json`: daily district Tmax and rainfall for event windows only (Mar–Jul 2024 heat; Nov–Dec 2023 Chennai floods), each record with `date`. Monthly hot-day counts and climatology means for 2023–2024 are stored for the synthetic DPD generator.
 
+```ts
+interface HazardDailyEvents {
+  methodology_version: string;
+  district_codes: string[];                      // column order for every `values` array (all 792 records)
+  inherited_from: Record<string, string[]>;      // new districts: mean of parents (ADR-025)
+  windows: {
+    id: "heat_2024" | "chennai_floods_2023";
+    peril: "heat" | "rain";
+    variable: "tmax" | "rain";                   // one variable per window: the acute rule's peril
+    unit: "degC" | "mm/day";
+    start: string; end: string;                  // ISO dates
+    chronic_flag_date: string;                   // BACKTEST season start (METHODOLOGY §12.2)
+    days: { date: string; values: (number | null)[] }[];   // one record per day, ascending
+  }[];
+  monthly_hot_days: {
+    threshold_c: number;
+    months: { month: string; values: (number | null)[] }[];               // "2023-01" … "2024-12"
+    climatology_1991_2020: { month: string; values: (number | null)[] }[]; // "01" … "12"
+  };
+}
+```
+
+Null only where the district has no IMD cell within one grid step (islands; ADR-023), never 0. The file is written with one day per line and excluded from Prettier (ADR-028).
+
 **Forbidden columns** (rejected with a clear message): name, phone, email, PAN, Aadhaar, address, account number, date of birth, or any column the mapper cannot classify as allowed.
 
 ---

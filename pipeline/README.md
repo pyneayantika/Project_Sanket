@@ -37,6 +37,10 @@ pipeline/.venv/bin/python pipeline/04_fetch_ibtracs.py          # Linux / macOS
 pipeline/.venv/Scripts/python.exe pipeline/04_fetch_ibtracs.py  # Windows
 ```
 
+## Event windows (task 1.8)
+
+`13_event_windows.py` reads the cached IMD daily files (2023, 2024 and 1991–2020 Tmax) and writes `public/data/hazard_daily_events.v0.1.json`, `pipeline/qa/events_report.md` and two figures. It exits non-zero if a pre-specified check fails. Runs in about 10 seconds once the IMD cache is present (`01_fetch_imd.py --start 2023 --end 2024` for the event years). Re-run it after any crosswalk change.
+
 ## Run order
 
 | Step | Script | Reads | Writes | Runtime | Disk while running |

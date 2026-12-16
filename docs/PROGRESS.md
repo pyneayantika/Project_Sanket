@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **Hazard QA review, district crosswalk, 1.6 (cyclone in `hazard_scores`) and methodology v0.2 merged to `main`.** Waiting on the PO review of `pipeline/qa/report.md` to tick 1.3, 1.4, 1.7. Next task: 1.8 event windows. |
+| Current phase / task | Phase 1 · **1.8 event windows done on `claude/dreamy-gates-v8bhw0`** (not yet merged to `main`). Waiting on the PO: flood acute-rule decision; QA review to tick 1.3, 1.4, 1.7. Next: 1.9 manifest. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,14 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.8 event windows
+**Did:** Downloaded IMD rain and Tmax 2023–2024 into this container (4 files, 54 MB, gitignored; task 1.2 scope). Added `pipeline/events.py` (daily district series, inheritance, monthly exceedance, §12.2 acute rule) and `pipeline/13_event_windows.py`; `ts_config.event_thresholds()` reads the hot-day, §7 and BACKTEST thresholds. Wrote `public/data/hazard_daily_events.v0.1.json` (1.15 MB; heat_2024 Tmax 153 days, chennai_floods_2023 rain 61 days, × 792 districts; monthly hot days 2023–2024 + 1991–2020 climatology), `pipeline/qa/events_report.md`, `events_heat_2024.png`, `events_rain_2023.png`. Manifest `imd-event-windows` entry; DATA.md §3.6 schema; ADR-028; `.prettierignore` entry for the file; ROADMAP 1.8 ticked.
+**Results:** All pre-specified checks pass: Chennai 180.8 mm (3–5 Dec 2023, Amber 115.6); Tirunelveli 394.9 mm, Thoothukkudi 298.3 mm (17–18 Dec, Red 204.5); highest May–June 2024 Tmax: Sawai Madhopur 48.0, Mathura 47.8, Delhi South West 46.9 °C (Red 45); Wayanad max 35.8 °C. Σ monthly 1991–2020 hot days = annual baseline (max difference 0.0000 over 788 districts). Nulls only for the islands (Tmax 3, rain 4). Acute rule: 376 districts flag in the heat window (UP 73, MP 54, Rajasthan 41); **0** in the flood window.
+**Tests:** pipeline pytest 73 passed (5 new in `test_events.py`). `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 44 passed (6 new in `src/data/hazard-daily-events.contract.test.ts`, incl. the point-in-time filter).
+**Next:** 1.9 manifest (complete IMD baseline entry, package versions, commit); 1.10 synthetic portfolio and DPD.
+**Open questions / decisions needed:**
+- Flood acute rule: ≥ 3 days ≥ 115.6 mm in 14 days flags no district in Nov–Dec 2023 (Chennai had 1 such day; 27 districts had ≥ 1, 2 had ≥ 2). Options: per-peril n_days (rain 1, heat 3); a rolling rain total; keep and say so in the Backtest Lab. A change is a methodology change (v0.3).
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · methodology v0.2: cyclone ranked among exposed districts
 **Did:** PO decision: cyclone scores rank among districts with index > 0, zeros stay 0 (METHODOLOGY §3.2), methodology bumped to v0.2. `hazard_math.baseline_scores` / `future_score` take `exposed_only`; `hazard_build` uses it for cyclone. `METHODOLOGY_VERSION` now `v0.2` in `src/config/version.ts`; the pipeline reads it (and the RAG bounds) via `ts_config.py`, so data files and the manifest carry v0.2. Regenerated `hazard_scores`, `hazard_raw`, `cyclone_index` (version stamp only), QA reports. ADR-027; ADR-026 consequence updated.

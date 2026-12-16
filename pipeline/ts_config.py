@@ -104,3 +104,35 @@ def rag_bounds(path: Path = THRESHOLDS_TS) -> tuple[float, float]:
     """(amberMin, redAbove) from `RAG` in `src/config/thresholds.ts`. METHODOLOGY §3.4."""
     block = _block(path.read_text(encoding="utf-8"), "RAG", "{", "}")
     return _number(block, "amberMin"), _number(block, "redAbove")
+
+
+@dataclass(frozen=True)
+class EventThresholds:
+    hot_day_c: float  # HAZARD.hotDayTmaxC, METHODOLOGY §3.1
+    heat_amber_c: float  # FORECAST_THRESHOLDS.heat, METHODOLOGY §7
+    heat_red_c: float
+    rain_amber_mm: float  # FORECAST_THRESHOLDS.rain
+    rain_red_mm: float
+    acute_min_days: int  # BACKTEST.acuteMinDays, METHODOLOGY §12.2
+    acute_window_days: int  # BACKTEST.acuteRollingWindowDays
+
+
+def event_thresholds(path: Path = THRESHOLDS_TS) -> EventThresholds:
+    """Daily thresholds for the event windows, read from `src/config/thresholds.ts`."""
+    text = path.read_text(encoding="utf-8")
+    hazard = _block(text, "HAZARD", "{", "}")
+    forecast = _block(text, "FORECAST_THRESHOLDS", "{", "}")
+    backtest = _block(text, "BACKTEST", "{", "}")
+    heat = re.search(r"heat\s*:\s*\{([^{}]*)\}", forecast)
+    rain = re.search(r"rain\s*:\s*\{([^{}]*)\}", forecast)
+    if heat is None or rain is None:
+        raise ValueError("FORECAST_THRESHOLDS needs heat and rain blocks")
+    return EventThresholds(
+        hot_day_c=_number(hazard, "hotDayTmaxC"),
+        heat_amber_c=_number(heat.group(1), "amberTmaxC"),
+        heat_red_c=_number(heat.group(1), "redTmaxC"),
+        rain_amber_mm=_number(rain.group(1), "amberMm"),
+        rain_red_mm=_number(rain.group(1), "redMm"),
+        acute_min_days=int(_number(backtest, "acuteMinDays")),
+        acute_window_days=int(_number(backtest, "acuteRollingWindowDays")),
+    )
