@@ -1,0 +1,29 @@
+district,state,change_type,parent_primary,parent_secondary,effective,confidence,note
+Dudu,Rajasthan,abolished_merged_into,Jaipur,Ajmer,2024-12-28,low,dissolve into primary
+Kekri,Rajasthan,abolished_merged_into,Ajmer,Tonk,2024-12-28,low,dissolve into primary
+Shahpura,Rajasthan,abolished_merged_into,Bhilwara,,2024-12-28,low,
+Neem Ka Thana,Rajasthan,abolished_merged_into,Sikar,Jhunjhunu,2024-12-28,low,dissolve into primary
+Gangapurcity,Rajasthan,abolished_merged_into,Sawai Madhopur,Karauli,2024-12-28,low,dissolve into primary
+Jaipur Gramin,Rajasthan,abolished_merged_into,Jaipur,,2024-12-28,low,
+Jodhpur Gramin,Rajasthan,abolished_merged_into,Jodhpur,,2024-12-28,low,
+Anoopgarh,Rajasthan,abolished_merged_into,Sri Ganganagar,Bikaner,2024-12-28,low,dissolve into primary
+Sanchor,Rajasthan,abolished_merged_into,Jalore,,2024-12-28,low,
+Shahdara,Delhi,abolished_merged_into,North East,East,2026-01-01,low,Delhi fully redrawn; approximate
+Old Delhi,Delhi,new_from_split,Central,,2026-01-01,low,Delhi fully redrawn; approximate
+Central North,Delhi,new_from_split,North,Central,2026-01-01,low,approximate; average parents
+Outer North,Delhi,new_from_split,North,,2026-01-01,low,approximate
+Nubra,Ladakh,new_from_split,Leh,,2024/2026,low,
+Sham,Ladakh,new_from_split,Leh,,2024/2026,low,
+Changthang,Ladakh,new_from_split,Leh,,2024/2026,low,
+Zanskar,Ladakh,new_from_split,Kargil,,2024/2026,low,
+Drass,Ladakh,new_from_split,Kargil,,2024/2026,low,
+Markapuram,Andhra Pradesh,new_from_split,Prakasam,,2025-12-30,low,
+Polavaram,Andhra Pradesh,new_from_split,Alluri Sitharama Raju,,2025-12-30,low,
+Keyi Panyor,Arunachal Pradesh,new_from_split,Lower Subansiri,,2024-03-01,low,
+Bichom,Arunachal Pradesh,new_from_split,West Kameng,East Kameng,2024-03-07,low,average parents
+Hansi,Haryana,new_from_split,Hisar,,2025-12-22,low,
+Vav-Tharad,Gujarat,new_from_split,Banaskantha,,2025-01-01,low,
+Maihar,Madhya Pradesh,new_from_split,Satna,,2023,low,VERIFY
+Pandhurna,Madhya Pradesh,new_from_split,Chhindwara,,2023,low,VERIFY
+Kushavati,Goa,new_from_split,South Goa,,2025,low,VERIFY
+Meluri,Nagaland,new_from_split,Phek,,2024,low,VERIFY
