@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 complete and on `main` (`b578b79`). ADR-033 revision (upload rules) on `claude/dreamy-gates-v8bhw0`. Next: 2.1 types + Zod schemas. |
+| Current phase / task | Phase 1 complete and on `main` (`b578b79`). ADR-033 revision (upload rules) and 2.1 (Zod schemas, ADR-035) on `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 2.2 `hazard.ts`. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `b578b79` on `main` (CI run 49891667267, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.1 types + Zod schemas
+**Did:** PO approved `zod` 4.6.7 (pinned, MIT, no dependencies; ADR-035). New `src/data/schemas.ts`: upload row schemas for loans, policies, aggregated and DPD history (text cells, blank = missing never 0, strict numbers, `true`/`false`, digit-only LGD codes, amounts ≥ 0, rates in [0, 1], entity must hold the segment, district code or district + state name, `secured` blank → segment default, aggregated PD/LGD required for lending and blank for insurance) and file schemas for all 7 JSON files in `public/data/`; inferred types `Loan`, `Policy`, `DistrictHazard`, `HazardScoresFile`, `Manifest`, `EngineContext`, …. New `src/config/dimensions.ts` (perils, horizons, scenarios, confidence). `src/data/index.ts` exports the data module. DATA.md §3.1 (nulls for excluded perils, schema pointer), TESTING §6, ADR-035; ROADMAP 2.1 ticked.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 184 passed (34 in `schemas.test.ts`, 18 in `schemas.contract.test.ts`: every public JSON file, every synthetic CSV row, every template example row; fails if a new data file has no schema). Pipeline pytest 110 passed (no Python change).
+**Decisions to confirm:** an insurance row in an aggregated upload that carries a PD or LGD is rejected, not ignored; `yes`/`no` and `1`/`0` are not accepted as booleans (template says true or false). Zod quirk handled: `.optional()` runs before an inner preprocess, so blanks are converted first.
+**Next:** 2.2 `hazard.ts` (composite score, RAG, event-mode hazard). Merge to `main` on request.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ADR-033 revision: upload rules
 **Did:** Phase 1 merged to `main` (fast-forward to `b578b79`, CI green). PO revised ADR-033: (1) secured in a segment without γ → no haircut + warning "no collateral haircut defined for this segment"; (2) column-level percent detection for `pd_base`, `lgd_base`, `dpd30_rate` (all values in [0, 100] and one > 1 → ÷ 100 with warning; else outside [0, 1] rejected); (3) DPD history < 13 months (or no same-month-last-year pair) rejected, 13–23 warned, only months with last year's value evaluated and counted. New `src/data/upload-rules.ts` (`collateralHaircut`, `readRateColumn`, `dpdCoverage`), `UPLOAD_RULES` in `src/config/thresholds.ts`; template rule texts, `data_dictionary.md` and manifest regenerated; DATA.md §3, TESTING V-02 and new V-10 to V-15, ADR-033 revision.

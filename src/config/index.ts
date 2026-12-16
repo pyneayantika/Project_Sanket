@@ -1,5 +1,13 @@
 export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
 export {
+  BASELINE_SCENARIO,
+  CONFIDENCE_LEVELS,
+  HORIZONS,
+  PERILS,
+  SCENARIOS,
+} from "@/config/dimensions";
+export type { Confidence, Horizon, Peril, Scenario } from "@/config/dimensions";
+export {
   ENTITIES,
   INSURANCE_SEGMENTS,
   LENDING_SEGMENTS,

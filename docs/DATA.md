@@ -116,8 +116,8 @@ interface DistrictHazard {
   district_name: string;
   state_name: string;
   centroid: [number, number] | null; // [lon, lat]; null for a district inherited from its parent
-  scores: Record<Horizon, Partial<Record<Scenario | "observed", Record<Peril, number>>>>; // 0–100
-  raw: Record<Peril, { baseline: number; unit: string }>;
+  scores: Record<Horizon, Partial<Record<Scenario | "observed", Record<Peril, number | null>>>>; // 0–100; null only for an excluded peril
+  raw: Record<Peril, { baseline: number | null; unit: string }>;
   confidence: "high" | "medium" | "low";
   exceeds_baseline?: Partial<Record<Peril, boolean>>;
   inherited_from: string[] | null; // parent LGD code(s) when the district has no polygon (DATA §1.2)
@@ -126,6 +126,8 @@ interface DistrictHazard {
   excluded_perils: Partial<Record<Peril, string>>;
 }
 ```
+
+Zod schemas for this record, the other `public/data/` files and the upload rows of §3.2–3.5 are in `src/data/schemas.ts` (ADR-035); types are inferred from them. Perils, horizons and scenarios are listed in `src/config/dimensions.ts`.
 
 ### 3.2 Loan (loan-level template)
 

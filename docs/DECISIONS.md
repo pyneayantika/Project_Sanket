@@ -195,6 +195,14 @@
 
 ---
 
+### ADR-035 · 2026-12-16 · Zod 4.6.7 for data schemas (ROADMAP 2.1)
+- **Decision:** Product owner, 2026-12-16: add `zod` 4.6.7 (MIT, no dependencies) as a runtime dependency, pinned exactly. `src/data/schemas.ts` holds one schema per upload row (loans, policies, aggregated, DPD history) and per static file in `public/data/` (hazard scores, raw metrics, cyclone index, daily events, boundaries, sample points, manifest), and exports the inferred types (`Loan`, `Policy`, `DistrictHazard`, …). Peril, horizon, scenario and confidence lists move to `src/config/dimensions.ts`. Upload cells arrive as text: blanks are missing (never 0 or false), numbers are parsed strictly ("12,00,000" is an error), `true`/`false` in any case, district codes digits only. Row rules: amounts ≥ 0, rates in [0, 1] (after the column-level percent rule, ADR-033), the entity must hold the segment, a district code or both district and state names, lending aggregated rows need PD and LGD while insurance rows must leave them blank, `secured` blank → segment default, `collateral_insured` blank → false. File-level rules (percent columns, DPD length, blocked columns, unique ids, known district codes) stay in `upload-rules.ts` and `privacy.ts` and run before the row schemas in the upload step (3.6).
+- **Why:** ARCHITECTURE §2 names Zod for validation shared by upload and engine inputs; one schema gives the parser, the error messages and the TypeScript types. Zod 4 is current, has no dependencies and supports the exact records and pipes the files need.
+- **Alternatives:** Hand-written validators (types and checks drift); Valibot (smaller, but not the documented stack); Zod 3 (older API, larger).
+- **Consequences:** A test keeps every row schema's columns and allowed values equal to `TEMPLATES`. `schemas.contract.test.ts` parses every JSON file in `public/data/`, every synthetic CSV row and every template example row, and fails if a new data file has no schema. Insurance rows in an aggregated upload with a PD or LGD value are rejected (the template says leave blank) rather than silently ignored. Zod quirk recorded in the code: `.optional()` checks for undefined before an inner preprocess, so optional cells convert blanks first. Engine output types come with the engine (2.5–2.7).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

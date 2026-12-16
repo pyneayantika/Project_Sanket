@@ -37,7 +37,7 @@
 
 ## Phase 2: Engine (≈1 week)
 
-- [ ] 2.1 Types + Zod schemas (`src/data/schemas.ts`)
+- [x] 2.1 Types + Zod schemas (`src/data/schemas.ts`)
 - [ ] 2.2 `hazard.ts`: composite score, RAG, event-mode hazard
 - [ ] 2.3 `credit.ts`: PD uplift, LGD uplift, ECL, ΔECL
 - [ ] 2.4 `insurance.ts`: damage ratios, event claims, AAL
