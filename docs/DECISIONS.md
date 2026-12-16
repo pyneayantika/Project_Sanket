@@ -93,6 +93,30 @@
 - **Why:** The Open-Meteo free tier counts long daily series as many calls; a full India run would take months. CCKP gives the needed indicators directly as a few small files, with real SSP scenarios (no scaling, A-17 retired), 2050 centred on 2040–2059, and an uncertainty range.
 - **Trade-off:** No 115.6 mm index, so future rain uses the relative change in days > 50 mm (A-18). Open-Meteo is kept only for the V1 7-day forecast.
 
+> ADR-019 to ADR-021 were ADR-018 to ADR-020 in commit `596af2d`. The doc-pack copy in `de4c835` dropped them and reused 018 for CCKP; they are restored here unchanged apart from the number.
+
+### ADR-019 · Dec 2026 · App scaffold on Next.js 16 and shadcn base-nova
+- **Decision:** The app root is this repository. Task 0.1 uses Next.js 16.5 (App Router, `src/`, TypeScript strict, Tailwind 4) and `shadcn init -d` (preset `base-nova`, Base UI). Root layout props are typed as `{ children: ReactNode }` so `tsc --noEmit` does not depend on generated `.next` route types.
+- **Why:** ARCHITECTURE.md specifies the current stable Next.js and shadcn/ui. The shadcn CLI default in Dec 2026 is base-nova. CI runs typecheck before a production build, so layout props cannot rely on files Next generates into `.next/`.
+- **Alternatives:** Radix preset; keep the template's `LayoutProps` and generate types before typecheck.
+- **Consequences:** UI primitives come from `@base-ui/react`.
+
+### ADR-020 · Dec 2026 · Config units and CI gates for the scaffold
+- **Decision:** Coefficients live in `src/config/`. Rates from the methodology are stored as decimals. Business-case money is stored in rupees. Insurance segments have no β. Regulatory clause rows stay empty until the methodology lists them. CI runs the TESTING.md §8 steps. The 95% engine and 70% overall coverage gates, and Lighthouse score thresholds, are not failing checks yet. Lighthouse runs via `npx lighthouse@12` on pushes to `main`. Playwright with axe runs on pull requests.
+- **Why:** RULES.md requires decimal rates and rupee amounts inside the engine, while METHODOLOGY.md prints some of those same inputs as percents, percentage points, and crore.
+- **Consequences:** The doc pack now includes assumption A-17. The scaffold still stops at A-16, and `methodology-values.test.ts` rejects A-17, until a later code change.
+
+### ADR-021 · Dec 2026 · Pipeline toolchain on Python 3.11 with imdlib
+- **Decision:** The offline pipeline uses a Python 3.11 virtualenv and `imdlib` 0.4. `imddata` is not installed because it requires Python ≥ 3.12. District simplification is planned with `npx mapshaper`.
+- **Why:** ARCHITECTURE.md requires Python 3.11. `imdlib` downloaded the 1991–2024 rain and Tmax archives.
+- **Consequences:** IMD access goes through `imdlib`'s public yearly files.
+
+### ADR-022 · Dec 2026 · Cyclone index from IBTrACS: IMD wind, whole km/h, densified tracks, published centroids
+- **Decision:** `pipeline/04_fetch_ibtracs.py` computes METHODOLOGY §3.1 with: wind = IBTrACS `NEWDELHI_WIND` (RSMC New Delhi / IMD, 3-min, knots); main tracks only (spurs dropped); missing IMD wind between two reports interpolated in time, never extrapolated; tracks with no IMD wind at any fix left out and counted in the QA report; tracks densified to 5 km steps so a pass between 3-hourly fixes is caught; wind converted to km/h and rounded to whole km/h before banding; distance by haversine from the `centroid` already published in `hazard_scores.v0.1.json` (a representative point inside the polygon). Radius, years and weights are parsed from `src/config/thresholds.ts` by `pipeline/ts_config.py`, not copied into Python.
+- **Why:** The methodology names IMD categories, and IMD's own wind is the matching source. The km/h table (62–88, 89–117, ≥ 118) is IMD's knot table (34–47, 48–63, ≥ 64) rounded; without rounding, 48 kt (88.9 km/h) would drop a band. One centroid per district keeps the index and the app consistent. Reading the TS config keeps one source for coefficients (RULES §2.2).
+- **Alternatives:** Fill storms with no IMD wind from the US (JTWC) 1-min wind × 0.889 (median IMD/US ratio in the file). The QA report shows this changes 55 districts, mostly up to +0.13 in Odisha and West Bengal; the 1999 super cyclone and Fani are already included either way. Left for the product owner.
+- **Consequences:** 63 of 453 main tracks in 1980–2024 carry no IMD wind and score 0. Cyclone scores (§3.2) are merged into `hazard_scores` in task 1.6. Pipeline venv must be Python 3.11 (`test_python_311`).
+
 ---
 
 <!-- Template

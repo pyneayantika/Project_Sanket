@@ -11,15 +11,27 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 1 · **District hazard scores v0.1 (heat, rain) built; QA review pending.** Cyclone (1.5) not started. |
-| Active branch | `main` |
+| Current phase / task | Phase 1 · **1.5 cyclone index done** (`cyclone_index.v0.1.json`, spot-check passes). Heat and rain scores v0.1 still fail QA; cyclone not yet merged into `hazard_scores` (1.6). |
+| Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `ff358cc` (CI run 49612992152, success). A newer docs commit is on main and its CI result is not confirmed here. |
-| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. CCKP 64 files cropped and cached. `public/data/hazard_raw.v0.1.json` and `hazard_scores.v0.1.json` committed (heat and rain only). |
-| Blockers | QA sanity checks fail: 56 of 10,794 scores outside 0–100; hothouse ≥ orderly heat 2050 holds for 82.1% (target ≥ 90%). IBTrACS not fetched. 19 master districts have no polygon (six new Ladakh districts); parents not guessed. 0.8 (Vercel) still open. |
+| Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District TopoJSON committed for 771 of 790 master districts. CCKP 64 files cropped and cached. `public/data/hazard_raw.v0.1.json` and `hazard_scores.v0.1.json` committed (heat and rain only). IBTrACS NI v04r01 cached (gitignored); `public/data/cyclone_index.v0.1.json` committed. |
+| Blockers | QA sanity checks fail: 56 of 10,794 scores outside 0–100; hothouse ≥ orderly heat 2050 holds for 82.1% (target ≥ 90%). 19 master districts have no polygon (six new Ladakh districts); parents not guessed. 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 1.5 cyclone index
+**Did:** Added `pipeline/04_fetch_ibtracs.py` (download + build), `pipeline/ibtracs.py` (METHODOLOGY §3.1 maths) and `pipeline/ts_config.py` (reads radius, years and IMD weights from `src/config/thresholds.ts`). Downloaded IBTrACS v04r01 NI CSV from NOAA NCEI (27,959,848 bytes, Last-Modified 2026-12-13) into `pipeline/cache/ibtracs/`. Wrote `public/data/cyclone_index.v0.1.json` (771 districts valued, 19 null with no polygon), `pipeline/qa/cyclone_top30.png`, `pipeline/qa/cyclone_report.md`, and the `ibtracs-ni` manifest entry. ADR-022 records the choices (IMD `NEWDELHI_WIND`, whole-km/h banding, 5 km densifying, published centroids). Restored ADR-018–020 from `596af2d` as ADR-019–021; the `de4c835` doc-pack copy had dropped them. Pipeline README documents the script. Network: a personal cloud environment "Project_Sanket" now allows `www.ncei.noaa.gov`.
+**Results:** 390 main tracks with IMD wind; 63 without (left out; AS 11, BB 23, MM 29). 236 districts > 0, 535 = 0. Spot-check passes: Puri 0.356, Ganjam 0.400, Chennai 0.444, Nellore 0.289; Jaipur 0, Bhopal 0. Top: Puducherry 0.644, Bhadrak 0.622, Kendrapada 0.556, Viluppuram 0.556. 1999 super cyclone and Fani are counted at weight 4.
+**Tests:** pipeline pytest 50 passed (Python 3.11 venv; 31 new in `test_ibtracs.py`). `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 26 passed (9 new in `src/data/cyclone-index.contract.test.ts`, which runs the TESTING.md §6 spot-check in CI).
+**Stopped at:** 1.5 ticked. Cyclone is not merged into `hazard_scores.v0.1.json`; that rebuild needs the IMD and CCKP cache, which is only on the Cursor machine.
+**Next:**
+1. Fix the heat/rain QA failures (56 scores outside 0–100; hothouse ≥ orderly at 82.1%), then 1.6: rebuild `hazard_scores` with cyclone (§3.2 percentile rank; zero → 0; future multiplier 1.0).
+**Open questions / decisions needed:**
+- Fill the 63 storms with no IMD wind from US (JTWC) wind × 0.889? Changes 55 districts, at most +0.133 (Jagatsinghapur). Default: no.
+- Product owner to review `pipeline/qa/cyclone_top30.png`.
+**Notes for the next tool:** In a cloud session, build the venv with `/usr/bin/python3.11 -m venv pipeline/.venv` (the default `python3` is 3.13 and fails `test_python_311`). `04_fetch_ibtracs.py` needs only the IBTrACS file and runs in seconds. The IMD and CCKP caches are not in cloud sessions.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · docs catch-up
 **Did:** Brought the docs in line with the code on `main` (`de4c835`). Commit `de4c835` had reset every roadmap tick when the new doc pack was copied in; restored 0.1–0.7, 1.0, 1.1 and 1.2 from the ticks in `89dfc32`. Recorded the work in `de4c835` that the previous entry did not cover: `pipeline/02_fetch_cckp_era5.py`, `03_fetch_cckp_cmip6.py`, `10_hazard_baseline.py`, `11_hazard_future.py`, `12_scores.py`, with `hazard_build.py`, `hazard_math.py` and `hazard_zonal.py`; outputs `public/data/hazard_raw.v0.1.json` and `hazard_scores.v0.1.json`; QA plots and `pipeline/qa/report.md`.

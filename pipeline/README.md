@@ -18,6 +18,15 @@ pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --start 1991 --end 20
 
 The notebooks and `05_synthetic_portfolio.py` are specified here and are written in later roadmap tasks. `01_fetch_imd.py` is the only fetch script, and it has been run for 1991–2024.
 
+## Cyclone index (task 1.5)
+
+`04_fetch_ibtracs.py` downloads the IBTrACS v04r01 North Indian Ocean CSV from NOAA NCEI into `pipeline/cache/ibtracs/` (reused when cached; `--refresh` downloads again), then computes METHODOLOGY.md §3.1 for every district centroid in `public/data/hazard_scores.v0.1.json`. Radius, years and IMD weights are read from `src/config/thresholds.ts` (`ts_config.py`); the maths is in `ibtracs.py`; choices are in ADR-022. It writes `public/data/cyclone_index.v0.1.json`, `pipeline/qa/cyclone_top30.png`, `pipeline/qa/cyclone_report.md`, and the `ibtracs-ni` entry in `manifest.json`, and exits non-zero if the coastal/inland spot-check fails. Runs in seconds and needs only the IBTrACS file, not the IMD or CCKP cache.
+
+```text
+pipeline/.venv/bin/python pipeline/04_fetch_ibtracs.py          # Linux / macOS
+pipeline/.venv/Scripts/python.exe pipeline/04_fetch_ibtracs.py  # Windows
+```
+
 ## Run order
 
 | Step | Script | Reads | Writes | Runtime | Disk while running |
@@ -68,7 +77,7 @@ Figures below are planning numbers from published file sizes. No climate file wa
 | LGD district codes | Stable ids | Under 5 MB | 1 | Yes, after approval |
 | IMD rain 0.25°, 1991–2024 | Baseline rain, flood-window days, monthly means | 34 files, **865,107,540 bytes**, cached | 34 | Cached |
 | IMD Tmax 1°, 1991–2024 | Baseline heat, 2023–2024 hot days, event-window days | 34 files, **47,738,636 bytes**, cached | 34 | Cached |
-| IBTrACS v04r01 North Indian CSV | Cyclone index, 1980–2024 | **27 MB** (`ibtracs.NI.list.v04r01.csv` listed at 27,955,321 bytes on 2026-12-10) | 1 | Yes, after approval |
+| IBTrACS v04r01 North Indian CSV | Cyclone index, 1980–2024 | **27,959,848 bytes** (server Last-Modified 2026-12-13) | 1 | Fetched 2026-12-16 by `04_fetch_ibtracs.py`, cached |
 | NEX-GDDP-CMIP6 `tasmax` + `pr` | Future heat and rain | See below | See below | No. Task 1.6, and only after a model count is chosen |
 | ERA5 | Fallback / cross-check only | Daily India subset, 2 variables, 1991–2024: about **1–2 GB** if CDS subsets the grid. Hourly global files are not the plan | About 8 decade-sized CDS jobs, or 68 yearly jobs | No, unless IMD fails |
 | NGFS / IIASA | Scenario names already mapped | None for the calculation | 0 | No |

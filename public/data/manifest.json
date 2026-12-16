@@ -13,7 +13,7 @@
       "row_count": 790,
       "state_ut_count": 36,
       "missing_lgd_codes": 0,
-      "licence_note": "Recorded as the Government Open Data Licence \u2013 India (https://www.data.gov.in/Godl): reuse with attribution, no suggestion of government endorsement. The workbook itself has no licence cell, and the download form does not print the licence. A public mirror of this same LGD download cites that licence. Attribute the Ministry of Panchayati Raj / Local Government Directory."
+      "licence_note": "Recorded as the Government Open Data Licence – India (https://www.data.gov.in/Godl): reuse with attribution, no suggestion of government endorsement. The workbook itself has no licence cell, and the download form does not print the licence. A public mirror of this same LGD download cites that licence. Attribute the Ministry of Panchayati Raj / Local Government Directory."
     },
     {
       "id": "lgd-crosscheck",
@@ -1022,6 +1022,27 @@
           "problems": []
         }
       ]
+    },
+    {
+      "id": "ibtracs-ni",
+      "role": "cyclone tracks for the district cyclone index (METHODOLOGY.md §3.1)",
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.NI.list.v04r01.csv",
+      "version": "v04r01",
+      "basin": "NI (North Indian Ocean)",
+      "download_date": "2026-12-16",
+      "server_last_modified": "Sun, 13 Dec 2026 15:04:52 GMT",
+      "bytes": 27959848,
+      "sha256": "fcfb8b0021f0f030ad66026ea069ae21556b2be6019bf7832023be161ba0c0d8",
+      "cached_file": "pipeline/cache/ibtracs/ibtracs.NI.list.v04r01.csv",
+      "licence": "Public domain (NOAA NCEI). Cite NOAA IBTrACS.",
+      "citation": "Knapp, K. R., M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010: The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data. Bull. Amer. Meteor. Soc., 91, 363–376. doi:10.1175/2009BAMS2755.1. Gahtan, J., et al., 2024: IBTrACS Project, Version 4r01. NOAA National Centers for Environmental Information. doi:10.25921/82ty-9e16.",
+      "parameters": {
+        "seasons": "1980-2024",
+        "radius_km": 100.0,
+        "wind": "NEWDELHI_WIND"
+      },
+      "output": "public/data/cyclone_index.v0.1.json",
+      "districts_valued": 771
     }
   ]
 }

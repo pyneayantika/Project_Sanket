@@ -1,0 +1,89 @@
+"""Read pipeline values from `src/config/thresholds.ts`.
+
+The TypeScript config is the single home for coefficients and thresholds
+(RULES.md §2.2). The pipeline reads the literals from that file instead of
+copying them. The parser is strict: a missing key or an unparsable entry raises,
+so a change in the config file cannot be silently ignored.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+THRESHOLDS_TS = Path(__file__).resolve().parents[1] / "src" / "config" / "thresholds.ts"
+
+_NUMBER = r"-?\d+(?:\.\d+)?"
+
+
+@dataclass(frozen=True)
+class IntensityBand:
+    category: str
+    min_wind_kmh: float | None
+    weight: float
+
+
+@dataclass(frozen=True)
+class CycloneConfig:
+    radius_km: float
+    year_start: int
+    year_end: int
+    bands: tuple[IntensityBand, ...]
+
+    @property
+    def years(self) -> int:
+        return self.year_end - self.year_start + 1
+
+
+def _block(text: str, name: str, opener: str, closer: str) -> str:
+    match = re.search(rf"export const {name}\s*=\s*\{opener}", text)
+    if match is None:
+        raise ValueError(f"{name} not found in {THRESHOLDS_TS.name}")
+    depth = 0
+    for index in range(match.end() - 1, len(text)):
+        if text[index] == opener:
+            depth += 1
+        elif text[index] == closer:
+            depth -= 1
+            if depth == 0:
+                return text[match.end() : index]
+    raise ValueError(f"{name} is not closed in {THRESHOLDS_TS.name}")
+
+
+def _number(block: str, key: str) -> float:
+    match = re.search(rf"\b{key}\s*:\s*({_NUMBER})", block)
+    if match is None:
+        raise ValueError(f"{key} not found in {THRESHOLDS_TS.name}")
+    return float(match.group(1))
+
+
+def cyclone_config(path: Path = THRESHOLDS_TS) -> CycloneConfig:
+    text = path.read_text(encoding="utf-8")
+    hazard = _block(text, "HAZARD", "{", "}")
+    weights = _block(text, "CYCLONE_INTENSITY_WEIGHTS", "[", "]")
+    bands = []
+    for entry in re.findall(r"\{([^{}]*)\}", weights):
+        category = re.search(r'category\s*:\s*"([^"]+)"', entry)
+        weight = re.search(rf"\bweight\s*:\s*({_NUMBER})", entry)
+        if category is None or weight is None:
+            raise ValueError(f"Unparsable cyclone band: {entry.strip()}")
+        low = re.search(rf"\bminWindKmh\s*:\s*({_NUMBER})", entry)
+        bands.append(
+            IntensityBand(
+                category=category.group(1),
+                min_wind_kmh=float(low.group(1)) if low else None,
+                weight=float(weight.group(1)),
+            )
+        )
+    if not bands or bands[0].min_wind_kmh is not None:
+        raise ValueError("The first cyclone band must be the open lower band (no minWindKmh).")
+    lows = [band.min_wind_kmh for band in bands[1:]]
+    if any(low is None for low in lows) or lows != sorted(lows):
+        raise ValueError("Cyclone bands after the first need ascending minWindKmh.")
+    return CycloneConfig(
+        radius_km=_number(hazard, "cycloneRadiusKm"),
+        year_start=int(_number(hazard, "cycloneYearStart")),
+        year_end=int(_number(hazard, "cycloneYearEnd")),
+        bands=tuple(bands),
+    )
