@@ -87,17 +87,22 @@ interface EngineInput {
   hazard: DistrictHazard[];
   loans: Loan[];
   policies: Policy[];
-  assumptions: Assumptions;          // defaults merged with user overrides
-  context: { mode: "chronic" | "event"; horizon: Horizon; scenario: Scenario; event?: EventSpec };
+  assumptions?: EngineAssumptions;   // { credit: β, γ, caps; insurance: damage ratios, frequencies }; omitted = defaults
+  context: { mode: "chronic" | "event"; horizon: Horizon; scenario: Scenario; event?: EventSpec }; // event required in event mode
+  meta: { dataVersion: string; computedAt: string };   // supplied by the caller: the engine stays pure
 }
 interface EngineOutput {
   byDistrict: DistrictResult[];
   bySegment: SegmentResult[];
   byEntity: EntityResult[];
   group: GroupResult;                // GroupEventLoss, EWCRS, CI10, hotspots
-  explain: Record<string, Driver[]>;
-  meta: { methodologyVersion: string; dataVersion: string; customAssumptions: boolean; computedAt: string };
+  explain: Record<string, Driver[]>; // district → contributions to the climate risk score (A-25), never rupees
+  excluded: { rows: number; exposure: number; districts: string[] };  // district not in the hazard file
+  meta: { methodologyVersion: string; dataVersion: string; customAssumptions: boolean; computedAt: string;
+          mode; horizon; scenario; illustrativeClaims: true };
 }
+// Event mode: losses from the footprint; scores, EWCRS, CI10, hotspots and drivers stay chronic (A-26).
+// Aggregated uploads are turned into Loan / Policy rows by the data layer (3.1 / 3.6) before the engine.
 ```
 
 ---

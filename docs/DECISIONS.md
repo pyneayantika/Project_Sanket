@@ -243,6 +243,14 @@
 
 ---
 
+### ADR-041 · 2026-12-17 · runEngine; scores stay chronic in event mode, methodology v0.9 (ROADMAP 2.7)
+- **Decision:** `src/engine/index.ts`: `runEngine(input): output` per ARCHITECTURE §4. `scoreExposures` turns loans and policies into scored rows: chronic mode uses the chronic hazard for the horizon and scenario (ΔECL, AAL); event mode uses the footprint (ΔECL with event `h_p`, event claims). Then `aggregate` (§6.5), `explainByDistrict` (A-25) and meta. Product owner, 2026-12-17: in event mode the scores, EWCRS, CI10, hotspots and drivers stay chronic; only losses use the event (A-26) → **methodology v0.9**; data files, dictionary and manifest re-stamped, values unchanged. Assumptions are one `EngineAssumptions` object (credit β, γ, caps; insurance damage ratios, frequencies); composite weights derive from it (`hazardWeightInputs`), so an edited β or damage ratio moves both the losses and the score. `isCustomAssumptions` compares deeply with the defaults. `computedAt` and `dataVersion` come from the caller, so the engine stays pure.
+- **Why:** event-only scores would be 0 outside the footprint, making EWCRS and hotspots meaningless and different between modes. One assumptions object avoids two copies of β and damage ratios drifting apart. ARCHITECTURE §5 asks for unknown-district rows to be excluded with the exposure shown.
+- **Alternatives:** Event scores (only footprint districts can score or be hotspots); passing a clock into the engine (breaks purity, RULES); dropping unknown-district rows silently (hides exposure).
+- **Consequences:** Output adds `excluded` (rows, exposure, sorted district codes; no row IDs) and echoes mode, horizon, scenario and `illustrativeClaims: true` in meta. Per-district-and-segment scores and drivers are cached, so the demo portfolio (70k rows) scores in well under a second (formal benchmark in 2.9). Not in the output yet: average PD base vs climate and SI in Red (PRD M3 / M3b KPIs), added with 3.4 / 3.4b. Aggregated uploads become Loan / Policy rows in the data layer (3.1, 3.6). Tests: `index.test.ts` (assumptions, chronic and event scoring, exclusions, partial flags, G-04 end to end, meta) and `engine.integration.test.ts` (committed hazard file and synthetic portfolio: P-04, P-05, P-08, A-25, A-26).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
