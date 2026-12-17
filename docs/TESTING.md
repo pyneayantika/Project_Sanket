@@ -18,7 +18,9 @@
 | Performance | Vitest bench + Playwright trace | Scoring speed, first load | Weekly / before release |
 | Accessibility | axe (Playwright) + Lighthouse | WCAG 2.1 AA basics | Every PR |
 
-Coverage target: **engine ≥ 95% lines and branches**; overall ≥ 70%.
+Coverage target: **engine ≥ 95% lines and branches**; overall ≥ 70%. Enforced by the thresholds in `vitest.config.mts`, measured over every file in `src/` (`pnpm test:coverage` fails below them; ADR-042).
+
+`src/engine/__tests__/test-integrity.test.ts` fails if a G-xx or P-xx ID in §2 or §3 is not named by an engine test, or if any test file skips, focuses or parks a test.
 
 ---
 
@@ -96,6 +98,8 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | P-08 | Event mode: districts outside footprint have ΔECL = 0 and claims = 0 |
 | P-09 | Loan-level input and its aggregated equivalent give the same district totals (within 1e-6), for loans that share LGD and collateral flags with no cap binding (ADR-039) |
 | P-10 | Peril contributions add up to the composite score (segment) and to the group district score (district, exposures 0 or ≥ ₹0.01); shares in [0, 1] sum to 1; drivers largest first (A-25, ADR-040) |
+
+Each property runs at function level (credit, insurance, hazard, aggregate, explain tests) and P-02 to P-06 and P-08 also at engine level, on random portfolios through `runEngine` (`engine.property.test.ts`, ADR-042).
 
 ---
 

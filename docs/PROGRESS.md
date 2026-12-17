@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.7 `runEngine` and methodology v0.9 (ADR-041) on `main` (`c835348`, CI run 50048612197 green). Next: 2.8 golden and property test sweep. |
+| Current phase / task | 2.7 and earlier on `main` (`c835348`). 2.8 test sweep (ADR-042) on branch, not yet merged. Next: 2.9 Web Worker wrapper and benchmark. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.8 golden and property test sweep
+**Did:** Audited G-01 to G-10 and P-01 to P-10 against TESTING.md: all present and asserting every expected value. Closed three gaps: coverage gate enforced in `vitest.config.mts` (engine ≥ 95% lines and branches, overall ≥ 70%, over every file in `src/`); engine-level property suite on random portfolios through `runEngine` (P-02, P-03, P-04, P-05, P-06, P-08, exclusions); `test-integrity.test.ts` guard (every G/P ID named by a test, nothing skipped or focused). P-10 tagged. No engine code or formula changed; methodology stays v0.9. ADR-042; TESTING §1 and §3 notes; ROADMAP 2.8 ticked. Four commits.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 380 passed (29 new: 7 engine properties, 22 integrity), gates met: engine 100% lines, 99.5% branches; overall 95% lines, 98% branches. Both gates checked to fail (forced threshold; temporarily skipped G-03). Pipeline pytest 110 passed.
+**Next:** 2.9 Web Worker wrapper (Comlink) and benchmark (100k rows < 3 s).
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.7 runEngine, methodology v0.9
 **Did:** `src/engine/index.ts`: `EngineInput` / `EngineOutput`, `DEFAULT_ENGINE_ASSUMPTIONS`, `isCustomAssumptions`, `scoreExposures` (chronic and event, unknown districts excluded and counted), `runEngine` (roll-ups, district drivers, meta). PO decision: scores stay chronic in event mode (A-26) → methodology v0.9; data files, dictionary and manifest re-stamped. ARCHITECTURE §4 contract updated; ADR-041; ROADMAP 2.7 ticked. Five commits (v0.9 docs, types and assumptions, row scoring, runEngine, docs).

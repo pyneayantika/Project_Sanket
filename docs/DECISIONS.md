@@ -251,6 +251,14 @@
 
 ---
 
+### ADR-042 · 2026-12-17 · Test sweep: coverage gate, engine-level properties, integrity guard (ROADMAP 2.8)
+- **Decision:** Audit of TESTING.md §2–3: every golden test G-01 to G-10 asserts each expected value to 6 dp (G-04 also end to end through `runEngine`; G-08 for every lending segment), and every property P-01 to P-10 has a function-level test. Gaps closed: (1) the coverage target was not enforced; `vitest.config.mts` now measures every file in `src/` and fails below engine 95% lines and branches or 70% overall (current: engine 100% / 99.5%, overall 95% / 98%). (2) P-02, P-03, P-04, P-05, P-06 and P-08 now also run on random hazard files, portfolios and contexts through `runEngine` (`engine.property.test.ts`), plus exclusions; P-06 covers SI as well as EAD. (3) `test-integrity.test.ts` fails when a G-xx or P-xx ID in TESTING.md is not named by an engine test, or when any test is skipped, focused or parked (`skip`, `only`, `todo`, `skipIf`, `runIf`, `fails`, `xit`, `fit`). Explain properties tagged P-10.
+- **Why:** RULES: golden tests always pass and are never skipped; TESTING §1 sets numeric coverage gates that CI said would start once the engine had scoring code. Engine-level properties catch wiring errors that function-level tests cannot (wrong scores passed, rows dropped, totals mis-summed).
+- **Alternatives:** Coverage over imported files only (the default; hides untested modules); thresholds per file (too strict for stubs such as `event.ts`); relying on review to catch skipped tests.
+- **Consequences:** `pnpm test:coverage` (CI) fails on a coverage drop or a skipped test. Both gates were checked to fail: a forced 100% engine branch threshold and a temporarily skipped G-03. I-01 to I-03 (3.4b), B, R and L tests (backtest, business case) are not in the guard yet; add their prefixes when those modules land.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
