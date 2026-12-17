@@ -1,3 +1,5 @@
+import { DataView } from "@/components/data";
+
 export default function DataPage() {
-  return <h1>Data</h1>;
+  return <DataView />;
 }

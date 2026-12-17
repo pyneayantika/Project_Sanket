@@ -9,4 +9,6 @@ export const DATA_FILES = {
   hazardScores: "/data/hazard_scores.v0.1.json",
   demoLoans: "/data/synthetic/loans.v0.1.csv",
   demoPolicies: "/data/synthetic/policies.v0.1.csv",
+  /** Folder of the downloadable BYOD templates (written by pipeline/25_templates.py). */
+  templates: "/data/templates",
 } as const;
