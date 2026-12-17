@@ -83,9 +83,21 @@ describe("HazardTable", () => {
     expect(
       rows.map((r) => within(r).getAllByRole("rowheader")[0]!.textContent),
     ).toEqual(["District 101", "Mild", "Island"]);
+    // Single-peril view: the peril column is the score (no duplicate column).
     expect(within(rows[2]!).getAllByText("No reliable rain data")).toHaveLength(
-      2,
+      1,
     );
+    expect(
+      screen.getAllByRole("columnheader").map((h) => h.textContent),
+    ).toEqual([
+      "District",
+      "State",
+      "Band",
+      "Heat",
+      "Rain",
+      "Cyclone",
+      "Confidence",
+    ]);
     expect(within(rows[2]!).getByText("No data")).toBeInTheDocument();
     expect(within(rows[0]!).getByText("Amber")).toBeInTheDocument();
   });

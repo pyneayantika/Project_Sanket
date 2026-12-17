@@ -60,9 +60,11 @@ export function HazardTable({
               <th scope="col" className="px-3 py-2">
                 State
               </th>
-              <th scope="col" className="px-3 py-2 text-right">
-                {MAP.perilLabels[peril]}
-              </th>
+              {peril === "all" && (
+                <th scope="col" className="px-3 py-2 text-right">
+                  {MAP.perilLabels.all}
+                </th>
+              )}
               <th scope="col" className="px-3 py-2">
                 Band
               </th>
@@ -89,11 +91,13 @@ export function HazardTable({
                   </button>
                 </th>
                 <td className="px-3 py-1.5">{v.state}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums">
-                  {v.score === null
-                    ? MAP.noDataLabel(v.missing.join(", "))
-                    : v.score.toFixed(1)}
-                </td>
+                {peril === "all" && (
+                  <td className="px-3 py-1.5 text-right tabular-nums">
+                    {v.score === null
+                      ? MAP.noDataLabel(v.missing.join(", "))
+                      : v.score.toFixed(1)}
+                  </td>
+                )}
                 <td className="px-3 py-1.5">
                   {v.band ? bandLabel[v.band] : "No data"}
                 </td>

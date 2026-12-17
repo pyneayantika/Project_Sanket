@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { ENTITIES, MAP, PERILS, SEGMENTS } from "@/config";
 import type { DistrictExposure, DistrictView } from "@/lib/hazard-map";
 import { formatCrore } from "@/lib/format";
@@ -19,6 +20,11 @@ export function DistrictPanel({
   groupScore: number | null | undefined;
   onClose: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Move focus (and the page) to the panel when a district is chosen, e.g. from the table.
+  useEffect(() => {
+    heading.current?.focus();
+  }, [view.code]);
   return (
     <section
       aria-labelledby="district-panel-title"
@@ -26,7 +32,12 @@ export function DistrictPanel({
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 id="district-panel-title" className="text-base font-semibold">
+          <h2
+            id="district-panel-title"
+            ref={heading}
+            tabIndex={-1}
+            className="text-base font-semibold outline-none"
+          >
             {view.name}
           </h2>
           <p className="text-muted-foreground">{view.state}</p>
