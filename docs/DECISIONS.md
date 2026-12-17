@@ -203,6 +203,14 @@
 
 ---
 
+### ADR-036 · 2026-12-17 · Hazard layer; insurance composite weights from damage ratios, methodology v0.5 (ROADMAP 2.2)
+- **Decision:** `src/engine/hazard.ts` implements METHODOLOGY §3.4 and the event-mode hazard of §6.1: `districtPerilScores` (horizon × scenario, baseline ignores the scenario, excluded perils absent, never 0), `compositeScore` (weights renormalised over the perils with data, result flagged `partial` with the missing perils), `allPerilsScore` (max), `ragBand` (Green < 40, Amber 40–70, Red > 70), `eventPerilScores` (footprint districts get the event intensity for the event peril, everything else 0; the intensity applies even where the chronic data excludes that peril), `hazardFactors` (h = H / 100) and `indexHazard`. Weights are passed in, so edited assumptions (M8) flow through. Product owner, 2026-12-17: insurance lines have no β, so their composite weights are the Red damage ratios of §6.4 (motor rain 1/3, cyclone 2/3; property rain 3/11, cyclone 8/11; heat 0), assumption A-21, **methodology v0.5**. Data files, dictionary and manifest re-stamped v0.5; values unchanged.
+- **Why:** The insurance EWCRS, "SI in Red districts" (§6.6) and CI10 need a composite score per line, and §3.4 defined one for lending only. Damage-ratio weights match how claims are computed and keep heat (damage ratio 0) from making inland districts Red for insurance.
+- **Alternatives:** Max of perils (heat would dominate insurance scores although heat claims are 0); equal rain and cyclone weights (ignores that cyclone damage ratios are 2–2.7× higher); a separate editable weight table (one more assumption to keep consistent with the damage ratios).
+- **Consequences:** A weighted mean is clamped to the range of the scores it averages, which removes float drift at band edges (all perils at 40 gave 39.999…, Green, for 2W). An insurance district whose only data is heat scores 0, flagged partial. Hotspot CRS (§6.5) is left to 2.5. Tests: `src/engine/__tests__/hazard.test.ts` (unit, P-01 and P-02 properties), `hazard.data.test.ts` (all 792 districts scored for every segment, horizon and scenario; only the 4 approved exclusions partial).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

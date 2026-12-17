@@ -1,11 +1,12 @@
-# Sanket: Scoring Methodology (v0.4)
+# Sanket: Scoring Methodology (v0.5)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.5 (2026-12-17):** composite score weights for the insurance lines (motor, property) defined: proportional to the Red damage ratio of each peril (§3.4, A-21, ADR-036). Lending weights, all other formulas and coefficients unchanged.
 > **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.4 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.5 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -119,6 +120,11 @@ rain:  vhr_days_future  = vhr_days_IMD_1991–2020 × (r50mm_model_period,SSP / 
 w_p,seg = β_p,seg / Σ_p β_p,seg
 CRS_d,seg = Σ_p  w_p,seg × H_p,d
 ```
+
+**Insurance lines (v0.5, A-21).** `GI_MOTOR` and `GI_PROPERTY` have no β. Their weights are the Red damage ratios of
+§6.4, `w_p,seg = DR_red(seg, p) / Σ_p DR_red(seg, p)`: motor rain 1/3, cyclone 2/3; property rain 3/11, cyclone 8/11;
+heat 0 (its damage ratio is 0). The weights follow the damage ratios, so editing a damage ratio (A-04) moves them too.
+If every peril with data has weight 0 (an insurance district whose only data is heat), `CRS = 0`.
 
 For the map's "All perils" view (no segment): `CRS_d = max_p(H_p,d)`.
 
@@ -315,6 +321,7 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-21 | Insurance composite weights ∝ Red damage ratios (heat 0) | §3.4 (v0.5) | Actuarial / risk | Illustrative; follows A-04 |
 | A-20 | Scenario medians use different CCKP model sets (SSP1-2.6: 28 models, SSP3-7.0: 24, 1995–2014 reference: 29) | accepted for MVP | ESG / risk | 2050 heat can be lower under hothouse than orderly by up to ~6 days/yr, mainly in Uttar Pradesh, Bihar, West Bengal and Jharkhand; V1 recomputes on a common model subset |
 
 Every assumption is editable in the Assumptions Panel (M8). Changing any value stamps outputs as `custom assumptions`.
