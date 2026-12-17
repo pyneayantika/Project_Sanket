@@ -23,14 +23,23 @@ vi.mock("next/link", () => ({
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
-import { ShellProvider } from "@/store/shell";
+import { DEFAULT_ENGINE_ASSUMPTIONS } from "@/engine/index";
+import { AppStoreProvider } from "@/store/provider";
+
+const CUSTOM = {
+  ...DEFAULT_ENGINE_ASSUMPTIONS,
+  credit: {
+    ...DEFAULT_ENGINE_ASSUMPTIONS.credit,
+    caps: { ...DEFAULT_ENGINE_ASSUMPTIONS.credit.caps, upliftMax: 2.5 },
+  },
+};
 
 describe("app shell", () => {
   it("shows the demo banner, methodology version, and assumption state", () => {
     render(
-      <ShellProvider initial={{ customAssumptions: true, horizon: "2030" }}>
+      <AppStoreProvider initial={{ assumptions: CUSTOM, horizon: "2030" }}>
         <Header />
-      </ShellProvider>,
+      </AppStoreProvider>,
     );
     expect(screen.getByText("DEMO · synthetic data")).toBeInTheDocument();
     expect(screen.getByText("Methodology v0.9")).toBeInTheDocument();
@@ -45,9 +54,9 @@ describe("app shell", () => {
 
   it("disables the scenario selector on the baseline horizon", () => {
     render(
-      <ShellProvider>
+      <AppStoreProvider>
         <Header />
-      </ShellProvider>,
+      </AppStoreProvider>,
     );
     expect(screen.getByText("Default assumptions")).toBeInTheDocument();
     expect(screen.getByLabelText("Scenario")).toBeDisabled();
