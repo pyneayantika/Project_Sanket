@@ -23,7 +23,7 @@
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.2 M1 Hazard Map
 **Did:** PO decisions: Leaflet without react-leaflet (Hippocratic licence), topojson-client, no basemap tiles (ADR-047; ARCHITECTURE §2 updated). Added `leaflet` 1.9.4, `topojson-client` 3.1.0 and their types. `loadBoundaries` (TopoJSON → GeoJSON) and a store slice that loads them on the map page only. `src/lib/hazard-map.ts` (view scores, all perils = max, grey for no data, escaped tooltip, exposure by district). `/map`: Leaflet choropleth, peril toggle, RAG legend, side panel (scores, group score, exposure by entity, top segments), searchable table of 792 districts, attribution. ADR-048; ARCHITECTURE §4 note; ROADMAP 3.2 ticked. Seven commits.
-**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 455 passed (33 new), gates met (overall 96% lines). `pnpm build` passes. Production build in Chromium: 775 shapes drawn, tooltip and panel work, header horizon / scenario recolour the map, only `/data/` requests, no console errors, ≈ 100 KB JS gzipped on `/map`. Pipeline pytest 110 passed.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 452 passed (30 new), gates met (overall 96% lines). `pnpm build` passes. Production build in Chromium: 775 shapes drawn, tooltip and panel work, header horizon / scenario recolour the map, only `/data/` requests, no console errors, ≈ 100 KB JS gzipped on `/map`. Pipeline pytest 110 passed.
 **Note:** Exposure bubbles (optional in M1) not built. The app footer's attribution names Copernicus, NASA NEX-GDDP and NGFS, which the current data does not use: fix with 4.7.
 **Next:** 3.3 M4 Group Overview.
 
