@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.9 engine Web Worker and 100k-row budget (ADR-043, ADR-044) on `main` (`b57d311`, CI run 50055251755 green). Phase 2 (engine) complete. Next: 3.1 data loaders and Zustand stores. |
+| Current phase / task | 3.1 data loaders and app store (ADR-045, ADR-046) done on the branch; `main` at 2.9 (`b57d311`). Next: 3.2 M1 Hazard Map. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.1 data loaders and app store
+**Did:** Added `zustand` 5.1.0, `papaparse` 5.7.2 and `@types/papaparse` 5.5.3 (PO approved; ADR-045). `src/data/loaders.ts` (manifest, hazard scores, demo CSVs; Zod and version checks; `DataLoadError`), `src/config/data-files.ts`. `src/store/app-store.ts` (Zustand, per provider): data, demo / upload, horizon, scenario, chronic / event, assumptions, results; latest run wins; Clear my data. `provider.tsx`, `engine-host.tsx` (loads data, runs the worker on every change), `DataStatus` banner; header reads the store through `useShell`. Engine test helper reads CSVs through the loaders. ADR-046; ARCHITECTURE §4 note; ROADMAP 3.1 ticked. Five commits.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 422 passed (33 new: 11 loaders, 15 store, 7 host and banner), gates met (engine 100% lines; overall 96% lines, 97% branches). `pnpm build` passes. Production build in Chromium: only the four `/data/` files are fetched, the worker starts, no console errors, no banner. Pipeline pytest 110 passed.
+**Note:** Commit `452ea4b` alone does not typecheck (the shell still imported the old provider); the next commit, `a78a17b`, fixes it. Nothing on screen shows results yet; pages read them from 3.2.
+**Next:** 3.2 M1 Hazard Map.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.9 Web Worker and benchmark
 **Did:** Added `comlink` 4.4.2 (PO approved; ADR-043). `src/workers/`: `engine-api.ts` (exposed object), `engine.worker.ts` (`expose`), `engine-client.ts` (`wrapEngine`, `createEngineWorker`). 100k-row budget test `engine.perf.test.ts` (runs in CI) and `pnpm bench` (10k / 70k / 100k rows). Demo loader shared in `src/engine/__tests__/demo-data.ts`. `__bench__` kept out of coverage. ADR-044; ARCHITECTURE §4 worker note; TESTING performance row and V-08 note; CLAUDE.md `pnpm bench`; ROADMAP 2.9 ticked. Four commits (dependency, worker, budget and bench, docs).
