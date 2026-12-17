@@ -259,6 +259,14 @@
 
 ---
 
+### ADR-043 · 2026-12-17 · Dependency: comlink 4.4.2 for the engine worker (ROADMAP 2.9)
+- **Decision:** Add `comlink` 4.4.2, pinned exactly. Product owner approved 2026-12-17. It wraps the engine Web Worker so the main thread calls `api.run(input)` as an async function (ARCHITECTURE §2 already names it).
+- **Why:** Scoring 100k rows must not block the UI (TESTING V-08). Comlink turns `postMessage` into typed promise calls in about 1 kB gzipped. Facts checked on npm: Apache-2.0, published by Google Chrome Labs, no dependencies, about 250 kB unpacked (mostly source maps and the UMD build).
+- **Alternatives:** Hand-written `postMessage` protocol with request IDs (more code to test and keep typed); running the engine on the main thread (freezes the page on large uploads).
+- **Consequences:** One runtime dependency with no transitive ones; pnpm's supply-chain policy passed. The pnpm peer-dependency warning seen on install (`@types/node`, `eslint` plugins) was there before and is unrelated.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
