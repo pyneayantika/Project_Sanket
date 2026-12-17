@@ -12,6 +12,7 @@ export {
 export type { Confidence, Horizon, Peril, Scenario } from "@/config/dimensions";
 export {
   ENTITIES,
+  ENTITY_LABELS,
   INSURANCE_SEGMENTS,
   LENDING_SEGMENTS,
   SEGMENTS,

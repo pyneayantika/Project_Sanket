@@ -1,0 +1,172 @@
+import { describe, expect, it } from "vitest";
+import { MAP } from "@/config";
+import type { DistrictHazard } from "@/data/schemas";
+import type { EngineOutput } from "@/engine";
+import { aggregate, type ExposureResult } from "@/engine/aggregate";
+import {
+  entityBandBars,
+  hotspotFill,
+  hotspotRows,
+  overviewKpis,
+} from "@/lib/overview";
+
+const row = (over: Partial<ExposureResult>): ExposureResult => ({
+  entity: "NBFC",
+  segment: "NBFC_MSME",
+  district_code: "D1",
+  exposure: 100,
+  crs: 50,
+  eclBase: 0,
+  eclClimate: 0,
+  deltaEcl: 0,
+  insuranceLoss: 0,
+  partial: false,
+  ...over,
+});
+
+function output(
+  rows: ExposureResult[],
+  mode: "chronic" | "event" = "chronic",
+): EngineOutput {
+  return {
+    ...aggregate(rows),
+    explain: {},
+    excluded: { rows: 0, exposure: 0, districts: [] },
+    meta: {
+      methodologyVersion: "0.9",
+      dataVersion: "v0.1",
+      customAssumptions: false,
+      computedAt: "2026-12-17T00:00:00Z",
+      mode,
+      horizon: "baseline",
+      scenario: "delayed",
+      illustrativeClaims: true,
+    },
+  };
+}
+
+const ROWS = [
+  row({ exposure: 100, crs: 80, deltaEcl: 3 }),
+  row({
+    entity: "HFC",
+    segment: "HFC_HOME",
+    exposure: 300,
+    crs: 20,
+    deltaEcl: 2,
+  }),
+  row({
+    entity: "GI",
+    segment: "GI_PROPERTY",
+    exposure: 200,
+    crs: 60,
+    insuranceLoss: 5,
+  }),
+  row({ entity: "GI", segment: "GI_MOTOR", exposure: 50, crs: null }),
+];
+
+describe("overviewKpis (PRD M4)", () => {
+  it("reads group exposure, EWCRS, CI10 and loss from the engine", () => {
+    const out = output(ROWS);
+    const k = overviewKpis(out);
+    expect(k.exposure).toBe(650);
+    expect(k.lendingExposure).toBe(400);
+    expect(k.insuranceExposure).toBe(250);
+    expect(k.ewcrs).toBe(out.group.ewcrs);
+    expect(k.band).toBe(out.group.band);
+    expect(k.ci10).toBe(out.group.concentration.ci10);
+    expect(k.loss).toBe(10);
+    expect(k.deltaEcl).toBe(5);
+    expect(k.insuranceLoss).toBe(5);
+    expect(k.unscoredExposure).toBe(50);
+  });
+
+  it("labels the insurance loss AAL in chronic mode and event claims in event mode", () => {
+    expect(overviewKpis(output(ROWS)).lossLabel).toBe("ΔECL + AAL");
+    const ev = overviewKpis(output(ROWS, "event"));
+    expect(ev.insuranceLossLabel).toBe("event claims");
+    expect(ev.lossLabel).toBe("ΔECL + event claims");
+  });
+});
+
+describe("entityBandBars (PRD M4)", () => {
+  it("lists every entity in order with band parts that add up to its exposure", () => {
+    const bars = entityBandBars(output(ROWS));
+    expect(bars.map((b) => b.entity)).toEqual(["NBFC", "HFC", "GI"]);
+    const gi = bars[2]!;
+    expect(gi.label).toBe("General insurance");
+    expect(gi.parts).toEqual({ red: 0, amber: 200, green: 0, noData: 50 });
+    expect(gi.shares.amber).toBeCloseTo(0.8, 12);
+    expect(gi.shares.noData).toBeCloseTo(0.2, 12);
+    expect(bars[0]!.parts.red).toBe(100);
+    expect(bars[1]!.parts.green).toBe(300);
+  });
+
+  it("shows an entity with no exposure as an empty bar, not a division by zero", () => {
+    const bars = entityBandBars(output([row({})]));
+    const gi = bars.find((b) => b.entity === "GI")!;
+    expect(gi.exposure).toBe(0);
+    expect(Object.values(gi.shares)).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe("hotspotRows (§6.5)", () => {
+  const hazard = [
+    { district_code: "D1", district_name: "Alpha", state_name: "State A" },
+  ] as unknown as DistrictHazard[];
+
+  it("names each hotspot and lists every entity's exposure and top-decile flag", () => {
+    const rows = hotspotRows(
+      [
+        {
+          district_code: "D1",
+          score: 82,
+          entities: ["NBFC", "GI"],
+          exposureByEntity: { NBFC: 10, GI: 5 },
+          exposure: 15,
+        },
+      ],
+      hazard,
+    );
+    expect(rows).toEqual([
+      {
+        code: "D1",
+        name: "Alpha",
+        state: "State A",
+        score: 82,
+        band: "red",
+        exposure: 15,
+        byEntity: [
+          { entity: "NBFC", exposure: 10, topDecile: true },
+          { entity: "HFC", exposure: 0, topDecile: false },
+          { entity: "GI", exposure: 5, topDecile: true },
+        ],
+      },
+    ]);
+  });
+
+  it("falls back to the code when the district is not in the hazard file", () => {
+    const [r] = hotspotRows(
+      [
+        {
+          district_code: "X9",
+          score: 75,
+          entities: ["NBFC", "HFC"],
+          exposureByEntity: { NBFC: 1, HFC: 1 },
+          exposure: 2,
+        },
+      ],
+      null,
+    );
+    expect(r!.name).toBe("X9");
+    expect(r!.state).toBe("");
+  });
+});
+
+describe("hotspotFill", () => {
+  it("colours hotspots Red and every other district pale", () => {
+    const set = new Set(["D1"]);
+    expect(hotspotFill("D1", set)).toBe(MAP.colours.red);
+    expect(hotspotFill("D2", set)).toBe(MAP.colours.notAnalysed);
+    expect(hotspotFill(null, set)).toBe(MAP.colours.notAnalysed);
+  });
+});

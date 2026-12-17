@@ -2,6 +2,13 @@ export const ENTITIES = ["NBFC", "HFC", "GI"] as const;
 
 export type EntityCode = (typeof ENTITIES)[number];
 
+/** Generic display names (RULES §1.8: no real institution names). */
+export const ENTITY_LABELS: Record<EntityCode, string> = {
+  NBFC: "NBFC lending",
+  HFC: "Housing finance",
+  GI: "General insurance",
+};
+
 /**
  * `securedByDefault`: value used when an upload leaves `secured` blank (DATA.md §3.2).
  * Secured segments are those with an LGD haircut in METHODOLOGY.md §6.2: home loans

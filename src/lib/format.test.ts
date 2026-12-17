@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCrore } from "@/lib/format";
+import { formatCrore, formatPercent } from "@/lib/format";
 
 describe("formatCrore", () => {
   it("formats rupees as crore with Indian grouping", () => {
@@ -12,5 +12,17 @@ describe("formatCrore", () => {
   it("does not invent a figure for a non-finite amount", () => {
     expect(formatCrore(Number.NaN)).toBe("—");
     expect(formatCrore(Number.POSITIVE_INFINITY)).toBe("—");
+  });
+});
+
+describe("formatPercent", () => {
+  it("formats a 0–1 rate as a percentage", () => {
+    expect(formatPercent(0.425)).toBe("42.5%");
+    expect(formatPercent(1)).toBe("100.0%");
+    expect(formatPercent(0.12345, 2)).toBe("12.35%");
+  });
+
+  it("does not invent a figure for a non-finite rate", () => {
+    expect(formatPercent(Number.NaN)).toBe("—");
   });
 });

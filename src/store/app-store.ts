@@ -118,7 +118,8 @@ function toAppError(e: unknown): AppError {
   return { kind: "Error", message: String(e) };
 }
 
-function previousOutput(results: ResultsState): EngineOutput | null {
+/** Latest engine output to show: the ready one, or the last one while a run is going or failed. */
+export function previousOutput(results: ResultsState): EngineOutput | null {
   if (results.status === "ready") return results.output;
   if (results.status === "idle") return null;
   return results.previous;
@@ -221,3 +222,7 @@ export const selectDataMode = (s: AppState): DataMode =>
 /** True when any coefficient differs from METHODOLOGY.md (badge on every page and export). */
 export const selectCustomAssumptions = (s: AppState): boolean =>
   isCustomAssumptions(s.assumptions);
+
+/** Engine output the pages show (see `previousOutput`). */
+export const selectOutput = (s: AppState): EngineOutput | null =>
+  previousOutput(s.results);

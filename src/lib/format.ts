@@ -12,3 +12,11 @@ export function formatCrore(rupees: number): string {
   }
   return `₹${croreAmount.format(rupees / RUPEES_PER_CRORE)} cr`;
 }
+
+/** A 0–1 rate as a percentage, e.g. 0.425 → "42.5%". */
+export function formatPercent(rate: number, digits = 1): string {
+  if (!Number.isFinite(rate)) {
+    return "—";
+  }
+  return `${(rate * 100).toFixed(digits)}%`;
+}
