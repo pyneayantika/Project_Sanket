@@ -1,3 +1,5 @@
+import { EntityScorecards } from "@/components/scorecard";
+
 export default function EntitiesPage() {
-  return <h1>Entities</h1>;
+  return <EntityScorecards />;
 }
