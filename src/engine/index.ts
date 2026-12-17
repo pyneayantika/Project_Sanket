@@ -17,6 +17,7 @@ import type { CreditInputs } from "@/engine/credit";
 import { explainByDistrict, perilContributions } from "@/engine/explain";
 import type { Driver, ExplainRow, Explanation } from "@/engine/explain";
 import {
+  compositeScore,
   districtPerilScores,
   eventPerilScores,
   indexHazard,
@@ -133,6 +134,24 @@ export function scoreExposures(
     }
     return scores;
   };
+  // Baseline score of each district and segment, for climate-shifted exposure (§6.6).
+  const atBaseline = horizon === "baseline";
+  const baselineCrs = new Map<string, number | null>();
+  const crsBaseline = (code: string, segment: ExposureResult["segment"]) => {
+    const key = `${code}|${segment}`;
+    let crs = baselineCrs.get(key);
+    if (crs === undefined) {
+      const district = hazard.get(code)!;
+      crs = compositeScore(
+        districtPerilScores(district, "baseline", scenario),
+        segmentHazardWeights(segment, weightInputs),
+      ).score;
+      baselineCrs.set(key, crs);
+    }
+    return crs;
+  };
+  const baselineField = (code: string, segment: ExposureResult["segment"]) =>
+    atBaseline ? {} : { crsBaseline: crsBaseline(code, segment) };
   const explain = (
     code: string,
     segment: ExposureResult["segment"],
@@ -186,6 +205,7 @@ export function scoreExposures(
         district_code: loan.district_code,
         exposure: loan.ead_inr,
         crs: explanation.score,
+        ...baselineField(loan.district_code, loan.segment),
         eclBase: r.eclBase,
         eclClimate: r.eclClimate,
         deltaEcl: r.deltaEcl,
@@ -225,6 +245,7 @@ export function scoreExposures(
         district_code: policy.district_code,
         exposure: policy.sum_insured_inr,
         crs: explanation.score,
+        ...baselineField(policy.district_code, policy.segment),
         eclBase: 0,
         eclClimate: 0,
         deltaEcl: 0,

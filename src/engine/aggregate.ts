@@ -21,6 +21,11 @@ export type ExposureResult = {
   exposure: number;
   /** Composite score of the row's segment in its district (§3.4), null when no peril has data. */
   crs: number | null;
+  /**
+   * The same score at the observed baseline, for climate-shifted exposure (§6.6). Left out when
+   * the run is itself at baseline: then `crs` is used.
+   */
+  crsBaseline?: number | null;
   eclBase: number;
   eclClimate: number;
   deltaEcl: number;
@@ -47,6 +52,8 @@ export type Totals = {
    * Unscored rows are in `unscoredExposure`, so the bands plus it add up to `exposure`.
    */
   exposureByBand: Record<RagBand, number>;
+  /** The same split on the baseline score (§6.6: SI_Red(baseline)); unscored rows left out. */
+  exposureByBandBaseline: Record<RagBand, number>;
   eclBase: number;
   eclClimate: number;
   deltaEcl: number;
@@ -68,8 +75,15 @@ export type Totals = {
 };
 
 export type DistrictResult = Totals & { district_code: string };
-export type SegmentResult = Totals & { segment: SegmentCode };
-export type EntityResult = Totals & { entity: EntityCode };
+/** Segment and entity roll-ups carry their own CI10 (§6.5 over the subset; PRD M3b by line). */
+export type SegmentResult = Totals & {
+  segment: SegmentCode;
+  concentration: Concentration;
+};
+export type EntityResult = Totals & {
+  entity: EntityCode;
+  concentration: Concentration;
+};
 /** One entity in one district, for entity scorecards (PRD M3: top districts). */
 export type EntityDistrictResult = Totals & {
   entity: EntityCode;
@@ -115,6 +129,11 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     amber: 0,
     red: 0,
   };
+  const exposureByBandBaseline: Record<RagBand, number> = {
+    green: 0,
+    amber: 0,
+    red: 0,
+  };
   let scored = 0;
   let weighted = 0;
   let eclBase = 0;
@@ -137,6 +156,8 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     eclClimate += r.eclClimate;
     deltaEcl += r.deltaEcl;
     insuranceLoss += r.insuranceLoss;
+    const base = r.crsBaseline === undefined ? r.crs : r.crsBaseline;
+    if (base !== null) exposureByBandBaseline[ragBand(base)] += r.exposure;
     if (r.partial) partialRows += 1;
     if (r.credit) {
       lendingExposure += r.exposure;
@@ -153,6 +174,7 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     exposure,
     unscoredExposure,
     exposureByBand,
+    exposureByBandBaseline,
     eclBase,
     eclClimate,
     deltaEcl,
@@ -178,10 +200,12 @@ export function aggregate(rows: readonly ExposureResult[]): AggregateResult {
   const bySegment = groupBy(rows, (r) => r.segment).map(([segment, rs]) => ({
     segment,
     ...totals(rs),
+    concentration: concentrationIndex(rs),
   }));
   const byEntity = groupBy(rows, (r) => r.entity).map(([entity, rs]) => ({
     entity,
     ...totals(rs),
+    concentration: concentrationIndex(rs),
   }));
   const byEntityDistrict = groupBy(
     rows,
@@ -345,8 +369,12 @@ function assertRow(r: ExposureResult): void {
       `exposure must be a finite number ≥ 0 (${r.district_code})`,
     );
   }
-  if (r.crs !== null && (!Number.isFinite(r.crs) || r.crs < 0 || r.crs > 100)) {
-    throw new RangeError(`crs must be between 0 and 100 (${r.district_code})`);
+  for (const v of [r.crs, r.crsBaseline]) {
+    if (v != null && (!Number.isFinite(v) || v < 0 || v > 100)) {
+      throw new RangeError(
+        `crs must be between 0 and 100 (${r.district_code})`,
+      );
+    }
   }
   if (r.credit) {
     for (const [k, v] of Object.entries(r.credit)) {

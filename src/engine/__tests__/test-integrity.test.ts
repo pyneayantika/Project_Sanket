@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Test-suite integrity (ROADMAP 2.8, RULES: golden tests always pass and are never skipped).
- * Every golden (G-xx) and property (P-xx) ID in TESTING.md §2 and §3 must be named by an
+ * Every golden (G-xx, I-xx) and property (P-xx) ID in TESTING.md §2 and §3 must be named by an
  * engine test, and no test file may skip, focus or park a test.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -20,7 +20,7 @@ function testFiles(dir: string): string[] {
   });
 }
 
-const tableIds = (prefix: "G" | "P") =>
+const tableIds = (prefix: "G" | "P" | "I") =>
   [...testing.matchAll(new RegExp(`^\\| (${prefix}-\\d{2}) \\|`, "gm"))].map(
     (m) => m[1]!,
   );
@@ -46,7 +46,11 @@ describe("test-suite integrity", () => {
     );
   });
 
-  it.each([...tableIds("G"), ...tableIds("P")])(
+  it("TESTING.md lists I-01 to I-04", () => {
+    expect(tableIds("I")).toEqual(["I-01", "I-02", "I-03", "I-04"]);
+  });
+
+  it.each([...tableIds("G"), ...tableIds("P"), ...tableIds("I")])(
     "%s is named by an engine test",
     (id) => {
       expect(engineText).toMatch(new RegExp(`\\b${id}\\b`));

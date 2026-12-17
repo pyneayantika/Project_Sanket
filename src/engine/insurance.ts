@@ -149,3 +149,38 @@ function assertNonNegative(value: number, what: string): void {
     throw new RangeError(`${what} must be a finite number ≥ 0`);
   }
 }
+
+/** Exposure in Red districts today and under the selected horizon and scenario (§6.6). */
+export type ShiftedExposure = {
+  /** Σ SI (or EAD) of the set, scored or not: the denominator of the % change. */
+  total: number;
+  /** SI_Red(baseline): exposure whose baseline score is above 70. */
+  redBaseline: number;
+  /** SI_Red(h, s): exposure whose score for the selected horizon and scenario is above 70. */
+  red: number;
+  /** ΔSI_Red = SI_Red(h, s) − SI_Red(baseline). */
+  delta: number;
+  /** ΔSI_Red / Σ SI; null when Σ SI is 0. */
+  deltaPct: number | null;
+};
+
+/**
+ * Climate-shifted exposure (§6.6) from a roll-up: per line, for the insurance book, or for any
+ * set of rows (the bands come from `aggregate`). At baseline both sides are the same.
+ */
+export function climateShiftedExposure(t: {
+  exposure: number;
+  exposureByBand: Record<"red" | "amber" | "green", number>;
+  exposureByBandBaseline: Record<"red" | "amber" | "green", number>;
+}): ShiftedExposure {
+  const red = t.exposureByBand.red;
+  const redBaseline = t.exposureByBandBaseline.red;
+  const delta = red - redBaseline;
+  return {
+    total: t.exposure,
+    redBaseline,
+    red,
+    delta,
+    deltaPct: t.exposure > 0 ? delta / t.exposure : null,
+  };
+}

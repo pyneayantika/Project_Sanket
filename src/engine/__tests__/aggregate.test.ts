@@ -202,6 +202,23 @@ describe("totals (§6.5)", () => {
     ).toThrow(/pdBase must be between 0 and 1/);
   });
 
+  it("bands the baseline score too, falling back to crs when there is none (§6.6)", () => {
+    const t = totals([
+      row({ exposure: 10, crs: 85, crsBaseline: 80 }),
+      row({ exposure: 20, crs: 75, crsBaseline: 60 }),
+      row({ exposure: 40, crs: 30, crsBaseline: null }),
+      row({ exposure: 5, crs: 90 }),
+    ]);
+    expect(t.exposureByBand).toEqual({ green: 40, amber: 0, red: 35 });
+    expect(t.exposureByBandBaseline).toEqual({ green: 0, amber: 20, red: 15 });
+  });
+
+  it("rejects a baseline score outside 0–100", () => {
+    expect(() => totals([row({ crsBaseline: 101 })])).toThrow(
+      /crs must be between 0 and 100/,
+    );
+  });
+
   it("gives zero bands for no rows", () => {
     expect(totals([]).exposureByBand).toEqual({ green: 0, amber: 0, red: 0 });
   });
@@ -423,6 +440,25 @@ describe("aggregate", () => {
       ["NBFC", "D2", 5],
     ]);
     expect(out.byEntityDistrict[1]!.deltaEcl).toBe(2);
+  });
+
+  it("gives each segment and entity its own CI10", () => {
+    const rows = [
+      row({ district_code: "D1", exposure: 30, crs: 90 }),
+      row({ district_code: "D2", exposure: 70, crs: 10 }),
+      row({
+        district_code: "D2",
+        entity: "GI",
+        segment: "GI_MOTOR",
+        exposure: 50,
+        crs: 80,
+      }),
+    ];
+    const out = aggregate(rows);
+    const msme = out.bySegment.find((s) => s.segment === "NBFC_MSME")!;
+    expect(msme.concentration).toEqual(concentrationIndex(rows.slice(0, 2)));
+    const gi = out.byEntity.find((e) => e.entity === "GI")!;
+    expect(gi.concentration).toEqual({ ci10: 1, topDistricts: ["D2"] });
   });
 });
 

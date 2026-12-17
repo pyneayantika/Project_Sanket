@@ -17,7 +17,11 @@ import {
   segmentHazardWeights,
 } from "@/engine/hazard";
 import type { EventSpec } from "@/engine/hazard";
-import { annualExpectedLoss, eventClaims } from "@/engine/insurance";
+import {
+  annualExpectedLoss,
+  climateShiftedExposure,
+  eventClaims,
+} from "@/engine/insurance";
 import {
   DEFAULT_ENGINE_ASSUMPTIONS,
   hazardWeightInputs,
@@ -363,6 +367,42 @@ describe("runEngine", () => {
     expect(out.explainByEntity.HFC!["101"]).not.toEqual(
       out.explainByEntity.NBFC!["101"],
     );
+  });
+
+  it("scores each row at baseline too when the run is not at baseline (§6.6)", () => {
+    const input = {
+      hazard: HAZARD,
+      loans: [loan()],
+      policies: [policy()],
+      context: CHRONIC,
+      meta: META,
+    };
+    const { rows } = scoreExposures(input);
+    for (const r of rows) {
+      expect(r.crsBaseline).toBeCloseTo(
+        compositeScore(
+          districtPerilScores(HAZARD[0]!, "baseline", "hothouse"),
+          segmentHazardWeights(
+            r.segment,
+            hazardWeightInputs(DEFAULT_ENGINE_ASSUMPTIONS),
+          ),
+        ).score!,
+        12,
+      );
+      expect(r.crs).not.toBe(r.crsBaseline);
+    }
+    const atBaseline = scoreExposures({
+      ...input,
+      context: { ...CHRONIC, horizon: "baseline" },
+    });
+    expect(atBaseline.rows.every((r) => r.crsBaseline === undefined)).toBe(
+      true,
+    );
+    const gi = runEngine({
+      ...input,
+      context: { ...CHRONIC, horizon: "baseline" },
+    }).byEntity.find((e) => e.entity === "GI")!;
+    expect(climateShiftedExposure(gi).delta).toBe(0);
   });
 
   it("stamps custom assumptions", () => {

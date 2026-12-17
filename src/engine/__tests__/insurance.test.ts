@@ -15,6 +15,7 @@ import {
   annualExpectedLoss,
   damageRatio,
   eventClaims,
+  climateShiftedExposure,
 } from "@/engine/insurance";
 import type { InsuranceExposure, InsuranceInputs } from "@/engine/insurance";
 import type { PerilScores } from "@/engine/hazard";
@@ -241,5 +242,41 @@ describe("insurance properties", () => {
         expect(eventClaims(e, outside).claims).toBe(0);
       }),
     );
+  });
+});
+
+describe("climateShiftedExposure (§6.6)", () => {
+  const bands = (red: number) => ({ red, amber: 0, green: 0 });
+  it("gives SI in Red today and under the scenario, the change and its share of SI", () => {
+    expect(
+      climateShiftedExposure({
+        exposure: 200,
+        exposureByBand: bands(80),
+        exposureByBandBaseline: bands(30),
+      }),
+    ).toEqual({
+      total: 200,
+      redBaseline: 30,
+      red: 80,
+      delta: 50,
+      deltaPct: 0.25,
+    });
+  });
+
+  it("can fall (a negative change) and has no % for an empty book", () => {
+    expect(
+      climateShiftedExposure({
+        exposure: 100,
+        exposureByBand: bands(10),
+        exposureByBandBaseline: bands(40),
+      }).delta,
+    ).toBe(-30);
+    expect(
+      climateShiftedExposure({
+        exposure: 0,
+        exposureByBand: bands(0),
+        exposureByBandBaseline: bands(0),
+      }).deltaPct,
+    ).toBeNull();
   });
 });
