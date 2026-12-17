@@ -41,7 +41,7 @@
 - [x] 2.2 `hazard.ts`: composite score, RAG, event-mode hazard
 - [x] 2.3 `credit.ts`: PD uplift, LGD uplift, ECL, ΔECL
 - [x] 2.4 `insurance.ts`: damage ratios, event claims, AAL
-- [ ] 2.5 `aggregate.ts`: district / segment / entity / group roll-ups, EWCRS, CI10, hotspots
+- [x] 2.5 `aggregate.ts`: district / segment / entity / group roll-ups, EWCRS, CI10, hotspots
 - [ ] 2.6 `explain.ts`: peril contributions, top drivers
 - [ ] 2.7 `index.ts`: `runEngine(input): output` per ARCHITECTURE.md §4
 - [ ] 2.8 Golden tests G-01 to G-10; property tests P-01 to P-09

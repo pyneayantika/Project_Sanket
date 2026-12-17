@@ -227,6 +227,14 @@
 
 ---
 
+### ADR-039 · 2026-12-17 · Group aggregation; group district score and top decile, methodology v0.7 (ROADMAP 2.5)
+- **Decision:** `src/engine/aggregate.ts` implements METHODOLOGY §6.5 over scored rows (one per loan, policy or aggregated row): `totals` (exposure, ECL base and climate, ΔECL, insurance loss, loss = ΔECL + insurance loss, EWCRS and its band, unscored exposure, partial rows), `aggregate` (by district, segment, entity and group, ordered by key), `districtScores`, `concentrationIndex` (CI10), `topDecileDistricts` and `groupHotspots`. Insurance loss is event claims in event mode and AAL in chronic mode; the caller (`runEngine`, 2.7) fills the right one. Product owner, 2026-12-17: the group district score is the exposure-weighted CRS of the segments in the district (A-23), used for CI10 and the hotspot Red test; an entity's top decile is the top ⌈10%⌉ of the districts where it has exposure, ties at the cut-off included (A-24). **Methodology v0.7.** Data files, dictionary and manifest re-stamped v0.7; values unchanged.
+- **Why:** §6.5 says "its CRS is Red" and "highest composite hazard score", but each segment has its own CRS (§3.4, A-21). Weighting by exposure judges a district by what the group holds there and is the EWCRS formula already in §6.5. Ranking among exposed districts keeps the decile meaningful for books spread over few districts.
+- **Alternatives:** All-perils max (matches the map but lets heat make insurance-only districts Red); Red for any segment (most conservative, flags the most districts); top decile of all 792 districts (almost every district qualifies for a small book).
+- **Consequences:** EWCRS is clamped to the range of the scores it averages (as in 2.2), so band edges hold. Rows without a score (no peril with data) count in exposure but not in EWCRS and are reported as `unscoredExposure`. CI10 ties break by district code; hotspots sort by exposure. P-09 holds when the loans in an aggregated row share LGD and collateral flags and no cap binds: an aggregated row carries one EAD-weighted PD and LGD, and ECL is not linear in their product otherwise; the test states this. Tests: `aggregate.test.ts` (G-04, unit, P-04, P-05, P-09, bounds). CI10 by line and SI in Red (I-01 to I-03) use these functions in 3.4b.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

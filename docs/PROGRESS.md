@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.4 insurance layer (ADR-038) on `main` (`bc5f104`, CI run 49990522620 green). Next: 2.5 `aggregate.ts`. |
+| Current phase / task | 2.4 and earlier on `main` (`bc5f104`). 2.5 aggregation and methodology v0.7 (ADR-039) on branch, not yet merged. Next: 2.6 `explain.ts`. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.5 aggregation, methodology v0.7
+**Did:** `src/engine/aggregate.ts`: `totals` (exposure, ECL, ΔECL, insurance loss, group loss, EWCRS and band, unscored exposure), `districtScores` (group district score), `concentrationIndex` (CI10), `topDecileDistricts`, `groupHotspots`, `aggregate` (district, segment, entity and group roll-ups). PO decisions: group district score = exposure-weighted CRS (A-23); top decile among the entity's exposed districts, ceil, ties included (A-24) → methodology v0.7; data files, dictionary and manifest re-stamped (values unchanged). ADR-039; TESTING P-09 condition stated; ROADMAP 2.5 ticked. Committed in six small steps after the previous session stalled before committing (v0.7 docs, EWCRS, CI10, hotspots, roll-ups and G-04, docs).
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 313 passed (24 new: golden G-04 = 4.865844 cr; unit for EWCRS, CI10, top decile, hotspots; properties P-04, P-05, P-09, bounds). Engine coverage 99% lines, 98% branches (`aggregate.ts` 100% lines). Pipeline pytest 110 passed (version pin moved to v0.7).
+**Next:** 2.6 `explain.ts`.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.4 insurance layer
 **Did:** `src/engine/insurance.ts`: damage ratio by band (Amber 40–70 inclusive, Red > 70, 0 below 40, heat 0), event claims (SI × DR inside the footprint, 0 outside), chronic AAL over rain and cyclone with a `partial` flag for missing scores, `illustrative: true` on every output. No formula change; methodology stays v0.6. ADR-038; ROADMAP 2.4 ticked.
