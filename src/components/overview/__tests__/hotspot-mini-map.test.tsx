@@ -105,7 +105,7 @@ describe("HotspotMiniMap", () => {
       `${MAP.colours.red} ${MAP.colours.notAnalysed}`,
     );
     expect(screen.getByTestId("tip-hot").textContent).toBe(
-      "<strong>Hot &lt;one&gt;</strong><br>Group hotspot · score 81",
+      "<strong>Hot &lt;one&gt;</strong><br>Group hotspot · score 81.4",
     );
     expect(screen.getByTestId("tip-other").textContent).toBe(
       "<strong>Calm</strong><br>Not a group hotspot",

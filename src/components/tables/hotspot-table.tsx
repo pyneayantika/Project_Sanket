@@ -75,7 +75,7 @@ export function HotspotTable({
                   </button>
                 </th>
                 <td className="py-2 pr-3">
-                  <span className="mr-2">{r.score.toFixed(0)}</span>
+                  <span className="mr-2">{r.score.toFixed(1)}</span>
                   <BandBadge band={r.band} />
                 </td>
                 {r.byEntity.map((e) => (

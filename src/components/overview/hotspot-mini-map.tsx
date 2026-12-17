@@ -66,7 +66,7 @@ export function HotspotMiniMap({
       const r = byCode.get(code);
       const name = escapeHtml(r?.name ?? names.get(code) ?? code);
       return r
-        ? `<strong>${name}</strong><br>Group hotspot · score ${r.score.toFixed(0)}`
+        ? `<strong>${name}</strong><br>Group hotspot · score ${r.score.toFixed(1)}`
         : `<strong>${name}</strong><br>Not a group hotspot`;
     },
     [byCode, names],

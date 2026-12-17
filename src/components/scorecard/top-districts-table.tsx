@@ -93,7 +93,7 @@ export function TopDistrictsTable({ rows }: { rows: readonly TopDistrict[] }) {
                   "—"
                 ) : (
                   <>
-                    <span className="mr-2">{r.score.toFixed(0)}</span>
+                    <span className="mr-2">{r.score.toFixed(1)}</span>
                     <BandBadge band={ragBand(r.score)} />
                   </>
                 )}
