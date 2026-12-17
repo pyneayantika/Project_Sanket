@@ -111,7 +111,7 @@ const fmtScore = (s: number | null) => (s === null ? "—" : s.toFixed(0));
 const fmtRaw = (v: number | null) =>
   v === null ? "—" : v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

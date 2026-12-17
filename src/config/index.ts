@@ -1,6 +1,7 @@
 export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
 export { DATA_FILES } from "@/config/data-files";
 export { MAP } from "@/config/map";
+export { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config/labels";
 export { EXPLAIN } from "@/config/explain";
 export {
   BASELINE_SCENARIO,

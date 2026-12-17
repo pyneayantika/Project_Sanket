@@ -114,4 +114,30 @@ describe("LeafletMap", () => {
     );
     expect(tip?.textContent).toContain("Heat: 80 (1 days/year, baseline)");
   });
+
+  it("uses a custom fill, tooltip, height and label when given (mini-map)", () => {
+    const views = districtViews(HAZARD, "baseline", "delayed", "all");
+    const { container, getByRole } = render(
+      <LeafletMap
+        shapes={SHAPES}
+        views={views}
+        selected={null}
+        onSelect={() => {}}
+        colourOf={(code) => (code === "202" ? "#123456" : "#abcdef")}
+        tooltipOf={(code) => `Custom ${code}`}
+        heightClass="h-[300px]"
+        label="Hotspot map"
+      />,
+    );
+    expect(fills(container)).toEqual(["#abcdef", "#123456", "#abcdef"]);
+    const box = getByRole("img", { name: "Hotspot map" });
+    expect(box.className).toContain("h-[300px]");
+    const path = container.querySelectorAll("path.leaflet-interactive")[1]!;
+    path.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(
+      [...document.querySelectorAll(".leaflet-tooltip")].some(
+        (t) => t.textContent === "Custom 202",
+      ),
+    ).toBe(true);
+  });
 });
