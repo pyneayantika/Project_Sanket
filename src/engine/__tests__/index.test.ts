@@ -3,12 +3,43 @@
  */
 import { describe, expect, it } from "vitest";
 import { BETA, DAMAGE_RATIOS } from "@/config";
+import type { EngineContext } from "@/data/schemas";
+import { creditLoss } from "@/engine/credit";
+import {
+  compositeScore,
+  districtPerilScores,
+  eventPerilScores,
+  segmentHazardWeights,
+} from "@/engine/hazard";
+import type { EventSpec } from "@/engine/hazard";
+import { annualExpectedLoss, eventClaims } from "@/engine/insurance";
 import {
   DEFAULT_ENGINE_ASSUMPTIONS,
   hazardWeightInputs,
   isCustomAssumptions,
+  scoreExposures,
 } from "@/engine/index";
 import type { EngineAssumptions } from "@/engine/index";
+import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
+
+const HAZARD = [
+  districtHazard(
+    "101",
+    { heat: 50, rain: 80, cyclone: 20 },
+    { heat: 70, rain: 90, cyclone: 30 },
+  ),
+  districtHazard("102", { heat: 30, rain: null, cyclone: 60 }),
+];
+const CHRONIC: EngineContext = {
+  mode: "chronic",
+  horizon: "2050",
+  scenario: "hothouse",
+};
+const EVENT: EventSpec = {
+  peril: "cyclone",
+  intensity: 85,
+  footprint: ["101"],
+};
 
 const clone = (a: EngineAssumptions): EngineAssumptions => structuredClone(a);
 
@@ -61,6 +92,151 @@ describe("assumptions", () => {
     expect(hazardWeightInputs(DEFAULT_ENGINE_ASSUMPTIONS)).toEqual({
       beta: BETA,
       damageRatios: DAMAGE_RATIOS,
+    });
+  });
+});
+
+describe("scoreExposures", () => {
+  it("chronic: losses and score from the selected horizon and scenario", () => {
+    const l = loan({ segment: "HFC_HOME", entity: "HFC", secured: true });
+    const p = policy();
+    const { rows } = scoreExposures({
+      hazard: HAZARD,
+      loans: [l],
+      policies: [p],
+      context: CHRONIC,
+    });
+    const scores = districtPerilScores(HAZARD[0]!, "2050", "hothouse");
+    expect(scores).toEqual({ heat: 70, rain: 90, cyclone: 30 });
+    expect(rows[0]!.deltaEcl).toBe(creditLoss(l, scores).deltaEcl);
+    expect(rows[0]!.eclBase).toBe(creditLoss(l, scores).eclBase);
+    expect(rows[0]!.crs).toBeCloseTo(
+      compositeScore(scores, segmentHazardWeights("HFC_HOME")).score!,
+      12,
+    );
+    expect(rows[1]!.insuranceLoss).toBe(annualExpectedLoss(p, scores).aal);
+    expect(rows[1]).toMatchObject({
+      entity: "GI",
+      segment: "GI_PROPERTY",
+      deltaEcl: 0,
+      eclBase: 0,
+    });
+  });
+
+  it("baseline uses the observed scores", () => {
+    const l = loan();
+    const { rows } = scoreExposures({
+      hazard: HAZARD,
+      loans: [l],
+      policies: [],
+      context: { ...CHRONIC, horizon: "baseline" },
+    });
+    expect(rows[0]!.deltaEcl).toBe(
+      creditLoss(l, { heat: 50, rain: 80, cyclone: 20 }).deltaEcl,
+    );
+  });
+
+  it("event: losses from the footprint, score stays chronic (A-26)", () => {
+    const inside = loan();
+    const outside = loan({ loan_id: "L2", district_code: "102" });
+    const p = policy();
+    const { rows } = scoreExposures({
+      hazard: HAZARD,
+      loans: [inside, outside],
+      policies: [p],
+      context: { ...CHRONIC, mode: "event", event: EVENT },
+    });
+    expect(rows[0]!.deltaEcl).toBe(
+      creditLoss(inside, eventPerilScores("101", EVENT)).deltaEcl,
+    );
+    expect(rows[1]!.deltaEcl).toBe(0);
+    expect(rows[1]!.crs).toBeGreaterThan(0);
+    expect(rows[2]!.insuranceLoss).toBe(eventClaims(p, EVENT).claims);
+    const chronic = scoreExposures({
+      hazard: HAZARD,
+      loans: [inside],
+      policies: [],
+      context: CHRONIC,
+    });
+    expect(rows[0]!.crs).toBe(chronic.rows[0]!.crs);
+  });
+
+  it("needs an event in event mode", () => {
+    expect(() =>
+      scoreExposures({
+        hazard: HAZARD,
+        loans: [],
+        policies: [],
+        context: { ...CHRONIC, mode: "event" },
+      }),
+    ).toThrow(RangeError);
+  });
+
+  it("excludes and counts rows whose district is not in the hazard file", () => {
+    const { rows, explainRows, excluded } = scoreExposures({
+      hazard: HAZARD,
+      loans: [
+        loan(),
+        loan({ district_code: "999", ead_inr: 3e6 }),
+        loan({ district_code: "998", ead_inr: 1e6 }),
+      ],
+      policies: [policy({ district_code: "999", sum_insured_inr: 2e6 })],
+      context: CHRONIC,
+    });
+    expect(rows).toHaveLength(1);
+    expect(explainRows).toHaveLength(1);
+    expect(excluded).toEqual({
+      rows: 3,
+      exposure: 6e6,
+      districts: ["998", "999"],
+    });
+  });
+
+  it("flags rows in a partial district", () => {
+    const { rows } = scoreExposures({
+      hazard: HAZARD,
+      loans: [loan({ district_code: "102" })],
+      policies: [policy({ district_code: "102" })],
+      context: CHRONIC,
+    });
+    expect(rows.map((r) => r.partial)).toEqual([true, true]);
+  });
+
+  it("uses the given assumptions", () => {
+    const a = structuredClone(DEFAULT_ENGINE_ASSUMPTIONS);
+    (a.credit.beta.NBFC_MSME as { rain: number }).rain = 0;
+    const base = scoreExposures({
+      hazard: HAZARD,
+      loans: [loan()],
+      policies: [],
+      context: CHRONIC,
+    });
+    const edited = scoreExposures({
+      hazard: HAZARD,
+      loans: [loan()],
+      policies: [],
+      assumptions: a,
+      context: CHRONIC,
+    });
+    expect(edited.rows[0]!.deltaEcl).toBeLessThan(base.rows[0]!.deltaEcl);
+    expect(
+      edited.explainRows[0]!.explanation.drivers.find(
+        (d) => d.peril === "rain",
+      )!.points,
+    ).toBe(0);
+  });
+
+  it("explanation rows carry the row's exposure and drivers adding up to its score", () => {
+    const { rows, explainRows } = scoreExposures({
+      hazard: HAZARD,
+      loans: [loan()],
+      policies: [policy()],
+      context: CHRONIC,
+    });
+    explainRows.forEach((e, i) => {
+      expect(e.exposure).toBe(rows[i]!.exposure);
+      const sum = e.explanation.drivers.reduce((s, d) => s + d.points, 0);
+      expect(sum).toBeCloseTo(rows[i]!.crs!, 9);
     });
   });
 });

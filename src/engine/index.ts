@@ -8,12 +8,27 @@ import type {
   Loan,
   Policy,
 } from "@/data/schemas";
-import type { AggregateResult } from "@/engine/aggregate";
-import { DEFAULT_CREDIT_INPUTS } from "@/engine/credit";
+import type { AggregateResult, ExposureResult } from "@/engine/aggregate";
+import { creditLoss, DEFAULT_CREDIT_INPUTS } from "@/engine/credit";
 import type { CreditInputs } from "@/engine/credit";
-import type { Driver } from "@/engine/explain";
-import type { EventSpec, HazardWeightInputs } from "@/engine/hazard";
-import { DEFAULT_INSURANCE_INPUTS } from "@/engine/insurance";
+import { perilContributions } from "@/engine/explain";
+import type { Driver, ExplainRow, Explanation } from "@/engine/explain";
+import {
+  districtPerilScores,
+  eventPerilScores,
+  indexHazard,
+  segmentHazardWeights,
+} from "@/engine/hazard";
+import type {
+  EventSpec,
+  HazardWeightInputs,
+  PerilScores,
+} from "@/engine/hazard";
+import {
+  annualExpectedLoss,
+  DEFAULT_INSURANCE_INPUTS,
+  eventClaims,
+} from "@/engine/insurance";
 import type { InsuranceInputs } from "@/engine/insurance";
 
 export const ENGINE_MODULES = [
@@ -73,6 +88,152 @@ export type EngineOutput = AggregateResult & {
     illustrativeClaims: true;
   };
 };
+
+export type ScoredPortfolio = {
+  rows: ExposureResult[];
+  explainRows: ExplainRow[];
+  excluded: Excluded;
+};
+
+/**
+ * Scores every loan and policy (§6.1–6.4). Chronic mode: losses from the chronic hazard for the
+ * context's horizon and scenario (ΔECL, AAL). Event mode: losses from the event footprint (ΔECL
+ * with event h_p, event claims). In both modes the row's score and drivers are chronic (A-26).
+ * Rows whose district is not in the hazard file are excluded and counted.
+ */
+export function scoreExposures(
+  input: Pick<
+    EngineInput,
+    "hazard" | "loans" | "policies" | "assumptions" | "context"
+  >,
+): ScoredPortfolio {
+  const assumptions = input.assumptions ?? DEFAULT_ENGINE_ASSUMPTIONS;
+  const { mode, horizon, scenario, event } = input.context;
+  if (mode === "event" && !event) {
+    throw new RangeError(
+      "event mode needs an event (peril, intensity, footprint)",
+    );
+  }
+  const hazard = indexHazard(input.hazard);
+  const weightInputs = hazardWeightInputs(assumptions);
+  const chronic = new Map<string, PerilScores>();
+  const explained = new Map<string, Explanation>();
+  const chronicScores = (code: string): PerilScores | undefined => {
+    let scores = chronic.get(code);
+    if (!scores) {
+      const district = hazard.get(code);
+      if (!district) return undefined;
+      scores = districtPerilScores(district, horizon, scenario);
+      chronic.set(code, scores);
+    }
+    return scores;
+  };
+  const explain = (
+    code: string,
+    segment: ExposureResult["segment"],
+    scores: PerilScores,
+  ) => {
+    const key = `${code}|${segment}`;
+    let e = explained.get(key);
+    if (!e) {
+      e = perilContributions(
+        scores,
+        segmentHazardWeights(segment, weightInputs),
+      );
+      explained.set(key, e);
+    }
+    return e;
+  };
+
+  const rows: ExposureResult[] = [];
+  const explainRows: ExplainRow[] = [];
+  const excludedDistricts = new Set<string>();
+  let excludedRows = 0;
+  let excludedExposure = 0;
+  const exclude = (code: string, exposure: number) => {
+    excludedRows += 1;
+    excludedExposure += exposure;
+    excludedDistricts.add(code);
+  };
+  const push = (row: ExposureResult, explanation: Explanation) => {
+    rows.push(row);
+    explainRows.push({
+      district_code: row.district_code,
+      exposure: row.exposure,
+      explanation,
+    });
+  };
+
+  for (const loan of input.loans) {
+    const scores = chronicScores(loan.district_code);
+    if (!scores) {
+      exclude(loan.district_code, loan.ead_inr);
+      continue;
+    }
+    const explanation = explain(loan.district_code, loan.segment, scores);
+    const lossScores =
+      mode === "event" ? eventPerilScores(loan.district_code, event!) : scores;
+    const r = creditLoss(loan, lossScores, assumptions.credit);
+    push(
+      {
+        entity: loan.entity,
+        segment: loan.segment,
+        district_code: loan.district_code,
+        exposure: loan.ead_inr,
+        crs: explanation.score,
+        eclBase: r.eclBase,
+        eclClimate: r.eclClimate,
+        deltaEcl: r.deltaEcl,
+        insuranceLoss: 0,
+        partial: explanation.partial || r.partial,
+      },
+      explanation,
+    );
+  }
+
+  for (const policy of input.policies) {
+    const scores = chronicScores(policy.district_code);
+    if (!scores) {
+      exclude(policy.district_code, policy.sum_insured_inr);
+      continue;
+    }
+    const explanation = explain(policy.district_code, policy.segment, scores);
+    let loss: number;
+    let partial = explanation.partial;
+    if (mode === "event") {
+      loss = eventClaims(policy, event!, assumptions.insurance).claims;
+    } else {
+      const aal = annualExpectedLoss(policy, scores, assumptions.insurance);
+      loss = aal.aal;
+      partial ||= aal.partial;
+    }
+    push(
+      {
+        entity: policy.entity,
+        segment: policy.segment,
+        district_code: policy.district_code,
+        exposure: policy.sum_insured_inr,
+        crs: explanation.score,
+        eclBase: 0,
+        eclClimate: 0,
+        deltaEcl: 0,
+        insuranceLoss: loss,
+        partial,
+      },
+      explanation,
+    );
+  }
+
+  return {
+    rows,
+    explainRows,
+    excluded: {
+      rows: excludedRows,
+      exposure: excludedExposure,
+      districts: [...excludedDistricts].sort(),
+    },
+  };
+}
 
 /** Composite weights for every segment from the credit and insurance assumptions (§3.4, A-21). */
 export function hazardWeightInputs(a: EngineAssumptions): HazardWeightInputs {
