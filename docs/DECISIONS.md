@@ -235,6 +235,14 @@
 
 ---
 
+### ADR-040 · 2026-12-17 · "Why this score": peril contribution to the climate risk score, methodology v0.8 (ROADMAP 2.6)
+- **Decision:** `src/engine/explain.ts`: `perilContributions(scores, weights)` gives each peril's points `c_p = w_p × H_p` (weights renormalised over the perils with data, as in `compositeScore`) and share of the segment's composite score, largest first, ties in peril order; missing perils are absent and flagged `partial`. `combineDrivers` weights rows' points by exposure so a district's contributions add up to the group district score (A-23); `explainByDistrict` returns `Record<district_code, Driver[]>` for the engine output (ARCHITECTURE §4). Product owner, 2026-12-17: option A, score contributions (A-25); the UI labels them "Contribution to climate risk score" in points and %, never rupees (`EXPLAIN` in `src/config/explain.ts`, PRD M3); rupee attribution of ΔECL / claims by peril (option C, pro-rata with a rule for when the PD cap or LGD limit binds) is a V1 backlog item (RELEASE-PLAN §4.3). **Methodology v0.8**; data files, dictionary and manifest re-stamped, values unchanged.
+- **Why:** contributions to the score add up exactly and need no new assumption. Because lending weights are β, the shares equal each peril's share of the PD uplift Σ β × h, so they also say which peril drives the credit overlay. A rupee split is not additive when the PD cap (A-03), the floor (A-22) or the LGD limit binds and needs its own rule.
+- **Alternatives:** Share of the loss (option B: rupees, needs an apportionment rule); both (option C: more to define, test and explain now).
+- **Consequences:** Found and fixed while testing: `totals()` (2.5) computed scored exposure as exposure − unscored, which lost a small scored row next to a large unscored one; it now sums scored exposure directly (regression test). The district property (P-10) uses exposures of 0 or ≥ ₹0.01: at subnormal exposures (≈ 5e-324) exposure × points underflows to 0. Tests: `explain.test.ts` (worked example, missing perils, zero weights, ties, P-10, lending shares = PD-uplift shares, determinism).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
