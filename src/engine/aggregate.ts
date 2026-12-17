@@ -82,6 +82,7 @@ export type AggregateResult = {
 export function totals(rows: readonly ExposureResult[]): Totals {
   let exposure = 0;
   let unscoredExposure = 0;
+  let scored = 0;
   let weighted = 0;
   let eclBase = 0;
   let eclClimate = 0;
@@ -92,14 +93,16 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     assertRow(r);
     exposure += r.exposure;
     if (r.crs === null) unscoredExposure += r.exposure;
-    else weighted += r.exposure * r.crs;
+    else {
+      scored += r.exposure;
+      weighted += r.exposure * r.crs;
+    }
     eclBase += r.eclBase;
     eclClimate += r.eclClimate;
     deltaEcl += r.deltaEcl;
     insuranceLoss += r.insuranceLoss;
     if (r.partial) partialRows += 1;
   }
-  const scored = exposure - unscoredExposure;
   const ewcrs = scored > 0 ? clampScore(weighted / scored, rows) : null;
   return {
     exposure,

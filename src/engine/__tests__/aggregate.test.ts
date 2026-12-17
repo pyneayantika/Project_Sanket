@@ -128,6 +128,16 @@ describe("totals (§6.5)", () => {
     expect(t.unscoredExposure).toBe(50);
   });
 
+  it("keeps a small scored row next to a large unscored one", () => {
+    // Scored exposure is summed, not taken as exposure − unscored (1e9 + 1e-8 − 1e9 = 0).
+    const t = totals([
+      row({ exposure: 1e9, crs: null }),
+      row({ exposure: 1e-8, crs: 75 }),
+    ]);
+    expect(t.ewcrs).toBe(75);
+    expect(t.band).toBe("red");
+  });
+
   it("returns a null EWCRS for no rows, zero exposure or nothing scored", () => {
     expect(totals([]).ewcrs).toBeNull();
     expect(totals([row({ exposure: 0 })]).ewcrs).toBeNull();
