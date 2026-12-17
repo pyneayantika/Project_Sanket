@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.6 and earlier on `main` (`75469a1`). 2.7 `runEngine` and methodology v0.9 (ADR-041) on branch, not yet merged. Next: 2.8 golden and property test sweep. |
+| Current phase / task | 2.7 `runEngine` and methodology v0.9 (ADR-041) on `main` (`c835348`, CI run 50048612197 green). Next: 2.8 golden and property test sweep. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -26,6 +26,7 @@
 **Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 351 passed (19 new: 16 in `index.test.ts` incl. G-04 end to end; 3 in `engine.integration.test.ts` on the committed hazard file and 70k-row synthetic portfolio: P-04, P-05, P-08, A-25, A-26). Engine coverage 100% lines, 99.6% branches. Pipeline pytest 110 passed (version pin moved to v0.9).
 **Note:** Average PD base vs climate and SI in Red (PRD M3 / M3b KPIs) come with 3.4 / 3.4b; aggregated uploads become Loan / Policy rows in the data layer (3.1, 3.6).
 **Next:** 2.8 golden tests G-01 to G-10 and property tests P-01 to P-09 (sweep for gaps), then 2.9 Web Worker and benchmark.
+**Merged:** `main` fast-forwarded to `c835348` on PO request; CI run 50048612197 green.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.6 explain, methodology v0.8
 **Did:** `src/engine/explain.ts`: `perilContributions` (each peril's points w_p × H_p and share of the segment score), `combineDrivers` and `explainByDistrict` (exposure-weighted, add up to the group district score). PO decision: option A, score contributions (A-25) → methodology v0.8; UI label "Contribution to climate risk score" (points and %, not rupees) in `src/config/explain.ts` and PRD M3; V1 backlog row for rupee attribution by peril (RELEASE-PLAN §4.3). Fixed a 2.5 edge case in `totals()` (scored exposure now summed directly). ADR-040; TESTING P-10; ROADMAP 2.6 ticked. Six commits (v0.8 docs, segment contributions, aggregate fix, district drivers, docs).
