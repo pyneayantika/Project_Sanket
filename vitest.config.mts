@@ -16,6 +16,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
+      // TESTING.md §1: measured over every source file, not only the ones tests import.
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**"],
+      thresholds: {
+        lines: 70,
+        branches: 70,
+        "src/engine/**": { lines: 95, branches: 95 },
+      },
     },
   },
 });

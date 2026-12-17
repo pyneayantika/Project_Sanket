@@ -30,8 +30,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      # TESTING.md §1 numeric gates (engine ≥ 95%, overall ≥ 70%) start
-      # once src/engine has scoring code. The scaffold cannot meet them yet.
+      # TESTING.md §1 numeric gates (engine ≥ 95% lines and branches, overall ≥ 70%)
+      # are enforced by the thresholds in vitest.config.mts (ROADMAP 2.8).
       - name: Unit, golden, property, and data-contract tests
         run: pnpm test:coverage
 
