@@ -50,7 +50,7 @@
 ## Phase 3: Core UI (≈1–1.5 weeks)
 
 - [x] 3.1 Data loaders + Zustand stores (mode, scenario, assumptions, results)
-- [ ] 3.2 M1 Hazard Map (choropleth, peril toggle, tooltip, side panel, table alternative)
+- [x] 3.2 M1 Hazard Map (choropleth, peril toggle, tooltip, side panel, table alternative)
 - [ ] 3.3 M4 Group Overview (KPIs, entity × RAG chart, hotspots, mini-map)
 - [ ] 3.4 M3 Lending scorecards
 - [ ] 3.4b M3b Insurance exposure layer: SI by district, climate-shifted exposure (SI in Red baseline vs scenario), CI10, illustrative labels; golden I-01 to I-04

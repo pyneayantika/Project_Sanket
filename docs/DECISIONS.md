@@ -299,6 +299,14 @@
 
 ---
 
+### ADR-048 · 2026-12-17 · Hazard map behaviour (ROADMAP 3.2)
+- **Decision:** `/map` (PRD M1). Scores come straight from `hazard_scores` for the header's horizon and scenario (baseline reads observed climatology); "All perils" is the maximum over perils with data (`allPerilsScore`, §3.4). Fill = RAG band colour (Okabe–Ito, as in `globals.css`; colours in `src/config/map.ts`); grey `#bdbdbd` where the view's score is missing, labelled "No reliable {peril} data" in tooltip, table and legend; pale grey for outline-only shapes (ADR-025). The legend lists a grey item only when some district is grey in the current view: in "All perils" a district with rain excluded still takes the max of heat and cyclone and its tooltip and table say rain is missing. Tooltip (HTML-escaped): district, state, each peril's score with its baseline raw metric and unit, confidence, parent district for inherited records. Click (map or table) opens a side panel: peril scores, confidence, the engine's group district score (A-23) when results exist, group exposure (EAD + SI) by entity and the top 3 segments. The 19 districts without their own polygon are in the table only, and the map footer says so. Table alternative: all 792 districts, searchable, highest score first. Boundaries load on the map page only (≈ 2.9 MB) into the store; if they fail, the table still works. Map footer carries source attribution.
+- **Why:** Banded colours make the legend and the RAG rules (Green < 40, Amber 40–70, Red > 70) read the same everywhere. Showing grey only where a district really is grey keeps the legend honest. Exposure by district is a plain sum of the portfolio, so it needs no engine change.
+- **Alternatives:** A continuous 0–100 colour ramp (harder to read against RAG thresholds); always listing excluded perils in the legend (misleading in "All perils"); drawing the 19 inherited districts on their parent's polygon (double-counts the shape).
+- **Consequences:** Exposure bubbles (optional in PRD M1) are not built; noted for later. `/map` loads ≈ 100 KB of JavaScript gzipped (budget 250 KB) and draws 775 shapes in ≈ 1.5–2 s in headless Chromium; it requests only `/data/` files. The app footer's attribution line still names Copernicus, NASA NEX-GDDP and NGFS, which the current data does not use; to correct with the README task (4.7). Tests: `hazard-map.test.ts`, `map-components.test.tsx`, `leaflet-map.test.tsx` (real Leaflet in jsdom), store `loadBoundaries`, loader boundaries.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

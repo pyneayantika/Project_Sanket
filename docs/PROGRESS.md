@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.1 data loaders and app store (ADR-045, ADR-046) on `main` (`a42a98b`, CI run 50060929907 green). Next: 3.2 M1 Hazard Map. |
+| Current phase / task | 3.2 M1 Hazard Map (ADR-047, ADR-048) done on the branch; `main` at 3.1 (`a42a98b`). Next: 3.3 M4 Group Overview. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.2 M1 Hazard Map
+**Did:** PO decisions: Leaflet without react-leaflet (Hippocratic licence), topojson-client, no basemap tiles (ADR-047; ARCHITECTURE §2 updated). Added `leaflet` 1.9.4, `topojson-client` 3.1.0 and their types. `loadBoundaries` (TopoJSON → GeoJSON) and a store slice that loads them on the map page only. `src/lib/hazard-map.ts` (view scores, all perils = max, grey for no data, escaped tooltip, exposure by district). `/map`: Leaflet choropleth, peril toggle, RAG legend, side panel (scores, group score, exposure by entity, top segments), searchable table of 792 districts, attribution. ADR-048; ARCHITECTURE §4 note; ROADMAP 3.2 ticked. Seven commits.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 455 passed (33 new), gates met (overall 96% lines). `pnpm build` passes. Production build in Chromium: 775 shapes drawn, tooltip and panel work, header horizon / scenario recolour the map, only `/data/` requests, no console errors, ≈ 100 KB JS gzipped on `/map`. Pipeline pytest 110 passed.
+**Note:** Exposure bubbles (optional in M1) not built. The app footer's attribution names Copernicus, NASA NEX-GDDP and NGFS, which the current data does not use: fix with 4.7.
+**Next:** 3.3 M4 Group Overview.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.1 data loaders and app store
 **Did:** Added `zustand` 5.1.0, `papaparse` 5.7.2 and `@types/papaparse` 5.5.3 (PO approved; ADR-045). `src/data/loaders.ts` (manifest, hazard scores, demo CSVs; Zod and version checks; `DataLoadError`), `src/config/data-files.ts`. `src/store/app-store.ts` (Zustand, per provider): data, demo / upload, horizon, scenario, chronic / event, assumptions, results; latest run wins; Clear my data. `provider.tsx`, `engine-host.tsx` (loads data, runs the worker on every change), `DataStatus` banner; header reads the store through `useShell`. Engine test helper reads CSVs through the loaders. ADR-046; ARCHITECTURE §4 note; ROADMAP 3.1 ticked. Five commits.
