@@ -1,1 +1,140 @@
-export {};
+/**
+ * Group aggregation: METHODOLOGY.md §6.5 (roll-ups, group loss, EWCRS, CI10, group hotspots).
+ * ROADMAP 2.5. Pure: no React, DOM, fetch, Date.now or randomness.
+ *
+ * Input is one result row per loan, policy or aggregated row, already scored by `credit.ts`
+ * or `insurance.ts`. Money is in rupees. The group district score is the exposure-weighted
+ * CRS of the rows in the district (A-23, v0.7); a hotspot's "top decile" is taken among the
+ * districts where the entity has exposure (A-24, v0.7).
+ */
+import type { EntityCode, SegmentCode } from "@/config";
+import { ragBand } from "@/engine/hazard";
+import type { RagBand } from "@/engine/hazard";
+
+/** One scored exposure. Lending rows leave `insuranceLoss` at 0, insurance rows the ECL fields. */
+export type ExposureResult = {
+  entity: EntityCode;
+  segment: SegmentCode;
+  district_code: string;
+  /** EAD for lending, sum insured for insurance (§6.5). */
+  exposure: number;
+  /** Composite score of the row's segment in its district (§3.4), null when no peril has data. */
+  crs: number | null;
+  eclBase: number;
+  eclClimate: number;
+  deltaEcl: number;
+  /** Event claims in event mode, AAL in chronic mode (§6.4, PRD M4). */
+  insuranceLoss: number;
+  partial: boolean;
+};
+
+export type Totals = {
+  exposure: number;
+  /** Exposure of rows without a score; left out of EWCRS. */
+  unscoredExposure: number;
+  eclBase: number;
+  eclClimate: number;
+  deltaEcl: number;
+  insuranceLoss: number;
+  /** Σ ΔECL + Σ insurance loss (GroupEventLoss in event mode, §6.5). */
+  loss: number;
+  /** Σ exposure × CRS / Σ exposure over scored rows; null when nothing is scored. */
+  ewcrs: number | null;
+  band: RagBand | null;
+  rows: number;
+  partialRows: number;
+};
+
+/** Sums and EWCRS of a set of rows (§6.5). */
+export function totals(rows: readonly ExposureResult[]): Totals {
+  let exposure = 0;
+  let unscoredExposure = 0;
+  let weighted = 0;
+  let eclBase = 0;
+  let eclClimate = 0;
+  let deltaEcl = 0;
+  let insuranceLoss = 0;
+  let partialRows = 0;
+  for (const r of rows) {
+    assertRow(r);
+    exposure += r.exposure;
+    if (r.crs === null) unscoredExposure += r.exposure;
+    else weighted += r.exposure * r.crs;
+    eclBase += r.eclBase;
+    eclClimate += r.eclClimate;
+    deltaEcl += r.deltaEcl;
+    insuranceLoss += r.insuranceLoss;
+    if (r.partial) partialRows += 1;
+  }
+  const scored = exposure - unscoredExposure;
+  const ewcrs = scored > 0 ? clampScore(weighted / scored, rows) : null;
+  return {
+    exposure,
+    unscoredExposure,
+    eclBase,
+    eclClimate,
+    deltaEcl,
+    insuranceLoss,
+    loss: deltaEcl + insuranceLoss,
+    ewcrs,
+    band: ewcrs === null ? null : ragBand(ewcrs),
+    rows: rows.length,
+    partialRows,
+  };
+}
+
+/**
+ * Group district score (A-23): exposure-weighted CRS of the rows in each district. Districts
+ * with no scored exposure are left out.
+ */
+export function districtScores(
+  rows: readonly ExposureResult[],
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [code, rs] of groupBy(rows, (r) => r.district_code)) {
+    const { ewcrs } = totals(rs);
+    if (ewcrs !== null) out.set(code, ewcrs);
+  }
+  return out;
+}
+
+function groupBy<K extends string>(
+  rows: readonly ExposureResult[],
+  key: (r: ExposureResult) => K,
+): [K, ExposureResult[]][] {
+  const map = new Map<K, ExposureResult[]>();
+  for (const r of rows) {
+    const k = key(r);
+    const list = map.get(k);
+    if (list) list.push(r);
+    else map.set(k, [r]);
+  }
+  return [...map.entries()].sort((a, b) => compare(a[0], b[0]));
+}
+
+/** Weighted mean drift guard: keep EWCRS within the range of the scores it averages. */
+function clampScore(value: number, rows: readonly ExposureResult[]): number {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const r of rows) {
+    if (r.crs === null || r.exposure === 0) continue;
+    min = Math.min(min, r.crs);
+    max = Math.max(max, r.crs);
+  }
+  return Math.min(max, Math.max(min, value));
+}
+
+function compare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function assertRow(r: ExposureResult): void {
+  if (!Number.isFinite(r.exposure) || r.exposure < 0) {
+    throw new RangeError(
+      `exposure must be a finite number ≥ 0 (${r.district_code})`,
+    );
+  }
+  if (r.crs !== null && (!Number.isFinite(r.crs) || r.crs < 0 || r.crs > 100)) {
+    throw new RangeError(`crs must be between 0 and 100 (${r.district_code})`);
+  }
+}
