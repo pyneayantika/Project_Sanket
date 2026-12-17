@@ -46,6 +46,10 @@ export type Totals = {
   partialRows: number;
 };
 
+export type DistrictResult = Totals & { district_code: string };
+export type SegmentResult = Totals & { segment: SegmentCode };
+export type EntityResult = Totals & { entity: EntityCode };
+
 export type Hotspot = {
   district_code: string;
   /** Group district score (A-23). */
@@ -60,6 +64,18 @@ export type Concentration = {
   /** Share of exposure in the top districts by group score (§6.5). 0 when exposure is 0. */
   ci10: number;
   topDistricts: string[];
+};
+
+export type GroupResult = Totals & {
+  concentration: Concentration;
+  hotspots: Hotspot[];
+};
+
+export type AggregateResult = {
+  byDistrict: DistrictResult[];
+  bySegment: SegmentResult[];
+  byEntity: EntityResult[];
+  group: GroupResult;
 };
 
 /** Sums and EWCRS of a set of rows (§6.5). */
@@ -97,6 +113,31 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     band: ewcrs === null ? null : ragBand(ewcrs),
     rows: rows.length,
     partialRows,
+  };
+}
+
+/** District, segment, entity and group roll-ups (§6.5). Output order is by key. */
+export function aggregate(rows: readonly ExposureResult[]): AggregateResult {
+  const byDistrict = groupBy(rows, (r) => r.district_code).map(
+    ([district_code, rs]) => ({ district_code, ...totals(rs) }),
+  );
+  const bySegment = groupBy(rows, (r) => r.segment).map(([segment, rs]) => ({
+    segment,
+    ...totals(rs),
+  }));
+  const byEntity = groupBy(rows, (r) => r.entity).map(([entity, rs]) => ({
+    entity,
+    ...totals(rs),
+  }));
+  return {
+    byDistrict,
+    bySegment,
+    byEntity,
+    group: {
+      ...totals(rows),
+      concentration: concentrationIndex(rows),
+      hotspots: groupHotspots(rows),
+    },
   };
 }
 

@@ -94,7 +94,7 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | P-06 | Scaling all EAD by k scales all ECL figures by k |
 | P-07 | Unsecured segments: LGD_climate = LGD_base |
 | P-08 | Event mode: districts outside footprint have ΔECL = 0 and claims = 0 |
-| P-09 | Loan-level input and its aggregated equivalent give the same district totals (within 1e-6) |
+| P-09 | Loan-level input and its aggregated equivalent give the same district totals (within 1e-6), for loans that share LGD and collateral flags with no cap binding (ADR-039) |
 
 ---
 

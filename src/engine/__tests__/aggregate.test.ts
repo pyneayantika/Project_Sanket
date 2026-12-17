@@ -1,9 +1,13 @@
 /**
  * Aggregation (ROADMAP 2.5): METHODOLOGY.md §6.5, A-23 and A-24 (v0.7).
+ * Golden G-04; properties P-04 (sums agree), P-05 (deterministic), P-09 (loan vs aggregated).
  */
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { RUPEES_PER_CRORE } from "@/config";
 import type { EntityCode, SegmentCode } from "@/config";
 import {
+  aggregate,
   concentrationIndex,
   districtScores,
   groupHotspots,
@@ -11,6 +15,12 @@ import {
   totals,
 } from "@/engine/aggregate";
 import type { ExposureResult } from "@/engine/aggregate";
+import { creditLoss } from "@/engine/credit";
+import type { CreditExposure } from "@/engine/credit";
+import { eventPerilScores } from "@/engine/hazard";
+import { eventClaims } from "@/engine/insurance";
+
+const crore = (inr: number) => inr / RUPEES_PER_CRORE;
 
 const row = (over: Partial<ExposureResult>): ExposureResult => ({
   entity: "NBFC",
@@ -24,6 +34,68 @@ const row = (over: Partial<ExposureResult>): ExposureResult => ({
   insuranceLoss: 0,
   partial: false,
   ...over,
+});
+
+describe("golden G-04 (TESTING.md §2)", () => {
+  it("group event loss = G-01 + G-02 + G-03 = 4.865844 cr", () => {
+    const event = {
+      peril: "cyclone" as const,
+      intensity: 85,
+      footprint: ["D1"],
+    };
+    const scores = eventPerilScores("D1", event);
+    const msme = creditLoss(
+      {
+        segment: "NBFC_MSME",
+        ead_inr: 50 * RUPEES_PER_CRORE,
+        pd_base: 0.03,
+        lgd_base: 0.6,
+        secured: false,
+        collateral_insured: false,
+      },
+      scores,
+    );
+    const home = creditLoss(
+      {
+        segment: "HFC_HOME",
+        ead_inr: 80 * RUPEES_PER_CRORE,
+        pd_base: 0.01,
+        lgd_base: 0.25,
+        secured: true,
+        collateral_insured: false,
+      },
+      scores,
+    );
+    const property = eventClaims(
+      {
+        segment: "GI_PROPERTY",
+        district_code: "D1",
+        sum_insured_inr: 50 * RUPEES_PER_CRORE,
+      },
+      event,
+    );
+    const rows = [
+      row({
+        entity: "NBFC",
+        segment: "NBFC_MSME",
+        exposure: 50 * RUPEES_PER_CRORE,
+        ...msme,
+      }),
+      row({
+        entity: "HFC",
+        segment: "HFC_HOME",
+        exposure: 80 * RUPEES_PER_CRORE,
+        ...home,
+      }),
+      row({
+        entity: "GI",
+        segment: "GI_PROPERTY",
+        exposure: 50 * RUPEES_PER_CRORE,
+        insuranceLoss: property.claims,
+      }),
+    ];
+    expect(crore(aggregate(rows).group.loss)).toBeCloseTo(4.865844, 6);
+  });
 });
 
 describe("totals (§6.5)", () => {
@@ -229,5 +301,158 @@ describe("groupHotspots (§6.5)", () => {
     // With 2 districts per entity, ceil(0.2) = 1 per entity; ties keep both.
     const hotspots = groupHotspots([...two("A", 5), ...two("B", 5)]);
     expect(hotspots.map((h) => h.district_code)).toEqual(["A", "B"]);
+  });
+});
+
+describe("aggregate", () => {
+  it("returns roll-ups ordered by key", () => {
+    const rows = [
+      row({ district_code: "D2", segment: "HFC_HOME", entity: "HFC" }),
+      row({ district_code: "D1" }),
+    ];
+    const out = aggregate(rows);
+    expect(out.byDistrict.map((d) => d.district_code)).toEqual(["D1", "D2"]);
+    expect(out.bySegment.map((s) => s.segment)).toEqual([
+      "HFC_HOME",
+      "NBFC_MSME",
+    ]);
+    expect(out.byEntity.map((e) => e.entity)).toEqual(["HFC", "NBFC"]);
+  });
+});
+
+// Properties
+const ENTITY_SEGMENTS: [EntityCode, SegmentCode][] = [
+  ["NBFC", "NBFC_MSME"],
+  ["NBFC", "NBFC_2W"],
+  ["HFC", "HFC_HOME"],
+  ["GI", "GI_MOTOR"],
+  ["GI", "GI_PROPERTY"],
+];
+const money = fc.double({ min: 0, max: 1e9, noNaN: true });
+const rowArb: fc.Arbitrary<ExposureResult> = fc
+  .record({
+    es: fc.constantFrom(...ENTITY_SEGMENTS),
+    district_code: fc.constantFrom("D1", "D2", "D3", "D4", "D5"),
+    exposure: money,
+    crs: fc.option(fc.double({ min: 0, max: 100, noNaN: true }), { nil: null }),
+    eclBase: money,
+    deltaEcl: money,
+    insuranceLoss: money,
+    partial: fc.boolean(),
+  })
+  .map(({ es, ...r }) => ({
+    ...r,
+    entity: es[0],
+    segment: es[1],
+    eclClimate: r.eclBase + r.deltaEcl,
+  }));
+
+describe("aggregate properties (TESTING.md §3)", () => {
+  it("P-04 district, segment and entity sums equal the group total", () => {
+    fc.assert(
+      fc.property(fc.array(rowArb, { maxLength: 40 }), (rows) => {
+        const out = aggregate(rows);
+        for (const key of [
+          "exposure",
+          "eclBase",
+          "eclClimate",
+          "deltaEcl",
+          "insuranceLoss",
+          "loss",
+        ] as const) {
+          const g = out.group[key];
+          const tol = 1e-6 * Math.max(1, g);
+          for (const level of [out.byDistrict, out.bySegment, out.byEntity]) {
+            const sum = level.reduce((s, x) => s + x[key], 0);
+            expect(Math.abs(sum - g)).toBeLessThanOrEqual(tol);
+          }
+        }
+      }),
+    );
+  });
+
+  it("EWCRS stays within 0–100 and hotspots are always Red", () => {
+    fc.assert(
+      fc.property(fc.array(rowArb, { maxLength: 40 }), (rows) => {
+        const out = aggregate(rows);
+        for (const t of [out.group, ...out.byDistrict]) {
+          if (t.ewcrs !== null) {
+            expect(t.ewcrs).toBeGreaterThanOrEqual(0);
+            expect(t.ewcrs).toBeLessThanOrEqual(100);
+          }
+        }
+        for (const h of out.group.hotspots) {
+          expect(h.score).toBeGreaterThan(70);
+          expect(h.entities.length).toBeGreaterThanOrEqual(2);
+        }
+        expect(out.group.concentration.ci10).toBeGreaterThanOrEqual(0);
+        expect(out.group.concentration.ci10).toBeLessThanOrEqual(1 + 1e-12);
+      }),
+    );
+  });
+
+  it("P-05 deterministic", () => {
+    fc.assert(
+      fc.property(fc.array(rowArb, { maxLength: 30 }), (rows) => {
+        expect(aggregate(rows)).toEqual(aggregate(rows));
+      }),
+    );
+  });
+
+  it("P-09 loans and their aggregated row give the same district totals", () => {
+    // An aggregated row carries EAD-weighted PD (DATA §3.4). ECL is linear in PD × EAD, so
+    // the totals match when the loans share LGD and collateral flags and no cap binds.
+    const loanArb = fc.record({
+      ead_inr: fc.double({ min: 1, max: 1e8, noNaN: true }),
+      pd_base: fc.double({ min: 0, max: 0.3, noNaN: true }),
+    });
+    fc.assert(
+      fc.property(
+        fc.array(loanArb, { minLength: 1, maxLength: 20 }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        fc.record({
+          heat: fc.double({ min: 0, max: 100, noNaN: true }),
+          rain: fc.double({ min: 0, max: 100, noNaN: true }),
+          cyclone: fc.double({ min: 0, max: 100, noNaN: true }),
+        }),
+        (loans, lgd, scores) => {
+          const base = {
+            segment: "HFC_HOME" as const,
+            lgd_base: lgd,
+            secured: true,
+            collateral_insured: false,
+          };
+          const toRow = (e: CreditExposure): ExposureResult => {
+            const r = creditLoss(e, scores);
+            return row({
+              entity: "HFC",
+              segment: "HFC_HOME",
+              exposure: e.ead_inr,
+              ...r,
+            });
+          };
+          const loanRows = loans.map((l) => toRow({ ...base, ...l }));
+          const ead = loans.reduce((s, l) => s + l.ead_inr, 0);
+          const pd = loans.reduce((s, l) => s + l.pd_base * l.ead_inr, 0) / ead;
+          const aggRow = toRow({
+            ...base,
+            ead_inr: ead,
+            pd_base: Math.min(1, pd),
+          });
+          const a = aggregate(loanRows).byDistrict[0]!;
+          const b = aggregate([aggRow]).byDistrict[0]!;
+          for (const key of [
+            "exposure",
+            "eclBase",
+            "eclClimate",
+            "deltaEcl",
+          ] as const) {
+            expect(Math.abs(a[key] - b[key])).toBeLessThanOrEqual(
+              1e-6 * Math.max(1, a[key]),
+            );
+          }
+        },
+      ),
+    );
   });
 });
