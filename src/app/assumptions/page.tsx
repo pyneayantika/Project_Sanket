@@ -1,3 +1,5 @@
+import { AssumptionsPanel } from "@/components/assumptions";
+
 export default function AssumptionsPage() {
-  return <h1>Assumptions</h1>;
+  return <AssumptionsPanel />;
 }

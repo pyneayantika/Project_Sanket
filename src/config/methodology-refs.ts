@@ -75,6 +75,12 @@ export const METHODOLOGY_REFS = {
     formula:
       "CI10 = share of exposure in the 10 districts with the highest score (over the line's own rows)",
   },
+  register: {
+    section: "§9",
+    heading: "9. Assumptions register",
+    formula:
+      "Every coefficient is an illustrative assumption with an owner to validate it; any edit stamps outputs as custom assumptions",
+  },
 } as const satisfies Record<string, MethodologyRef>;
 
 export type MethodologyRefKey = keyof typeof METHODOLOGY_REFS;
