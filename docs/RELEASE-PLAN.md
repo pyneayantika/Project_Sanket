@@ -133,6 +133,7 @@ Run Sanket on real, anonymised, aggregated data for **one lending entity and the
 | **New hazards** | Drought (SPI-based) and flood-hazard zones |
 | **Early warning** | 7-day district alerts for exposed books; email / Teams digest to collections and claims teams |
 | **Historical event replay** | Replay past cyclones (IBTrACS 1980–), major floods and heatwaves on today's portfolio; empirical loss ranking |
+| **Loss attribution by peril** | Rupee attribution of ΔECL / claims by peril (option C: pro-rata split, with a rule for when the PD cap or LGD limit binds); MVP shows score contributions only (A-25) |
 | **Common model subset** | Recompute future hazard with the same CMIP6 models in every scenario and the reference (the 24 shared by SSP1-2.6, SSP2-4.5 and SSP3-7.0), per-model CCKP files; retires A-20 |
 | **Ask Sanket (enterprise)** | Same features on a self-hosted open-weight model |
 | **Enterprise basics** | Private hosting, SSO or access list, audit log of runs and assumption changes |

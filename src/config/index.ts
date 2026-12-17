@@ -1,4 +1,5 @@
 export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
+export { EXPLAIN } from "@/config/explain";
 export {
   BASELINE_SCENARIO,
   CONFIDENCE_LEVELS,

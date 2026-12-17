@@ -33,7 +33,7 @@ describe("app shell", () => {
       </ShellProvider>,
     );
     expect(screen.getByText("DEMO · synthetic data")).toBeInTheDocument();
-    expect(screen.getByText("Methodology v0.7")).toBeInTheDocument();
+    expect(screen.getByText("Methodology v0.8")).toBeInTheDocument();
     expect(screen.getByText("Custom assumptions")).toBeInTheDocument();
     expect(screen.getByLabelText("Horizon")).toHaveValue("2030");
     expect(screen.getByLabelText("Scenario")).toBeEnabled();

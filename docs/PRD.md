@@ -71,7 +71,7 @@ Acceptance criteria:
 - [ ] Lending KPIs: total EAD, EWCRS, ECL base, ECL climate, ΔECL (₹ cr and % of EAD), average PD base vs climate
 - [ ] Insurance KPIs: total SI, EWCRS, SI in Red districts, AAL (chronic) or event claims (event mode)
 - [ ] Segment table: segment × KPIs, sortable
-- [ ] Top 10 districts by ΔECL / claims, with "why this score" (top peril contributions)
+- [ ] Top 10 districts by ΔECL / claims, with "why this score" (top peril contributions, labelled "Contribution to climate risk score" in points and %, not rupees; METHODOLOGY §3.4, A-25)
 - [ ] Every number traceable to formula in METHODOLOGY.md (info icon links to section)
 - [ ] Districts with `partial_hazard` are flagged wherever their composite score, PD uplift or ΔECL is shown (METHODOLOGY §3.4, §6.1)
 

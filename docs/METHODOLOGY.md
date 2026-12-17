@@ -1,14 +1,15 @@
-# Sanket: Scoring Methodology (v0.7)
+# Sanket: Scoring Methodology (v0.8)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.8 (2026-12-17):** peril contribution defined for "why this score": each peril's points in the composite score, `c_p = w_p × H_p`, adding up to the CRS, and exposure-weighted at district level so they add up to the group district score (§3.4, A-25, ADR-040). A score explanation, not a split of rupee loss. No other formula changed.
 > **v0.7 (2026-12-17):** group aggregation defined where §6.5 left it open: the group district score is the exposure-weighted CRS of the segments in the district, used for CI10 and the hotspot Red test (A-23); an entity's top decile is taken among the districts where it has exposure, rounded up, ties included (A-24); group loss in chronic mode uses AAL (§6.5, ADR-039). No other formula changed.
 > **v0.6 (2026-12-17):** the climate PD never falls below the base PD: `PD_climate = max(PD_base, min(PD_CAP, PD_base × U))`, so a base PD above the 0.99 cap keeps its value and ΔECL stays ≥ 0 (§6.1, A-22, ADR-037). Results for base PDs ≤ 0.99, which includes all synthetic data, are unchanged.
 > **v0.5 (2026-12-17):** composite score weights for the insurance lines (motor, property) defined: proportional to the Red damage ratio of each peril (§3.4, A-21, ADR-036). Lending weights, all other formulas and coefficients unchanged.
 > **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.7 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.8 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -137,6 +138,21 @@ data, `P_d`, and the weights are renormalised over them: `w_p,seg = β_p,seg / �
 "No reliable rain data" (or the peril concerned).
 
 **RAG bands:** Green < 40 · Amber 40–70 · Red > 70.
+
+**Peril contribution (v0.8, A-25), "why this score".** Each peril's points in the composite score, over the perils with
+data:
+
+```
+c_p,d,seg   = w_p,seg × H_p,d                 (points; Σ_p c_p = CRS_d,seg)
+share_p     = c_p / CRS                       (0 when CRS = 0)
+c_p,d       = Σ_seg Exposure_d,seg × c_p,d,seg / Σ_seg Exposure_d,seg     (district, over scored segments)
+```
+
+The district form adds up to the group district score (A-23). A missing peril has no contribution (it is not 0). Drivers
+are listed largest first, ties in peril order (heat, rain, cyclone). The UI labels this **"Contribution to climate risk
+score"** in points and %, never in rupees: it explains the score, not how ΔECL or claims split by peril (rupee
+attribution is V1, RELEASE-PLAN §4.3). For lending the shares equal each peril's share of the PD uplift Σ β × h, because
+the weights are β.
 
 ### 3.5 Confidence flag
 
@@ -333,6 +349,7 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-25 | Peril contribution = w_p × H_p (points), exposure-weighted at district level; score explanation, not a rupee split | §3.4 (v0.8) | Risk | Display only; no number changes |
 | A-24 | Hotspot top decile = top ⌈10%⌉ of an entity's exposed districts, ties included | §6.5 (v0.7) | Risk | Same idea as ranking cyclone among exposed districts (ADR-027) |
 | A-23 | Group district score = exposure-weighted CRS of the segments in the district | §6.5 (v0.7) | Risk | Used for CI10 and the hotspot Red test |
 | A-22 | Climate PD floored at the base PD (a base PD above 0.99 gets no PD uplift) | §6.1 (v0.6) | Credit risk | Keeps ΔECL ≥ 0; affects only base PDs above 0.99 |

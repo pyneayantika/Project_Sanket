@@ -10,6 +10,7 @@ import {
   CYCLONE_INTENSITY_WEIGHTS,
   DAMAGE_RATIO_BELOW_AMBER,
   DAMAGE_RATIOS,
+  EXPLAIN,
   FORECAST_THRESHOLDS,
   FREQUENCY_SCALARS,
   GAMMA,
@@ -26,8 +27,8 @@ import {
 } from "@/config";
 
 describe("methodology values", () => {
-  it("uses methodology v0.7 and assumptions A-01 through A-16 only", () => {
-    expect(METHODOLOGY_VERSION).toBe("v0.7");
+  it("uses methodology v0.8 and assumptions A-01 through A-16 only", () => {
+    expect(METHODOLOGY_VERSION).toBe("v0.8");
     expect(ASSUMPTION_IDS).toEqual([
       "A-01",
       "A-02",
@@ -198,5 +199,13 @@ describe("methodology values", () => {
     expect(REGULATORY_MAPPINGS).toEqual([]);
     const text = JSON.stringify(REGULATORY_FRAMEWORKS).toLowerCase();
     expect(text).not.toContain("compliant");
+  });
+
+  it("labels peril contributions as score points, not rupees (§3.4, A-25)", () => {
+    expect(EXPLAIN).toEqual({
+      label: "Contribution to climate risk score",
+      unit: "points",
+    });
+    expect(EXPLAIN.label.toLowerCase()).not.toMatch(/loss|rupee|₹|crore/);
   });
 });
