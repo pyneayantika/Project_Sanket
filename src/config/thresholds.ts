@@ -91,4 +91,11 @@ export const UPLOAD_RULES = {
   dpdMinMonths: 13,
   dpdFullMonths: 24,
   yearOnYearLagMonths: 12,
+  /**
+   * District name lookup (TESTING V-04, ADR-054): similarity (1 − edit distance / length)
+   * a state or district name must reach to be suggested. Exact names need no confirmation.
+   */
+  districtMatch: { state: 0.8, district: 0.6 },
+  /** Rejected rows listed in the validation report; the total is always shown. */
+  reportRowLimit: 200,
 } as const;
