@@ -55,7 +55,7 @@
 - [x] 3.4 M3 Lending scorecards
 - [x] 3.4b M3b Insurance exposure layer: SI by district, climate-shifted exposure (SI in Red baseline vs scenario), CI10, illustrative labels; golden I-01 to I-04
 - [x] 3.5 M8 Assumptions Panel (edit, reset, badge, sensitivity)
-- [ ] 3.6 M2 Data page: demo, templates, upload, column mapping, validation report, clear data
+- [x] 3.6 M2 Data page: demo, templates, upload, column mapping, validation report, clear data
 - [ ] 3.7 Network-leak E2E test (V-09)
 
 ## Phase 4: Event Simulator and Exports (≈1 week) → **MVP demo-ready**

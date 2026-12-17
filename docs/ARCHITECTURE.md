@@ -22,9 +22,9 @@
 | Charts | Plain SVG for now; Recharts to be decided when a screen needs it (ADR-049) | Simple, React-friendly; no chart library on the landing page |
 | State | Zustand | Light global store (mode, scenario, assumptions, results) |
 | Validation | Zod | Schemas shared by upload validation and engine inputs |
-| Parsing | PapaParse (CSV), SheetJS (XLSX) | In-browser parsing |
+| Parsing | PapaParse (CSV), read-excel-file (XLSX, ADR-054) | In-browser parsing, in a Web Worker |
 | Compute | Web Worker (via Comlink) | Keeps UI responsive for large uploads |
-| Exports | Print-optimised route → browser PDF; SheetJS for Excel | No server rendering cost |
+| Exports | Print-optimised route → browser PDF; Excel writer to be chosen with the export task (ADR-054) | No server rendering cost |
 | AI (optional) | **Pluggable LLM adapter** (OpenAI-compatible API) via a Next.js route handler; providers: Groq (default), OpenRouter, Gemini, Ollama (local), self-hosted (enterprise). See §9 | No vendor lock-in; keys stay server-side |
 | Tests | Vitest, Testing Library, Playwright, fast-check (property tests) | See TESTING.md |
 | Quality | ESLint, Prettier, TypeScript `--noEmit`, Husky + lint-staged | Consistency |
@@ -116,6 +116,8 @@ interface EngineOutput {
 **Insurance exposure layer (3.4b, ADR-052).** Off-baseline rows carry `crsBaseline`; `Totals` adds `exposureByBandBaseline`; segment and entity roll-ups carry CI10. `climateShiftedExposure` (`src/engine/insurance.ts`) gives SI in Red baseline vs scenario. `src/lib/insurance-scorecard.ts` (pure: KPIs, lines, top districts by AAL, SI bubbles) feeds `components/scorecard/insurance-scorecard.tsx`; `LeafletMap` takes optional `bubbles` (circle markers over the fills).
 
 **Assumptions Panel (3.5, ADR-053).** `src/lib/assumptions.ts` (pure: editable cells, read and write without mutation, input checks, changed cells, β scaling, sensitivity rows) feeds `src/components/assumptions/` (`AssumptionsPanel`, `AssumptionInput`, `SensitivityPanel`). Edits go to the store with `setAssumptions`, so `EngineHost` re-runs the worker; the sensitivity uses its own short-lived worker. Limits in `src/config/assumptions-panel.ts`; the register in `src/config/assumptions-register.ts` mirrors METHODOLOGY §9.
+
+**Upload (3.6, ADR-054).** `src/data/upload/` is pure and DOM-free: `read.ts` (CSV via PapaParse, XLSX first sheet via read-excel-file), `columns.ts` (template columns, synonyms, auto-mapping, kind detection, column check incl. personal-data block), `district-match.ts` (LGD code or name + state, fuzzy suggestions), `validate.ts` (report, held rows, aggregated rows → one loan or policy each), `session.ts` (state between steps). `src/workers/upload-api.ts` wraps a session; `upload.worker.ts` exposes it over Comlink; `upload-client.ts` transfers the file's bytes (zero copy). Rows come back to the page only on `finish`; the page keeps them in the store (memory only) via `setUpload`. UI: `src/components/data/` (`DataView`, `UploadWizard`, `MappingStep`, `ReportStep`).
 
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 

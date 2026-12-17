@@ -29,7 +29,7 @@ This is an **MVP prototype on synthetic data**, with a Bring-Your-Own-Data mode 
 
 ## Stack
 
-Next.js (App Router) · TypeScript strict · Tailwind + shadcn/ui · Leaflet (react-leaflet) · Recharts · Zustand · Zod · PapaParse + SheetJS · Web Worker (Comlink) · Vitest + fast-check + Testing Library + Playwright + axe · pnpm · GitHub Actions · Vercel Hobby. Data pipeline: Python scripts in `pipeline/` run locally (Colab only for heavy V1 jobs); climate data from IMD (`imdlib`, baseline), World Bank CCKP (CMIP6 future + ERA5 cross-check), IBTrACS. See docs/DATA.md §1–2.
+Next.js (App Router) · TypeScript strict · Tailwind + shadcn/ui · Leaflet (react-leaflet) · Recharts · Zustand · Zod · PapaParse + read-excel-file · Web Worker (Comlink) · Vitest + fast-check + Testing Library + Playwright + axe · pnpm · GitHub Actions · Vercel Hobby. Data pipeline: Python scripts in `pipeline/` run locally (Colab only for heavy V1 jobs); climate data from IMD (`imdlib`, baseline), World Bank CCKP (CMIP6 future + ERA5 cross-check), IBTrACS. See docs/DATA.md §1–2.
 
 ## Commands
 

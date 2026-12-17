@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.5 M8 Assumptions Panel (ADR-053) merged; `main` at `195b395` (CI run 50151098992 green). Next: 3.6 M2 Data page. |
+| Current phase / task | 3.6 M2 Data page (ADR-054) done on the branch; `main` at 3.5 (`195b395`). Next: 3.7 network-leak E2E test (V-09). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.6 M2 Data page
+**Did:** PO decisions: XLSX via read-excel-file (not SheetJS); unmapped columns block. `src/data/upload/` (read, columns, district-match, validate, session), upload worker over Comlink with transferred bytes, `/data` page: data in use + "Clear my data", template links, upload wizard (mapping screen, validation report, district confirmation, several files staged then "Use my data"). `UPLOAD_RULES.districtMatch` and `reportRowLimit` in config; `DATA_FILES.templates`. Tests: upload (36), perf (100k rows ≈ 0.7 s), worker (2), Data page (7), E-05/V-09 Playwright. Fixed the stale smoke e2e heading (Overview h1 changed in 3.2; Playwright runs only on PRs). ADR-054; ARCHITECTURE §1/§4; CLAUDE.md stack line; ROADMAP 3.6 ticked.
+**Evidence:** lint, typecheck clean; 587 tests pass (53 files); coverage overall 96.23% lines, engine 100% lines / 99.58% branches; pytest 110 passed; build OK; Playwright 4/4 (E-04, E-05/V-09, smoke, axe). Probe (production build): 48k synthetic loans read and checked in ≈ 0.8 s, 48,000 accepted; uploading synthetic loans + policies reproduces the demo overview exactly (₹7,318.51 cr, EWCRS 39.6, CI10 7.6%, ₹46.82 cr); after upload only same-origin `/_next/static` GETs; no console errors.
+**Next:** 3.7 widen V-09: every page in YOUR DATA mode, no `/api` calls carrying rows, nothing in localStorage / sessionStorage / IndexedDB.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.5 M8 Assumptions Panel
 **Did:** PO decisions: thresholds shown read-only with the reason; sensitivity measured against the β in use. `/assumptions`: editable β, γ, U_MAX, k_ins, damage ratios (percent) and frequency scalars, checked on Enter or blur (ranges in `src/config/assumptions-panel.ts`, Amber ≤ Red), Escape restores; changed cells outlined with the default; Reset to defaults; header badge follows. "Run ±50% on all β": three engine runs in a short-lived worker, ΔECL for group and each lending entity, out-of-date flag. Read-only thresholds table. Register mirrors METHODOLOGY §9 (cell-by-cell test). `src/lib/assumptions.ts`; `METHODOLOGY_REFS.register`. E-04 Playwright spec. ADR-053; ARCHITECTURE §4 note; ROADMAP 3.5 ticked. Four commits.
