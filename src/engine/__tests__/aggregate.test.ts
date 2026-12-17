@@ -2,7 +2,14 @@
  * Aggregation (ROADMAP 2.5): METHODOLOGY.md §6.5, A-23 and A-24 (v0.7).
  */
 import { describe, expect, it } from "vitest";
-import { concentrationIndex, districtScores, totals } from "@/engine/aggregate";
+import type { EntityCode, SegmentCode } from "@/config";
+import {
+  concentrationIndex,
+  districtScores,
+  groupHotspots,
+  topDecileDistricts,
+  totals,
+} from "@/engine/aggregate";
 import type { ExposureResult } from "@/engine/aggregate";
 
 const row = (over: Partial<ExposureResult>): ExposureResult => ({
@@ -113,5 +120,114 @@ describe("concentrationIndex (CI10, §6.5)", () => {
       concentrationIndex([row({}), row({ district_code: "D2" })]).ci10,
     ).toBe(1);
     expect(concentrationIndex([]).ci10).toBe(0);
+  });
+});
+
+describe("topDecileDistricts (A-24)", () => {
+  const book = (exposures: number[]) =>
+    exposures.map((e, i) => row({ district_code: `D${i + 1}`, exposure: e }));
+
+  it("keeps ceil(10%) of the exposed districts", () => {
+    // 11 exposed districts → ceil(1.1) = 2.
+    const rows = book([110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10]);
+    expect([...topDecileDistricts(rows)].sort()).toEqual(["D1", "D2"]);
+  });
+
+  it("ignores districts with no exposure and includes ties at the cut-off", () => {
+    const rows = book([50, 50, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    // 3 exposed → keep 1, but D1 and D2 tie.
+    expect([...topDecileDistricts(rows)].sort()).toEqual(["D1", "D2"]);
+  });
+
+  it("sums an entity's rows per district before ranking", () => {
+    const rows = [
+      row({ district_code: "A", exposure: 30 }),
+      row({ district_code: "A", exposure: 30, segment: "NBFC_2W" }),
+      row({ district_code: "B", exposure: 50 }),
+    ];
+    expect([...topDecileDistricts(rows)]).toEqual(["A"]);
+  });
+
+  it("is empty when nothing is exposed", () => {
+    expect(topDecileDistricts([row({ exposure: 0 })]).size).toBe(0);
+  });
+});
+
+describe("groupHotspots (§6.5)", () => {
+  // Each entity's book: one big district (top decile) plus 9 small ones.
+  const entityBook = (
+    entity: EntityCode,
+    segment: SegmentCode,
+    big: string,
+    crs = 80,
+  ) => [
+    row({ entity, segment, district_code: big, exposure: 1000, crs }),
+    ...Array.from({ length: 9 }, (_, i) =>
+      row({
+        entity,
+        segment,
+        district_code: `${entity}-${i}`,
+        exposure: 10,
+        crs: 20,
+      }),
+    ),
+  ];
+
+  it("flags a Red district in the top decile of 2 entities", () => {
+    const rows = [
+      ...entityBook("NBFC", "NBFC_MSME", "X"),
+      ...entityBook("HFC", "HFC_HOME", "X"),
+      ...entityBook("GI", "GI_PROPERTY", "Y"),
+    ];
+    const hotspots = groupHotspots(rows);
+    expect(hotspots).toHaveLength(1);
+    expect(hotspots[0]).toMatchObject({
+      district_code: "X",
+      entities: ["HFC", "NBFC"],
+      exposureByEntity: { NBFC: 1000, HFC: 1000 },
+      exposure: 2000,
+    });
+    expect(hotspots[0]!.score).toBe(80);
+  });
+
+  it("needs Red: a district at exactly 70 is not a hotspot", () => {
+    const rows = [
+      ...entityBook("NBFC", "NBFC_MSME", "X", 70),
+      ...entityBook("HFC", "HFC_HOME", "X", 70),
+    ];
+    expect(groupHotspots(rows)).toEqual([]);
+  });
+
+  it("needs 2 entities: top decile for one entity only is not a hotspot", () => {
+    const rows = [
+      ...entityBook("NBFC", "NBFC_MSME", "X"),
+      ...entityBook("HFC", "HFC_HOME", "Z"),
+    ];
+    expect(groupHotspots(rows)).toEqual([]);
+  });
+
+  it("uses the group score, so low-hazard exposure can pull a district out of Red (A-23)", () => {
+    const rows = [
+      ...entityBook("NBFC", "NBFC_MSME", "X", 90),
+      ...entityBook("HFC", "HFC_HOME", "X", 40),
+    ];
+    // (1000 × 90 + 1000 × 40) / 2000 = 65: Amber.
+    expect(groupHotspots(rows)).toEqual([]);
+  });
+
+  it("sorts hotspots by exposure, largest first", () => {
+    const two = (d: string, e: number) => [
+      row({ entity: "NBFC", district_code: d, exposure: e, crs: 90 }),
+      row({
+        entity: "HFC",
+        segment: "HFC_HOME",
+        district_code: d,
+        exposure: e,
+        crs: 90,
+      }),
+    ];
+    // With 2 districts per entity, ceil(0.2) = 1 per entity; ties keep both.
+    const hotspots = groupHotspots([...two("A", 5), ...two("B", 5)]);
+    expect(hotspots.map((h) => h.district_code)).toEqual(["A", "B"]);
   });
 });

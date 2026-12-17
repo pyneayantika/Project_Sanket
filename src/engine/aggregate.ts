@@ -46,6 +46,16 @@ export type Totals = {
   partialRows: number;
 };
 
+export type Hotspot = {
+  district_code: string;
+  /** Group district score (A-23). */
+  score: number;
+  /** Entities for which the district is in their top decile of exposure (A-24). */
+  entities: EntityCode[];
+  exposureByEntity: Partial<Record<EntityCode, number>>;
+  exposure: number;
+};
+
 export type Concentration = {
   /** Share of exposure in the top districts by group score (§6.5). 0 when exposure is 0. */
   ci10: number;
@@ -127,6 +137,72 @@ export function concentrationIndex(
     if (top.has(r.district_code)) inTop += r.exposure;
   }
   return { ci10: total > 0 ? inTop / total : 0, topDistricts };
+}
+
+/**
+ * Districts in an entity's top decile of exposure (A-24): ranked among the districts where the
+ * entity has exposure > 0, the top ceil(10%) are kept, plus any tied with the last one kept.
+ */
+export function topDecileDistricts(
+  rows: readonly ExposureResult[],
+  share: number = CONCENTRATION.hotspotTopDecile,
+): Set<string> {
+  const byDistrict = new Map<string, number>();
+  for (const r of rows) {
+    assertRow(r);
+    byDistrict.set(
+      r.district_code,
+      (byDistrict.get(r.district_code) ?? 0) + r.exposure,
+    );
+  }
+  const exposed = [...byDistrict.entries()]
+    .filter(([, e]) => e > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (exposed.length === 0) return new Set();
+  const keep = Math.ceil(exposed.length * share);
+  const cutoff = exposed[keep - 1]![1];
+  return new Set(exposed.filter(([, e]) => e >= cutoff).map(([code]) => code));
+}
+
+/**
+ * Group hotspots (§6.5): in the top decile of exposure for at least 2 entities and Red on the
+ * group district score. Sorted by exposure, largest first.
+ */
+export function groupHotspots(
+  rows: readonly ExposureResult[],
+  minEntities: number = CONCENTRATION.hotspotMinEntities,
+): Hotspot[] {
+  const scores = districtScores(rows);
+  const deciles = groupBy(rows, (r) => r.entity).map(
+    ([entity, rs]) => [entity, topDecileDistricts(rs)] as const,
+  );
+  const hotspots: Hotspot[] = [];
+  for (const [code, rs] of groupBy(rows, (r) => r.district_code)) {
+    const score = scores.get(code);
+    if (score === undefined || ragBand(score) !== "red") continue;
+    const entities = deciles
+      .filter(([, top]) => top.has(code))
+      .map(([entity]) => entity);
+    if (entities.length < minEntities) continue;
+    const exposureByEntity: Partial<Record<EntityCode, number>> = {};
+    let exposure = 0;
+    for (const r of rs) {
+      exposureByEntity[r.entity] =
+        (exposureByEntity[r.entity] ?? 0) + r.exposure;
+      exposure += r.exposure;
+    }
+    hotspots.push({
+      district_code: code,
+      score,
+      entities,
+      exposureByEntity,
+      exposure,
+    });
+  }
+  return hotspots.sort(
+    (a, b) =>
+      b.exposure - a.exposure || compare(a.district_code, b.district_code),
+  );
 }
 
 function groupBy<K extends string>(
