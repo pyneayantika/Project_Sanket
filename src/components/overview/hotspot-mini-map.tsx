@@ -111,6 +111,7 @@ export function HotspotMiniMap({
           Open the hazard map
         </Link>
       </div>
+      <p className="text-xs text-muted-foreground">{MAP.attribution[0]}</p>
     </div>
   );
 }

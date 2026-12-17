@@ -118,5 +118,6 @@ describe("HotspotMiniMap", () => {
       fireEvent.click(screen.getByText("click hotspot"));
     });
     expect(onSelect.mock.calls).toEqual([["101"]]);
+    expect(screen.getByText(MAP.attribution[0])).toBeInTheDocument();
   });
 });

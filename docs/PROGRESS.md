@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.2 M1 Hazard Map (ADR-047, ADR-048) merged; `main` at `644ed22` (CI run 50079618325 green). Next: 3.3 M4 Group Overview. |
+| Current phase / task | 3.3 M4 Group Overview (ADR-049) done on the branch; `main` at 3.2 (`644ed22`). Next: 3.4 M3 Lending scorecards. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.3 M4 Group Overview
+**Did:** PO decisions: plain SVG chart (no Recharts yet), mini-map lazy-loaded below the KPIs (ADR-049). Engine: `exposureByBand` in every roll-up, banded by each row's own CRS (§6.6). `src/lib/overview.ts` (KPIs, entity × RAG bars, hotspot rows, mini-map fill). `/` is now the Group Overview: four KPIs (group exposure, EWCRS with band name, CI10, ΔECL + AAL with the illustrative label), exposure by entity × RAG band (SVG with table view), group hotspots with entity breakdown and top-decile ticks, hotspot mini-map linked to the table, "Board summary" link to Export. `LeafletMap` takes an optional fill, tooltip, height and label. Added `ENTITY_LABELS`, `ILLUSTRATIVE_CLAIMS_LABEL`, `formatPercent`, `selectOutput`. ADR-049; ARCHITECTURE §2 charts row and §4 note; ROADMAP 3.3 ticked. Four commits.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 480 passed (28 new), gates met (engine 100% lines; overall 96% lines). `pnpm build` passes. Production build in Chromium: demo at baseline shows exposure ₹7,318.51 cr, EWCRS 39.6 (Green), CI10 7.6%, ΔECL + AAL ₹46.82 cr, 16 hotspots (16 red districts on the mini-map); 2050 hothouse gives EWCRS 43.7 and ₹53.30 cr; row selection outlines the district; only `/data/` requests; no console errors; ≈ 64 KB JS gzipped. Pipeline pytest 110 passed.
+**Note:** Board summary is a link to `/export` until the PDF lands with 4.5. The NBFC bar is mostly Green and Amber; NBFC still counts in most hotspots because its top decile is ranked among its own districts (A-24).
+**Next:** 3.4 M3 Lending scorecards.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.2 M1 Hazard Map
 **Did:** PO decisions: Leaflet without react-leaflet (Hippocratic licence), topojson-client, no basemap tiles (ADR-047; ARCHITECTURE §2 updated). Added `leaflet` 1.9.4, `topojson-client` 3.1.0 and their types. `loadBoundaries` (TopoJSON → GeoJSON) and a store slice that loads them on the map page only. `src/lib/hazard-map.ts` (view scores, all perils = max, grey for no data, escaped tooltip, exposure by district). `/map`: Leaflet choropleth, peril toggle, RAG legend, side panel (scores, group score, exposure by entity, top segments), searchable table of 792 districts, attribution. ADR-048; ARCHITECTURE §4 note; ROADMAP 3.2 ticked. Seven commits.

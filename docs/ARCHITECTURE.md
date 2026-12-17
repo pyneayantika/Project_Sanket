@@ -19,7 +19,7 @@
 | Framework | Next.js (App Router, latest stable) + TypeScript (strict) | One repo for UI + small API routes; Vercel-native |
 | Styling / UI | Tailwind CSS + shadcn/ui | Fast, accessible components |
 | Map | Leaflet (own React wrapper, no react-leaflet), TopoJSON → GeoJSON with topojson-client; no basemap tiles (ADR-047) | Simple choropleths, free; official boundary depiction (RULES §9); no third-party requests |
-| Charts | Recharts | Simple, React-friendly |
+| Charts | Plain SVG for now; Recharts to be decided when a screen needs it (ADR-049) | Simple, React-friendly; no chart library on the landing page |
 | State | Zustand | Light global store (mode, scenario, assumptions, results) |
 | Validation | Zod | Schemas shared by upload validation and engine inputs |
 | Parsing | PapaParse (CSV), SheetJS (XLSX) | In-browser parsing |
@@ -108,6 +108,8 @@ interface EngineOutput {
 **Data and state (3.1, ADR-046).** `src/data/loaders.ts` loads `manifest.json`, `hazard_scores` and the demo CSVs (Zod and methodology-version checks; `DataLoadError` on failure). `src/store/app-store.ts` (Zustand, one store per `AppStoreProvider`) holds the data, the demo or uploaded portfolio, horizon, scenario, chronic or event mode, assumptions and results; components read slices with `useAppStore(selector)`. `EngineHost` loads the data once and re-runs the worker on every input change; `DataStatus` shows the blocking banner. Nothing is written to browser storage.
 
 **Hazard map (3.2, ADR-047, ADR-048).** `src/lib/hazard-map.ts` (pure: view scores, colours, tooltip, exposure by district) feeds `src/components/map/` (`LeafletMap`, our own Leaflet wrapper loaded with `next/dynamic`, plus toggle, legend, side panel and table). Boundaries load on demand through `loadBoundaries` in the store.
+
+**Group Overview (3.3, ADR-049).** `src/lib/overview.ts` (pure: KPIs, entity × RAG bars, hotspot rows, mini-map fill) feeds `src/components/overview/` (page and lazy `HotspotMiniMap`), `components/kpi`, `components/charts/entity-band-chart.tsx` (SVG) and `components/tables/hotspot-table.tsx`. Engine roll-ups carry `exposureByBand`, banded by each row's own CRS (§6.6).
 
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 

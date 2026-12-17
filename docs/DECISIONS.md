@@ -307,6 +307,14 @@
 
 ---
 
+### ADR-049 · 2026-12-17 · Group Overview: SVG chart, lazy mini-map, exposure by band (ROADMAP 3.3)
+- **Decision:** `/` is the M4 Group Overview. Product owner, 2026-12-17: (1) the entity × RAG chart is plain SVG with no chart library; Recharts is decided when a screen needs it (waterfall 4.2 or the business case); (2) the hotspot mini-map loads Leaflet and the boundary file lazily, below the KPIs. Engine: every roll-up (`Totals`) now carries `exposureByBand` (green / amber / red). Each row is banded by its own segment CRS, the rule §6.6 uses for SI in Red; unscored rows stay in `unscoredExposure`. KPIs: group exposure (EAD + SI, split lending / insurance), group EWCRS with its band name, CI10, and ΔECL + AAL (ΔECL + event claims in event mode) with the illustrative label. Group hotspots (§6.5) list every entity's exposure with a tick for the entities whose top decile holds the district; selecting a row or a red district outlines it in both. "Board summary" links to the Export page until the PDF arrives with 4.5. New: `ENTITY_LABELS` (generic names), `ILLUSTRATIVE_CLAIMS_LABEL`, `formatPercent`, `selectOutput`; `LeafletMap` takes an optional fill, tooltip, height and label.
+- **Why:** A stacked bar is a few rectangles; Recharts would add about 100 KB gzipped to the landing page for one chart. Lazy loading keeps the figures first on screen, and the boundary file is then cached for `/map`. Banding by the row's own CRS keeps a Red segment Red when it shares a district with Green ones, and gives 3.4b SI in Red per line from the same field.
+- **Alternatives:** Recharts now; loading the map on a button click (lighter, but hidden by default); banding by the entity's district score (A-23 over the entity's rows), which blends segments; a disabled Board summary button (worse for keyboard and screen-reader users).
+- **Consequences:** No new dependency. Adding a field to `Totals` changes no existing figure; property test: bands plus unscored exposure add up to exposure at every level. Demo at baseline: 16 group hotspots (Chennai, Kolkata, Odisha and Tamil Nadu coast districts); EWCRS 39.6, CI10 7.6%, ΔECL + AAL ₹46.82 cr. `/` loads about 64 KB of JavaScript gzipped including the lazy map, and only `/data/` files. Tests: `aggregate.test.ts` (bands), `overview.test.ts`, `group-overview.test.tsx`, `hotspot-mini-map.test.tsx`, `leaflet-map.test.tsx` (custom props), `format.test.ts`.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
