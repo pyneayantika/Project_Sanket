@@ -81,9 +81,17 @@ export function InsuranceScorecard({
             note="0–100, SI-weighted"
           />
           <KpiCard
-            label={`SI in Red districts, baseline → ${target}`}
+            label={
+              atBaseline
+                ? "SI in Red districts, baseline"
+                : `SI in Red districts, baseline → ${target}`
+            }
             info={<InfoRef refKey="siRed" />}
-            value={`${formatCrore(k.shifted.redBaseline)} → ${formatCrore(k.shifted.red)}`}
+            value={
+              atBaseline
+                ? formatCrore(k.shifted.redBaseline)
+                : `${formatCrore(k.shifted.redBaseline)} → ${formatCrore(k.shifted.red)}`
+            }
             note={
               atBaseline
                 ? "Choose 2030 or 2050 in the header to see the shift."
@@ -116,8 +124,9 @@ export function InsuranceScorecard({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm tabular-nums">
             <caption className="sr-only">
-              Insurance lines with sum insured, score, SI in Red at baseline and
-              for {target}, {lossLabel} and CI10
+              {atBaseline
+                ? `Insurance lines with sum insured, score, SI in Red at baseline, ${lossLabel} and CI10`
+                : `Insurance lines with sum insured, score, SI in Red at baseline and for ${target}, ${lossLabel} and CI10`}
             </caption>
             <thead>
               <tr className="border-b border-border text-xs text-muted-foreground">
@@ -133,12 +142,16 @@ export function InsuranceScorecard({
                 <th scope="col" className="py-2 pr-3 font-medium">
                   SI in Red, baseline
                 </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  SI in Red, {target}
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  Change
-                </th>
+                {!atBaseline && (
+                  <>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      SI in Red, {target}
+                    </th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Change
+                    </th>
+                  </>
+                )}
                 <th scope="col" className="py-2 pr-3 font-medium">
                   {lossLabel}
                 </th>
@@ -162,10 +175,16 @@ export function InsuranceScorecard({
                   <td className="py-2 pr-3">
                     {formatCrore(l.shifted.redBaseline)}
                   </td>
-                  <td className="py-2 pr-3">{formatCrore(l.shifted.red)}</td>
-                  <td className="py-2 pr-3 whitespace-nowrap">
-                    {shiftText(l.shifted)}
-                  </td>
+                  {!atBaseline && (
+                    <>
+                      <td className="py-2 pr-3">
+                        {formatCrore(l.shifted.red)}
+                      </td>
+                      <td className="py-2 pr-3 whitespace-nowrap">
+                        {shiftText(l.shifted)}
+                      </td>
+                    </>
+                  )}
                   <td className="py-2 pr-3">{formatCrore(l.loss)}</td>
                   <td className="py-2">{formatPercent(l.ci10)}</td>
                 </tr>
@@ -212,7 +231,9 @@ export function InsuranceScorecard({
                     SI
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium">
-                    SI in Red, baseline → {target}
+                    {atBaseline
+                      ? "SI in Red, baseline"
+                      : `SI in Red, baseline → ${target}`}
                   </th>
                   <th scope="col" className="py-2 pr-3 font-medium">
                     Score
@@ -246,7 +267,9 @@ export function InsuranceScorecard({
                     <td className="py-2 pr-3">{formatCrore(r.loss)}</td>
                     <td className="py-2 pr-3">{formatCrore(r.si)}</td>
                     <td className="py-2 pr-3 whitespace-nowrap">
-                      {formatCrore(r.siRedBaseline)} → {formatCrore(r.siRed)}
+                      {atBaseline
+                        ? formatCrore(r.siRedBaseline)
+                        : `${formatCrore(r.siRedBaseline)} → ${formatCrore(r.siRed)}`}
                     </td>
                     <td className="py-2 pr-3 whitespace-nowrap">
                       {r.score === null ? (

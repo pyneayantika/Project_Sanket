@@ -86,11 +86,19 @@ describe("InsuranceScorecard", () => {
     ).toBeInTheDocument();
   });
 
-  it("asks for a future horizon at baseline", () => {
+  it("shows one baseline figure, no arrow and no change columns at baseline", () => {
     renderCard(run("baseline"));
     expect(
       screen.getByText("Choose 2030 or 2050 in the header to see the shift."),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText("SI in Red districts, baseline"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/→/)).toBeNull();
+    expect(screen.queryByRole("columnheader", { name: "Change" })).toBeNull();
+    expect(
+      screen.getAllByRole("columnheader", { name: "SI in Red, baseline" }),
+    ).toHaveLength(2);
   });
 
   it("lists motor and property with SI in Red both ways and CI10", () => {
