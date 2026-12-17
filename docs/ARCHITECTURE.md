@@ -18,7 +18,7 @@
 |---|---|---|
 | Framework | Next.js (App Router, latest stable) + TypeScript (strict) | One repo for UI + small API routes; Vercel-native |
 | Styling / UI | Tailwind CSS + shadcn/ui | Fast, accessible components |
-| Map | Leaflet + react-leaflet, TopoJSON → GeoJSON; OSM / CARTO light basemap | Simple choropleths, free |
+| Map | Leaflet (own React wrapper, no react-leaflet), TopoJSON → GeoJSON with topojson-client; no basemap tiles (ADR-047) | Simple choropleths, free; official boundary depiction (RULES §9); no third-party requests |
 | Charts | Recharts | Simple, React-friendly |
 | State | Zustand | Light global store (mode, scenario, assumptions, results) |
 | Validation | Zod | Schemas shared by upload validation and engine inputs |

@@ -291,6 +291,14 @@
 
 ---
 
+### ADR-047 · 2026-12-17 · Map stack: Leaflet without react-leaflet, topojson-client, no basemap (ROADMAP 3.2)
+- **Decision:** Product owner, 2026-12-17: (1) add `leaflet` 1.9.4 (BSD-2-Clause) with `@types/leaflet` 1.9.23, and drive it from our own small React component instead of `react-leaflet`; (2) add `topojson-client` 3.1.0 (ISC) with `@types/topojson-client` 3.1.5 to turn `districts.topo.json` into GeoJSON in the browser; (3) no basemap tiles: districts are drawn on a plain background. All pinned exactly. ARCHITECTURE §2 updated.
+- **Why:** `react-leaflet` 5.0.0 is under the Hippocratic-2.1 licence, which adds ethical-use conditions and is not a standard open-source licence; a client's legal review could query it, and our wrapper is about 100 lines. TopoJSON keeps the boundary file under its 3 MB budget (GeoJSON would be several MB). OSM / CARTO tiles draw India's international borders their own way; RULES §9 requires the official depiction, which our LGD / Bharatmaps outline follows (ADR-025). No tiles also means the map page calls no third-party host.
+- **Alternatives:** `react-leaflet` (less code, non-standard licence); GeoJSON from the pipeline (larger file); CARTO light tiles (familiar background, border depiction and third-party requests).
+- **Consequences:** Four packages. `topojson-client` brings `commander` 2 (used only by its command-line tool, not shipped to the browser). Leaflet's CSS is imported by the map component. No place names or roads under the districts: district and state names appear in the tooltip, side panel and table. pnpm's supply-chain policy passed; the peer warning (`@types/node`, `eslint` plugins) predates this task.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
