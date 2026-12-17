@@ -296,3 +296,35 @@ describe("runEngine", () => {
     });
   });
 });
+
+describe("loadBoundaries", () => {
+  it("loads the boundaries once and keeps them", async () => {
+    const store = createAppStore();
+    const calls: string[] = [];
+    const inner = diskFetcher();
+    const fetcher: Fetcher = (url) => {
+      calls.push(url);
+      return inner(url);
+    };
+    const first = store.getState().loadBoundaries(fetcher);
+    const second = store.getState().loadBoundaries(fetcher); // while loading
+    await Promise.all([first, second]);
+    await store.getState().loadBoundaries(fetcher); // once loaded
+    expect(calls).toEqual([DATA_FILES.boundaries]);
+    expect(store.getState().boundariesLoad.status).toBe("ready");
+    expect(store.getState().boundaries!.features).toHaveLength(775);
+  });
+
+  it("reports a failure and can try again", async () => {
+    const store = createAppStore();
+    await store
+      .getState()
+      .loadBoundaries(() => Promise.reject(new Error("down")));
+    expect(store.getState().boundariesLoad).toMatchObject({
+      status: "error",
+      error: { kind: "network" },
+    });
+    await store.getState().loadBoundaries(diskFetcher());
+    expect(store.getState().boundariesLoad.status).toBe("ready");
+  });
+});

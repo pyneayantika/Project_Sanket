@@ -9,8 +9,12 @@
 import { createStore } from "zustand/vanilla";
 import { DATA_FILES } from "@/config";
 import type { Horizon, Scenario } from "@/config";
-import { DataLoadError, loadStartupData } from "@/data/loaders";
-import type { Fetcher, Portfolio } from "@/data/loaders";
+import {
+  DataLoadError,
+  loadBoundaries as fetchBoundaries,
+  loadStartupData,
+} from "@/data/loaders";
+import type { DistrictShapes, Fetcher, Portfolio } from "@/data/loaders";
 import type { DistrictHazard, Manifest } from "@/data/schemas";
 import type { EventSpec } from "@/engine/hazard";
 import {
@@ -56,6 +60,9 @@ export type AppState = {
   hazard: DistrictHazard[] | null;
   demo: Portfolio | null;
   upload: UploadedPortfolio | null;
+  /** District boundaries, loaded only by the map (≈ 2.9 MB). */
+  boundaries: DistrictShapes | null;
+  boundariesLoad: LoadState;
 
   horizon: Horizon;
   scenario: Scenario;
@@ -68,6 +75,8 @@ export type AppState = {
 
 export type AppActions = {
   loadData(fetcher?: Fetcher): Promise<void>;
+  /** Loads the boundaries once; does nothing while loading or once loaded. */
+  loadBoundaries(fetcher?: Fetcher): Promise<void>;
   setHorizon(horizon: Horizon): void;
   setScenario(scenario: Scenario): void;
   /** An event switches to event mode; null goes back to chronic. */
@@ -91,6 +100,8 @@ export const INITIAL_STATE: AppState = {
   hazard: null,
   demo: null,
   upload: null,
+  boundaries: null,
+  boundariesLoad: { status: "idle" },
   horizon: "baseline",
   scenario: "delayed",
   mode: "chronic",
@@ -126,6 +137,18 @@ export function createAppStore(initial: Partial<AppState> = {}) {
         set({ manifest, hazard, demo, load: { status: "ready" } });
       } catch (e) {
         set({ load: { status: "error", error: toAppError(e) } });
+      }
+    },
+
+    async loadBoundaries(fetcher) {
+      const status = get().boundariesLoad.status;
+      if (status === "loading" || status === "ready") return;
+      set({ boundariesLoad: { status: "loading" } });
+      try {
+        const boundaries = await fetchBoundaries(fetcher);
+        set({ boundaries, boundariesLoad: { status: "ready" } });
+      } catch (e) {
+        set({ boundariesLoad: { status: "error", error: toAppError(e) } });
       }
     },
 
