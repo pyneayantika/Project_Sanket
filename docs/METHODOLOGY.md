@@ -1,13 +1,14 @@
-# Sanket: Scoring Methodology (v0.6)
+# Sanket: Scoring Methodology (v0.7)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.7 (2026-12-17):** group aggregation defined where §6.5 left it open: the group district score is the exposure-weighted CRS of the segments in the district, used for CI10 and the hotspot Red test (A-23); an entity's top decile is taken among the districts where it has exposure, rounded up, ties included (A-24); group loss in chronic mode uses AAL (§6.5, ADR-039). No other formula changed.
 > **v0.6 (2026-12-17):** the climate PD never falls below the base PD: `PD_climate = max(PD_base, min(PD_CAP, PD_base × U))`, so a base PD above the 0.99 cap keeps its value and ΔECL stays ≥ 0 (§6.1, A-22, ADR-037). Results for base PDs ≤ 0.99, which includes all synthetic data, are unchanged.
 > **v0.5 (2026-12-17):** composite score weights for the insurance lines (motor, property) defined: proportional to the Red damage ratio of each peril (§3.4, A-21, ADR-036). Lending weights, all other formulas and coefficients unchanged.
 > **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.6 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.7 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -255,6 +256,7 @@ f_rain = 0.10,  f_cyclone = 0.05      (annual event frequency scalars, A-05)
 
 ```
 GroupEventLoss = Σ_lending ΔECL  +  Σ_insurance Claims_event
+GroupLoss (chronic) = Σ_lending ΔECL  +  Σ_insurance AAL          (v0.7)
 ```
 
 **Exposure-weighted Climate Risk Score (EWCRS)** per entity and group:
@@ -263,9 +265,16 @@ EWCRS = Σ_d (Exposure_d × CRS_d,seg) / Σ_d Exposure_d
 Exposure = EAD for lending, SI for insurance
 ```
 
-**Concentration index (CI10):** share of total exposure (EAD + SI) sitting in the 10 districts with the highest composite hazard score.
+**Group district score (v0.7, A-23):** where one score per district is needed across segments, it is the
+exposure-weighted CRS of the segments in the district, `GDS_d = Σ_seg (Exposure_d,seg × CRS_d,seg) / Σ_seg Exposure_d,seg`
+(the EWCRS of that district). For a subset (one entity or line), the same formula over that subset's rows.
+
+**Concentration index (CI10):** share of total exposure (EAD + SI) sitting in the 10 districts with the highest group
+district score (A-23); ties broken by district code.
 
 **Correlation flag:** a district is a **group hotspot** if it is in the top decile of exposure for ≥ 2 entities **and** its CRS is Red.
+The CRS here is the group district score (A-23). An entity's **top decile** (v0.7, A-24) is ranked among the districts where
+that entity has exposure > 0: the top ⌈10% × n⌉ districts by the entity's exposure, plus any tied with the last one kept.
 
 ### 6.6 Insurance exposure layer (MVP)
 
@@ -324,6 +333,8 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-24 | Hotspot top decile = top ⌈10%⌉ of an entity's exposed districts, ties included | §6.5 (v0.7) | Risk | Same idea as ranking cyclone among exposed districts (ADR-027) |
+| A-23 | Group district score = exposure-weighted CRS of the segments in the district | §6.5 (v0.7) | Risk | Used for CI10 and the hotspot Red test |
 | A-22 | Climate PD floored at the base PD (a base PD above 0.99 gets no PD uplift) | §6.1 (v0.6) | Credit risk | Keeps ΔECL ≥ 0; affects only base PDs above 0.99 |
 | A-21 | Insurance composite weights ∝ Red damage ratios (heat 0) | §3.4 (v0.5) | Actuarial / risk | Illustrative; follows A-04 |
 | A-20 | Scenario medians use different CCKP model sets (SSP1-2.6: 28 models, SSP3-7.0: 24, 1995–2014 reference: 29) | accepted for MVP | ESG / risk | 2050 heat can be lower under hothouse than orderly by up to ~6 days/yr, mainly in Uttar Pradesh, Bihar, West Bengal and Jharkhand; V1 recomputes on a common model subset |
