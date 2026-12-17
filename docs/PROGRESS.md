@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.1 and earlier on `main` (`1456d03`). 2.2 hazard layer and methodology v0.5 (ADR-036) on `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 2.3 `credit.ts`. |
+| Current phase / task | 2.2 hazard layer and methodology v0.5 (ADR-036) on `main` (`b42232d`, CI run 49982952748 green). Next: 2.3 `credit.ts`. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -25,7 +25,8 @@
 **Did:** `src/engine/hazard.ts`: peril scores by horizon and scenario (excluded perils absent, never 0), composite score with weights renormalised over perils with data and a `partial` flag, all-perils max, RAG bands, event-mode scores, h = H / 100, hazard index. PO decision: insurance composite weights = Red damage ratios (A-21, heat 0) → methodology v0.5; METHODOLOGY header, §3.4 and register, `METHODOLOGY_VERSION`, data files, dictionary and manifest re-stamped (values unchanged). ADR-036; ROADMAP 2.2 ticked.
 **Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 225 passed (41 new: unit, P-01/P-02 properties, all 792 districts × 6 segments × horizons × scenarios, only the 4 approved exclusions partial). Pipeline pytest 110 passed (version pin in `test_hazard_math.py` moved to v0.5).
 **Note:** float drift at band edges (all perils at 40 → 39.999…, Green) fixed by clamping the weighted mean to the range of its inputs. Hotspot CRS (§6.5: which segment's score) is open for 2.5.
-**Next:** 2.3 `credit.ts` (PD and LGD uplift, ECL, ΔECL; golden G-01, G-02, G-05 to G-08). Merge to `main` on request.
+**Next:** 2.3 `credit.ts` (PD and LGD uplift, ECL, ΔECL; golden G-01, G-02, G-05 to G-08).
+**Merged:** `main` fast-forwarded to `b42232d` on PO request; CI run 49982952748 green.
 
 ### 2026-12-16 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.1 types + Zod schemas
 **Did:** PO approved `zod` 4.6.7 (pinned, MIT, no dependencies; ADR-035). New `src/data/schemas.ts`: upload row schemas for loans, policies, aggregated and DPD history (text cells, blank = missing never 0, strict numbers, `true`/`false`, digit-only LGD codes, amounts ≥ 0, rates in [0, 1], entity must hold the segment, district code or district + state name, `secured` blank → segment default, aggregated PD/LGD required for lending and blank for insurance) and file schemas for all 7 JSON files in `public/data/`; inferred types `Loan`, `Policy`, `DistrictHazard`, `HazardScoresFile`, `Manifest`, `EngineContext`, …. New `src/config/dimensions.ts` (perils, horizons, scenarios, confidence). `src/data/index.ts` exports the data module. DATA.md §3.1 (nulls for excluded perils, schema pointer), TESTING §6, ADR-035; ROADMAP 2.1 ticked.
