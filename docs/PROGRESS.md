@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.5 and earlier on `main` (`d5c056c`). 2.6 explain and methodology v0.8 (ADR-040) on branch, not yet merged. Next: 2.7 `index.ts` (`runEngine`). |
+| Current phase / task | 2.6 explain and methodology v0.8 (ADR-040) on `main` (`75469a1`, CI run 50046719458 green). Next: 2.7 `index.ts` (`runEngine`). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -25,6 +25,7 @@
 **Did:** `src/engine/explain.ts`: `perilContributions` (each peril's points w_p × H_p and share of the segment score), `combineDrivers` and `explainByDistrict` (exposure-weighted, add up to the group district score). PO decision: option A, score contributions (A-25) → methodology v0.8; UI label "Contribution to climate risk score" (points and %, not rupees) in `src/config/explain.ts` and PRD M3; V1 backlog row for rupee attribution by peril (RELEASE-PLAN §4.3). Fixed a 2.5 edge case in `totals()` (scored exposure now summed directly). ADR-040; TESTING P-10; ROADMAP 2.6 ticked. Six commits (v0.8 docs, segment contributions, aggregate fix, district drivers, docs).
 **Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 332 passed (18 new: 17 explain, 1 aggregate regression). Engine coverage 99.7% lines, 99.5% branches (`explain.ts` 100%). Pipeline pytest 110 passed (version pin moved to v0.8).
 **Next:** 2.7 `index.ts` (`runEngine(input): output`, ARCHITECTURE §4).
+**Merged:** `main` fast-forwarded to `75469a1` on PO request; CI run 50046719458 green.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.5 aggregation, methodology v0.7
 **Did:** `src/engine/aggregate.ts`: `totals` (exposure, ECL, ΔECL, insurance loss, group loss, EWCRS and band, unscored exposure), `districtScores` (group district score), `concentrationIndex` (CI10), `topDecileDistricts`, `groupHotspots`, `aggregate` (district, segment, entity and group roll-ups). PO decisions: group district score = exposure-weighted CRS (A-23); top decile among the entity's exposed districts, ceil, ties included (A-24) → methodology v0.7; data files, dictionary and manifest re-stamped (values unchanged). ADR-039; TESTING P-09 condition stated; ROADMAP 2.5 ticked. Committed in six small steps after the previous session stalled before committing (v0.7 docs, EWCRS, CI10, hotspots, roll-ups and G-04, docs).
