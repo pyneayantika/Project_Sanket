@@ -275,6 +275,14 @@
 
 ---
 
+### ADR-045 · 2026-12-17 · Dependencies: zustand 5.1.0 and papaparse 5.7.2 (ROADMAP 3.1)
+- **Decision:** Add `zustand` 5.1.0 and `papaparse` 5.7.2 (with `@types/papaparse` 5.5.3 as a dev dependency), pinned exactly. Product owner approved 2026-12-17. Zustand holds the app state (data mode, horizon, scenario, assumptions, portfolio, results); PapaParse parses the demo CSVs now and uploads in 3.6.
+- **Why:** Both are named in ARCHITECTURE §2. Zustand lets each component subscribe to the slice it reads, so changing the scenario does not re-render every page, and it replaces the hand-written context behind the header (one source of truth). Using PapaParse for the demo files means the demo goes through the same parser as uploads. Facts checked on npm: zustand MIT, no dependencies (React is a peer), about 110 kB unpacked; papaparse MIT, no dependencies, about 560 kB unpacked (mostly the unminified build and docs); @types/papaparse MIT, types only.
+- **Alternatives:** React context only (more code, wider re-renders); a split-on-comma parser for our own demo files, PapaParse later (two parsing paths for a while).
+- **Consequences:** Three packages, no transitive runtime dependencies; pnpm's supply-chain policy passed. The pnpm peer warning (`@types/node`, `eslint` plugins) predates this task. SheetJS (XLSX uploads) is still to come with 3.6 and needs its own ADR.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
