@@ -211,6 +211,14 @@
 
 ---
 
+### ADR-037 · 2026-12-17 · Credit layer; climate PD floored at the base PD, methodology v0.6 (ROADMAP 2.3)
+- **Decision:** `src/engine/credit.ts` implements METHODOLOGY §6.1–6.3: `pdUplift` (U = min(3, 1 + Σ β h) over the perils with data), `climatePd`, `climateLgd` (secured loans in a segment with γ; rain and cyclone only; insured collateral halves the haircut; capped at 1) and `creditLoss` (ECL base, ECL climate, ΔECL, cap flags, `partial` with the missing perils that have a positive β, or γ for secured loans). Hazard comes in as 0–100 scores, so chronic and event mode use the same function (event mode passes `eventPerilScores`). β, γ and the caps are passed in (`DEFAULT_CREDIT_INPUTS` from `src/config`), so edited assumptions (M8) flow through. Product owner, 2026-12-17: `PD_climate = max(PD_base, min(0.99, PD_base × U))`, assumption A-22, **methodology v0.6**. Data files, dictionary and manifest re-stamped v0.6; values unchanged.
+- **Why:** Uploads accept any base PD in [0, 1] (DATA §3.2). With the cap as written, a base PD above 0.99 gave a climate PD below the base PD and a negative ΔECL, against §6.3 ("always ≥ 0") and P-03. The floor changes nothing for base PDs ≤ 0.99 (all synthetic data: 0.5–6%).
+- **Alternatives:** Reject base PDs above 0.99 at upload as effectively defaulted (Stage 3, outside the 12-month model); keep the formula and let ΔECL go negative (rewrite §6.3 and P-03).
+- **Consequences:** P-02 now reads PD_climate ≤ max(0.99, PD_base). Inputs outside their ranges (PD or LGD outside [0, 1], negative or non-finite EAD, β or γ, scores outside 0–100, U < 1) throw `RangeError`; the upload layer already rejects such rows. Tests: `credit.golden.test.ts` (G-01, G-02, G-05 to G-08 to 6 decimal places in ₹ crore), `credit.test.ts` (unit, P-01, P-02, P-03, P-05, P-06, P-07, P-08). P-04 and P-09 (sums) come with `aggregate.ts` (2.5).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

@@ -1,12 +1,13 @@
-# Sanket: Scoring Methodology (v0.5)
+# Sanket: Scoring Methodology (v0.6)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.6 (2026-12-17):** the climate PD never falls below the base PD: `PD_climate = max(PD_base, min(PD_CAP, PD_base × U))`, so a base PD above the 0.99 cap keeps its value and ΔECL stays ≥ 0 (§6.1, A-22, ADR-037). Results for base PDs ≤ 0.99, which includes all synthetic data, are unchanged.
 > **v0.5 (2026-12-17):** composite score weights for the insurance lines (motor, property) defined: proportional to the Red damage ratio of each peril (§3.4, A-21, ADR-036). Lending weights, all other formulas and coefficients unchanged.
 > **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.5 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.6 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -179,10 +180,12 @@ Internal units: rupees (number), probabilities and rates as decimals in [0, 1]. 
 ```
 h_p = H_p,d / 100
 U   = min( U_MAX,  1 + Σ_p  β_p,seg × h_p )
-PD_climate = min( PD_CAP,  PD_base × U )
+PD_climate = max( PD_base,  min( PD_CAP,  PD_base × U ) )
 ```
 
 - `U_MAX = 3.0` (A-03), `PD_CAP = 0.99`
+- **Floor (v0.6, A-22):** the climate PD is never below the base PD. Only a base PD above 0.99 meets the floor: it keeps
+  its value (no PD uplift), so ΔECL stays ≥ 0. Uploads accept any base PD in [0, 1].
 - In **event mode**, only footprint districts get non-zero `h_p`, and only for the event's peril; `h = event_intensity / 100`.
 - **Missing peril:** the sum runs only over the perils with data for the district (§3.4). The uplift therefore has no
   term for the excluded peril; the result is flagged `partial_hazard` and the excluded peril is shown as missing, never as 0.
@@ -321,6 +324,7 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-22 | Climate PD floored at the base PD (a base PD above 0.99 gets no PD uplift) | §6.1 (v0.6) | Credit risk | Keeps ΔECL ≥ 0; affects only base PDs above 0.99 |
 | A-21 | Insurance composite weights ∝ Red damage ratios (heat 0) | §3.4 (v0.5) | Actuarial / risk | Illustrative; follows A-04 |
 | A-20 | Scenario medians use different CCKP model sets (SSP1-2.6: 28 models, SSP3-7.0: 24, 1995–2014 reference: 29) | accepted for MVP | ESG / risk | 2050 heat can be lower under hothouse than orderly by up to ~6 days/yr, mainly in Uttar Pradesh, Bihar, West Bengal and Jharkhand; V1 recomputes on a common model subset |
 

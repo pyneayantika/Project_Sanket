@@ -87,7 +87,7 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | ID | Property |
 |---|---|
 | P-01 | PD_climate is non-decreasing in every H_p and every β_p |
-| P-02 | 0 ≤ PD_climate ≤ 0.99; 0 ≤ LGD_climate ≤ 1; 0 ≤ scores ≤ 100 |
+| P-02 | 0 ≤ PD_climate ≤ max(0.99, PD_base) (floor A-22, v0.6); 0 ≤ LGD_climate ≤ 1; 0 ≤ scores ≤ 100 |
 | P-03 | ΔECL ≥ 0 for every loan |
 | P-04 | Σ district results = Σ segment results = Σ entity results = group total (within 1e-6) |
 | P-05 | Engine is deterministic: same input twice → deep-equal output |

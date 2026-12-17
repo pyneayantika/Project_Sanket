@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.2 hazard layer and methodology v0.5 (ADR-036) on `main` (`b42232d`, CI run 49982952748 green). Next: 2.3 `credit.ts`. |
+| Current phase / task | 2.2 and earlier on `main` (`b42232d`). 2.3 credit layer and methodology v0.6 (ADR-037) on `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 2.4 `insurance.ts`. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.3 credit layer, methodology v0.6
+**Did:** `src/engine/credit.ts`: PD uplift U (capped at 3), climate PD (capped at 0.99), climate LGD (secured loans in segments with γ, rain and cyclone only, insured collateral halves the haircut, capped at 1), ECL base and climate, ΔECL, cap flags and `partial` for missing perils. Same function for chronic and event mode. PO decision: climate PD never falls below the base PD (A-22) → methodology v0.6; METHODOLOGY §6.1, header and register, TESTING P-02, `METHODOLOGY_VERSION`, data files, dictionary and manifest re-stamped (values unchanged). ADR-037; ROADMAP 2.3 ticked.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 264 passed (39 new: golden G-01, G-02, G-05 to G-08 to 6 dp in ₹ crore; unit; properties P-01, P-02, P-03, P-05, P-06, P-07, P-08). Engine coverage 99% lines, 100% branches. Pipeline pytest 110 passed (version pin moved to v0.6).
+**Note:** P-04 and P-09 (sums across district, segment, entity, group; loan vs aggregated input) need `aggregate.ts` and come with 2.5.
+**Next:** 2.4 `insurance.ts` (damage ratios, event claims, AAL; golden G-03, G-09). Merge to `main` on request.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.2 hazard layer, methodology v0.5
 **Did:** `src/engine/hazard.ts`: peril scores by horizon and scenario (excluded perils absent, never 0), composite score with weights renormalised over perils with data and a `partial` flag, all-perils max, RAG bands, event-mode scores, h = H / 100, hazard index. PO decision: insurance composite weights = Red damage ratios (A-21, heat 0) → methodology v0.5; METHODOLOGY header, §3.4 and register, `METHODOLOGY_VERSION`, data files, dictionary and manifest re-stamped (values unchanged). ADR-036; ROADMAP 2.2 ticked.
