@@ -88,6 +88,18 @@ export function fillColour(view: DistrictView | undefined): string {
   return view.band === null ? MAP.colours.noData : MAP.colours[view.band];
 }
 
+/**
+ * Perils whose missing data leaves a district grey in this view. In "All perils" a
+ * district with one peril missing still takes the max of the others, so it is not grey.
+ */
+export function greyPerils(views: Iterable<DistrictView>): Peril[] {
+  const set = new Set<Peril>();
+  for (const v of views) {
+    if (v.score === null) for (const p of v.missing) set.add(p);
+  }
+  return PERILS.filter((p) => set.has(p));
+}
+
 /** "No reliable rain data" (and so on) for each missing peril, in peril order. */
 export function noDataLabels(missing: readonly Peril[]): string[] {
   return PERILS.filter((p) => missing.includes(p)).map((p) =>

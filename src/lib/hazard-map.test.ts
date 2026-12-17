@@ -7,6 +7,7 @@ import {
   districtViews,
   exposureByDistrict,
   fillColour,
+  greyPerils,
   MAP_PERILS,
   noDataLabels,
   tooltipHtml,
@@ -83,6 +84,16 @@ describe("districtView", () => {
     const views = districtViews([D, NO_RAIN], "baseline", "delayed", "all");
     expect([...views.keys()]).toEqual(["101", "553"]);
     expect(MAP_PERILS).toEqual(["all", "heat", "rain", "cyclone"]);
+  });
+});
+
+describe("greyPerils (legend)", () => {
+  it("lists a peril only where it leaves a district grey", () => {
+    const hazard = [D, NO_RAIN];
+    const all = districtViews(hazard, "baseline", "delayed", "all");
+    expect(greyPerils(all.values())).toEqual([]);
+    const rain = districtViews(hazard, "baseline", "delayed", "rain");
+    expect(greyPerils(rain.values())).toEqual(["rain"]);
   });
 });
 

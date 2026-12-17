@@ -1,0 +1,117 @@
+/** LeafletMap with the real Leaflet in jsdom: styling, selection, tooltip text, clicks. */
+import { act, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { MAP } from "@/config";
+import { LeafletMap } from "@/components/map/leaflet-map";
+import type { DistrictShapes } from "@/data/loaders";
+import { districtHazard } from "@/engine/__tests__/fixtures";
+import { districtViews } from "@/lib/hazard-map";
+
+const square = (x: number, y: number) => [
+  [
+    [x, y],
+    [x + 1, y],
+    [x + 1, y + 1],
+    [x, y + 1],
+    [x, y],
+  ],
+];
+const feature = (code: string | null, x: number) => ({
+  type: "Feature" as const,
+  properties: {
+    district_code: code,
+    district_name: `D${code}`,
+    state_name: "S",
+    state_code: null,
+    on_lgd_master: code !== null,
+    in_analysis: code !== null,
+  },
+  geometry: { type: "Polygon" as const, coordinates: square(x, 20) },
+});
+const SHAPES: DistrictShapes = {
+  type: "FeatureCollection",
+  features: [feature("101", 75), feature("202", 77), feature(null, 79)],
+};
+const HAZARD = [
+  districtHazard("101", { heat: 80, rain: 10, cyclone: 0 }),
+  districtHazard("202", { heat: 20, rain: null, cyclone: 0 }),
+];
+
+const fills = (c: HTMLElement) =>
+  [...c.querySelectorAll("path.leaflet-interactive")].map((p) =>
+    p.getAttribute("fill"),
+  );
+
+describe("LeafletMap", () => {
+  it("draws one path per shape, coloured by band, grey for no data, pale for outline only", async () => {
+    const views = districtViews(HAZARD, "baseline", "delayed", "rain");
+    const { container, rerender, unmount } = render(
+      <LeafletMap
+        shapes={SHAPES}
+        views={views}
+        selected={null}
+        onSelect={() => {}}
+      />,
+    );
+    expect(fills(container)).toEqual([
+      MAP.colours.green,
+      MAP.colours.noData,
+      MAP.colours.notAnalysed,
+    ]);
+    const heat = districtViews(HAZARD, "baseline", "delayed", "heat");
+    await act(async () =>
+      rerender(
+        <LeafletMap
+          shapes={SHAPES}
+          views={heat}
+          selected="101"
+          onSelect={() => {}}
+        />,
+      ),
+    );
+    expect(fills(container)).toEqual([
+      MAP.colours.red,
+      MAP.colours.green,
+      MAP.colours.notAnalysed,
+    ]);
+    const first = container.querySelector("path.leaflet-interactive")!;
+    expect(first.getAttribute("stroke")).toBe(MAP.colours.selected);
+    unmount();
+  });
+
+  it("reports the clicked district, ignoring outline-only shapes", async () => {
+    const onSelect = vi.fn();
+    const views = districtViews(HAZARD, "baseline", "delayed", "all");
+    const { container } = render(
+      <LeafletMap
+        shapes={SHAPES}
+        views={views}
+        selected={null}
+        onSelect={onSelect}
+      />,
+    );
+    const paths = container.querySelectorAll("path.leaflet-interactive");
+    paths[1]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    paths[2]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onSelect.mock.calls).toEqual([["202"]]);
+  });
+
+  it("shows the escaped tooltip on hover", async () => {
+    const views = districtViews(HAZARD, "baseline", "delayed", "all");
+    const { container } = render(
+      <LeafletMap
+        shapes={SHAPES}
+        views={views}
+        selected={null}
+        onSelect={() => {}}
+      />,
+    );
+    const path = container.querySelector("path.leaflet-interactive")!;
+    path.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    const tip = document.querySelector(".leaflet-tooltip");
+    expect(tip?.innerHTML).toContain(
+      "<strong>District 101, Test State</strong>",
+    );
+    expect(tip?.textContent).toContain("Heat: 80 (1 days/year, baseline)");
+  });
+});

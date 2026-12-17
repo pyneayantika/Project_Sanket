@@ -1,3 +1,5 @@
+import { HazardMapView } from "@/components/map/hazard-map-view";
+
 export default function MapPage() {
-  return <h1>Hazard map</h1>;
+  return <HazardMapView />;
 }

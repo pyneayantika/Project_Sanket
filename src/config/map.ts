@@ -12,6 +12,8 @@ export const MAP = {
     outline: "#ffffff",
     selected: "#1f4b6e",
     notAnalysed: "#eeeeee",
+    /** Plain background (no basemap); white so the no-data grey stands out. */
+    background: "#ffffff",
   },
   fillOpacity: 0.85,
   /** India, roughly; the map fits the district outline on load. */
