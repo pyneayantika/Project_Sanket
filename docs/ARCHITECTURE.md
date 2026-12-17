@@ -113,6 +113,8 @@ interface EngineOutput {
 
 **Entity scorecards (3.4, ADR-051).** `src/lib/scorecard.ts` (pure: lending KPIs, segment rows and sorting, top districts by ΔECL) feeds `src/components/scorecard/` (tabs, `LendingScorecard`, `SegmentTable`, `TopDistrictsTable`) and `components/kpi/info-ref.tsx` (METHODOLOGY section and formula from `src/config/methodology-refs.ts`). The engine output adds `byEntityDistrict` and `explainByEntity`; `Totals` adds EAD-weighted average PD and LGD (A-27).
 
+**Insurance exposure layer (3.4b, ADR-052).** Off-baseline rows carry `crsBaseline`; `Totals` adds `exposureByBandBaseline`; segment and entity roll-ups carry CI10. `climateShiftedExposure` (`src/engine/insurance.ts`) gives SI in Red baseline vs scenario. `src/lib/insurance-scorecard.ts` (pure: KPIs, lines, top districts by AAL, SI bubbles) feeds `components/scorecard/insurance-scorecard.tsx`; `LeafletMap` takes optional `bubbles` (circle markers over the fills).
+
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
 ---

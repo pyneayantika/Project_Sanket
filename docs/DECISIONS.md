@@ -331,6 +331,14 @@
 
 ---
 
+### ADR-052 · 2026-12-17 · Insurance exposure layer and GI scorecard (ROADMAP 3.4b)
+- **Decision:** Engine: when the horizon is not baseline, each scored row also carries `crsBaseline` (same segment weights, baseline scores, same scenario field), cached per district and segment; `Totals` adds `exposureByBandBaseline`, and segment and entity roll-ups carry their own CI10 (`concentration`). `climateShiftedExposure(totals)` in `src/engine/insurance.ts` gives SI in Red at baseline and for the selected horizon, the change ΔSI_Red and ΔSI_Red_pct = ΔSI_Red / Σ SI (METHODOLOGY §6.6). Golden I-01 to I-04 fix these values on a four-district fixture, and the test-integrity check now covers the "I" prefix. UI: the GI tab on `/entities` shows total SI, EWCRS, SI in Red baseline → horizon and scenario with the change in ₹ and % of SI, AAL or event claims always labelled illustrative with "No PML, EP curves or reinsurance figures", a lines table (motor, property) with SI in Red both ways and CI10, and the top 10 districts by AAL with the contributions to the climate risk score and partial-hazard flags. At baseline it shows one figure and asks for 2030 or 2050. Product owner, 2026-12-17: on `/map`, an off-by-default "Show GI sum insured" box draws a circle at each district centre, area proportional to GI SI (radius = 18 px × √(SI / max SI)), over the hazard colours; the table gets a GI sum insured column. Both are hidden when the portfolio has no GI policies.
+- **Why:** M3b's message is how much insured value moves into Red as the climate shifts. A baseline score is needed for the "before" side, and computing it in the engine keeps it pure and tested. Circles keep the hazard colours readable, and area (not radius) proportional to SI avoids overstating large books. Off by default keeps the hazard map uncluttered; the table column is the accessible alternative.
+- **Alternatives:** A second engine run at baseline in the UI (doubles the work and needs a second worker call); colouring districts by SI (hides the hazard); a separate GI map (two maps to keep in step).
+- **Consequences:** No change to scores, PD, LGD, ECL or claims. Demo, 2050 delayed: SI in Red ₹631.40 cr → ₹665.85 cr, +₹34.45 cr (+1.1% of SI). 733 districts have GI SI and a centroid, so up to 733 circles when the box is ticked; only `/data/` requests. Tests: `insurance.golden.test.ts`, `insurance.test.ts`, `aggregate.test.ts`, `index.test.ts`, `insurance-scorecard.test.ts`, `insurance-scorecard.test.tsx`, `leaflet-map.test.tsx`, `map-components.test.tsx`.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
