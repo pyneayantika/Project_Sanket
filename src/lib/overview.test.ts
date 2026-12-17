@@ -31,6 +31,7 @@ function output(
   return {
     ...aggregate(rows),
     explain: {},
+    explainByEntity: {},
     excluded: { rows: 0, exposure: 0, districts: [] },
     meta: {
       methodologyVersion: "0.9",

@@ -320,6 +320,51 @@ describe("runEngine", () => {
     });
   });
 
+  it("carries each loan's PD and LGD into the averages and explains each entity's districts", () => {
+    const input = {
+      hazard: HAZARD,
+      loans: [
+        loan({ ead_inr: 1e7, pd_base: 0.04 }),
+        loan({
+          loan_id: "L2",
+          entity: "HFC" as const,
+          segment: "HFC_HOME" as const,
+          ead_inr: 3e7,
+          pd_base: 0.01,
+          lgd_base: 0.25,
+          secured: true,
+        }),
+      ],
+      policies: [policy()],
+      context: CHRONIC,
+      meta: META,
+    };
+    const out = runEngine(input);
+    const { rows } = scoreExposures(input);
+    const [msme, home] = rows;
+    expect(msme!.credit).toMatchObject({ pdBase: 0.04, lgdBase: 0.45 });
+    expect(home!.credit!.lgdClimate).toBeGreaterThan(0.25);
+    expect(rows[2]!.credit).toBeUndefined();
+    expect(out.group.avgPdBase).toBeCloseTo(
+      (1e7 * 0.04 + 3e7 * 0.01) / 4e7,
+      12,
+    );
+    expect(out.group.avgPdClimate).toBeCloseTo(
+      (1e7 * msme!.credit!.pdClimate + 3e7 * home!.credit!.pdClimate) / 4e7,
+      12,
+    );
+    expect(Object.keys(out.explainByEntity)).toEqual(["GI", "HFC", "NBFC"]);
+    for (const r of out.byEntityDistrict) {
+      const drivers = out.explainByEntity[r.entity]![r.district_code]!;
+      const sum = drivers.reduce((s, d) => s + d.points, 0);
+      expect(sum).toBeCloseTo(r.ewcrs!, 9);
+    }
+    // In one district, entities with different segments get different drivers.
+    expect(out.explainByEntity.HFC!["101"]).not.toEqual(
+      out.explainByEntity.NBFC!["101"],
+    );
+  });
+
   it("stamps custom assumptions", () => {
     const a = structuredClone(DEFAULT_ENGINE_ASSUMPTIONS);
     a.credit.caps.upliftMax = 2;

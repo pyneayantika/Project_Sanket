@@ -151,6 +151,57 @@ describe("totals (§6.5)", () => {
     expect(t.exposureByBand).toEqual({ green: 100, amber: 0, red: 100 });
   });
 
+  it("averages PD and LGD weighted by EAD over lending rows only (§6.3, A-27)", () => {
+    const t = totals([
+      row({
+        exposure: 100,
+        credit: {
+          pdBase: 0.02,
+          pdClimate: 0.03,
+          lgdBase: 0.4,
+          lgdClimate: 0.5,
+        },
+      }),
+      row({
+        exposure: 300,
+        credit: {
+          pdBase: 0.06,
+          pdClimate: 0.09,
+          lgdBase: 0.2,
+          lgdClimate: 0.2,
+        },
+      }),
+      row({ entity: "GI", segment: "GI_MOTOR", exposure: 1000 }),
+    ]);
+    expect(t.lendingExposure).toBe(400);
+    expect(t.avgPdBase).toBeCloseTo((100 * 0.02 + 300 * 0.06) / 400, 12);
+    expect(t.avgPdClimate).toBeCloseTo((100 * 0.03 + 300 * 0.09) / 400, 12);
+    expect(t.avgLgdBase).toBeCloseTo((100 * 0.4 + 300 * 0.2) / 400, 12);
+    expect(t.avgLgdClimate).toBeCloseTo((100 * 0.5 + 300 * 0.2) / 400, 12);
+  });
+
+  it("leaves the averages undefined without lending EAD", () => {
+    const t = totals([row({ entity: "GI", segment: "GI_MOTOR" })]);
+    expect(t.lendingExposure).toBe(0);
+    expect(t.avgPdBase).toBeNull();
+    expect(t.avgLgdClimate).toBeNull();
+  });
+
+  it("rejects a rate outside [0, 1]", () => {
+    expect(() =>
+      totals([
+        row({
+          credit: {
+            pdBase: 1.2,
+            pdClimate: 1.2,
+            lgdBase: 0.4,
+            lgdClimate: 0.4,
+          },
+        }),
+      ]),
+    ).toThrow(/pdBase must be between 0 and 1/);
+  });
+
   it("gives zero bands for no rows", () => {
     expect(totals([]).exposureByBand).toEqual({ green: 0, amber: 0, red: 0 });
   });
@@ -355,6 +406,24 @@ describe("aggregate", () => {
     ]);
     expect(out.byEntity.map((e) => e.entity)).toEqual(["HFC", "NBFC"]);
   });
+
+  it("rolls up each entity by district", () => {
+    const rows = [
+      row({ district_code: "D2", exposure: 5 }),
+      row({ district_code: "D1", exposure: 7, deltaEcl: 2 }),
+      row({ district_code: "D1", exposure: 3, segment: "NBFC_2W" }),
+      row({ district_code: "D1", entity: "GI", segment: "GI_MOTOR" }),
+    ];
+    const out = aggregate(rows);
+    expect(
+      out.byEntityDistrict.map((r) => [r.entity, r.district_code, r.exposure]),
+    ).toEqual([
+      ["GI", "D1", 100],
+      ["NBFC", "D1", 10],
+      ["NBFC", "D2", 5],
+    ]);
+    expect(out.byEntityDistrict[1]!.deltaEcl).toBe(2);
+  });
 });
 
 // Properties
@@ -376,12 +445,26 @@ const rowArb: fc.Arbitrary<ExposureResult> = fc
     deltaEcl: money,
     insuranceLoss: money,
     partial: fc.boolean(),
+    pd: fc.double({ min: 0, max: 1, noNaN: true }),
+    pdUp: fc.double({ min: 0, max: 1, noNaN: true }),
+    lgd: fc.double({ min: 0, max: 1, noNaN: true }),
+    lgdUp: fc.double({ min: 0, max: 1, noNaN: true }),
   })
-  .map(({ es, ...r }) => ({
+  .map(({ es, pd, pdUp, lgd, lgdUp, ...r }) => ({
     ...r,
     entity: es[0],
     segment: es[1],
     eclClimate: r.eclBase + r.deltaEcl,
+    ...(es[0] === "GI"
+      ? {}
+      : {
+          credit: {
+            pdBase: pd,
+            pdClimate: pd + (1 - pd) * pdUp,
+            lgdBase: lgd,
+            lgdClimate: lgd + (1 - lgd) * lgdUp,
+          },
+        }),
   }));
 
 describe("aggregate properties (TESTING.md §3)", () => {
@@ -446,6 +529,53 @@ describe("aggregate properties (TESTING.md §3)", () => {
           for (const v of [green, amber, red]) {
             expect(v).toBeGreaterThanOrEqual(0);
           }
+        }
+      }),
+    );
+  });
+
+  it("entity-by-district totals add up to each entity's totals", () => {
+    fc.assert(
+      fc.property(fc.array(rowArb, { maxLength: 40 }), (rows) => {
+        const out = aggregate(rows);
+        for (const e of out.byEntity) {
+          const parts = out.byEntityDistrict.filter(
+            (r) => r.entity === e.entity,
+          );
+          const sum = (k: "exposure" | "deltaEcl" | "insuranceLoss") =>
+            parts.reduce((s, r) => s + r[k], 0);
+          for (const k of ["exposure", "deltaEcl", "insuranceLoss"] as const) {
+            expect(Math.abs(sum(k) - e[k])).toBeLessThanOrEqual(
+              1e-9 * Math.max(1, e[k]),
+            );
+          }
+        }
+      }),
+    );
+  });
+
+  it("average climate PD and LGD stay in [0, 1] and never below base (A-22, A-27)", () => {
+    fc.assert(
+      fc.property(fc.array(rowArb, { maxLength: 40 }), (rows) => {
+        const out = aggregate(rows);
+        for (const t of [out.group, ...out.byEntity, ...out.byEntityDistrict]) {
+          if (t.avgPdBase === null) {
+            expect(t.lendingExposure).toBe(0);
+            continue;
+          }
+          for (const v of [
+            t.avgPdBase,
+            t.avgPdClimate!,
+            t.avgLgdBase!,
+            t.avgLgdClimate!,
+          ]) {
+            expect(v).toBeGreaterThanOrEqual(0);
+            expect(v).toBeLessThanOrEqual(1 + 1e-12);
+          }
+          expect(t.avgPdClimate!).toBeGreaterThanOrEqual(t.avgPdBase - 1e-12);
+          expect(t.avgLgdClimate!).toBeGreaterThanOrEqual(
+            t.avgLgdBase! - 1e-12,
+          );
         }
       }),
     );

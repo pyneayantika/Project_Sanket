@@ -9,6 +9,7 @@ import type {
   Policy,
 } from "@/data/schemas";
 import { METHODOLOGY_VERSION } from "@/config";
+import type { EntityCode } from "@/config";
 import { aggregate } from "@/engine/aggregate";
 import type { AggregateResult, ExposureResult } from "@/engine/aggregate";
 import { creditLoss, DEFAULT_CREDIT_INPUTS } from "@/engine/credit";
@@ -77,6 +78,8 @@ export type Excluded = {
 export type EngineOutput = AggregateResult & {
   /** District drivers: contributions to the climate risk score (A-25), never rupees. */
   explain: Record<string, Driver[]>;
+  /** The same per entity, over that entity's rows only (entity scorecards, PRD M3). */
+  explainByEntity: Partial<Record<EntityCode, Record<string, Driver[]>>>;
   excluded: Excluded;
   meta: {
     methodologyVersion: string;
@@ -188,6 +191,12 @@ export function scoreExposures(
         deltaEcl: r.deltaEcl,
         insuranceLoss: 0,
         partial: explanation.partial || r.partial,
+        credit: {
+          pdBase: loan.pd_base,
+          pdClimate: r.pdClimate,
+          lgdBase: loan.lgd_base,
+          lgdClimate: r.lgdClimate,
+        },
       },
       explanation,
     );
@@ -249,6 +258,7 @@ export function runEngine(input: EngineInput): EngineOutput {
   return {
     ...aggregate(scored.rows),
     explain: explainByDistrict(scored.explainRows),
+    explainByEntity: explainEntities(scored),
     excluded: scored.excluded,
     meta: {
       methodologyVersion: METHODOLOGY_VERSION,
@@ -261,6 +271,24 @@ export function runEngine(input: EngineInput): EngineOutput {
       illustrativeClaims: true,
     },
   };
+}
+
+/** District drivers per entity: `explainRows[i]` belongs to `rows[i]` (A-25). */
+function explainEntities(
+  scored: ScoredPortfolio,
+): EngineOutput["explainByEntity"] {
+  const byEntity = new Map<EntityCode, ExplainRow[]>();
+  scored.rows.forEach((r, i) => {
+    const list = byEntity.get(r.entity);
+    const row = scored.explainRows[i]!;
+    if (list) list.push(row);
+    else byEntity.set(r.entity, [row]);
+  });
+  const out: EngineOutput["explainByEntity"] = {};
+  for (const entity of [...byEntity.keys()].sort()) {
+    out[entity] = explainByDistrict(byEntity.get(entity)!);
+  }
+  return out;
 }
 
 /** Composite weights for every segment from the credit and insurance assumptions (§3.4, A-21). */

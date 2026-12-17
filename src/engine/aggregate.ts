@@ -27,6 +27,15 @@ export type ExposureResult = {
   /** Event claims in event mode, AAL in chronic mode (§6.4, PRD M4). */
   insuranceLoss: number;
   partial: boolean;
+  /** Lending rows only: the loan's PD and LGD, base and climate (§6.1, §6.2). */
+  credit?: CreditRates;
+};
+
+export type CreditRates = {
+  pdBase: number;
+  pdClimate: number;
+  lgdBase: number;
+  lgdClimate: number;
 };
 
 export type Totals = {
@@ -49,11 +58,23 @@ export type Totals = {
   band: RagBand | null;
   rows: number;
   partialRows: number;
+  /** EAD of the lending rows (the weight of the averages below). */
+  lendingExposure: number;
+  /** EAD-weighted average PD and LGD over the lending rows (§6.3, A-27); null when EAD is 0. */
+  avgPdBase: number | null;
+  avgPdClimate: number | null;
+  avgLgdBase: number | null;
+  avgLgdClimate: number | null;
 };
 
 export type DistrictResult = Totals & { district_code: string };
 export type SegmentResult = Totals & { segment: SegmentCode };
 export type EntityResult = Totals & { entity: EntityCode };
+/** One entity in one district, for entity scorecards (PRD M3: top districts). */
+export type EntityDistrictResult = Totals & {
+  entity: EntityCode;
+  district_code: string;
+};
 
 export type Hotspot = {
   district_code: string;
@@ -80,6 +101,8 @@ export type AggregateResult = {
   byDistrict: DistrictResult[];
   bySegment: SegmentResult[];
   byEntity: EntityResult[];
+  /** Ordered by entity, then district code. */
+  byEntityDistrict: EntityDistrictResult[];
   group: GroupResult;
 };
 
@@ -99,6 +122,8 @@ export function totals(rows: readonly ExposureResult[]): Totals {
   let deltaEcl = 0;
   let insuranceLoss = 0;
   let partialRows = 0;
+  let lendingExposure = 0;
+  const rate = { pdBase: 0, pdClimate: 0, lgdBase: 0, lgdClimate: 0 };
   for (const r of rows) {
     assertRow(r);
     exposure += r.exposure;
@@ -113,7 +138,16 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     deltaEcl += r.deltaEcl;
     insuranceLoss += r.insuranceLoss;
     if (r.partial) partialRows += 1;
+    if (r.credit) {
+      lendingExposure += r.exposure;
+      rate.pdBase += r.exposure * r.credit.pdBase;
+      rate.pdClimate += r.exposure * r.credit.pdClimate;
+      rate.lgdBase += r.exposure * r.credit.lgdBase;
+      rate.lgdClimate += r.exposure * r.credit.lgdClimate;
+    }
   }
+  const avg = (sum: number) =>
+    lendingExposure > 0 ? sum / lendingExposure : null;
   const ewcrs = scored > 0 ? clampScore(weighted / scored, rows) : null;
   return {
     exposure,
@@ -128,6 +162,11 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     band: ewcrs === null ? null : ragBand(ewcrs),
     rows: rows.length,
     partialRows,
+    lendingExposure,
+    avgPdBase: avg(rate.pdBase),
+    avgPdClimate: avg(rate.pdClimate),
+    avgLgdBase: avg(rate.lgdBase),
+    avgLgdClimate: avg(rate.lgdClimate),
   };
 }
 
@@ -144,10 +183,19 @@ export function aggregate(rows: readonly ExposureResult[]): AggregateResult {
     entity,
     ...totals(rs),
   }));
+  const byEntityDistrict = groupBy(
+    rows,
+    (r) => `${r.entity}|${r.district_code}`,
+  ).map(([, rs]) => ({
+    entity: rs[0]!.entity,
+    district_code: rs[0]!.district_code,
+    ...totals(rs),
+  }));
   return {
     byDistrict,
     bySegment,
     byEntity,
+    byEntityDistrict,
     group: {
       ...totals(rows),
       concentration: concentrationIndex(rows),
@@ -299,5 +347,14 @@ function assertRow(r: ExposureResult): void {
   }
   if (r.crs !== null && (!Number.isFinite(r.crs) || r.crs < 0 || r.crs > 100)) {
     throw new RangeError(`crs must be between 0 and 100 (${r.district_code})`);
+  }
+  if (r.credit) {
+    for (const [k, v] of Object.entries(r.credit)) {
+      if (!Number.isFinite(v) || v < 0 || v > 1) {
+        throw new RangeError(
+          `${k} must be between 0 and 1 (${r.district_code})`,
+        );
+      }
+    }
   }
 }
