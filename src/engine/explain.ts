@@ -8,6 +8,7 @@
  */
 import { PERILS } from "@/config";
 import type { Peril } from "@/config";
+import type { ExposureResult } from "@/engine/aggregate";
 import { compositeScore } from "@/engine/hazard";
 import type { PerilScores, PerilWeights } from "@/engine/hazard";
 
@@ -54,6 +55,68 @@ export function perilContributions(
     partial,
     missing,
   };
+}
+
+/** A scored row with its explanation, for district drivers. */
+export type ExplainRow = Pick<ExposureResult, "district_code" | "exposure"> & {
+  explanation: Explanation;
+};
+
+/**
+ * Drivers of a set of rows (one district, or any subset): exposure-weighted contributions over
+ * the scored rows, c_p = Σ Exposure × c_p,row / Σ Exposure (§3.4, A-25). They add up to the
+ * exposure-weighted score (A-23). Rows without a score or exposure are left out; a peril appears
+ * when any scored row has data for it. Null when nothing is scored.
+ */
+export function combineDrivers(
+  rows: readonly ExplainRow[],
+): Explanation | null {
+  const byPeril = new Map<Peril, number>();
+  let exposure = 0;
+  let partial = false;
+  for (const r of rows) {
+    if (!Number.isFinite(r.exposure) || r.exposure < 0) {
+      throw new RangeError(
+        `exposure must be a finite number ≥ 0 (${r.district_code})`,
+      );
+    }
+    if (r.explanation.score === null || r.exposure === 0) continue;
+    exposure += r.exposure;
+    partial ||= r.explanation.partial;
+    for (const d of r.explanation.drivers) {
+      byPeril.set(d.peril, (byPeril.get(d.peril) ?? 0) + r.exposure * d.points);
+    }
+  }
+  if (exposure === 0) return null;
+  const points = PERILS.filter((p) => byPeril.has(p)).map((peril) => ({
+    peril,
+    points: byPeril.get(peril)! / exposure,
+  }));
+  const drivers = toDrivers(points);
+  return {
+    score: drivers.reduce((s, d) => s + d.points, 0),
+    drivers,
+    partial,
+    missing: PERILS.filter((p) => !byPeril.has(p)),
+  };
+}
+
+/** District drivers for the engine output (`explain`, ARCHITECTURE §4), keyed by district code. */
+export function explainByDistrict(
+  rows: readonly ExplainRow[],
+): Record<string, Driver[]> {
+  const groups = new Map<string, ExplainRow[]>();
+  for (const r of rows) {
+    const list = groups.get(r.district_code);
+    if (list) list.push(r);
+    else groups.set(r.district_code, [r]);
+  }
+  const out: Record<string, Driver[]> = {};
+  for (const code of [...groups.keys()].sort()) {
+    const combined = combineDrivers(groups.get(code)!);
+    if (combined) out[code] = combined.drivers;
+  }
+  return out;
 }
 
 /** Shares and order: largest first, ties in PERILS order (heat, rain, cyclone). */
