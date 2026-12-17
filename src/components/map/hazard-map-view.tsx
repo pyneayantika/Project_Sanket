@@ -13,10 +13,13 @@ import { MapLegend } from "@/components/map/map-legend";
 import { PerilToggle } from "@/components/map/peril-toggle";
 import {
   districtViews,
+  escapeHtml,
   exposureByDistrict,
   greyPerils,
   type MapPeril,
 } from "@/lib/hazard-map";
+import { siBubbles } from "@/lib/insurance-scorecard";
+import { formatCrore } from "@/lib/format";
 import { useAppStore } from "@/store/provider";
 
 const LeafletMap = dynamic(
@@ -47,6 +50,7 @@ export function HazardMapView() {
 
   const [peril, setPeril] = useState<MapPeril>("all");
   const [selected, setSelected] = useState<string | null>(null);
+  const [showSi, setShowSi] = useState(false);
 
   useEffect(() => {
     void loadBoundaries();
@@ -63,6 +67,26 @@ export function HazardMapView() {
         ? exposureByDistrict(portfolio.loans, portfolio.policies)
         : new Map(),
     [portfolio],
+  );
+  const giSi = useMemo(() => {
+    const out = new Map<string, number>();
+    for (const [code, e] of exposure) {
+      const si = e.byEntity.GI ?? 0;
+      if (si > 0) out.set(code, si);
+    }
+    return out;
+  }, [exposure]);
+  const bubbles = useMemo(
+    () =>
+      showSi && hazard
+        ? siBubbles(giSi, hazard, MAP.bubbleMaxRadius).map((b) => ({
+            code: b.code,
+            latLng: b.latLng,
+            radius: b.radius,
+            tooltip: `${escapeHtml(views.get(b.code)?.name ?? b.code)}<br>GI sum insured ${formatCrore(b.si)}`,
+          }))
+        : [],
+    [showSi, hazard, giSi, views],
   );
   const output =
     results.status === "ready"
@@ -100,7 +124,22 @@ export function HazardMapView() {
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <PerilToggle value={peril} onChange={setPeril} />
+        <div className="flex flex-col gap-2">
+          <PerilToggle value={peril} onChange={setPeril} />
+          {giSi.size > 0 && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={showSi}
+                onChange={(e) => setShowSi(e.target.checked)}
+              />
+              Show GI sum insured
+              <span className="text-xs text-muted-foreground">
+                (circle area ∝ sum insured)
+              </span>
+            </label>
+          )}
+        </div>
         <MapLegend missing={missing} />
       </div>
 
@@ -116,6 +155,7 @@ export function HazardMapView() {
               views={views}
               selected={selected}
               onSelect={setSelected}
+              bubbles={bubbles}
             />
           ) : (
             <MapPlaceholder text="Loading the map…" />
@@ -162,7 +202,12 @@ export function HazardMapView() {
           Table view
         </h2>
         {hazard ? (
-          <HazardTable views={views} peril={peril} onSelect={setSelected} />
+          <HazardTable
+            views={views}
+            peril={peril}
+            onSelect={setSelected}
+            giSi={giSi}
+          />
         ) : (
           <p className="text-sm text-muted-foreground">Loading data…</p>
         )}

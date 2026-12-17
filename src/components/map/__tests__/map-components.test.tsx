@@ -8,11 +8,19 @@ vi.mock("next/dynamic", () => ({
     function FakeMap(props: {
       shapes: { features: unknown[] };
       onSelect: (c: string) => void;
+      bubbles?: { code: string; radius: number; tooltip: string }[];
     }) {
       return (
-        <button type="button" onClick={() => props.onSelect("101")}>
-          map with {props.shapes.features.length} shapes
-        </button>
+        <>
+          <button type="button" onClick={() => props.onSelect("101")}>
+            map with {props.shapes.features.length} shapes
+          </button>
+          <ul aria-label="Bubbles">
+            {(props.bubbles ?? []).map((b) => (
+              <li key={b.code}>{`${b.code} r${b.radius} ${b.tooltip}`}</li>
+            ))}
+          </ul>
+        </>
       );
     },
 }));
@@ -100,6 +108,23 @@ describe("HazardTable", () => {
     ]);
     expect(within(rows[2]!).getByText("No data")).toBeInTheDocument();
     expect(within(rows[0]!).getByText("Amber")).toBeInTheDocument();
+  });
+
+  it("adds a GI sum insured column only when SI is given", () => {
+    render(
+      <HazardTable
+        views={views}
+        peril="rain"
+        onSelect={() => {}}
+        giSi={new Map([["202", 2.5e8]])}
+      />,
+    );
+    expect(screen.getAllByRole("columnheader").at(-1)!.textContent).toBe(
+      "GI sum insured",
+    );
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[1]!).getByText("₹25.00 cr")).toBeInTheDocument();
+    expect(within(rows[0]!).getByText("₹0.00 cr")).toBeInTheDocument();
   });
 
   it("filters by district or state and selects on click", () => {
@@ -228,6 +253,41 @@ describe("HazardMapView", () => {
     expect(
       within(legend()).getByText("No reliable rain data"),
     ).toBeInTheDocument();
+  });
+
+  it("draws GI sum-insured bubbles only when the box is ticked, and lists SI in the table", () => {
+    setup();
+    const bubbles = () =>
+      within(screen.getByRole("list", { name: "Bubbles" })).queryAllByRole(
+        "listitem",
+      );
+    const box = screen.getByRole("checkbox", { name: /Show GI sum insured/ });
+    expect(box).not.toBeChecked();
+    expect(bubbles()).toHaveLength(0);
+    expect(
+      screen.getByRole("columnheader", { name: "GI sum insured" }),
+    ).toBeInTheDocument();
+    fireEvent.click(box);
+    expect(bubbles().map((b) => b.textContent)).toEqual([
+      "101 r18 District 101<br>GI sum insured ₹1.00 cr",
+    ]);
+    fireEvent.click(box);
+    expect(bubbles()).toHaveLength(0);
+  });
+
+  it("hides the bubble box when the portfolio has no GI policies", () => {
+    setup({
+      demo: {
+        loans: [loan({ district_code: "101", ead_inr: 5e7 })],
+        policies: [],
+      },
+    });
+    expect(
+      screen.queryByRole("checkbox", { name: /Show GI sum insured/ }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("columnheader", { name: "GI sum insured" }),
+    ).toBeNull();
   });
 
   it("counts districts that have no boundary of their own", () => {

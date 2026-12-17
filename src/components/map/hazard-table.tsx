@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { MAP, PERILS } from "@/config";
+import { formatCrore } from "@/lib/format";
 import type { DistrictView, MapPeril } from "@/lib/hazard-map";
 
 const bandLabel = { green: "Green", amber: "Amber", red: "Red" } as const;
@@ -12,11 +13,15 @@ export function HazardTable({
   views,
   peril,
   onSelect,
+  giSi,
 }: {
   views: Map<string, DistrictView>;
   peril: MapPeril;
   onSelect: (code: string) => void;
+  /** GI sum insured per district; the column shows when given and non-empty. */
+  giSi?: ReadonlyMap<string, number>;
 }) {
+  const showSi = (giSi?.size ?? 0) > 0;
   const [query, setQuery] = useState("");
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -76,6 +81,11 @@ export function HazardTable({
               <th scope="col" className="px-3 py-2">
                 Confidence
               </th>
+              {showSi && (
+                <th scope="col" className="px-3 py-2 text-right">
+                  GI sum insured
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -107,6 +117,11 @@ export function HazardTable({
                   </td>
                 ))}
                 <td className="px-3 py-1.5">{v.confidence}</td>
+                {showSi && (
+                  <td className="px-3 py-1.5 text-right tabular-nums">
+                    {formatCrore(giSi?.get(v.code) ?? 0)}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

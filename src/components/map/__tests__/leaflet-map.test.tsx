@@ -140,4 +140,51 @@ describe("LeafletMap", () => {
       ),
     ).toBe(true);
   });
+
+  it("draws bubbles over the fills, replaces them on change, and selects on click", async () => {
+    const views = districtViews(HAZARD, "baseline", "delayed", "all");
+    const onSelect = vi.fn();
+    const one = [
+      {
+        code: "202",
+        latLng: [20.5, 77.5] as [number, number],
+        radius: 12,
+        tooltip: "SI 202",
+      },
+    ];
+    const { container, rerender } = render(
+      <LeafletMap
+        shapes={SHAPES}
+        views={views}
+        selected={null}
+        onSelect={onSelect}
+        bubbles={one}
+      />,
+    );
+    const circles = () => container.querySelectorAll("path.sanket-bubble");
+    expect(circles()).toHaveLength(1);
+    expect(circles()[0]!.getAttribute("stroke")).toBe(MAP.colours.bubble);
+    circles()[0]!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onSelect).toHaveBeenCalledWith("202");
+    circles()[0]!.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(
+      [...document.querySelectorAll(".leaflet-tooltip")].some(
+        (t) => t.textContent === "SI 202",
+      ),
+    ).toBe(true);
+    // Three district paths underneath plus the one circle on top.
+    expect(fills(container)).toHaveLength(4);
+    await act(async () =>
+      rerender(
+        <LeafletMap
+          shapes={SHAPES}
+          views={views}
+          selected={null}
+          onSelect={onSelect}
+          bubbles={[]}
+        />,
+      ),
+    );
+    expect(circles()).toHaveLength(0);
+  });
 });

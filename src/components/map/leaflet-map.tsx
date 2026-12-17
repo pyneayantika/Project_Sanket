@@ -11,6 +11,14 @@ import { MAP } from "@/config";
 import type { DistrictShape, DistrictShapes } from "@/data/loaders";
 import { fillColour, tooltipHtml, type DistrictView } from "@/lib/hazard-map";
 
+/** A circle at a district centre (GI sum insured, ADR-052). Tooltip is escaped HTML. */
+export type MapBubble = {
+  code: string;
+  latLng: [number, number];
+  radius: number;
+  tooltip: string;
+};
+
 export type LeafletMapProps = {
   shapes: DistrictShapes;
   views: Map<string, DistrictView>;
@@ -24,6 +32,8 @@ export type LeafletMapProps = {
   heightClass?: string;
   /** Accessible description; defaults to the hazard map's. */
   label?: string;
+  /** Optional circles drawn over the fills; empty or absent draws none. */
+  bubbles?: readonly MapBubble[];
 };
 
 type Paint = Pick<LeafletMapProps, "views" | "selected" | "colourOf">;
@@ -55,9 +65,11 @@ export function LeafletMap({
   tooltipOf,
   heightClass = "h-[560px]",
   label = DEFAULT_LABEL,
+  bubbles,
 }: LeafletMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const layer = useRef<L.GeoJSON | null>(null);
+  const bubbleLayer = useRef<L.LayerGroup | null>(null);
   // Latest props for the handlers bound once at creation.
   const latest = useRef({ views, selected, onSelect, colourOf, tooltipOf });
   useEffect(() => {
@@ -93,10 +105,12 @@ export function LeafletMap({
       },
     }).addTo(map);
     layer.current = geo;
+    bubbleLayer.current = L.layerGroup().addTo(map);
     const bounds = geo.getBounds();
     if (bounds.isValid()) map.fitBounds(bounds);
     return () => {
       layer.current = null;
+      bubbleLayer.current = null;
       map.remove();
     };
   }, [shapes]);
@@ -106,6 +120,25 @@ export function LeafletMap({
       styleFor(f as unknown as DistrictShape, { views, selected, colourOf }),
     );
   }, [views, selected, colourOf]);
+
+  useEffect(() => {
+    const group = bubbleLayer.current;
+    if (!group) return;
+    group.clearLayers();
+    for (const b of bubbles ?? []) {
+      L.circleMarker(b.latLng, {
+        radius: b.radius,
+        color: MAP.colours.bubble,
+        weight: 1,
+        fillColor: MAP.colours.bubble,
+        fillOpacity: MAP.bubbleFillOpacity,
+        className: "sanket-bubble",
+      })
+        .bindTooltip(b.tooltip)
+        .on("click", () => latest.current.onSelect(b.code))
+        .addTo(group);
+    }
+  }, [bubbles, shapes]);
 
   return (
     <div

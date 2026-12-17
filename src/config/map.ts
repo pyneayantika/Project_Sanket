@@ -14,7 +14,12 @@ export const MAP = {
     notAnalysed: "#eeeeee",
     /** Plain background (no basemap); white so the no-data grey stands out. */
     background: "#ffffff",
+    /** GI sum-insured bubbles (3.4b): dark outline, see-through fill over the bands. */
+    bubble: "#1f4b6e",
   },
+  /** Largest bubble radius in pixels; area is proportional to sum insured. */
+  bubbleMaxRadius: 18,
+  bubbleFillOpacity: 0.25,
   fillOpacity: 0.85,
   /** India, roughly; the map fits the district outline on load. */
   initialBounds: [
