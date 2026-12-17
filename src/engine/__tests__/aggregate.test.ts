@@ -128,6 +128,33 @@ describe("totals (§6.5)", () => {
     expect(t.unscoredExposure).toBe(50);
   });
 
+  it("splits exposure by the RAG band of each row's own CRS (§6.6)", () => {
+    const t = totals([
+      row({ exposure: 10, crs: 39.99 }),
+      row({ exposure: 20, crs: 40 }),
+      row({ exposure: 30, crs: 70 }),
+      row({ exposure: 40, crs: 70.01 }),
+      row({ exposure: 5, crs: null }),
+    ]);
+    expect(t.exposureByBand).toEqual({ green: 10, amber: 50, red: 40 });
+    expect(t.unscoredExposure).toBe(5);
+  });
+
+  it("bands by row, not by the district's blended score", () => {
+    // Same district: a Red segment and a Green one. The district EWCRS is Amber, but the
+    // Red row's exposure stays Red (SI in Red, §6.6).
+    const t = totals([
+      row({ district_code: "D", exposure: 100, crs: 90 }),
+      row({ district_code: "D", exposure: 100, crs: 10 }),
+    ]);
+    expect(t.band).toBe("amber");
+    expect(t.exposureByBand).toEqual({ green: 100, amber: 0, red: 100 });
+  });
+
+  it("gives zero bands for no rows", () => {
+    expect(totals([]).exposureByBand).toEqual({ green: 0, amber: 0, red: 0 });
+  });
+
   it("keeps a small scored row next to a large unscored one", () => {
     // Scored exposure is summed, not taken as exposure − unscored (1e9 + 1e-8 − 1e9 = 0).
     const t = totals([
@@ -397,6 +424,29 @@ describe("aggregate properties (TESTING.md §3)", () => {
         }
         expect(out.group.concentration.ci10).toBeGreaterThanOrEqual(0);
         expect(out.group.concentration.ci10).toBeLessThanOrEqual(1 + 1e-12);
+      }),
+    );
+  });
+
+  it("bands plus unscored exposure add up to exposure, at every level", () => {
+    fc.assert(
+      fc.property(fc.array(rowArb, { maxLength: 40 }), (rows) => {
+        const out = aggregate(rows);
+        for (const t of [
+          out.group,
+          ...out.byDistrict,
+          ...out.bySegment,
+          ...out.byEntity,
+        ]) {
+          const { green, amber, red } = t.exposureByBand;
+          const sum = green + amber + red + t.unscoredExposure;
+          expect(Math.abs(sum - t.exposure)).toBeLessThanOrEqual(
+            1e-9 * Math.max(1, t.exposure),
+          );
+          for (const v of [green, amber, red]) {
+            expect(v).toBeGreaterThanOrEqual(0);
+          }
+        }
       }),
     );
   });

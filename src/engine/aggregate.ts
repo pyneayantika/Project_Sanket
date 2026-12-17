@@ -33,6 +33,11 @@ export type Totals = {
   exposure: number;
   /** Exposure of rows without a score; left out of EWCRS. */
   unscoredExposure: number;
+  /**
+   * Exposure by the RAG band of each row's own CRS (§6.6: SI in Red is SI where CRS_d,seg > 70).
+   * Unscored rows are in `unscoredExposure`, so the bands plus it add up to `exposure`.
+   */
+  exposureByBand: Record<RagBand, number>;
   eclBase: number;
   eclClimate: number;
   deltaEcl: number;
@@ -82,6 +87,11 @@ export type AggregateResult = {
 export function totals(rows: readonly ExposureResult[]): Totals {
   let exposure = 0;
   let unscoredExposure = 0;
+  const exposureByBand: Record<RagBand, number> = {
+    green: 0,
+    amber: 0,
+    red: 0,
+  };
   let scored = 0;
   let weighted = 0;
   let eclBase = 0;
@@ -96,6 +106,7 @@ export function totals(rows: readonly ExposureResult[]): Totals {
     else {
       scored += r.exposure;
       weighted += r.exposure * r.crs;
+      exposureByBand[ragBand(r.crs)] += r.exposure;
     }
     eclBase += r.eclBase;
     eclClimate += r.eclClimate;
@@ -107,6 +118,7 @@ export function totals(rows: readonly ExposureResult[]): Totals {
   return {
     exposure,
     unscoredExposure,
+    exposureByBand,
     eclBase,
     eclClimate,
     deltaEcl,
