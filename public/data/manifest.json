@@ -1,10 +1,10 @@
 {
-  "methodology_version": "v0.9",
+  "methodology_version": "v0.10",
   "generated_on": "2026-12-17",
   "data_mode": "demo",
   "mock": false,
   "build": {
-    "built_from_commit": "b17d41bec05a9553bc2b32a6c05a9931901f5f91",
+    "built_from_commit": "4d2e53be4fafe4722943a884ad1ba64bcdaec1b1",
     "pipeline_and_config_clean": false,
     "note": "built_from_commit is the commit checked out when the files were generated; the files are committed on top of it."
   },
@@ -1203,9 +1203,9 @@
   "outputs": [
     {
       "file": "public/data/cyclone_index.v0.1.json",
-      "bytes_lf": 468276,
-      "sha256_lf": "4b8d9569d705c1cf59cf5fbb4a37f04c89cfae12f67290d35a1bc3d8e7a1ce2c",
-      "methodology_version": "v0.9",
+      "bytes_lf": 468277,
+      "sha256_lf": "22edc2db06a8159df49dc2aa82165f1a6aeb0419e5c9e6b75ff7c69b92b6d504",
+      "methodology_version": "v0.10",
       "records": 792,
       "produced_by": "04_fetch_ibtracs.py",
       "script_commit": "e27ae89",
@@ -1246,9 +1246,9 @@
     },
     {
       "file": "public/data/hazard_daily_events.v0.1.json",
-      "bytes_lf": 1149040,
-      "sha256_lf": "b3c95c767da329f1467e144a27e1b8166a9bcf2fd41fd75e85bfeb8fad143cbb",
-      "methodology_version": "v0.9",
+      "bytes_lf": 1149041,
+      "sha256_lf": "ceb8bcdbeec6d61f28a09bd552f2e33699dd297bdba6ba04799fce62292cc4f0",
+      "methodology_version": "v0.10",
       "records": 792,
       "days": 214,
       "produced_by": "13_event_windows.py",
@@ -1262,9 +1262,9 @@
     },
     {
       "file": "public/data/hazard_raw.v0.1.json",
-      "bytes_lf": 4750884,
-      "sha256_lf": "e17793675e0c6ffb3cb674d73522e3dc29a20a8f0daafc8332d01876544b4ac2",
-      "methodology_version": "v0.9",
+      "bytes_lf": 4750885,
+      "sha256_lf": "509df575c5963ba85017c2af06811ee7a3e460102b18800fc1aab171f6db5975",
+      "methodology_version": "v0.10",
       "records": 792,
       "lgd_master_districts": 790,
       "produced_by": "12_scores.py",
@@ -1281,9 +1281,9 @@
     },
     {
       "file": "public/data/hazard_scores.v0.1.json",
-      "bytes_lf": 1332501,
-      "sha256_lf": "472e4bf41028d524cf14cecb83d57d31876d37657f125751d991e94916c93a03",
-      "methodology_version": "v0.9",
+      "bytes_lf": 1332502,
+      "sha256_lf": "c96537d96bfccad6174cb4b98fde6176a617e1f1d046424548d0d14313496a93",
+      "methodology_version": "v0.10",
       "records": 792,
       "lgd_master_districts": 790,
       "produced_by": "12_scores.py",
@@ -1337,7 +1337,7 @@
       "file": "public/data/synthetic/dpd_history.v0.1.csv",
       "bytes_lf": 2892943,
       "sha256_lf": "3ae4348a467879d98947b35b63e2ed0506f923933b2b5afa937612b841fe3872",
-      "methodology_version": "v0.9",
+      "methodology_version": "v0.10",
       "records": 67800,
       "label": "Synthetic, illustrative, not representative of any institution. Planted heat effect (METHODOLOGY §12.5): a backtest on it is a method demo, not evidence.",
       "produced_by": "21_synthetic_dpd.py (seed 7), after 20",
@@ -1387,7 +1387,7 @@
       "methodology_version": null,
       "records": 6,
       "produced_by": "25_templates.py, after 20 and 21",
-      "script_commit": "391ea2e",
+      "script_commit": "b1df6af",
       "sources": [
         "lgd-district-list",
         "lgd-district-polygons",
@@ -1396,11 +1396,11 @@
     },
     {
       "file": "public/data/templates/data_dictionary.md",
-      "bytes_lf": 10664,
-      "sha256_lf": "3cc3a7343ea52957a4808370141c03275859a26bbcaee43f7157552cec91931b",
+      "bytes_lf": 10665,
+      "sha256_lf": "520f4bd20ebdd164ddceb57ac2bbbb215d198a22d313e0b45117e5f401c7a34c",
       "methodology_version": null,
       "produced_by": "25_templates.py, after 20 and 21",
-      "script_commit": "391ea2e",
+      "script_commit": "b1df6af",
       "sources": [
         "lgd-district-list",
         "lgd-district-polygons",
@@ -1414,7 +1414,7 @@
       "methodology_version": null,
       "records": 792,
       "produced_by": "25_templates.py, after 20 and 21",
-      "script_commit": "391ea2e",
+      "script_commit": "b1df6af",
       "sources": [
         "lgd-district-list",
         "lgd-district-polygons",
@@ -1428,7 +1428,7 @@
       "methodology_version": null,
       "records": 3,
       "produced_by": "25_templates.py, after 20 and 21",
-      "script_commit": "391ea2e",
+      "script_commit": "b1df6af",
       "sources": [
         "lgd-district-list",
         "lgd-district-polygons",
@@ -1442,7 +1442,7 @@
       "methodology_version": null,
       "records": 4,
       "produced_by": "25_templates.py, after 20 and 21",
-      "script_commit": "391ea2e",
+      "script_commit": "b1df6af",
       "sources": [
         "lgd-district-list",
         "lgd-district-polygons",
@@ -1456,7 +1456,7 @@
       "methodology_version": null,
       "records": 2,
       "produced_by": "25_templates.py, after 20 and 21",
-      "script_commit": "391ea2e",
+      "script_commit": "b1df6af",
       "sources": [
         "lgd-district-list",
         "lgd-district-polygons",
