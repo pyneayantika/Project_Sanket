@@ -18,7 +18,7 @@ export default defineConfig({
       reporter: ["text", "html"],
       // TESTING.md §1: measured over every source file, not only the ones tests import.
       include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**", "src/**/__bench__/**"],
       thresholds: {
         lines: 70,
         branches: 70,

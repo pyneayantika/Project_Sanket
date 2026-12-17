@@ -108,3 +108,35 @@ describe("engine.worker.ts", () => {
     vi.doUnmock("comlink");
   });
 });
+
+describe("createEngineWorker", () => {
+  it("starts a module worker on engine.worker.ts and terminates it", async () => {
+    const made: { url: URL; options: WorkerOptions; terminated: boolean }[] =
+      [];
+    class FakeWorker {
+      terminated = false;
+      constructor(url: URL, options: WorkerOptions) {
+        made.push(Object.assign(this, { url, options }));
+      }
+      addEventListener() {}
+      removeEventListener() {}
+      postMessage() {}
+      terminate() {
+        this.terminated = true;
+      }
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    try {
+      const { createEngineWorker } = await import("@/workers/engine-client");
+      const { engine, terminate } = createEngineWorker();
+      expect(made).toHaveLength(1);
+      expect(made[0]!.url.pathname).toMatch(/engine\.worker\.ts$/);
+      expect(made[0]!.options.type).toBe("module");
+      expect(typeof engine.run).toBe("function");
+      terminate();
+      expect(made[0]!.terminated).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
