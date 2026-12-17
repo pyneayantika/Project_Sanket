@@ -1,5 +1,5 @@
 /**
- * Explain (ROADMAP 2.6): METHODOLOGY.md §3.4 peril contribution, A-25 (v0.8).
+ * Explain (ROADMAP 2.6): METHODOLOGY.md §3.4 peril contribution, A-25 (v0.8). Property P-10.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -102,7 +102,7 @@ describe("perilContributions (§3.4, A-25)", () => {
 });
 
 describe("perilContributions properties", () => {
-  it("points add up to the composite score and shares to 1", () => {
+  it("P-10 points add up to the composite score and shares to 1", () => {
     fc.assert(
       fc.property(scoresArb, segmentArb, (scores, seg) => {
         const w = segmentHazardWeights(seg);
@@ -123,7 +123,7 @@ describe("perilContributions properties", () => {
     );
   });
 
-  it("lists drivers largest first", () => {
+  it("P-10 lists drivers largest first", () => {
     fc.assert(
       fc.property(scoresArb, segmentArb, (scores, seg) => {
         const { drivers } = perilContributions(
@@ -270,7 +270,7 @@ describe("district drivers properties", () => {
     scores: scoresArb,
   });
 
-  it("district points add up to the group district score (A-23)", () => {
+  it("P-10 district points add up to the group district score (A-23)", () => {
     fc.assert(
       fc.property(fc.array(rowArb, { maxLength: 20 }), (raw) => {
         const rows = raw.map((r) =>
