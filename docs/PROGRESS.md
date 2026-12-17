@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 2.3 credit layer and methodology v0.6 (ADR-037) on `main` (`bcd4193`, CI run 49985518237 green). Next: 2.4 `insurance.ts`. |
+| Current phase / task | 2.3 and earlier on `main` (`bcd4193`). 2.4 insurance layer (ADR-038) on `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 2.5 `aggregate.ts`. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.4 insurance layer
+**Did:** `src/engine/insurance.ts`: damage ratio by band (Amber 40–70 inclusive, Red > 70, 0 below 40, heat 0), event claims (SI × DR inside the footprint, 0 outside), chronic AAL over rain and cyclone with a `partial` flag for missing scores, `illustrative: true` on every output. No formula change; methodology stays v0.6. ADR-038; ROADMAP 2.4 ticked.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test` 289 passed (25 new: golden G-03, G-09, G-10 and I-04; unit; bounds, monotonicity, determinism, SI scaling, P-08). Engine coverage 99% lines, 100% branches. Pipeline pytest 110 passed.
+**Note:** I-01 to I-03 (SI in Red, baseline vs scenario) come with 3.4b; G-04 (group event loss) with 2.5.
+**Next:** 2.5 `aggregate.ts` (district / segment / entity / group roll-ups, EWCRS, CI10, hotspots; G-04, P-04, P-09). Open from 2.2: which segment's CRS defines a group hotspot. Merge to `main` on request.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 2.3 credit layer, methodology v0.6
 **Did:** `src/engine/credit.ts`: PD uplift U (capped at 3), climate PD (capped at 0.99), climate LGD (secured loans in segments with γ, rain and cyclone only, insured collateral halves the haircut, capped at 1), ECL base and climate, ΔECL, cap flags and `partial` for missing perils. Same function for chronic and event mode. PO decision: climate PD never falls below the base PD (A-22) → methodology v0.6; METHODOLOGY §6.1, header and register, TESTING P-02, `METHODOLOGY_VERSION`, data files, dictionary and manifest re-stamped (values unchanged). ADR-037; ROADMAP 2.3 ticked.

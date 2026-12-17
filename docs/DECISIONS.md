@@ -219,6 +219,14 @@
 
 ---
 
+### ADR-038 · 2026-12-17 · Insurance layer: event claims and chronic AAL (ROADMAP 2.4)
+- **Decision:** `src/engine/insurance.ts` implements METHODOLOGY §6.4 with no formula change: `damageRatio` (band from the RAG thresholds, so intensity 40 and 70 are Amber, below 40 is 0, heat 0), `eventClaims` (SI × DR inside the footprint, 0 outside; returns the damage ratio used) and `annualExpectedLoss` (Σ over rain and cyclone of SI × DR_red × f × h). A missing rain or cyclone score has no term and flags the result `partial`; a missing heat score is not flagged, because heat is not in the AAL. Every output carries `illustrative: true` (§6.6, TESTING I-04). Damage ratios and frequencies are passed in (`DEFAULT_INSURANCE_INPUTS` from `src/config`), so edited assumptions flow through. Methodology stays v0.6.
+- **Why:** One damage-ratio lookup for both event claims and the composite weights (A-21) keeps the bands identical across the app. Taking `EventSpec` directly mirrors the §6.4 formula.
+- **Alternatives:** Pass event mode as per-peril scores, as the credit layer does (equivalent result, less readable for a single-peril formula); treat any missing peril, heat included, as partial (would flag inland districts for a peril that cannot change the AAL).
+- **Consequences:** Out-of-range inputs (negative or non-finite SI, damage ratio outside [0, 1], negative frequency, score or intensity outside 0–100) throw `RangeError`. Tests: `insurance.golden.test.ts` (G-03, G-09, G-10, I-04), `insurance.test.ts` (unit; bounds, monotonicity, P-05, SI scaling, P-08). Climate-shifted exposure (SI in Red, I-01 to I-03) comes with 3.4b; group event loss G-04 with `aggregate.ts` (2.5).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
