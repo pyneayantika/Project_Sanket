@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.4b M3b Insurance exposure layer (ADR-052) merged; `main` at `6ac649d` (CI run 50142344699 green). Next: 3.5 M8 Assumptions Panel. |
+| Current phase / task | 3.5 M8 Assumptions Panel (ADR-053) done on the branch; `main` at 3.4b (`6ac649d`). Next: 3.6 M2 Data page. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.5 M8 Assumptions Panel
+**Did:** PO decisions: thresholds shown read-only with the reason; sensitivity measured against the β in use. `/assumptions`: editable β, γ, U_MAX, k_ins, damage ratios (percent) and frequency scalars, checked on Enter or blur (ranges in `src/config/assumptions-panel.ts`, Amber ≤ Red), Escape restores; changed cells outlined with the default; Reset to defaults; header badge follows. "Run ±50% on all β": three engine runs in a short-lived worker, ΔECL for group and each lending entity, out-of-date flag. Read-only thresholds table. Register mirrors METHODOLOGY §9 (cell-by-cell test). `src/lib/assumptions.ts`; `METHODOLOGY_REFS.register`. E-04 Playwright spec. ADR-053; ARCHITECTURE §4 note; ROADMAP 3.5 ticked. Four commits.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 556 passed (18 new), gates met (engine 100% lines; overall 97% lines). `pnpm build` passes. E-04 passes in Chromium against the dev server (needs `launchOptions.executablePath` locally; CI installs its own browser). Production build in Chromium: sensitivity at baseline group ΔECL ₹19.88 / ₹38.26 / ₹54.82 cr (NBFC ₹17.20 / ₹34.27 / ₹49.51 cr; HFC ₹2.68 / ₹3.99 / ₹5.31 cr) in about 2 s; editing MSME β heat shows "Custom assumptions" and flags the sensitivity as out of date; only `/data/` requests; no console errors. Pipeline pytest 110 passed.
+**Note:** Edits are held in memory only and lost on reload. The custom-assumptions mark on exports comes with the export tasks (4.x).
+**Next:** 3.6 M2 Data page.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.4b M3b Insurance exposure layer
 **Did:** Engine: off-baseline rows carry `crsBaseline`; `Totals` adds `exposureByBandBaseline`; segment and entity roll-ups carry CI10; `climateShiftedExposure` (SI in Red baseline vs scenario, change in ₹ and % of SI); golden I-01 to I-04. `src/lib/insurance-scorecard.ts`. `/entities` GI tab: total SI, EWCRS, SI in Red baseline → scenario, AAL or event claims (illustrative label, no PML / EP / reinsurance), lines table with CI10, top 10 districts by AAL with drivers and partial flags; one figure at baseline. PO decision: `/map` gets an off-by-default "Show GI sum insured" box (circles at district centres, area ∝ SI) and a GI SI table column. ADR-052; ARCHITECTURE §4 note; ROADMAP 3.4b ticked. Five commits.

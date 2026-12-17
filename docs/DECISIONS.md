@@ -339,6 +339,14 @@
 
 ---
 
+### ADR-053 · 2026-12-17 · Assumptions Panel (ROADMAP 3.5)
+- **Decision:** `/assumptions` edits β (A-01), γ (A-02), U_MAX (A-03), k_ins (A-10), damage ratios (A-04, typed in percent as in §6.4; rain and cyclone, since heat damage is 0 by method) and the frequency scalars (A-05). A value is checked on Enter or when focus leaves; a valid one goes to the store and the engine re-runs; an invalid one shows why and is not applied; Escape restores. Input ranges live in `src/config/assumptions-panel.ts` (β 0–5, γ 0–1, U_MAX 1–10, k_ins 0–1, damage ratio 0–100%, frequency 0–1; Amber ≤ Red). Changed cells are outlined and show the default; "Reset to defaults" restores METHODOLOGY.md; the header badge already reads "Custom assumptions" while any value differs. Product owner, 2026-12-17: thresholds are shown read-only (RAG bands; hot day 40 °C, very heavy rain 115.6 mm, cyclone multiplier 1.0) with the reason, and the sensitivity scales the β in use now. "Run ±50% on all β" runs the engine three times (β × 0.5, × 1, × 1.5, all else as now) for the header's horizon, scenario and mode, in its own short-lived worker, and shows ΔECL for the group and each lending entity; a run older than the inputs is marked out of date. The register table mirrors METHODOLOGY §9 (`src/config/assumptions-register.ts`; a test compares them cell by cell). Edits stay in memory for the tab and are lost on reload.
+- **Why:** Hazard thresholds are applied in the Python pipeline, so the browser cannot change them; RAG cut-offs drive every colour, badge, SI in Red, hotspot and damage-ratio band, so they change through a methodology version. A separate worker keeps the page's results as they are while the sensitivity runs. Measuring against the β in use keeps the range consistent with the rest of the page.
+- **Alternatives:** Editable RAG bands (engine input; touches most screens); sensitivity on the defaults only (disagrees with the page after an edit); sensitivity in the page's own worker (would replace or race the main results); storing edits in `localStorage` (not needed for the MVP and kept out to match the no-storage rule for the app state).
+- **Consequences:** No formula or default changes, so no methodology version bump. Demo, baseline: group ΔECL ₹19.88 cr (β × 0.5) / ₹38.26 cr (current) / ₹54.82 cr (β × 1.5); NBFC ₹17.20 / ₹34.27 / ₹49.51 cr; HFC ₹2.68 / ₹3.99 / ₹5.31 cr; the three runs take about 2 s. The custom-assumptions mark on exports comes with the export tasks (4.x). Tests: `assumptions.test.ts` (cells, checks, a property over every cell, sensitivity ordering), `assumptions-register.test.ts`, `assumptions-panel.test.tsx`, `e2e/assumptions.spec.ts` (E-04).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
