@@ -105,6 +105,8 @@ interface EngineOutput {
 // Aggregated uploads are turned into Loan / Policy rows by the data layer (3.1 / 3.6) before the engine.
 ```
 
+**Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
+
 ---
 
 ## 5. Reliability

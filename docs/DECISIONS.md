@@ -267,6 +267,14 @@
 
 ---
 
+### ADR-044 · 2026-12-17 · Engine Web Worker and the 100k-row budget (ROADMAP 2.9)
+- **Decision:** The engine runs in a module Web Worker through Comlink (ADR-043). `engine-api.ts` holds the exposed object, `engine.worker.ts` only calls `expose`, `engine-client.ts` offers `wrapEngine(endpoint)` and `createEngineWorker()` (`new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" })`, the form Next.js bundles). The 100k-row budget is a normal test in CI (`engine.perf.test.ts`): the demo portfolio repeated to 100,000 rows (loan / policy mix kept, IDs suffixed `~k`) must score in < 3 s with `runEngine` and through a Comlink round trip over a `MessageChannel`, best of three runs after a warm-up. `pnpm bench` (`vitest bench`) prints timings at 10k, 70k and 100k rows, chronic and event, and is not a gate. Demo-portfolio loading moved to `src/engine/__tests__/demo-data.ts`, shared with the integration test.
+- **Why:** A test fails the build when scoring slows down; a benchmark only reports. The `MessageChannel` round trip uses the same structured clone as a browser Worker, so it proves the input and output survive the copy and measures its cost, without a browser. Keeping the API object apart from the worker file lets it be tested without a Worker.
+- **Alternatives:** Benchmark only (no gate); Playwright test in a real browser (runs only on PRs, slower; kept for the V-08 end-to-end check with uploads in 3.6); transferring `ArrayBuffer`s instead of cloning (needs a columnar format; not needed at these timings).
+- **Consequences:** Measured here: 100k rows ≈ 0.27 s direct, ≈ 0.44 s with the round trip (≈ 0.39 s and 0.47 s under coverage), so about 6× headroom on a CI runner. Vitest 5 moved `bench` into the test context (`test(..., ({ bench }) => bench.compare(...))`) and warns that its module runner adds overhead, so bench numbers are an upper bound. `__bench__` folders are left out of coverage. Parsing (TESTING V-08) and the UI staying responsive are checked with the data layer and upload flow (3.6). Tests: `engine-worker.test.ts` (round trip equals `runEngine`, event mode, input untouched, errors become rejections, concurrent calls, worker file exposes the API, client with a stubbed `Worker`), `engine.perf.test.ts`.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

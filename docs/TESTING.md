@@ -15,7 +15,7 @@
 | Pipeline QA | pytest / notebook asserts | Hazard outputs, synthetic generator determinism | Whenever data regenerates |
 | Component | Testing Library | KPI cards, tables, upload wizard, assumptions editor | Every commit |
 | E2E | Playwright | Critical user journeys (§5) | Every PR + before deploy |
-| Performance | Vitest bench + Playwright trace | Scoring speed, first load | Weekly / before release |
+| Performance | Vitest (budget test) + Vitest bench + Playwright trace | Scoring speed (100k rows < 3 s, `engine.perf.test.ts`, every commit); timings (`pnpm bench`); first load | Budget: every commit · bench and trace: weekly / before release |
 | Accessibility | axe (Playwright) + Lighthouse | WCAG 2.1 AA basics | Every PR |
 
 Coverage target: **engine ≥ 95% lines and branches**; overall ≥ 70%. Enforced by the thresholds in `vitest.config.mts`, measured over every file in `src/` (`pnpm test:coverage` fails below them; ADR-042).
@@ -120,7 +120,7 @@ Each property runs at function level (credit, insurance, hazard, aggregate, expl
 | V-05 | Column `PAN` or `customer_name` present | Upload blocked with privacy message |
 | V-06 | Unknown segment | Row rejected, allowed values listed |
 | V-07 | Empty file / wrong format | Friendly error, no crash |
-| V-08 | 100k-row file | Parsed and scored < 3 s; UI stays responsive |
+| V-08 | 100k-row file | Parsed and scored < 3 s; UI stays responsive (scoring part, in the worker, covered by `engine.perf.test.ts` since 2.9; parsing added with 3.6) |
 | V-09 | Network monitor during BYOD scoring | **Zero** requests containing portfolio data (Playwright request interception) |
 
 ---

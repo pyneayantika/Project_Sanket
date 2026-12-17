@@ -41,6 +41,7 @@ pnpm typecheck        # tsc --noEmit
 pnpm test             # Vitest (unit, golden, property, data contract)
 pnpm test:coverage    # engine ≥ 95%
 pnpm test:e2e         # Playwright
+pnpm bench            # engine timings (10k / 70k / 100k rows)
 pnpm build            # production build
 ```
 
