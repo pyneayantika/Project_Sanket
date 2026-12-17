@@ -4,55 +4,13 @@
  * Checks P-04 (sums agree), P-05 (deterministic), P-08 (event footprint), A-25 and A-26
  * on real-sized data. Reads committed files only; no network.
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import {
-  HazardScoresFileSchema,
-  LoanRowSchema,
-  PolicyRowSchema,
-} from "@/data/schemas";
 import type { DistrictHazard, Loan, Policy } from "@/data/schemas";
 import { ragBand } from "@/engine/hazard";
 import type { EventSpec } from "@/engine/hazard";
 import { runEngine } from "@/engine/index";
 import type { EngineInput, EngineOutput } from "@/engine/index";
-
-const dir = path.resolve(import.meta.dirname, "../../../public/data");
-const csv = (name: string) => {
-  const [header, ...lines] = readFileSync(
-    path.join(dir, "synthetic", name),
-    "utf-8",
-  )
-    .replace(/\r\n/g, "\n")
-    .trimEnd()
-    .split("\n");
-  const columns = header!.split(",");
-  return lines.map((line) => {
-    const cells = line.split(",");
-    return Object.fromEntries(columns.map((c, i) => [c, cells[i]]));
-  });
-};
-/** Synthetic rows always carry an LGD code; drop the name columns the engine does not use. */
-const resolved = <
-  T extends {
-    district_code?: string;
-    district_name?: string;
-    state_name?: string;
-  },
->(
-  r: T,
-): Omit<T, "district_code" | "district_name" | "state_name"> & {
-  district_code: string;
-} => {
-  if (!r.district_code) throw new Error("synthetic row without district code");
-  const out: Record<string, unknown> = { ...r };
-  delete out.district_name;
-  delete out.state_name;
-  return out as Omit<T, "district_code" | "district_name" | "state_name"> & {
-    district_code: string;
-  };
-};
+import { loadDemo } from "./demo-data";
 
 let hazard: DistrictHazard[];
 let loans: Loan[];
@@ -60,15 +18,7 @@ let policies: Policy[];
 const META = { dataVersion: "v0.1", computedAt: "2026-12-17T00:00:00Z" };
 
 beforeAll(() => {
-  hazard = HazardScoresFileSchema.parse(
-    JSON.parse(
-      readFileSync(path.join(dir, "hazard_scores.v0.1.json"), "utf-8"),
-    ),
-  ).districts;
-  loans = csv("loans.v0.1.csv").map((r) => resolved(LoanRowSchema.parse(r)));
-  policies = csv("policies.v0.1.csv").map((r) =>
-    resolved(PolicyRowSchema.parse(r)),
-  );
+  ({ hazard, loans, policies } = loadDemo());
 }, 60_000);
 
 const run = (context: EngineInput["context"]) =>
