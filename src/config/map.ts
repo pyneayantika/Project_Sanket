@@ -1,0 +1,34 @@
+/**
+ * Hazard map display settings (PRD M1, ADR-047). Band colours are the Okabe–Ito
+ * colour-blind-safe set already used for RAG in globals.css; grey means "no reliable data",
+ * never a score of 0.
+ */
+export const MAP = {
+  colours: {
+    green: "#009e73",
+    amber: "#e69f00",
+    red: "#d55e00",
+    noData: "#bdbdbd",
+    outline: "#ffffff",
+    selected: "#1f4b6e",
+    notAnalysed: "#eeeeee",
+  },
+  fillOpacity: 0.85,
+  /** India, roughly; the map fits the district outline on load. */
+  initialBounds: [
+    [6.5, 68],
+    [37.5, 97.5],
+  ] as [[number, number], [number, number]],
+  perilLabels: {
+    all: "All perils (max)",
+    heat: "Heat",
+    rain: "Rain",
+    cyclone: "Cyclone",
+  },
+  /** Shown wherever an excluded peril would be (map, tooltip, legend, table). */
+  noDataLabel: (peril: string) => `No reliable ${peril} data`,
+  attribution: [
+    "Boundaries: Local Government Directory (Ministry of Panchayati Raj) and LGD / Bharatmaps, Government of India, via DataMeet (CC0). The outer boundary follows the official depiction of India.",
+    "Hazard: India Meteorological Department gridded rainfall and temperature; World Bank Climate Change Knowledge Portal (ERA5, CMIP6, CC BY-SA 4.0); NOAA IBTrACS (public domain).",
+  ],
+} as const;

@@ -5,8 +5,10 @@
  * Nothing here sends portfolio data anywhere: the demo files are read, never written.
  */
 import Papa from "papaparse";
+import { feature } from "topojson-client";
 import { DATA_FILES, METHODOLOGY_VERSION } from "@/config";
 import {
+  DistrictsTopologySchema,
   HazardScoresFileSchema,
   LoanRowSchema,
   ManifestSchema,
@@ -173,6 +175,51 @@ export async function loadHazardScores(
   }
   checkVersion(file, parsed.data.methodology_version);
   return parsed.data.districts;
+}
+
+/** Properties of a district boundary (`districts.topo.json`). */
+export type DistrictShapeProps = {
+  /** null for outline-only areas (ADR-025), never analysed. */
+  district_code: string | null;
+  district_name: string;
+  state_name: string;
+  state_code: string | null;
+  on_lgd_master: boolean;
+  in_analysis: boolean;
+};
+
+type Position = number[];
+/** A district as GeoJSON (the subset Leaflet reads; written here to avoid two type packages). */
+export type DistrictShape = {
+  type: "Feature";
+  id?: string | number;
+  properties: DistrictShapeProps;
+  geometry:
+    | { type: "Polygon"; coordinates: Position[][] }
+    | { type: "MultiPolygon"; coordinates: Position[][][] };
+};
+export type DistrictShapes = {
+  type: "FeatureCollection";
+  features: DistrictShape[];
+};
+
+/** District boundaries, TopoJSON → GeoJSON (only the map needs them; ≈ 2.9 MB). */
+export async function loadBoundaries(
+  fetcher: Fetcher = defaultFetcher,
+): Promise<DistrictShapes> {
+  const file = DATA_FILES.boundaries;
+  const parsed = DistrictsTopologySchema.safeParse(
+    await fetchJson(fetcher, file),
+  );
+  if (!parsed.success) {
+    throw new DataLoadError("invalid", file, issues(parsed.error));
+  }
+  type Topo = Parameters<typeof feature>[0];
+  const topology = parsed.data as unknown as Topo;
+  return feature(
+    topology,
+    topology.objects.districts!,
+  ) as unknown as DistrictShapes;
 }
 
 export type Portfolio = { loans: Loan[]; policies: Policy[] };

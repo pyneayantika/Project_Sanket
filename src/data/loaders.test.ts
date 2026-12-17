@@ -212,3 +212,35 @@ describe("CSV reading", () => {
     ]);
   });
 });
+
+describe("boundaries", () => {
+  it("turn the committed TopoJSON into GeoJSON features with codes", async () => {
+    const { loadBoundaries } = await import("@/data/loaders");
+    const shapes = await loadBoundaries(diskFetcher());
+    expect(shapes.type).toBe("FeatureCollection");
+    expect(shapes.features).toHaveLength(775);
+    const analysed = shapes.features.filter((f) => f.properties.in_analysis);
+    expect(analysed).toHaveLength(773);
+    for (const f of analysed) {
+      expect(f.properties.district_code).toMatch(/^\d+$/);
+      expect(["Polygon", "MultiPolygon"]).toContain(f.geometry.type);
+    }
+    // Every analysed shape has a hazard record.
+    const hazard = await loadHazardScores(diskFetcher());
+    const codes = new Set(hazard.map((d) => d.district_code));
+    for (const f of analysed)
+      expect(codes.has(f.properties.district_code!)).toBe(true);
+  });
+
+  it("reject a file that is not the district topology", async () => {
+    const { loadBoundaries } = await import("@/data/loaders");
+    const e = await rejection(
+      loadBoundaries(
+        diskFetcher({
+          [DATA_FILES.boundaries]: '{"type":"FeatureCollection"}',
+        }),
+      ),
+    );
+    expect(e.kind).toBe("invalid");
+  });
+});

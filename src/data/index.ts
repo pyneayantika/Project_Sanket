@@ -19,6 +19,7 @@ export type {
 } from "@/data/templates";
 export {
   DataLoadError,
+  loadBoundaries,
   loadDemoPortfolio,
   loadHazardScores,
   loadManifest,
@@ -29,6 +30,9 @@ export {
 } from "@/data/loaders";
 export type {
   DataLoadErrorKind,
+  DistrictShape,
+  DistrictShapeProps,
+  DistrictShapes,
   Fetcher,
   Portfolio,
   StartupData,
