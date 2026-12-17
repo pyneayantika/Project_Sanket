@@ -315,6 +315,22 @@
 
 ---
 
+### ADR-050 · 2026-12-17 · Methodology v0.10: EAD-weighted average PD and LGD (A-27) (ROADMAP 3.4)
+- **Decision:** Product owner, 2026-12-17: the "average PD base vs climate" in PRD M3 is EAD-weighted, `PD̄ = Σ EAD × PD / Σ EAD`, and is recorded as methodology v0.10 (§6.3, A-27), with the same rule for LGD. Undefined (—) when EAD is 0. Change control §14 followed: METHODOLOGY.md, `METHODOLOGY_VERSION`, data files, data dictionary and manifest re-stamped v0.10 (values unchanged; `25_templates.py` and `90_manifest.py` re-run), version tests updated.
+- **Why:** Same rule as aggregated uploads (DATA §3.4), so the average of an uploaded aggregate equals the average of the same loans uploaded one by one. EAD-weighting makes the average describe where the money is, which is what ECL depends on. A version bump keeps every displayed number traceable to a dated definition, as done for v0.7–v0.9.
+- **Alternatives:** A simple mean over loans (small loans weigh as much as large ones; disagrees with aggregated uploads); a reporting note in §6.3 without a version bump (adds a formula outside change control).
+- **Consequences:** No score, PD, LGD or ECL value changes. The averages describe the book; ECL is still computed loan by loan, so PD̄ × LGD̄ × EAD is not ΣECL in general (said in §6.3). A-27 is display-only and not editable in the Assumptions Panel, like A-23 to A-26.
+
+---
+
+### ADR-051 · 2026-12-17 · Lending scorecards on the Entities page (ROADMAP 3.4)
+- **Decision:** `/entities` has one tab per entity (NBFC lending, Housing finance, General insurance; arrow keys move between tabs). Product owner, 2026-12-17: NBFC and HFC get the lending scorecard now; the GI tab says its scorecard comes with 3.4b. Info icons show the METHODOLOGY section and formula in a popover (a `<details>` element) and link to that section of METHODOLOGY.md on GitHub (`METHODOLOGY_REFS`, a test checks each heading exists). Scorecard: total EAD and loan count, EWCRS with band name, ECL base and climate, ΔECL in ₹ and % of EAD, average PD and LGD base → climate (A-27); a partial-hazard note with the loan count. Segment table: every lending segment of the entity (zeros where it has no loans), sortable by any column (`aria-sort`), ΔECL descending first, missing values last. Top 10 districts by ΔECL: ΔECL and % of EAD, EAD, PD base → climate, the entity's score in the district with band, and "Why this score" as each peril's points and % of the score (A-25), never rupees; a district with a missing peril is flagged and names it. Engine: lending rows carry `credit` (PD and LGD, base and climate); `Totals` adds `lendingExposure` and the four averages; the output adds `byEntityDistrict` and `explainByEntity` (drivers over each entity's own rows). District scores are shown to one decimal everywhere, so 69.8 no longer reads "70 · Amber".
+- **Why:** Tabs keep one entity's scorecard on screen at a time, matching "one scorecard per entity". The entity's own drivers matter: in the same district, home loans (β heat 0.1) and MSME loans (β heat 0.8) are driven by different perils. A `<details>` popover works by keyboard without script; the link gives the full method text (the repository is public).
+- **Alternatives:** Group-level drivers for each district (wrong for an entity view); computing district results per entity in the UI (rows are not in the output); a `/methodology` page in the app (needs a Markdown renderer dependency).
+- **Consequences:** Demo at baseline: NBFC EAD ₹1,565.95 cr, ΔECL ₹34.27 cr (2.19% of EAD), PD 3.90% → 7.44%; HFC EAD ₹2,587.89 cr, ΔECL ₹3.99 cr (0.15%), LGD 22.47% → 27.77%. `/entities` loads about 55 KB of JavaScript gzipped and only `/data/` files. The GitHub link follows `main`, so it can be ahead of an older deployment; the popover's section number and formula come from the build. Tests: `aggregate.test.ts` (averages, roll-up, two properties), `index.test.ts`, `methodology-refs.test.ts`, `scorecard.test.ts`, `scorecard.test.tsx`.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

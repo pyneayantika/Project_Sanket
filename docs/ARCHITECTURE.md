@@ -111,6 +111,8 @@ interface EngineOutput {
 
 **Group Overview (3.3, ADR-049).** `src/lib/overview.ts` (pure: KPIs, entity × RAG bars, hotspot rows, mini-map fill) feeds `src/components/overview/` (page and lazy `HotspotMiniMap`), `components/kpi`, `components/charts/entity-band-chart.tsx` (SVG) and `components/tables/hotspot-table.tsx`. Engine roll-ups carry `exposureByBand`, banded by each row's own CRS (§6.6).
 
+**Entity scorecards (3.4, ADR-051).** `src/lib/scorecard.ts` (pure: lending KPIs, segment rows and sorting, top districts by ΔECL) feeds `src/components/scorecard/` (tabs, `LendingScorecard`, `SegmentTable`, `TopDistrictsTable`) and `components/kpi/info-ref.tsx` (METHODOLOGY section and formula from `src/config/methodology-refs.ts`). The engine output adds `byEntityDistrict` and `explainByEntity`; `Totals` adds EAD-weighted average PD and LGD (A-27).
+
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
 ---

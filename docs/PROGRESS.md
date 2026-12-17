@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.3 M4 Group Overview (ADR-049) merged; `main` at `7a16abe` (CI run 50133090418 green). Next: 3.4 M3 Lending scorecards. |
+| Current phase / task | 3.4 M3 Lending scorecards (ADR-050, ADR-051; methodology v0.10) done on the branch; `main` at 3.3 (`7a16abe`). Next: 3.4b M3b Insurance exposure layer. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.4 M3 Lending scorecards
+**Did:** PO decisions: average PD (and LGD) EAD-weighted as methodology v0.10, A-27 (ADR-050; data files, dictionary and manifest re-stamped, values unchanged); info icon = popover with section and formula plus a GitHub link; GI scorecard in 3.4b. Engine: lending rows carry PD and LGD base and climate; `Totals` adds `lendingExposure` and the four averages; output adds `byEntityDistrict` and `explainByEntity`. `src/config/methodology-refs.ts`, `src/lib/scorecard.ts`. `/entities`: NBFC / HFC / GI tabs; lending KPIs (EAD, EWCRS, ECL base and climate, ΔECL ₹ and % of EAD, average PD and LGD base → climate), sortable segment table, top 10 districts by ΔECL with contributions to the climate risk score and partial-hazard flags. District scores now shown to one decimal everywhere. ADR-050, ADR-051; ARCHITECTURE §4 note; ROADMAP 3.4 ticked. Six commits.
+**Tests:** `pnpm lint`, `pnpm typecheck` clean; `pnpm test:coverage` 507 passed (27 new), gates met (engine 100% lines; overall 96% lines). `pnpm build` passes. Production build in Chromium: NBFC EAD ₹1,565.95 cr, ΔECL ₹34.27 cr (2.19% of EAD), PD 3.90% → 7.44%; HFC ΔECL ₹3.99 cr, LGD 22.47% → 27.77%; tabs, sorting and popover work; only `/data/` requests; no console errors; ≈ 55 KB JS gzipped. Pipeline pytest 110 passed.
+**Note:** The GitHub link follows `main`, so it can be ahead of an older deployment. GI tab shows a note until 3.4b.
+**Next:** 3.4b M3b Insurance exposure layer.
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.3 M4 Group Overview
 **Did:** PO decisions: plain SVG chart (no Recharts yet), mini-map lazy-loaded below the KPIs (ADR-049). Engine: `exposureByBand` in every roll-up, banded by each row's own CRS (§6.6). `src/lib/overview.ts` (KPIs, entity × RAG bars, hotspot rows, mini-map fill). `/` is now the Group Overview: four KPIs (group exposure, EWCRS with band name, CI10, ΔECL + AAL with the illustrative label), exposure by entity × RAG band (SVG with table view), group hotspots with entity breakdown and top-decile ticks, hotspot mini-map linked to the table, "Board summary" link to Export. `LeafletMap` takes an optional fill, tooltip, height and label. Added `ENTITY_LABELS`, `ILLUSTRATIVE_CLAIMS_LABEL`, `formatPercent`, `selectOutput`. ADR-049; ARCHITECTURE §2 charts row and §4 note; ROADMAP 3.3 ticked. Four commits.
