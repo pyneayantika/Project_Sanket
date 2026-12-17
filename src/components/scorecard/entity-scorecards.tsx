@@ -1,9 +1,10 @@
 "use client";
 /**
- * Entities page (PRD M3, ROADMAP 3.4): one tab per entity. NBFC and HFC show the lending
- * scorecard; the GI scorecard arrives with the insurance exposure layer (ROADMAP 3.4b).
+ * Entities page (PRD M3, M3b; ROADMAP 3.4, 3.4b): one tab per entity. NBFC and HFC show the
+ * lending scorecard, GI the insurance scorecard with climate-shifted exposure.
  */
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { InsuranceScorecard } from "@/components/scorecard/insurance-scorecard";
 import { LendingScorecard } from "@/components/scorecard/lending-scorecard";
 import { ENTITIES, ENTITY_LABELS } from "@/config";
 import type { EntityCode } from "@/config";
@@ -47,8 +48,9 @@ export function EntityScorecards({
           Entity scorecards
         </h1>
         <p className="text-sm text-muted-foreground">
-          Climate-adjusted PD, LGD and ECL overlay for each entity, for{" "}
-          {context}. Change the horizon and scenario in the header.
+          Climate-adjusted PD, LGD and ECL overlay for lending, and sum insured
+          in Red districts for insurance, for {context}. Change the horizon and
+          scenario in the header.
         </p>
       </div>
 
@@ -91,18 +93,14 @@ export function EntityScorecards({
         <p aria-live="polite" className="sr-only">
           {running ? "Updating results…" : ""}
         </p>
-        {!LENDING_ENTITIES.includes(active) ? (
-          <p className="rounded-md border border-dashed border-border p-6 text-sm text-muted-foreground">
-            The general insurance scorecard (sum insured, SI in Red districts,
-            AAL) comes with the insurance exposure layer. Its book already
-            counts in the Group Overview.
-          </p>
-        ) : output ? (
-          <LendingScorecard entity={active} output={output} hazard={hazard} />
-        ) : (
+        {!output ? (
           <p className="rounded-md border border-dashed border-border p-6 text-sm text-muted-foreground">
             Scoring the portfolio…
           </p>
+        ) : LENDING_ENTITIES.includes(active) ? (
+          <LendingScorecard entity={active} output={output} hazard={hazard} />
+        ) : (
+          <InsuranceScorecard entity={active} output={output} hazard={hazard} />
         )}
       </div>
     </div>

@@ -134,7 +134,7 @@ describe("EntityScorecards", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches tabs by click and arrow keys; GI waits for 3.4b", () => {
+  it("switches tabs by click and arrow keys; GI shows the insurance scorecard", () => {
     renderPage({ results: { status: "ready", output: run() } });
     fireEvent.click(screen.getByRole("tab", { name: "Housing finance" }));
     expect(
@@ -149,9 +149,9 @@ describe("EntityScorecards", () => {
       screen.getByRole("tab", { name: "General insurance" }),
     ).toHaveFocus();
     expect(
-      screen.getByText(
-        /general insurance scorecard .* comes with the insurance exposure layer/,
-      ),
+      screen.getByRole("heading", {
+        name: "General insurance: headline figures",
+      }),
     ).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole("tab", { name: "General insurance" }), {
       key: "ArrowRight",
