@@ -52,6 +52,29 @@ export const METHODOLOGY_REFS = {
     formula:
       "LGD_climate = min(1, LGD_base + Σ γ h × k_ins), secured only; average = Σ EAD × LGD / Σ EAD",
   },
+  si: {
+    section: "§5",
+    heading: "5. Layer 2: Exposure",
+    formula: "SI = sum_insured_inr, summed over the entity's policies",
+  },
+  siRed: {
+    section: "§6.6",
+    heading: "6.6 Insurance exposure layer (MVP)",
+    formula:
+      "SI_Red(h, s) = Σ SI where CRS_d,seg(h, s) > 70; ΔSI_Red = SI_Red(h, s) − SI_Red(baseline); % = ΔSI_Red / Σ SI",
+  },
+  aal: {
+    section: "§6.4",
+    heading: "6.4 Insurance: expected claims",
+    formula:
+      "AAL = Σ SI × DR_red(seg, p) × f_p × h_p, p ∈ {rain, cyclone}; event claims = Σ SI × DR(seg, peril, band). Illustrative",
+  },
+  ci10: {
+    section: "§6.5",
+    heading: "6.5 Group aggregation",
+    formula:
+      "CI10 = share of exposure in the 10 districts with the highest score (over the line's own rows)",
+  },
 } as const satisfies Record<string, MethodologyRef>;
 
 export type MethodologyRefKey = keyof typeof METHODOLOGY_REFS;
