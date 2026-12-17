@@ -1,6 +1,13 @@
 export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
 export { DATA_FILES } from "@/config/data-files";
 export { MAP } from "@/config/map";
+export {
+  ASSUMPTION_LIMITS,
+  READ_ONLY_THRESHOLD_NOTES,
+  SENSITIVITY,
+} from "@/config/assumptions-panel";
+export { ASSUMPTIONS_REGISTER } from "@/config/assumptions-register";
+export type { RegisterRow } from "@/config/assumptions-register";
 export { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config/labels";
 export { EXPLAIN } from "@/config/explain";
 export {
