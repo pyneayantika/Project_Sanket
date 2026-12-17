@@ -53,3 +53,13 @@ export {
   SYNTHETIC_LABEL,
   SYNTHETIC_PORTFOLIO,
 } from "@/config/synthetic";
+export {
+  METHODOLOGY_DOC_URL,
+  METHODOLOGY_REFS,
+  headingAnchor,
+  methodologyUrl,
+} from "@/config/methodology-refs";
+export type {
+  MethodologyRef,
+  MethodologyRefKey,
+} from "@/config/methodology-refs";

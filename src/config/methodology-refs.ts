@@ -1,0 +1,70 @@
+/**
+ * Where each displayed number is defined (PRD M3: "every number traceable", info icon links to
+ * the section). `heading` must match a heading in docs/METHODOLOGY.md exactly; a test checks it.
+ */
+export const METHODOLOGY_DOC_URL =
+  "https://github.com/pyneayantika/Project_Sanket/blob/main/docs/METHODOLOGY.md";
+
+export type MethodologyRef = {
+  section: string;
+  /** Heading text after the "###" / "##", as in METHODOLOGY.md. */
+  heading: string;
+  /** Short formula shown in the popover. */
+  formula: string;
+};
+
+export const METHODOLOGY_REFS = {
+  ead: {
+    section: "§5",
+    heading: "5. Layer 2: Exposure",
+    formula: "EAD = outstanding (ead_inr), summed over the entity's loans",
+  },
+  ewcrs: {
+    section: "§6.5",
+    heading: "6.5 Group aggregation",
+    formula: "EWCRS = Σ EAD × CRS / Σ EAD",
+  },
+  crs: {
+    section: "§3.4",
+    heading: "3.4 Composite hazard score (per district, for a segment)",
+    formula: "CRS = Σ_p w_p × H_p; contribution c_p = w_p × H_p (points)",
+  },
+  ecl: {
+    section: "§6.3",
+    heading: "6.3 Expected credit loss",
+    formula:
+      "ECL_base = PD_base × LGD_base × EAD; ECL_climate = PD_climate × LGD_climate × EAD",
+  },
+  deltaEcl: {
+    section: "§6.3",
+    heading: "6.3 Expected credit loss",
+    formula: "ΔECL = ECL_climate − ECL_base (≥ 0); % of EAD = ΔECL / Σ EAD",
+  },
+  pd: {
+    section: "§6.1, §6.3",
+    heading: "6.1 PD uplift (lending)",
+    formula:
+      "PD_climate = max(PD_base, min(0.99, PD_base × min(3, 1 + Σ β h))); average = Σ EAD × PD / Σ EAD",
+  },
+  lgd: {
+    section: "§6.2, §6.3",
+    heading: "6.2 LGD uplift (secured lending only)",
+    formula:
+      "LGD_climate = min(1, LGD_base + Σ γ h × k_ins), secured only; average = Σ EAD × LGD / Σ EAD",
+  },
+} as const satisfies Record<string, MethodologyRef>;
+
+export type MethodologyRefKey = keyof typeof METHODOLOGY_REFS;
+
+/** GitHub's anchor for a Markdown heading: lower case, punctuation dropped, spaces to "-". */
+export function headingAnchor(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}
+
+export function methodologyUrl(ref: MethodologyRef): string {
+  return `${METHODOLOGY_DOC_URL}#${headingAnchor(ref.heading)}`;
+}
