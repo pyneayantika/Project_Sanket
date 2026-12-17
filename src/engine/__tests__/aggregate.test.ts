@@ -2,7 +2,7 @@
  * Aggregation (ROADMAP 2.5): METHODOLOGY.md §6.5, A-23 and A-24 (v0.7).
  */
 import { describe, expect, it } from "vitest";
-import { districtScores, totals } from "@/engine/aggregate";
+import { concentrationIndex, districtScores, totals } from "@/engine/aggregate";
 import type { ExposureResult } from "@/engine/aggregate";
 
 const row = (over: Partial<ExposureResult>): ExposureResult => ({
@@ -87,5 +87,31 @@ describe("districtScores (A-23)", () => {
     ]);
     expect(scores.get("D1")).toBeCloseTo(65, 12);
     expect(scores.has("D2")).toBe(false);
+  });
+});
+
+describe("concentrationIndex (CI10, §6.5)", () => {
+  it("is the share of exposure in the N districts with the highest group score", () => {
+    const rows = [
+      row({ district_code: "A", crs: 90, exposure: 10 }),
+      row({ district_code: "B", crs: 80, exposure: 30 }),
+      row({ district_code: "C", crs: 10, exposure: 60 }),
+    ];
+    expect(concentrationIndex(rows, 2)).toEqual({
+      ci10: 0.4,
+      topDistricts: ["A", "B"],
+    });
+  });
+
+  it("breaks score ties by district code", () => {
+    const rows = ["C", "A", "B"].map((d) => row({ district_code: d, crs: 50 }));
+    expect(concentrationIndex(rows, 2).topDistricts).toEqual(["A", "B"]);
+  });
+
+  it("takes every district when there are 10 or fewer, and 0 for no exposure", () => {
+    expect(
+      concentrationIndex([row({}), row({ district_code: "D2" })]).ci10,
+    ).toBe(1);
+    expect(concentrationIndex([]).ci10).toBe(0);
   });
 });

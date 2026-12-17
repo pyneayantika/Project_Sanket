@@ -7,6 +7,7 @@
  * CRS of the rows in the district (A-23, v0.7); a hotspot's "top decile" is taken among the
  * districts where the entity has exposure (A-24, v0.7).
  */
+import { CONCENTRATION } from "@/config";
 import type { EntityCode, SegmentCode } from "@/config";
 import { ragBand } from "@/engine/hazard";
 import type { RagBand } from "@/engine/hazard";
@@ -43,6 +44,12 @@ export type Totals = {
   band: RagBand | null;
   rows: number;
   partialRows: number;
+};
+
+export type Concentration = {
+  /** Share of exposure in the top districts by group score (§6.5). 0 when exposure is 0. */
+  ci10: number;
+  topDistricts: string[];
 };
 
 /** Sums and EWCRS of a set of rows (§6.5). */
@@ -96,6 +103,30 @@ export function districtScores(
     if (ewcrs !== null) out.set(code, ewcrs);
   }
   return out;
+}
+
+/**
+ * CI10 (§6.5): share of exposure in the N districts with the highest group district score.
+ * Ties are broken by district code so the result is deterministic. Pass a subset of rows
+ * (one entity or line) to get its own CI10.
+ */
+export function concentrationIndex(
+  rows: readonly ExposureResult[],
+  count: number = CONCENTRATION.ci10DistrictCount,
+): Concentration {
+  const scores = districtScores(rows);
+  const topDistricts = [...scores.entries()]
+    .sort((a, b) => b[1] - a[1] || compare(a[0], b[0]))
+    .slice(0, count)
+    .map(([code]) => code);
+  const top = new Set(topDistricts);
+  let total = 0;
+  let inTop = 0;
+  for (const r of rows) {
+    total += r.exposure;
+    if (top.has(r.district_code)) inTop += r.exposure;
+  }
+  return { ci10: total > 0 ? inTop / total : 0, topDistricts };
 }
 
 function groupBy<K extends string>(
