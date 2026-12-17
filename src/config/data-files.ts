@@ -1,0 +1,11 @@
+/**
+ * Where the browser loads the static data from (public/data, DATA.md §4) and the data
+ * version stamped on engine output. Bump both with a new data release.
+ */
+export const DATA_FILES = {
+  version: "v0.1",
+  manifest: "/data/manifest.json",
+  hazardScores: "/data/hazard_scores.v0.1.json",
+  demoLoans: "/data/synthetic/loans.v0.1.csv",
+  demoPolicies: "/data/synthetic/policies.v0.1.csv",
+} as const;

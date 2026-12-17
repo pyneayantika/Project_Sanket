@@ -17,3 +17,19 @@ export type {
   TemplateColumnType,
   TemplateSpec,
 } from "@/data/templates";
+export {
+  DataLoadError,
+  loadDemoPortfolio,
+  loadHazardScores,
+  loadManifest,
+  loadStartupData,
+  loansFromCsv,
+  parseCsv,
+  policiesFromCsv,
+} from "@/data/loaders";
+export type {
+  DataLoadErrorKind,
+  Fetcher,
+  Portfolio,
+  StartupData,
+} from "@/data/loaders";
