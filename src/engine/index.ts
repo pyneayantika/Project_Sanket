@@ -8,10 +8,12 @@ import type {
   Loan,
   Policy,
 } from "@/data/schemas";
+import { METHODOLOGY_VERSION } from "@/config";
+import { aggregate } from "@/engine/aggregate";
 import type { AggregateResult, ExposureResult } from "@/engine/aggregate";
 import { creditLoss, DEFAULT_CREDIT_INPUTS } from "@/engine/credit";
 import type { CreditInputs } from "@/engine/credit";
-import { perilContributions } from "@/engine/explain";
+import { explainByDistrict, perilContributions } from "@/engine/explain";
 import type { Driver, ExplainRow, Explanation } from "@/engine/explain";
 import {
   districtPerilScores,
@@ -231,6 +233,32 @@ export function scoreExposures(
       rows: excludedRows,
       exposure: excludedExposure,
       districts: [...excludedDistricts].sort(),
+    },
+  };
+}
+
+/**
+ * Runs the engine (ARCHITECTURE §4): scores every row, rolls up by district, segment, entity and
+ * group (§6.5), explains each district's score (A-25) and stamps the methodology version, data
+ * version, assumptions state and context. Pure: same input, same output.
+ */
+export function runEngine(input: EngineInput): EngineOutput {
+  const assumptions = input.assumptions ?? DEFAULT_ENGINE_ASSUMPTIONS;
+  const scored = scoreExposures({ ...input, assumptions });
+  const { mode, horizon, scenario } = input.context;
+  return {
+    ...aggregate(scored.rows),
+    explain: explainByDistrict(scored.explainRows),
+    excluded: scored.excluded,
+    meta: {
+      methodologyVersion: METHODOLOGY_VERSION,
+      dataVersion: input.meta.dataVersion,
+      customAssumptions: isCustomAssumptions(assumptions),
+      computedAt: input.meta.computedAt,
+      mode,
+      horizon,
+      scenario,
+      illustrativeClaims: true,
     },
   };
 }

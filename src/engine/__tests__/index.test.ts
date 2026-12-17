@@ -2,7 +2,12 @@
  * Engine entry point (ROADMAP 2.7): ARCHITECTURE.md §4 contract, METHODOLOGY §6.5 (A-26, v0.9).
  */
 import { describe, expect, it } from "vitest";
-import { BETA, DAMAGE_RATIOS } from "@/config";
+import {
+  BETA,
+  DAMAGE_RATIOS,
+  METHODOLOGY_VERSION,
+  RUPEES_PER_CRORE,
+} from "@/config";
 import type { EngineContext } from "@/data/schemas";
 import { creditLoss } from "@/engine/credit";
 import {
@@ -17,6 +22,7 @@ import {
   DEFAULT_ENGINE_ASSUMPTIONS,
   hazardWeightInputs,
   isCustomAssumptions,
+  runEngine,
   scoreExposures,
 } from "@/engine/index";
 import type { EngineAssumptions } from "@/engine/index";
@@ -238,5 +244,112 @@ describe("scoreExposures", () => {
       const sum = e.explanation.drivers.reduce((s, d) => s + d.points, 0);
       expect(sum).toBeCloseTo(rows[i]!.crs!, 9);
     });
+  });
+});
+
+const META = { dataVersion: "v0.1", computedAt: "2026-12-17T00:00:00Z" };
+
+describe("runEngine", () => {
+  it("G-04 end to end: group event loss = 4.865844 cr (TESTING.md §2)", () => {
+    const cr = RUPEES_PER_CRORE;
+    const out = runEngine({
+      hazard: HAZARD,
+      loans: [
+        loan({ ead_inr: 50 * cr, pd_base: 0.03, lgd_base: 0.6 }),
+        loan({
+          loan_id: "L2",
+          entity: "HFC",
+          segment: "HFC_HOME",
+          ead_inr: 80 * cr,
+          pd_base: 0.01,
+          lgd_base: 0.25,
+          secured: true,
+        }),
+      ],
+      policies: [policy({ sum_insured_inr: 50 * cr })],
+      context: { ...CHRONIC, mode: "event", event: EVENT },
+      meta: META,
+    });
+    expect(out.group.loss / cr).toBeCloseTo(4.865844, 6);
+    expect(out.group.deltaEcl / cr).toBeCloseTo(0.6885 + 0.177344, 6);
+    expect(out.group.insuranceLoss / cr).toBeCloseTo(4.0, 6);
+  });
+
+  it("rolls up rows, explains districts and stamps meta", () => {
+    const input = {
+      hazard: HAZARD,
+      loans: [
+        loan(),
+        loan({ loan_id: "L2", district_code: "102" }),
+        loan({ district_code: "999" }),
+      ],
+      policies: [policy()],
+      context: CHRONIC,
+      meta: META,
+    };
+    const out = runEngine(input);
+    const { rows } = scoreExposures(input);
+    expect(out.group.rows).toBe(3);
+    expect(out.group.deltaEcl).toBeCloseTo(
+      rows.reduce((s, r) => s + r.deltaEcl, 0),
+      6,
+    );
+    expect(out.byDistrict.map((d) => d.district_code)).toEqual(["101", "102"]);
+    expect(Object.keys(out.explain)).toEqual(["101", "102"]);
+    for (const d of out.byDistrict) {
+      const sum = out.explain[d.district_code]!.reduce(
+        (s, x) => s + x.points,
+        0,
+      );
+      expect(sum).toBeCloseTo(d.ewcrs!, 9);
+    }
+    expect(out.excluded).toEqual({
+      rows: 1,
+      exposure: 1e7,
+      districts: ["999"],
+    });
+    expect(out.meta).toEqual({
+      methodologyVersion: METHODOLOGY_VERSION,
+      dataVersion: "v0.1",
+      customAssumptions: false,
+      computedAt: "2026-12-17T00:00:00Z",
+      mode: "chronic",
+      horizon: "2050",
+      scenario: "hothouse",
+      illustrativeClaims: true,
+    });
+  });
+
+  it("stamps custom assumptions", () => {
+    const a = structuredClone(DEFAULT_ENGINE_ASSUMPTIONS);
+    a.credit.caps.upliftMax = 2;
+    const out = runEngine({
+      hazard: HAZARD,
+      loans: [],
+      policies: [],
+      assumptions: a,
+      context: CHRONIC,
+      meta: META,
+    });
+    expect(out.meta.customAssumptions).toBe(true);
+  });
+
+  it("returns empty roll-ups for an empty portfolio", () => {
+    const out = runEngine({
+      hazard: HAZARD,
+      loans: [],
+      policies: [],
+      context: CHRONIC,
+      meta: META,
+    });
+    expect(out.byDistrict).toEqual([]);
+    expect(out.group).toMatchObject({
+      exposure: 0,
+      loss: 0,
+      ewcrs: null,
+      hotspots: [],
+    });
+    expect(out.group.concentration.ci10).toBe(0);
+    expect(out.explain).toEqual({});
   });
 });
