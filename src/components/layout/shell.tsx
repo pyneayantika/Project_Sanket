@@ -4,11 +4,15 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
-import { ShellProvider } from "@/store/shell";
+import { DataStatus } from "@/components/layout/data-status";
+import { EngineHost } from "@/store/engine-host";
+import { AppStoreProvider } from "@/store/provider";
+import { createEngineWorker } from "@/workers/engine-client";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <ShellProvider>
+    <AppStoreProvider>
+      <EngineHost createEngine={createEngineWorker} />
       <div className="min-h-screen bg-background text-foreground">
         <a
           href="#content"
@@ -25,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </aside>
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
+            <DataStatus />
             <main id="content" className="flex-1 px-6 py-8 lg:px-10">
               {children}
             </main>
@@ -32,6 +37,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-    </ShellProvider>
+    </AppStoreProvider>
   );
 }
