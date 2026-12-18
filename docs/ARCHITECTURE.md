@@ -24,7 +24,7 @@
 | Validation | Zod | Schemas shared by upload validation and engine inputs |
 | Parsing | PapaParse (CSV), read-excel-file (XLSX, ADR-054) | In-browser parsing, in a Web Worker |
 | Compute | Web Worker (via Comlink) | Keeps UI responsive for large uploads |
-| Exports | Print-optimised route → browser PDF; Excel writer to be chosen with the export task (ADR-054) | No server rendering cost |
+| Exports | Print-optimised route `/export/board` → browser "Save as PDF"; write-excel-file (XLSX, formula cells for 4.5.8; ADR-060) | No server rendering cost; files made in the browser |
 | AI (optional) | **Pluggable LLM adapter** (OpenAI-compatible API) via a Next.js route handler; providers: Groq (default), OpenRouter, Gemini, Ollama (local), self-hosted (enterprise). See §9 | No vendor lock-in; keys stay server-side |
 | Tests | Vitest, Testing Library, Playwright, fast-check (property tests) | See TESTING.md |
 | Quality | ESLint, Prettier, TypeScript `--noEmit`, Husky + lint-staged | Consistency |
@@ -126,6 +126,8 @@ interface EngineOutput {
 **Suggested actions (4.3, ADR-058).** `src/engine/alerts.ts` (pure) evaluates the METHODOLOGY §8 rules in `src/config/actions.ts` on an event run: peril rules use the event intensity band in the footprint and the `bySegmentDistrict` roll-up; the hotspot rule uses `group.hotspots` inside the footprint. `SuggestedActions` renders them in the event results panel.
 
 **Event comparison (4.4, ADR-059).** The store keeps `savedEvents` (settings only, memory only, at most 3). `EventComparison` builds one event-mode input per saved event with `eventInput` and runs them in its own short-lived worker, so the page's results stay as they are; `src/lib/event-compare.ts` turns each output into a column.
+
+**Exports (4.5, ADR-060).** `src/lib/export/workbook.ts` (pure) builds the Metadata, Districts, Segments, Entities and Assumptions sheets from the engine output (aggregates only; rupees in crore; each sheet ends with `DISCLAIMER` and the version · data mode · assumptions · date stamp); `xlsx.ts` writes them with write-excel-file (single-thread build) and `ExportView` saves the Blob through a local object URL. `src/lib/export/board.ts` assembles the board summary; `BoardSummary` runs chronic and event results through `useSideRuns` (`src/store/use-side-runs.ts`, shared with the event comparison) and prints two A4 pages (`@page` in `globals.css`; app chrome is `print:hidden`).
 
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 

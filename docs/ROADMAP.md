@@ -64,7 +64,7 @@
 - [x] 4.2 Event results: group loss, waterfall, entity / segment / district split
 - [x] 4.3 Suggested actions (rule-based)
 - [x] 4.4 Compare up to 3 events
-- [ ] 4.5 M11 PDF board summary + Excel export
+- [x] 4.5 M11 PDF board summary + Excel export
 - [ ] 4.6 E2E E-01 to E-05, E-08; Lighthouse and axe pass
 - [ ] 4.7 README with screenshots, demo script, attributions, disclaimers
 - [ ] 4.8 SECURITY.md §2 full check, then **MVP release tag `v0.1.0`**
