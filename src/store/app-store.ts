@@ -101,6 +101,8 @@ export type AppActions = {
   engineInput(computedAt: string): EngineInput | null;
   /** The same input in event mode for `event` (comparison runs), or null while data is missing. */
   eventInput(event: EventSpec, computedAt: string): EngineInput | null;
+  /** The same input in chronic mode, whatever the current mode (board summary), or null. */
+  chronicInput(computedAt: string): EngineInput | null;
   /** Scores the current state; a result that comes back after a newer run started is dropped. */
   runEngine(engine: EngineRunner, computedAt?: string): Promise<void>;
 };
@@ -233,6 +235,13 @@ export function createAppStore(initial: Partial<AppState> = {}) {
           event: { peril, intensity, footprint },
         },
       };
+    },
+
+    chronicInput(computedAt) {
+      const base = get().engineInput(computedAt);
+      if (!base) return null;
+      const { horizon, scenario } = base.context;
+      return { ...base, context: { mode: "chronic", horizon, scenario } };
     },
 
     async runEngine(engine, computedAt = new Date().toISOString()) {

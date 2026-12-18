@@ -131,3 +131,16 @@
     @apply font-sans;
   }
 }
+
+/* Board summary and other printed pages (ROADMAP 4.5): A4, colours kept. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

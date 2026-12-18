@@ -1,3 +1,5 @@
+import { ExportView } from "@/components/export";
+
 export default function ExportPage() {
-  return <h1>Export</h1>;
+  return <ExportView />;
 }

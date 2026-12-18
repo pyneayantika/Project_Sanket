@@ -259,6 +259,17 @@ describe("saved events (4.4)", () => {
     expect(store.getState().mode).toBe("chronic");
     expect(createAppStore().getState().eventInput(ev(80), AT)).toBeNull();
   });
+
+  it("chronicInput: the current input in chronic mode, even while an event runs", () => {
+    const store = ready();
+    store.getState().setEvent(ev(80));
+    expect(store.getState().chronicInput(AT)!.context).toEqual({
+      mode: "chronic",
+      horizon: "baseline",
+      scenario: "delayed",
+    });
+    expect(createAppStore().getState().chronicInput(AT)).toBeNull();
+  });
 });
 
 describe("uploads and Clear my data", () => {
