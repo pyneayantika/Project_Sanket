@@ -550,6 +550,28 @@
 
 ---
 
+### ADR-069 · 2026-12-18 · Business Case page: worked-example inputs, the Lab's last hit rate, chronic ΔECL from a side run (ROADMAP 4.5.7)
+- **Decision (PO):**
+  - **Starting values.** Inputs that are not from the engine start on the METHODOLOGY §13.4 worked example: premium 500 crore, buffer 50, consultant 0.3, 50 team-days at 0.002, build 0.5, run 0.2. They are tagged "default assumption", and an edited field turns to "user input". Exposed premium is a user input, as METHODOLOGY §13.1 says: the data has no premium. The PRD M13 wording now says this.
+  - **Hit rate.** The recall link uses the Backtest Lab's last run. When a Lab run finishes, its early-warning hit rate, event and data mode go to the store (`labRecall`, memory only). A change of DPD history, or "Clear my data", drops it.
+- **Design:**
+  - `/business-case` → `BusinessCaseView` (`src/components/business-case/`).
+  - B1 and B3 use the chronic annual ΔECL for the selected horizon and scenario: the page's own results in chronic mode, or one short side run (`useSideRuns`, `chronicInput`) when the app is in event mode. Its source tag is "from engine".
+  - `src/lib/business-case-view.ts` (pure) handles units (₹ crore, %, counts), parsing within limits, source tags, the engine input, lever rows, KPI texts and the switch state.
+  - Field specs, labels, colours and wording are in `src/config/business-case.ts`. Settings live in the store (`businessCase`), so the 4.5.8 Excel export reads the same inputs.
+  - The hit-rate switch is disabled and stays off, with the reason, unless an early-warning hit rate from your own DPD is held (A-30). When it is on, the page shows the adjusted share and its arithmetic.
+  - Charts are plain SVG (ADR-049): annual benefit by lever, and the cumulative net position for years 0 to 3. Each has a table view and printed values; negatives read "−₹0.50 cr".
+- **Why:**
+  - The page opens on a complete, checkable case: the defaults with a ₹20 crore ΔECL reproduce R-01 exactly.
+  - Reading the Lab's result avoids loading about 4 MB of backtest data on this page.
+  - Using a side run only in event mode avoids a duplicate engine run.
+- **Alternatives:** start the user inputs at zero; run the backtest on the page.
+- **Consequences:**
+  - The hit rate reflects the Lab's last settings. The note names the event and the data mode.
+  - 4.5.8 builds the Excel export with live formulas from `businessCase` settings and the same ΔECL.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

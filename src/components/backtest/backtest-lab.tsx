@@ -297,6 +297,20 @@ export function BacktestLab({
   const runs = useBacktest(createEngine);
   const names = useDistrictNames();
   const [mapMethod, setMapMethod] = useState<BacktestFlagMethod>("acute");
+  const setLabRecall = useAppStore((s) => s.setLabRecall);
+  const labMode = useAppStore(selectBacktestDataMode);
+  const finished = runs.status === "ready" ? runs.value : null;
+
+  // The Business Case reads the last run's early-warning hit rate (4.5.7, PO 2026-12-18).
+  useEffect(() => {
+    if (!finished) return;
+    setLabRecall({
+      recall: finished.acute.metrics.recall,
+      method: "acute",
+      dataMode: labMode,
+      eventLabel: preset.label,
+    });
+  }, [finished, labMode, preset.label, setLabRecall]);
 
   useEffect(() => {
     void loadBacktestData();

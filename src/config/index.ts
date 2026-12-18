@@ -108,3 +108,17 @@ export type {
   MethodologyRef,
   MethodologyRefKey,
 } from "@/config/methodology-refs";
+export {
+  BUSINESS_CASE_CASE_LABELS,
+  BUSINESS_CASE_COLOURS,
+  BUSINESS_CASE_FIELDS,
+  BUSINESS_CASE_LEVER_LABELS,
+  BUSINESS_CASE_SOURCE_LABELS,
+  BUSINESS_CASE_TEXT,
+} from "@/config/business-case";
+export type {
+  BusinessCaseField,
+  BusinessCaseFieldGroup,
+  BusinessCaseFieldSpec,
+  BusinessCaseFieldUnit,
+} from "@/config/business-case";

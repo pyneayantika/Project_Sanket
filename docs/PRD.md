@@ -196,7 +196,7 @@ Acceptance criteria:
 **Story:** As a CFO, I want to see the annual value and payback of acting on Sanket, using our own numbers, so I can decide whether to fund it.
 
 Acceptance criteria:
-- [ ] Benefit levers pre-filled from engine outputs for the selected scenario (ΔECL, exposed premium, overlay) and editable defaults for the rest (METHODOLOGY.md §13)
+- [ ] Benefit levers pre-filled from engine outputs for the selected scenario (chronic ΔECL, for B1 and B3) and editable defaults for the rest (METHODOLOGY.md §13). Exposed premium is a user input: the data has no premium (PO 2026-12-18, ADR-069)
 - [ ] Toggle each lever on / off; green growth off by default
 - [ ] Case selector: Conservative / Base / Optimistic (multipliers on benefit inputs)
 - [ ] Cost inputs: one-time build, annual run (cloud, LLM, data), internal team-months × loaded cost

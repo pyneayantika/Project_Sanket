@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.6 business-case engine done (ADR-068) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.7 Business Case UI. |
+| Current phase / task | 4.5.7 Business Case UI done (ADR-069) on branch `claude/dreamy-gates-v8bhw0`; 4.5.6 and 4.5.7 not yet merged. Next: 4.5.8 Excel export with live formulas. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,31 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.7 Business Case UI
+**Did:**
+- PO decisions: user inputs start on the §13.4 worked example; the hit rate comes from the Lab's last run (ADR-069). The PRD M13 wording is aligned: exposed premium is a user input.
+- `/business-case`:
+  - case selector (Conservative, Base, Optimistic);
+  - four KPIs: annual benefit, net, payback and 3-year ROI;
+  - five lever cards with on/off, formula, inputs and source tags; the engine's chronic ΔECL is tagged "from engine";
+  - one-time and annual cost inputs, including team time;
+  - the hit-rate switch, disabled with the reason unless an early-warning hit rate from your own DPD is held;
+  - SVG charts with table views, and "Reset all inputs".
+- Store `businessCase` and `labRecall`; the Lab records its early-warning hit rate. View model in `src/lib/business-case-view.ts`; config in `src/config/business-case.ts`.
+- Fixed during the probe: focus ring on the case buttons, contrast of the switch note, and the placement and sign of the negative chart label.
+
+**Evidence:**
+- Defaults with a ₹20 crore ΔECL reproduce R-01 (10.50 / 10.30 / 0.6 months / 2,763.6%). Conservative 5.25, Optimistic 15.75 (tests).
+- Production probe on the demo (baseline ΔECL ₹38.26 crore): ₹11.96 crore, checked by hand.
+- The switch:
+  - before any Lab run: disabled, "No backtest has run yet";
+  - after a demo Lab run: disabled, demo-data reason;
+  - after uploading your own DPD: enabled; on, 20% × 72.8% ÷ 75% = 19.4%, and Optimistic gives ₹17.60 crore.
+- Axe clean on `/business-case` (both states), `/backtest` and `/data`; no page errors.
+- Lint and typecheck clean. 849 tests pass; coverage 95.7% lines, engine 100% / 98.92%. pytest 110; build OK; Playwright 7 / 7.
+
+**Next:** 4.5.8 Excel export with live formulas (inputs, calculations and summary sheets; E-12).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.6 business-case engine
 **Did:**

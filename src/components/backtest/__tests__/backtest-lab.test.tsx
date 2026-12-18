@@ -190,6 +190,20 @@ describe("BacktestLab", () => {
     ).toBeInTheDocument();
   });
 
+  it("records the early-warning hit rate for the Business Case", async () => {
+    const store = storeWithData();
+    wrap(store, <BacktestLab createEngine={engine} />);
+    await screen.findByRole("heading", { name: /two methods side by side/ });
+    await waitFor(() =>
+      expect(store.getState().labRecall).toEqual({
+        recall: 0.5,
+        method: "acute",
+        dataMode: "demo",
+        eventLabel: "North India heatwave 2024",
+      }),
+    );
+  });
+
   it("links to the slide", async () => {
     wrap(storeWithData(), <BacktestLab createEngine={engine} />);
     expect(

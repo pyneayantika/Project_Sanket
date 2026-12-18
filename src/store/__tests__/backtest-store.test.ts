@@ -6,6 +6,7 @@ import { backtestFixture } from "@/lib/__tests__/backtest-fixture";
 import {
   createAppStore,
   DEFAULT_BACKTEST_SETTINGS,
+  DEFAULT_BUSINESS_CASE_SETTINGS,
   selectBacktestDataMode,
   selectDataMode,
 } from "@/store/app-store";
@@ -111,5 +112,47 @@ describe("backtest store slice", () => {
     store.getState().clearUpload();
     expect(store.getState().upload).toBeNull();
     expect(store.getState().backtestUpload).toBeNull();
+  });
+
+  it("keeps the Lab's last hit rate until the DPD history changes", () => {
+    const store = createAppStore();
+    const recall = {
+      recall: 0.7,
+      method: "acute" as const,
+      dataMode: "demo" as const,
+      eventLabel: "x",
+    };
+    const upload = {
+      rows: [],
+      fileName: "d.csv",
+      months: 24,
+      evaluatedMonths: 12,
+    };
+    store.getState().setLabRecall(recall);
+    expect(store.getState().labRecall).toBe(recall);
+    store.getState().setBacktestUpload(upload);
+    expect(store.getState().labRecall).toBeNull();
+    store.getState().setLabRecall(recall);
+    store.getState().clearBacktestUpload();
+    expect(store.getState().labRecall).toBeNull();
+    store.getState().setLabRecall(recall);
+    store.getState().clearUpload();
+    expect(store.getState().labRecall).toBeNull();
+  });
+
+  it("holds the Business Case inputs and resets them (4.5.7)", () => {
+    const store = createAppStore();
+    expect(store.getState().businessCase).toEqual(
+      DEFAULT_BUSINESS_CASE_SETTINGS,
+    );
+    expect(DEFAULT_BUSINESS_CASE_SETTINGS.values.exposedPremiumInr).toBe(5e9);
+    expect(DEFAULT_BUSINESS_CASE_SETTINGS.levers.greenGrowth).toBe(false);
+    store.getState().setBusinessCase({
+      ...DEFAULT_BUSINESS_CASE_SETTINGS,
+      case: "optimistic",
+    });
+    expect(store.getState().businessCase.case).toBe("optimistic");
+    store.getState().resetBusinessCase();
+    expect(store.getState().businessCase.case).toBe("base");
   });
 });

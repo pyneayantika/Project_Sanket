@@ -7,8 +7,19 @@
  * to localStorage, sessionStorage or IndexedDB (SECURITY.md §1, PRD M2).
  */
 import { createStore } from "zustand/vanilla";
-import { BACKTEST_PRESETS, DATA_FILES, EVENT_COMPARE } from "@/config";
-import type { BacktestPreset, Horizon, Scenario } from "@/config";
+import {
+  BACKTEST_PRESETS,
+  BUSINESS_CASE_DEFAULTS,
+  BUSINESS_CASE_FIELDS,
+  DATA_FILES,
+  EVENT_COMPARE,
+} from "@/config";
+import type {
+  BacktestPreset,
+  BusinessCaseField,
+  Horizon,
+  Scenario,
+} from "@/config";
 import {
   DataLoadError,
   loadBoundaries as fetchBoundaries,
@@ -24,6 +35,11 @@ import type {
   Manifest,
 } from "@/data/schemas";
 import { DEFAULT_STRESS_SETTINGS } from "@/engine/backtest";
+import type {
+  BacktestRecall,
+  BusinessCaseCase,
+  BusinessCaseLever,
+} from "@/engine/business-case";
 import type { StressSettings } from "@/engine/backtest";
 import type { EventSpec } from "@/engine/hazard";
 import { sameEvent } from "@/lib/event";
@@ -73,6 +89,27 @@ export const DEFAULT_BACKTEST_SETTINGS: BacktestSettings = {
   stress: DEFAULT_STRESS_SETTINGS,
 };
 
+/** Business Case page inputs (4.5.7, ADR-069): rupees, decimal rates and counts; memory only. */
+export type BusinessCaseSettings = {
+  case: BusinessCaseCase;
+  levers: Record<BusinessCaseLever, boolean>;
+  values: Record<BusinessCaseField, number>;
+  /** "Use the Backtest Lab's measured hit rate" (PRD M13); off by default. */
+  useBacktestRecall: boolean;
+};
+
+export const DEFAULT_BUSINESS_CASE_SETTINGS: BusinessCaseSettings = {
+  case: "base",
+  levers: { ...BUSINESS_CASE_DEFAULTS.leversEnabled },
+  values: Object.fromEntries(
+    Object.entries(BUSINESS_CASE_FIELDS).map(([k, f]) => [k, f.default]),
+  ) as Record<BusinessCaseField, number>,
+  useBacktestRecall: false,
+};
+
+/** The Lab's last early-warning hit rate (PO 2026-12-18): read by the Business Case link. */
+export type LabRecall = BacktestRecall & { eventLabel: string };
+
 /** What the UI needs to show about a failure; never row data. */
 export type AppError = { kind: string; file?: string; message: string };
 
@@ -111,6 +148,9 @@ export type AppState = {
   backtestSettings: BacktestSettings;
   /** The user's DPD history; replaces the demo one in the Lab while held. */
   backtestUpload: UploadedDpd | null;
+  /** Set when a Lab run finishes; cleared when the DPD history changes. */
+  labRecall: LabRecall | null;
+  businessCase: BusinessCaseSettings;
 
   horizon: Horizon;
   scenario: Scenario;
@@ -134,6 +174,9 @@ export type AppActions = {
   setBacktestUpload(upload: UploadedDpd): void;
   /** Drops the user's DPD history; the Lab goes back to the demo one. */
   clearBacktestUpload(): void;
+  setLabRecall(recall: LabRecall): void;
+  setBusinessCase(settings: BusinessCaseSettings): void;
+  resetBusinessCase(): void;
   setHorizon(horizon: Horizon): void;
   setScenario(scenario: Scenario): void;
   /** An event switches to event mode; null goes back to chronic. */
@@ -170,6 +213,8 @@ export const INITIAL_STATE: AppState = {
   backtestLoad: { status: "idle" },
   backtestSettings: DEFAULT_BACKTEST_SETTINGS,
   backtestUpload: null,
+  labRecall: null,
+  businessCase: DEFAULT_BUSINESS_CASE_SETTINGS,
   horizon: "baseline",
   scenario: "delayed",
   mode: "chronic",
@@ -241,8 +286,13 @@ export function createAppStore(initial: Partial<AppState> = {}) {
       }
     },
     setBacktestSettings: (backtestSettings) => set({ backtestSettings }),
-    setBacktestUpload: (backtestUpload) => set({ backtestUpload }),
-    clearBacktestUpload: () => set({ backtestUpload: null }),
+    setBacktestUpload: (backtestUpload) =>
+      set({ backtestUpload, labRecall: null }),
+    clearBacktestUpload: () => set({ backtestUpload: null, labRecall: null }),
+    setLabRecall: (labRecall) => set({ labRecall }),
+    setBusinessCase: (businessCase) => set({ businessCase }),
+    resetBusinessCase: () =>
+      set({ businessCase: DEFAULT_BUSINESS_CASE_SETTINGS }),
 
     setHorizon: (horizon) => set({ horizon }),
     setScenario: (scenario) => set({ scenario }),
@@ -274,7 +324,12 @@ export function createAppStore(initial: Partial<AppState> = {}) {
     },
     clearUpload: () => {
       runId++;
-      set({ upload: null, backtestUpload: null, results: { status: "idle" } });
+      set({
+        upload: null,
+        backtestUpload: null,
+        labRecall: null,
+        results: { status: "idle" },
+      });
     },
 
     engineInput(computedAt) {
