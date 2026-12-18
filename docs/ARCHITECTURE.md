@@ -105,7 +105,7 @@ interface EngineOutput {
 // Aggregated uploads are turned into Loan / Policy rows by the data layer (3.1 / 3.6) before the engine.
 ```
 
-**Data and state (3.1, ADR-046).** `src/data/loaders.ts` loads `manifest.json`, `hazard_scores` and the demo CSVs (Zod and methodology-version checks; `DataLoadError` on failure). `src/store/app-store.ts` (Zustand, one store per `AppStoreProvider`) holds the data, the demo or uploaded portfolio, horizon, scenario, chronic or event mode, assumptions and results; components read slices with `useAppStore(selector)`. `EngineHost` loads the data once and re-runs the worker on every input change; `DataStatus` shows the blocking banner. Nothing is written to browser storage.
+**Data and state (3.1, ADR-046).** `src/data/loaders.ts` loads `manifest.json`, `hazard_scores` and the demo CSVs (Zod and methodology-version checks; `DataLoadError` on failure). `src/store/app-store.ts` (Zustand, one store per `AppStoreProvider`) holds the data, the demo or uploaded portfolio, horizon, scenario, chronic or event mode, assumptions and results; components read slices with `useAppStore(selector)`. `EngineHost` loads the data once and re-runs the worker on every input change. Since 4.6 (ADR-073), the start-up files and the Backtest Lab files are fetched, parsed and validated inside a short-lived engine worker (`loadStartupDataInWorker`, `loadBacktestFilesInWorker`); errors come back as the same `DataLoadError`; `DataStatus` shows the blocking banner. Nothing is written to browser storage.
 
 **Hazard map (3.2, ADR-047, ADR-048).** `src/lib/hazard-map.ts` (pure: view scores, colours, tooltip, exposure by district) feeds `src/components/map/` (`LeafletMap`, our own Leaflet wrapper loaded with `next/dynamic`, plus toggle, legend, side panel and table). Boundaries load on demand through `loadBoundaries` in the store.
 
@@ -175,7 +175,7 @@ Determinism: seeded synthetic data, pure engine, versioned data and methodology 
 | v1 Enterprise | Deployed in organisation cloud; Postgres + PostGIS; SSO; role-based access; audit log of runs and assumption changes; scheduled forecast jobs; API for loan origination systems |
 | v2 Product | Multi-tenant SaaS; pincode climate score API; transition risk (PCAF financed emissions); life / health module; model risk management documentation pack |
 
-Performance levers: Web Worker now; pre-aggregation by district × segment; vector tiles; server-side compute (Python / DuckDB) for millions of rows in enterprise.
+Performance levers: Web Worker now (scoring, and parsing the start-up files since 4.6); `<main>` at least one screen tall, so results do not shift the footer; pre-aggregation by district × segment; vector tiles; server-side compute (Python / DuckDB) for millions of rows in enterprise.
 
 ---
 

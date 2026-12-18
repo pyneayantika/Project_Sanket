@@ -14,9 +14,9 @@
 | Data contract | Vitest + Zod | `public/data/*` files match schemas and QA rules | Every commit |
 | Pipeline QA | pytest / notebook asserts | Hazard outputs, synthetic generator determinism | Whenever data regenerates |
 | Component | Testing Library | KPI cards, tables, upload wizard, assumptions editor | Every commit |
-| E2E | Playwright | Critical user journeys (§5) | Every PR + before deploy |
+| E2E | Playwright | Critical user journeys (§5) | Every PR and every push to main (from 4.6) |
 | Performance | Vitest (budget test) + Vitest bench + Playwright trace | Scoring speed (100k rows < 3 s, `engine.perf.test.ts`, every commit); timings (`pnpm bench`); first load | Budget: every commit · bench and trace: weekly / before release |
-| Accessibility | axe (Playwright) + Lighthouse | WCAG 2.1 AA basics | Every PR |
+| Accessibility | axe (Playwright, every page) + Lighthouse | WCAG 2.1 AA basics | axe: every PR and push to main · Lighthouse gate: push to main |
 
 Coverage target: **engine ≥ 95% lines and branches**; overall ≥ 70%. Enforced by the thresholds in `vitest.config.mts`, measured over every file in `src/` (`pnpm test:coverage` fails below them; ADR-042).
 
@@ -156,6 +156,13 @@ E-11 to E-13 (4.5.9, ADR-071):
 - `e2e/business-case.spec.ts` (E-12) reads each downloaded workbook back with its formulas (`e2e/xlsx-reader.ts`, Node zlib only) and evaluates them with the unit-test evaluator. With the engine's ΔECL they must give the page's figure; with ΔECL set to ₹20 crore they must give R-01 to R-03.
 - `e2e/dpd-upload.spec.ts` (E-13) uses the V-09 recorder (`e2e/leak-check.ts`, shared with V-09). The upload has the template's header and the demo rows, with marker exposures.
 
+E-01 to E-03, axe and Lighthouse (4.6, ADR-073):
+- `e2e/overview.spec.ts` (E-01): the KPIs must equal `overviewKpis(runEngine(…))` on the served files with the store's defaults. After one warm-up visit, the DEMO label, methodology version and group exposure must be visible within 3 s. A second test measures layout shift on `/`, `/backtest` and `/business-case` in a 1350 × 940 window and fails at 0.1 or more.
+- `e2e/hazard-map.spec.ts` (E-02): toggles every peril, then clicks a district shape on the Leaflet map and a named district (Puri) in the table. The panel's scores must equal the `hazard_scores` file, or show "No reliable … data" where ADR-023 excludes a peril.
+- `e2e/event-simulator.spec.ts` (E-03): runs the "Odisha coast cyclone" preset. The four KPIs, the four waterfall values and the suggested actions (id and text, in order) must equal `eventResults` and `suggestedActions` on the engine output.
+- `e2e/axe-smoke.spec.ts`: axe on every page in the navigation once data has loaded, plus the map with a district panel open and the simulator with event results.
+- `scripts/lighthouse-gate.mjs` (CI, push to main): Lighthouse 12 on five main pages. The desktop median of 3 runs must reach Performance 80 and Accessibility 90; mobile scores are printed only. Run it locally on a production build with `node scripts/lighthouse-gate.mjs http://127.0.0.1:3210`.
+
 ---
 
 ## 6. Data contract and pipeline QA
@@ -187,7 +194,8 @@ E-11 to E-13 (4.5.9, ADR-071):
 
 ```
 install → lint → typecheck → unit + golden + property + data-contract tests (coverage gate)
-       → build → Playwright E2E + axe (on PR) → Lighthouse (on main)
+       → build → Playwright E2E + axe (PR and main) → Lighthouse gate (main: desktop median of 3,
+         Performance ≥ 80, Accessibility ≥ 90)
 ```
 
 Merge is blocked if any step fails. Golden tests can never be skipped.

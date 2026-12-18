@@ -61,7 +61,7 @@ The tag itself is held by the PO until ROADMAP 4.6 to 4.8 and Phase 5 are done; 
 | Secret scan, full history | Pass (with a gap) | Regex scan of every commit on every ref (163 commits; Groq, OpenRouter, Gemini, OpenAI, Anthropic, GitHub, AWS, Slack and Hugging Face key formats, private-key headers, `key/secret/token/password = …`) and of `public/data`: no match. Only `.env.example` was ever committed, with empty keys. Gap: gitleaks is not installed here and the GitHub secret-scanning API is not reachable from this environment. Run one of them at tag time |
 | `.gitignore` | Pass | `git check-ignore` matches `.env.local`, `pipeline/cache/`, `pipeline/raw/`, `pipeline/.venv/` |
 | Keys never `NEXT_PUBLIC_*` | Pass | The only `NEXT_PUBLIC_` variable is `NEXT_PUBLIC_DEPLOYMENT` (public / enterprise flag, not a secret) |
-| V-09 and E-13 | Pass | `e2e/network-leak.spec.ts`, `e2e/dpd-upload.spec.ts`; CI run 50371207634 on main |
+| V-09 and E-13 | Pass | `e2e/network-leak.spec.ts`, `e2e/dpd-upload.spec.ts`; run locally on 2026-12-18 (correction, 4.6: until 4.6 CI ran Playwright on pull requests only, so these never ran in CI; from 4.6 they run on main too) |
 | No data in storage, analytics, logs | Pass | V-09 and E-13 check storage, cookies and console; privacy-surface test; no telemetry package |
 | `/api/ask` guard | Not applicable | The route is a 501 stub; the guard is ROADMAP 6.2 (v0.2) |
 | Enterprise flag blocks external LLMs (E-15) | Not applicable | v0.2 (ROADMAP 6.4) |

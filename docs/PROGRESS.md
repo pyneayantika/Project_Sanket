@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.10 SECURITY.md §2 done (ADR-072, SECURITY.md §4) and merged to main at `d1f52eb`; CI green. The v0.1.5 tag is held by the PO until 4.6 to 4.8 and Phase 5. Next: PO to choose the next task (4.6 E2E E-01 to E-03 + Lighthouse, 4.7 README, or Phase 5). |
+| Current phase / task | 4.6 done (ADR-073): E2E E-01 to E-03, axe on every page, start-up data parsed in the worker, Lighthouse gate in CI (desktop median of 3). Not yet merged to main. Next: merge on request, then 4.7 README or Phase 5. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,28 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.6 E2E, axe, Lighthouse
+**Found:**
+- CI ran Playwright only on pull requests, so no e2e test had run in CI; the 4.5.9 and 4.5.10 notes and SECURITY.md §4 are corrected.
+- Axe on every page found two contrast failures: the sidebar "V1" badge, and the dimmed "Scoring the portfolio…" message.
+- Lighthouse Performance was 47 to 70 (mobile profile), caused by the main-thread CSV and Zod parse of the 70,000-row demo portfolio and a layout shift of about 0.2.
+- PO decisions: download Lighthouse 12; e2e on main; Lighthouse as a failing check.
+**Did:**
+- E-01 `e2e/overview.spec.ts` (KPIs equal the engine, visible within 3 s; plus a layout-shift test).
+- E-02 `e2e/hazard-map.spec.ts` (peril toggle; map click and table click; panel equals `hazard_scores`).
+- E-03 `e2e/event-simulator.spec.ts` (Odisha preset; KPIs, waterfall and actions equal the engine).
+- Axe on every nav page and two action states.
+- Start-up and Backtest Lab files are loaded in the engine worker; errors keep their `DataLoadError`.
+- `<main>` is at least one screen tall; contrast fixes.
+- `scripts/lighthouse-gate.mjs`; CI runs e2e on main, with the Lighthouse gate after it; job timeout 40 min.
+**Evidence:**
+- Gates: lint, typecheck, 878 unit tests, coverage 95.44% lines, pytest 110, build, e2e 17 of 17.
+- Production probe: 15 pages, zero CSP violations, no errors, axe clean.
+- Lighthouse gate (production, desktop median of 3): Performance 93 / 85 / 89 / 92 / 100, Accessibility 100 everywhere. Mobile (information only): 72 / 67 / 58 / 71 / 82.
+- Mutation checks: without the fix, the layout-shift e2e reads 0.17 and fails; undimming only with results makes the new unit test fail.
+**Decision to note:** the gate uses the desktop profile (PRD: desktop-first, read-only summary on mobile); mobile performance is a known gap (ADR-073).
+**Next:** merge to main on request (first CI run with e2e and the Lighthouse gate), then 4.7 README or Phase 5.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.10 SECURITY.md §2 (tag held)
 **Found:** v0.1.0 was never tagged (4.6 to 4.8 open), and the Scenarios and Regulatory pages are placeholders. PO decisions: check now, tag later; add a CSP now (ADR-072).
@@ -37,7 +59,7 @@
 - `pnpm audit`: no high; 2 moderate (minimatch via write-excel-file, not in the browser build).
 **Open:** run gitleaks or GitHub secret scanning at tag time (not reachable here); RULES §10 example list; `pnpm audit` in CI?
 **Next:** PO to choose: 4.6, 4.7 or Phase 5, then the v0.1.0 / v0.1.5 tags.
-**Merged:** to main at `d1f52eb` (fast-forward), 2026-12-18; CI run 50374962440 green (security headers e2e included). No tag.
+**Merged:** to main at `d1f52eb` (fast-forward), 2026-12-18; CI run 50374962440 green. No tag. (Correction, 4.6: that run did not include any e2e test; CI ran Playwright on pull requests only until 4.6. The e2e suite passed locally.)
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.9 E2E E-11 to E-13 and README
 **Did:**
@@ -49,7 +71,7 @@
 - Gates: lint, typecheck, 864 unit tests, coverage 95.7% lines (engine 100% lines), pytest 110, build, e2e 10 of 10.
 - A deliberate formula error in the export builder made E-12 fail (ROI 16.5 instead of 13.318182).
 **Next:** 4.5.10 SECURITY.md §2 and release v0.1.5.
-**Merged:** to main at `ebe9ca6` (fast-forward), 2026-12-18; CI run 50371207634 green (E-11 to E-13 included).
+**Merged:** to main at `ebe9ca6` (fast-forward), 2026-12-18; CI run 50371207634 green. (Correction, 4.6: that run did not include E-11 to E-13; CI ran Playwright on pull requests only until 4.6. They passed locally.)
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.8 Business Case Excel export
 **Did:**

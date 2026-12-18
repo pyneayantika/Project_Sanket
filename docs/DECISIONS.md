@@ -634,6 +634,37 @@
 
 ---
 
+### ADR-073 · 2026-12-18 · E2E E-01 to E-03, axe on every page, start-up data in the worker, Lighthouse gate on desktop (ROADMAP 4.6)
+- **Decision (PO):** download Lighthouse 12 with `npx` for this task; run Playwright and axe on pushes to main as well as on pull requests; make Lighthouse a failing check (Performance ≥ 80, Accessibility ≥ 90).
+- **Found:**
+  - Until now the "Playwright and axe" step ran only on pull requests, and no pull requests are opened, so no e2e test had ever run in CI. Earlier PROGRESS and SECURITY notes that said otherwise are corrected.
+  - Axe on every page: two contrast failures. The sidebar "V1" badge on the highlighted item was 3.88:1. The Entities "Scoring the portfolio…" message was dimmed with the stale results, at 2.29:1.
+  - Lighthouse (mobile profile, before this task): Performance 47 to 70 on the five main pages; Accessibility 100. The causes:
+    - Start-up CSV parsing and Zod validation of the 70,000-row demo portfolio on the main thread, made slower by `jitless` (ADR-072).
+    - A layout shift of 0.19 to 0.23 on desktop when results replace the loading message and push the footer down.
+- **Design:**
+  - `engineApi.loadStartup` and `engineApi.loadBacktest` fetch, parse and validate in a short-lived engine worker (`loadStartupDataInWorker`, `loadBacktestFilesInWorker`), so the main thread only receives the parsed data.
+    - Errors cross the worker as plain data (`settle` / `unsettle`) and come back as the same `DataLoadError`, with the same kind, file and message.
+    - Where there is no `Worker`, the same loader runs on the main thread.
+    - The store's `loadData` and `loadBacktestData` take the loader as an optional argument; tests keep the main-thread loader.
+  - `<main>` is at least one screen tall, so the footer starts below the fold.
+  - The badge takes the link's colour; the loading message is never dimmed.
+  - `scripts/lighthouse-gate.mjs` runs Lighthouse 12 on `/`, `/map`, `/simulator`, `/backtest` and `/business-case`. Each page gets 3 desktop runs; the gate fails if the median is below a threshold. One mobile run per page is printed for information only.
+- **Why desktop:** the PRD's target is "Desktop-first (1280px+); usable on tablet; read-only summary on mobile". The median of 3 runs keeps the gate steady; single runs vary by up to ±7 points.
+- **Results (production build, this machine):**
+  - Desktop Performance 93 / 85 / 89 / 92 / 100; Accessibility 100 on every page.
+  - Mobile, information only: 72 / 67 / 58 / 71 / 82.
+- **Alternatives:**
+  - Gate on mobile: four of five pages fail. What remains is Leaflet drawing about 780 districts and copying the 70,000 rows between threads. Fixing that means keeping the portfolio inside the worker, an architecture change.
+  - Report-only Lighthouse (no gate).
+  - Lazy-mount the Overview mini-map: it is partly above the fold, so this would not help.
+- **Consequences:**
+  - CI on main now runs about 17 e2e tests and 20 Lighthouse runs; the job timeout goes from 25 to 40 minutes.
+  - Mobile performance is a known gap for the read-only summary; an idea for later, not 4.6.
+  - Parsing in the worker gives up about 70 ms per structured-clone copy, against about 380 ms of parsing and validation removed from the main thread.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
