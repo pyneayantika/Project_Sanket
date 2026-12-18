@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5 exports (ADR-060) merged; `main` at `4af2c89` (CI run 50304959419 green). Next: Phase 4.5, task 4.5.1 dated daily hazard for event windows (needs PO approval for IMD downloads). |
+| Current phase / task | 4.5.1 event-window hazard verified and registered (ADR-061) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.2 synthetic DPD history (already built in 1.10: verify). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.1 dated event-window hazard
+**Did:** Found 4.5.1 already delivered by 1.8 (ADR-028): event-window file, monthly hot days and 1991–2020 climatology; excess hot days derived in `pipeline/synthetic.py` (§12.5, unit-tested). IMD archive already cached, so no download. Re-ran `13_event_windows.py`: byte-identical output, SHA-256 matches the manifest, seven QA checks pass. Added `DATA_FILES.hazardDailyEvents` (for the Backtest Lab, lazy) and a test that every DATA_FILES JSON / CSV is a manifest output. ADR-061; ROADMAP 4.5.1 ticked.
+**Evidence:** re-run in 15 s, `cmp` identical; checks: Chennai 180.8 mm (3–5 Dec 2023), acute flag 4 Dec; Tirunelveli 394.9 mm, Thoothukkudi 298.3 mm (17–18 Dec 2023); Sawai Madhopur 48.0 °C, Mathura 47.8 °C, South West Delhi 46.9 °C (15 May – 20 Jun 2024); Wayanad control below Amber. lint, typecheck clean; 693 tests pass; coverage 96.19% lines, engine 100% / 99.27%; pytest 110; build OK.
+**Next:** 4.5.2 synthetic DPD history: built in 1.10 (seed 7, ADR-031 / ADR-032); verify reproducibility and the template, then tick.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5 M11 board summary PDF + Excel
 **Did:** PO decisions: write-excel-file (new dependency, ADR-060; pinned 4.1.17, as 4.1.18 is newer than pnpm's minimum release age and needed a supply-chain exception); board summary as a print page. `src/config/exports.ts` (`DISCLAIMER` in RULES §7 wording, now also used by the footer; data-mode labels; export settings); `src/lib/export/workbook.ts` + `xlsx.ts` (five sheets, crore and percent formats, footer on every sheet); `src/lib/export/board.ts`; `src/components/export/` (`ExportView` on `/export`, `BoardSummary` on `/export/board`); store `chronicInput`; shared `useSideRuns` hook (event comparison moved onto it); print CSS and `print:hidden` app chrome; E-08 Playwright spec. Fixed during the probe: blank third PDF page (break after the last page) and a prerender error from `new Date()` in render. ADR-060; ARCHITECTURE stack row and §4; CLAUDE.md stack line; ROADMAP 4.5 ticked.

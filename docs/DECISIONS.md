@@ -403,6 +403,14 @@
 
 ---
 
+### ADR-061 · 2026-12-18 · 4.5.1 met by the 1.8 event-window file; verified and registered for the browser (ROADMAP 4.5.1)
+- **Decision:** ROADMAP 4.5.1 (dated daily hazard for the 2024 heatwave and Dec 2023 Chennai floods, plus monthly excess hot days) was delivered early by 1.8 (ADR-028): `public/data/hazard_daily_events.v0.1.json` from `pipeline/13_event_windows.py`, with excess hot days = max(0, hot days − 1991–2020 monthly mean) computed from it by `pipeline/synthetic.py` (§12.5, tested). No new download: the IMD archive (rain and Tmax 1991–2024) is already cached. For 4.5.1 the script was re-run on the current pipeline and methodology version: output **byte-identical** (SHA-256 `97f849af…`, as in the manifest), all seven pre-specified checks pass (Chennai 180.8 mm on 3–5 Dec 2023 and acute flag on 4 Dec; Tirunelveli 394.9 mm / Thoothukkudi 298.3 mm on 17–18 Dec 2023; Sawai Madhopur 48.0 °C, Mathura 47.8 °C, South West Delhi 46.9 °C in 15 May – 20 Jun 2024; Wayanad control below Amber). The one gap closed: `DATA_FILES.hazardDailyEvents` so the Backtest Lab can load it (lazily, not at startup), with a test that every JSON / CSV in `DATA_FILES` is a manifest output.
+- **Why:** Rebuilding or re-downloading identical data adds risk and no value; the excess hot days are a derived quantity the browser does not need (the backtest engine uses daily values for acute flags and baseline scores for chronic flags, §12.2), so they stay in the generator rather than in the file.
+- **Alternatives:** Store excess hot days in the event file (duplicates a derived value and its rule); re-download IMD 2023–2024.
+- **Consequences:** No data, methodology or schema change. 4.5.2 (synthetic DPD history, seed 7, and the DPD template) was likewise delivered by 1.10 (ADR-031, κ calibrated by ADR-032): to be verified the same way.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
