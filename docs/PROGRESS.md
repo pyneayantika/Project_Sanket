@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.2 event results (ADR-057) done on the branch; `main` at 4.1 (`6ee35f3`). Next: 4.3 suggested actions. |
+| Current phase / task | 4.2 event results (ADR-057) merged; `main` at `8c8ccb8` (CI run 50285449377 green). Next: 4.3 suggested actions. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -25,6 +25,7 @@
 **Did:** PO decisions: waterfall base = base ECL in the footprint; plain SVG. `src/lib/event-results.ts` (waterfall, entity / segment / district rows, shares, districts without exposure), `src/components/charts/event-waterfall.tsx`, `src/config/charts.ts` (Okabe–Ito colours), `src/components/simulator/event-results-panel.tsx` (KPIs, waterfall + table, three loss tables, top 10 districts / show all) replacing the 4.1 headline. ADR-057; ARCHITECTURE §4; ROADMAP 4.2 ticked.
 **Evidence:** lint, typecheck clean; 636 tests pass (58 files); coverage overall 95.92% lines, engine 100% / 99.58%; pytest 110; build OK; Playwright 6/6; axe clean on `/simulator` with results. Probe (production, baseline): Odisha ₹1.20 + 0.90 + 6.08 = ₹8.18 cr, entity exposures sum to the 4.1 footprint figure (₹200.27 cr); Chennai ₹1.14 + 0.53 + 6.24 = ₹7.91 cr; heatwave ₹10.42 + 5.77 + 0 = ₹16.19 cr; no console errors.
 **Next:** 4.3 suggested actions (rule-based, METHODOLOGY §8).
+**Merged:** `main` fast-forwarded to `8c8ccb8` on PO request; CI run 50285449377 green.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.1 M5 footprint selection
 **Did:** PO decisions: band + IMD-style labels (A-28, methodology v0.11, re-stamped per §14); presets as proposed; Run button. `src/config/events.ts`, `src/lib/event.ts`, `src/components/simulator/` (presets, peril, slider with label, state / district pickers, map click toggle, footprint chips and exposure, Run event / Clear footprint / Back to chronic, group event loss headline); store `ActiveEvent` with display `name`; header chip `calc-mode`. Map container `role="region"` (axe nested-interactive) and named `aside` landmarks (pre-existing on `/map`). Fixed `addToFootprint` letting repeated incoming codes through (caught by its test). ADR-056; TESTING G-11; ARCHITECTURE §4; ROADMAP 4.1 ticked.
