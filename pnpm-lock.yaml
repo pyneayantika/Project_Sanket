@@ -228,8 +228,8 @@ importers:
         specifier: ^1.4.0
         version: 1.4.0
       write-excel-file:
-        specifier: 4.1.18
-        version: 4.1.18(bare-buffer@3.7.4)
+        specifier: 4.1.17
+        version: 4.1.17(bare-buffer@3.7.4)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -1481,9 +1481,9 @@ packages:
     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
     engines: {node: '>=10'}
 
-  archiver-node@9.0.1:
-    resolution: {integrity: sha512-oA70BujuJW5zCzpPUZKLrDpk0Xi26bxHA85JuPENs8pji7Xo2MEYLGR2W7BGrMqJz8VC56Sp8CkaKzpVLk/2kA==}
-    engines: {node: '>=20'}
+  archiver-node@8.0.9:
+    resolution: {integrity: sha512-E7cnMjLuV4w+QBVj8Q7CLluZoFcVIxmc6ZXd1zvMuRAluxLMQR7jaFr1bF1jB2/8TqMTACSZqjHdPynwoCvVZg==}
+    engines: {node: '>=18'}
 
   aria-query@5.3.0:
     resolution: {integrity: sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A==}
@@ -2842,6 +2842,10 @@ packages:
     resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}
     engines: {node: '>=4'}
 
+  minimatch@10.2.6:
+    resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
+    engines: {node: 18 || 20 || >=22}
+
   minimatch@11.0.13:
     resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
@@ -3151,9 +3155,9 @@ packages:
     resolution: {integrity: sha512-2jhTTU3Eilp/2DMT71gbcoqC35eQHasMJH0RHkYxwlxIv3+FR6Y5xAFZIwEGLxKkjZYEFlsiMNIdwUqjK2lLHQ==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  readdir-glob@4.0.0:
-    resolution: {integrity: sha512-TG+tPOT85yLmgnlsp6xIu7/cOZsFYs74utMOZRahGQ1HAm3QGT63MSUD64WyzbQg/WN8hciv/+43XTzeIgn83w==}
-    engines: {node: '>=20'}
+  readdir-glob@3.0.0:
+    resolution: {integrity: sha512-AhNB2KgKeVJr16nK9LLZbJNWnYoT23ZrumNKFDebHBdkC8KHSqWo871JAUhoWC/RtjEVdqNMFpM6qrwRbaUqpw==}
+    engines: {node: '>=18'}
 
   recast@0.23.21:
     resolution: {integrity: sha512-mFAyJq9vUbSTARLZUvAEf1z3YxlvAwswbmxMx2mPA/MSm4KmpwvwvhsH/NIrZhyOuwD60Lzyw2qh83uCbgTPYw==}
@@ -3725,8 +3729,8 @@ packages:
     resolution: {integrity: sha512-U4x0Z6qFKcadZjc0HbSxzlWogppygs0U48mRNSaqdAiRBIuItvbiuZmG268SxwGcot8pkhuqNERfVrEcmmGtKg==}
     engines: {node: '>=12'}
 
-  write-excel-file@4.1.18:
-    resolution: {integrity: sha512-D006tDXBMr2eZmHk/oymvP8JXR24oGPqKdbK0Y8UAqem5xP9RD6wBeKjfDZsIoivEAZaKtWRoaU4YVP3BmayeQ==}
+  write-excel-file@4.1.17:
+    resolution: {integrity: sha512-kQqjlfj/AppipJqGMJGPbBX/5ufUZbpP/G3AW8rmYs1AqxI4YXMbkCfm3TFrO0yXir7Li6iWOMxFHUFJ6lH7JA==}
     engines: {node: '>=18'}
 
   wsl-utils@1.0.1:
@@ -4840,14 +4844,15 @@ snapshots:
 
   ansi-styles@5.2.0: {}
 
-  archiver-node@9.0.1(bare-buffer@3.7.4):
+  archiver-node@8.0.9(bare-buffer@3.7.4):
     dependencies:
       async: 3.2.6
       buffer-crc32: 1.0.0
       is-stream: 4.0.1
+      minimatch: 10.2.6
       normalize-path: 3.0.0
       readable-stream: 4.8.0
-      readdir-glob: 4.0.0
+      readdir-glob: 3.0.0
       tar-stream: 3.3.0(bare-buffer@3.7.4)
       zip-stream: 7.0.5
     transitivePeerDependencies:
@@ -6276,6 +6281,10 @@ snapshots:
 
   min-indent@1.0.1: {}
 
+  minimatch@10.2.6:
+    dependencies:
+      brace-expansion: 5.1.4
+
   minimatch@11.0.13:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
@@ -6587,9 +6596,9 @@ snapshots:
       process: 0.11.10
       string_decoder: 1.4.0
 
-  readdir-glob@4.0.0:
+  readdir-glob@3.0.0:
     dependencies:
-      minimatch: 11.0.13
+      minimatch: 10.2.6
 
   recast@0.23.21:
     dependencies:
@@ -7286,9 +7295,9 @@ snapshots:
 
   worker-f@0.1.26: {}
 
-  write-excel-file@4.1.18(bare-buffer@3.7.4):
+  write-excel-file@4.1.17(bare-buffer@3.7.4):
     dependencies:
-      archiver-node: 9.0.1(bare-buffer@3.7.4)
+      archiver-node: 8.0.9(bare-buffer@3.7.4)
       fflate: 0.8.4
     transitivePeerDependencies:
       - bare-abort-controller
