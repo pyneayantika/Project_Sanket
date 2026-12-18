@@ -34,9 +34,12 @@ export function createUploadWorker(): {
   return {
     upload: {
       start: (d) => remote.start(d),
-      load: (name, data) => remote.load(name, transferBytes(data)),
+      load: (name, data, expected) =>
+        remote.load(name, transferBytes(data), expected),
       remap: (k) => remote.remap(k),
       validate: (k, m) => remote.validate(k, m),
+      validateDpd: (m) => remote.validateDpd(m),
+      finishDpd: () => remote.finishDpd(),
       finish: (c) => remote.finish(c),
       clear: () => remote.clear(),
     },

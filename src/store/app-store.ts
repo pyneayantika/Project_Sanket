@@ -51,6 +51,17 @@ export type BacktestData = {
   dpd: DpdRow[];
 };
 
+/**
+ * The user's own DPD history for the Backtest Lab (4.5.5b, ADR-067): accepted rows, held in
+ * memory in this tab only; never sent, never written to browser storage.
+ */
+export type UploadedDpd = {
+  rows: DpdRow[];
+  fileName: string;
+  months: number;
+  evaluatedMonths: number;
+};
+
 /** The Lab's choices (PRD M12); kept in the store so the slide page reruns the same backtest. */
 export type BacktestSettings = {
   presetId: BacktestPreset["id"];
@@ -98,6 +109,8 @@ export type AppState = {
   backtestData: BacktestData | null;
   backtestLoad: LoadState;
   backtestSettings: BacktestSettings;
+  /** The user's DPD history; replaces the demo one in the Lab while held. */
+  backtestUpload: UploadedDpd | null;
 
   horizon: Horizon;
   scenario: Scenario;
@@ -118,6 +131,9 @@ export type AppActions = {
   /** Loads the event windows and demo DPD history once (Backtest Lab). */
   loadBacktestData(fetcher?: Fetcher): Promise<void>;
   setBacktestSettings(settings: BacktestSettings): void;
+  setBacktestUpload(upload: UploadedDpd): void;
+  /** Drops the user's DPD history; the Lab goes back to the demo one. */
+  clearBacktestUpload(): void;
   setHorizon(horizon: Horizon): void;
   setScenario(scenario: Scenario): void;
   /** An event switches to event mode; null goes back to chronic. */
@@ -125,7 +141,7 @@ export type AppActions = {
   setAssumptions(assumptions: EngineAssumptions): void;
   resetAssumptions(): void;
   setUpload(upload: UploadedPortfolio): void;
-  /** "Clear my data": drops the upload (and its results) and returns to the demo. */
+  /** "Clear my data": drops the portfolio and DPD uploads (and their results); back to the demo. */
   clearUpload(): void;
   /** Saves an event for comparison; refuses the same event twice or more than the maximum. */
   saveEvent(event: EventSpec & { name: string }): SaveEventResult;
@@ -153,6 +169,7 @@ export const INITIAL_STATE: AppState = {
   backtestData: null,
   backtestLoad: { status: "idle" },
   backtestSettings: DEFAULT_BACKTEST_SETTINGS,
+  backtestUpload: null,
   horizon: "baseline",
   scenario: "delayed",
   mode: "chronic",
@@ -224,6 +241,8 @@ export function createAppStore(initial: Partial<AppState> = {}) {
       }
     },
     setBacktestSettings: (backtestSettings) => set({ backtestSettings }),
+    setBacktestUpload: (backtestUpload) => set({ backtestUpload }),
+    clearBacktestUpload: () => set({ backtestUpload: null }),
 
     setHorizon: (horizon) => set({ horizon }),
     setScenario: (scenario) => set({ scenario }),
@@ -255,7 +274,7 @@ export function createAppStore(initial: Partial<AppState> = {}) {
     },
     clearUpload: () => {
       runId++;
-      set({ upload: null, results: { status: "idle" } });
+      set({ upload: null, backtestUpload: null, results: { status: "idle" } });
     },
 
     engineInput(computedAt) {
@@ -329,6 +348,10 @@ export type AppStoreApi = ReturnType<typeof createAppStore>;
 /** "Your data" while an upload is held, else demo (RULES §7: shown on every page). */
 export const selectDataMode = (s: AppState): DataMode =>
   s.upload ? "your-data" : "demo";
+
+/** The Backtest Lab's own label (4.5.5b, PO): your DPD history, or the demo one. */
+export const selectBacktestDataMode = (s: AppState): DataMode =>
+  s.backtestUpload ? "your-data" : "demo";
 
 /** True when any coefficient differs from METHODOLOGY.md (badge on every page and export). */
 export const selectCustomAssumptions = (s: AppState): boolean =>

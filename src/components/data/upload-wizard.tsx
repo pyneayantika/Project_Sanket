@@ -10,6 +10,7 @@ import { MappingStep } from "@/components/data/mapping-step";
 import { ReportStep } from "@/components/data/report-step";
 import {
   checkColumns,
+  isUploadKind,
   type ColumnCheck,
   type ColumnMapping,
   type UploadKind,
@@ -130,7 +131,7 @@ export function UploadWizard({
         setState({ step: "choose", error: loaded.message });
         return;
       }
-      const kind = loaded.kind;
+      const kind = isUploadKind(loaded.kind) ? loaded.kind : null;
       if (!kind || !loaded.mapping || !loaded.check) {
         const fallback = await upload.remap("loans");
         setState({

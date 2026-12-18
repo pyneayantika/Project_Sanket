@@ -513,6 +513,27 @@
 
 ---
 
+### ADR-067 · 2026-12-18 · DPD history upload in the Backtest Lab, with the Lab's own data label (ROADMAP 4.5.5b)
+- **Decision (PO):**
+  - **Where.** The upload sits on the Backtest Lab page, not on the Data page.
+  - **Label.** The Lab and its slide have their own data label. While the user's DPD history is held, a YOUR DATA notice replaces the method-demo banner and the slide stamp says YOUR DATA. The header keeps following the portfolio. When the portfolio is still the demo, the Lab adds one line saying the header label is for the portfolio. "Clear my data" on the Data page clears the DPD history as well.
+- **Design:**
+  - The portfolio upload's session and worker gained a template choice (`load(…, "dpd_history")`), `validateDpd` and `finishDpd`. File bytes are transferred to the worker; only headers, counts and messages come back until "Use this DPD history".
+  - `validate-dpd.ts` (pure) applies the checks in DATA §3.5. A district code not in the climate data is left out with a warning, as for portfolio uploads.
+  - The store holds `backtestUpload` in memory only. `selectBacktestDataMode` gives the Lab's label. `useBacktest` reruns when the upload changes, and `backtestInputs` takes the DPD rows.
+  - `MappingStep` can now show a fixed template (no template choice). The rejected-rows table is shared.
+- **Fix found on the way:** `readRateColumn` built its warning with `Math.max(...values)`. On a percent column of about 68,000 rows this overflowed the call stack, and the same applied to portfolio uploads with percent PDs above roughly 65,000 rows. It now uses a loop, with a regression test on 200,000 values.
+- **Why:**
+  - One page for the whole backtest.
+  - A separate label avoids marking pages that still use the demo portfolio as YOUR DATA.
+  - Reusing the upload worker keeps one privacy path: no network, no storage.
+- **Alternatives:** upload on the Data page as a fourth file type; one app-wide label.
+- **Consequences:**
+  - The A-30 recall link (business case, 4.5.6) can check `selectBacktestDataMode === "your-data"` together with the early-warning method.
+  - E-13 (upload, then YOUR DATA, then zero network requests) is added to the e2e suite in 4.5.9. The 4.5.5b production probe saw no requests after upload and empty browser storage.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

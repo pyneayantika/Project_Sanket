@@ -18,7 +18,7 @@ import type {
   BacktestPreset,
   SegmentCode,
 } from "@/config";
-import type { DistrictHazard } from "@/data/schemas";
+import type { DistrictHazard, DpdRow } from "@/data/schemas";
 import { eventSeries } from "@/engine/backtest";
 import type {
   AcuteRule,
@@ -49,12 +49,16 @@ export function acuteRule(peril: BacktestPeril): AcuteRule {
   };
 }
 
-/** One engine input per method, for the preset and stress settings in the store. */
+/**
+ * One engine input per method, for the preset and stress settings in the store. `dpd`: the
+ * user's DPD history when uploaded (4.5.5b), else the demo one.
+ */
 export function backtestInputs(
   data: BacktestData,
   hazard: readonly DistrictHazard[],
   assumptions: EngineAssumptions,
   settings: BacktestSettings,
+  dpd: readonly DpdRow[] = data.dpd,
 ): Record<BacktestFlagMethod, BacktestInput> {
   const preset = presetById(settings.presetId);
   const series = eventSeries(data.events, preset.id);
@@ -63,7 +67,7 @@ export function backtestInputs(
     series: { codes: series.codes, days: series.days },
     acuteRule: acuteRule(preset.peril),
     hazard,
-    dpd: data.dpd,
+    dpd,
     stress: settings.stress,
     weights: hazardWeightInputs(assumptions),
   };

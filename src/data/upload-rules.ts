@@ -51,11 +51,13 @@ export function readRateColumn(
     ) &&
     present.some((v) => v > 1);
   if (isPercent) {
+    // A loop, not Math.max(...present): spreading a long column overflows the call stack.
+    const largest = present.reduce((m, v) => (v > m ? v : m), -Infinity);
     return {
       kind: "percent",
       values: values.map((v) => (v === null ? null : v / 100)),
       rejectedRows: [],
-      warning: `${column} looks like percentages (values up to ${Math.max(...present)}); divided by 100.`,
+      warning: `${column} looks like percentages (values up to ${largest}); divided by 100.`,
     };
   }
   const rejectedRows = values.flatMap((v, i) =>

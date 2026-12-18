@@ -3,9 +3,65 @@
  * Validation report before scoring (PRD M2): row counts, warnings, rejected rows with the
  * reason, and the district names that need a confirmation (TESTING V-04).
  */
-import type { UploadReport } from "@/data/upload/validate";
+import type { RejectedRow, UploadReport } from "@/data/upload/validate";
 
 const n = (x: number) => x.toLocaleString("en-IN");
+
+/** Rejected rows with the reason (also used by the Lab's DPD upload). */
+export function RejectedRows({
+  id,
+  rejected,
+  rejectedCount,
+}: {
+  id: string;
+  rejected: readonly RejectedRow[];
+  rejectedCount: number;
+}) {
+  if (rejectedCount === 0) return null;
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-2">
+      <h3 id={id} className="text-sm font-semibold">
+        Rejected rows
+      </h3>
+      <div className="max-h-72 overflow-auto rounded-md border border-border">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">
+            Rejected rows with the reason; row numbers count the header as row 1
+          </caption>
+          <thead className="sticky top-0 bg-muted">
+            <tr className="text-xs text-muted-foreground">
+              <th scope="col" className="px-3 py-2 font-medium">
+                Row
+              </th>
+              <th scope="col" className="px-3 py-2 font-medium">
+                Reason
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rejected.map((r) => (
+              <tr key={r.row} className="border-t border-border">
+                <th
+                  scope="row"
+                  className="px-3 py-1.5 font-normal tabular-nums"
+                >
+                  {r.row}
+                </th>
+                <td className="px-3 py-1.5">{r.reasons.join("; ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rejectedCount > rejected.length && (
+        <p className="text-xs text-muted-foreground">
+          Showing the first {n(rejected.length)} of {n(rejectedCount)} rejected
+          rows.
+        </p>
+      )}
+    </section>
+  );
+}
 
 export function ReportStep({
   report,
@@ -127,53 +183,11 @@ export function ReportStep({
         </section>
       )}
 
-      {report.rejectedCount > 0 && (
-        <section
-          aria-labelledby="upload-rejected"
-          className="flex flex-col gap-2"
-        >
-          <h3 id="upload-rejected" className="text-sm font-semibold">
-            Rejected rows
-          </h3>
-          <div className="max-h-72 overflow-auto rounded-md border border-border">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">
-                Rejected rows with the reason; row numbers count the header as
-                row 1
-              </caption>
-              <thead className="sticky top-0 bg-muted">
-                <tr className="text-xs text-muted-foreground">
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    Row
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    Reason
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.rejected.map((r) => (
-                  <tr key={r.row} className="border-t border-border">
-                    <th
-                      scope="row"
-                      className="px-3 py-1.5 font-normal tabular-nums"
-                    >
-                      {r.row}
-                    </th>
-                    <td className="px-3 py-1.5">{r.reasons.join("; ")}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {report.rejectedCount > report.rejected.length && (
-            <p className="text-xs text-muted-foreground">
-              Showing the first {n(report.rejected.length)} of{" "}
-              {n(report.rejectedCount)} rejected rows.
-            </p>
-          )}
-        </section>
-      )}
+      <RejectedRows
+        id="upload-rejected"
+        rejected={report.rejected}
+        rejectedCount={report.rejectedCount}
+      />
 
       <div className="flex items-center gap-3">
         <button

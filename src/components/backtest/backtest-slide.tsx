@@ -3,7 +3,7 @@
  * One-slide export of the Backtest Lab (PRD M12, ROADMAP 4.5.5, ADR-066): headline, metrics
  * and method notes for both methods on one A4 landscape page. "Download PDF" opens the print
  * dialog ("Save as PDF"), as the board summary does (ADR-060). Reruns the backtest for the
- * Lab's current settings. Carries the method-demo banner, the disclaimer, the methodology
+ * Lab's current settings and DPD history. Carries the Lab's data notice, the disclaimer, the methodology
  * version, data mode, assumptions state and date (RULES §6–7).
  */
 import Link from "next/link";
@@ -23,9 +23,10 @@ import {
   ruleText,
 } from "@/lib/backtest-lab";
 import { exportStamp } from "@/lib/export/workbook";
+import { selectBacktestDataMode } from "@/store/app-store";
 import { useAppStore } from "@/store/provider";
 import { useBacktest, type CreateBacktestEngine } from "@/store/use-backtest";
-import { MethodDemoNotice } from "./backtest-lab";
+import { BacktestDataNotice } from "./backtest-lab";
 
 /** Rows the slide keeps (the full table is in the Lab). */
 const SLIDE_METRICS = [
@@ -42,6 +43,7 @@ export function BacktestSlide({
 }) {
   const settings = useAppStore((s) => s.backtestSettings);
   const assumptions = useAppStore((s) => s.assumptions);
+  const dataMode = useAppStore(selectBacktestDataMode);
   const loadBacktestData = useAppStore((s) => s.loadBacktestData);
   const backtestLoad = useAppStore((s) => s.backtestLoad);
   const runs = useBacktest(createEngine);
@@ -55,8 +57,8 @@ export function BacktestSlide({
   const exportedAt = runs.status === "ready" ? runs.value.ranAt : null;
   const stamp = exportedAt
     ? exportStamp({
-        // The backtest reads the demo DPD history whatever the portfolio (4.5.5b adds uploads).
-        dataMode: "demo",
+        // The Lab's own label: the DPD history it ran on, not the portfolio (4.5.5b, PO).
+        dataMode,
         assumptions,
         exportedAt,
       } as Parameters<typeof exportStamp>[0])
@@ -102,7 +104,7 @@ export function BacktestSlide({
             </h1>
           </header>
 
-          <MethodDemoNotice />
+          <BacktestDataNotice />
 
           <div className="grid flex-1 grid-cols-2 gap-4">
             {BACKTEST_FLAG_METHODS.map((m) => {

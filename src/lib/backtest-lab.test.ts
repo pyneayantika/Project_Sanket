@@ -85,6 +85,16 @@ describe("inputs", () => {
       rain: 0,
       cyclone: 0,
     });
+    const own = data.dpd.slice(0, 24);
+    const mine = backtestInputs(
+      data,
+      hazard,
+      DEFAULT_ENGINE_ASSUMPTIONS,
+      { presetId: "heat_2024", stress },
+      own,
+    );
+    expect(mine.chronic.dpd).toBe(own);
+    expect(mine.acute.dpd).toBe(own);
     const rain = backtestInputs(data, hazard, DEFAULT_ENGINE_ASSUMPTIONS, {
       presetId: "chennai_floods_2023",
       stress,

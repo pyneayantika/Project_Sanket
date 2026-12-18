@@ -16,6 +16,11 @@ import {
 /** Templates the Data page scores. The DPD history template is for the Backtest Lab. */
 export const UPLOAD_KINDS = ["loans", "policies", "aggregated"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
+/** Every uploadable template: the portfolio kinds plus the Lab's DPD history (4.5.5b). */
+export type TemplateKind = UploadKind | "dpd_history";
+
+export const isUploadKind = (kind: string | null): kind is UploadKind =>
+  kind !== null && (UPLOAD_KINDS as readonly string[]).includes(kind);
 
 /** Header text → comparable key: lower case, words joined by "_" ("EAD (INR)" → "ead_inr"). */
 export function normaliseHeader(header: string): string {
@@ -51,10 +56,12 @@ const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   lgd_base: ["lgd", "loss_given_default"],
   collateral_insured: ["insured_collateral", "collateral_insurance"],
   count: ["n", "number", "loan_count", "policy_count"],
+  month: ["period", "yyyy_mm", "month_end"],
+  dpd30_rate: ["dpd30", "dpd_30", "dpd30_plus", "dpd_30_rate", "dpd30_share"],
 };
 
 /** Every column a template accepts, district name columns included. */
-export function templateColumns(kind: UploadKind): readonly TemplateColumn[] {
+export function templateColumns(kind: TemplateKind): readonly TemplateColumn[] {
   const spec: TemplateSpec = TEMPLATES[kind];
   return [...spec.columns, ...(spec.alternativeColumns ?? [])];
 }
@@ -65,7 +72,7 @@ export type ColumnMapping = Record<string, string | null>;
 /** Maps each template column to the header with the same name, or a known synonym. */
 export function autoMap(
   headers: readonly string[],
-  kind: UploadKind,
+  kind: TemplateKind,
 ): ColumnMapping {
   const byKey = new Map<string, string>();
   for (const h of headers) {
@@ -126,7 +133,7 @@ export type ColumnCheck = {
 export function checkColumns(
   headers: readonly string[],
   mapping: ColumnMapping,
-  kind: UploadKind,
+  kind: TemplateKind,
 ): ColumnCheck {
   const forbidden = headers.filter(isForbiddenColumn);
   const values = Object.values(mapping).filter((v): v is string => v !== null);

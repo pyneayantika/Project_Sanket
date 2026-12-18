@@ -54,6 +54,43 @@ describe("upload worker", () => {
     }
   });
 
+  it("validates a DPD history in the worker and hands the rows over once (4.5.5b)", async () => {
+    const { port1, port2 } = new MessageChannel();
+    expose(createUploadApi(), port2 as unknown as Endpoint);
+    const remote = wrapUpload(port1 as unknown as Endpoint);
+    try {
+      await remote.start(DISTRICTS);
+      const lines = [
+        "entity,segment,district_code,month,exposure_inr,dpd30_rate",
+      ];
+      for (let i = 0; i < 24; i++) {
+        const y = 2023 + Math.floor(i / 12);
+        const m = String((i % 12) + 1).padStart(2, "0");
+        lines.push(`NBFC,NBFC_MSME,568,${y}-${m},100,0.02`);
+      }
+      const bytes = new TextEncoder().encode(lines.join("\n"))
+        .buffer as ArrayBuffer;
+      const loaded = await remote.load(
+        "d.csv",
+        transferBytes(bytes),
+        "dpd_history",
+      );
+      expect(loaded).toMatchObject({ ok: true, kind: "dpd_history" });
+      if (!loaded.ok) throw new Error("load failed");
+      const v = await remote.validateDpd(loaded.mapping!);
+      expect(v).toMatchObject({
+        ok: true,
+        report: { acceptedCount: 24, usable: true },
+      });
+      expect(JSON.stringify(v)).not.toContain("2023-01");
+      expect(await remote.finishDpd()).toHaveLength(24);
+    } finally {
+      remote[releaseProxy]();
+      port1.close();
+      port2.close();
+    }
+  });
+
   it("refuses calls before start", () => {
     const api = createUploadApi();
     expect(() => api.remap("loans")).toThrow("Upload not started");

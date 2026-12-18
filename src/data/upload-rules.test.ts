@@ -38,6 +38,17 @@ describe("collateralHaircut (ADR-033 revised, METHODOLOGY §6.2)", () => {
 });
 
 describe("readRateColumn: column-level percent detection (TESTING.md V-02, V-10, V-11)", () => {
+  it("handles a long percent column without overflowing the call stack (regression, 4.5.5b)", () => {
+    const values = Array.from({ length: 200_000 }, (_, i) =>
+      i === 7 ? 9.5 : 2,
+    );
+    const result = readRateColumn("dpd30_rate", values);
+    expect(result.kind).toBe("percent");
+    expect(result.kind === "percent" && result.warning).toContain(
+      "values up to 9.5",
+    );
+  });
+
   it.each(UPLOAD_RULES.percentColumns)(
     "%s: converts a column of percentages and warns",
     (column) => {

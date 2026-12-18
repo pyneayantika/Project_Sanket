@@ -9,6 +9,7 @@ import {
   UPLOAD_KINDS,
   type ColumnCheck,
   type ColumnMapping,
+  type TemplateKind,
   type UploadKind,
 } from "@/data/upload/columns";
 import { TEMPLATES } from "@/data/templates";
@@ -61,30 +62,33 @@ export function MappingStep({
   onContinue,
 }: {
   headers: readonly string[];
-  kind: UploadKind;
+  kind: TemplateKind;
   mapping: ColumnMapping;
   check: ColumnCheck;
   busy: boolean;
-  onKind: (kind: UploadKind) => void;
+  /** Omit when the page fixes the template (the Lab's DPD history): no template choice shown. */
+  onKind?: (kind: UploadKind) => void;
   onMap: (column: string, header: string | null) => void;
   onContinue: () => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex max-w-md flex-col gap-1 text-sm">
-        This file is
-        <select
-          className="h-9 rounded-md border border-border bg-background px-2"
-          value={kind}
-          onChange={(e) => onKind(e.target.value as UploadKind)}
-        >
-          {UPLOAD_KINDS.map((k) => (
-            <option key={k} value={k}>
-              {KIND_LABEL[k]}
-            </option>
-          ))}
-        </select>
-      </label>
+      {onKind && (
+        <label className="flex max-w-md flex-col gap-1 text-sm">
+          This file is
+          <select
+            className="h-9 rounded-md border border-border bg-background px-2"
+            value={kind}
+            onChange={(e) => onKind(e.target.value as UploadKind)}
+          >
+            {UPLOAD_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABEL[k]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <table className="w-full max-w-3xl text-left text-sm">
         <caption className="text-left text-xs text-muted-foreground">
           Match each template column to a column in your file

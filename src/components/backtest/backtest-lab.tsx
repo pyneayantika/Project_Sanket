@@ -1,12 +1,14 @@
 "use client";
 /**
- * Backtest Lab (PRD M12, ROADMAP 4.5.5, METHODOLOGY §12 v0.12, ADR-064/066). Both methods run
+ * Backtest Lab (PRD M12, ROADMAP 4.5.5 and 4.5.5b, METHODOLOGY §12 v0.12, ADR-064/066/067). Both methods run
  * side by side on the selected preset: the chronic score (where risk lives) and early
  * warning (when it bites). Results sit under the method-demo banner and the synthetic-data
  * line; definitions sit with the metrics. One map with a method switch shows hits, misses
- * and false alarms. Runs happen in a short-lived worker; nothing leaves the browser.
+ * and false alarms. The user's own DPD history can replace the demo one (4.5.5b). Runs happen
+ * in a short-lived worker; nothing leaves the browser.
  */
 import Link from "next/link";
+import type { CreateUploadWorker } from "@/components/data/upload-wizard";
 import { useEffect, useId, useMemo, useState } from "react";
 import {
   BACKTEST_FLAG_METHODS,
@@ -26,9 +28,11 @@ import {
   segmentRows,
   type MethodResults,
 } from "@/lib/backtest-lab";
+import { selectBacktestDataMode, selectDataMode } from "@/store/app-store";
 import { useAppStore } from "@/store/provider";
 import { useBacktest, type CreateBacktestEngine } from "@/store/use-backtest";
 import { BacktestSettingsForm } from "./backtest-settings";
+import { DpdUpload } from "./dpd-upload";
 import { OutcomeMap } from "./outcome-map";
 
 /** Method-demo banner and the synthetic-data line (RULES, PRD M12, §12.6). */
@@ -41,6 +45,26 @@ export function MethodDemoNotice() {
     >
       <p className="font-semibold">{BACKTEST_TEXT.methodDemoBanner}</p>
       <p>{BACKTEST_TEXT.syntheticNote}</p>
+    </div>
+  );
+}
+
+/**
+ * The Lab's own data label (4.5.5b, PO): the method-demo banner on the demo DPD history, the
+ * YOUR DATA notice on the user's own (plus a note when the portfolio label still says DEMO).
+ */
+export function BacktestDataNotice() {
+  const mode = useAppStore(selectBacktestDataMode);
+  const portfolioMode = useAppStore(selectDataMode);
+  if (mode === "demo") return <MethodDemoNotice />;
+  return (
+    <div
+      role="note"
+      aria-label="Your data"
+      className="rounded-md border border-border bg-muted p-3 text-sm"
+    >
+      <p className="font-semibold">{BACKTEST_TEXT.yourDataBanner}</p>
+      {portfolioMode === "demo" && <p>{BACKTEST_TEXT.portfolioNote}</p>}
     </div>
   );
 }
@@ -260,8 +284,10 @@ function SegmentTable({ results }: { results: MethodResults }) {
 
 export function BacktestLab({
   createEngine,
+  createUploadWorker,
 }: {
   createEngine?: CreateBacktestEngine;
+  createUploadWorker?: CreateUploadWorker;
 }) {
   const load = useAppStore((s) => s.load);
   const backtestLoad = useAppStore((s) => s.backtestLoad);
@@ -296,7 +322,8 @@ export function BacktestLab({
         </p>
       </header>
 
-      <MethodDemoNotice />
+      <BacktestDataNotice />
+      <DpdUpload createWorker={createUploadWorker} />
       <BacktestSettingsForm />
 
       <p

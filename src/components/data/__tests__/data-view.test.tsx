@@ -1,5 +1,11 @@
 /** M2 Data page (PRD M2, ROADMAP 3.6): upload wizard and "Clear my data", with an in-thread worker. */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { DataView } from "@/components/data";
@@ -179,5 +185,23 @@ describe("Data page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear my data" }));
     await waitFor(() => expect(store.getState().upload).toBeNull());
     expect(screen.getByText("DEMO")).toBeInTheDocument();
+  });
+
+  it("shows a DPD history held by the Backtest Lab and clears it with the portfolio", async () => {
+    const { store } = setup();
+    expect(screen.queryByRole("button", { name: "Clear my data" })).toBeNull();
+    act(() =>
+      store.getState().setBacktestUpload({
+        rows: [],
+        fileName: "dpd.csv",
+        months: 24,
+        evaluatedMonths: 12,
+      }),
+    );
+    expect(
+      screen.getByText(/DPD history from dpd.csv \(24 months\)/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear my data" }));
+    expect(store.getState().backtestUpload).toBeNull();
   });
 });

@@ -2,8 +2,8 @@
 /**
  * Backtest Lab runs (ROADMAP 4.5.5): both methods for the store's preset and stress settings,
  * in a short-lived engine worker, then terminated. As `useSideRuns`: a result is shown only
- * while the state it was built from is still current (compared by reference). Nothing leaves
- * the browser.
+ * while the state it was built from is still current (compared by reference). Runs on the
+ * user's DPD history when one is held (4.5.5b). Nothing leaves the browser.
  */
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -29,6 +29,7 @@ const depsOf = (s: AppState) => [
   s.backtestData,
   s.backtestSettings,
   s.assumptions,
+  s.backtestUpload,
 ];
 
 const same = (a: readonly unknown[], b: readonly unknown[]) =>
@@ -59,6 +60,7 @@ export function useBacktest(
           s.hazard!,
           s.assumptions,
           s.backtestSettings,
+          s.backtestUpload?.rows,
         );
         const chronic = await engine.backtest(inputs.chronic);
         if (cancelled) return;

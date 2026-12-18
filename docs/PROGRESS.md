@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.5 Backtest Lab UI done (ADR-066) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.5b DPD history upload (or 4.5.6 business-case engine). |
+| Current phase / task | 4.5.5b DPD history upload done (ADR-067) on branch `claude/dreamy-gates-v8bhw0`; 4.5.5 and 4.5.5b not yet merged. Next: 4.5.6 business-case engine (R-01 to R-07). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,27 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.5b DPD history upload
+**Did:**
+- PO decisions: upload on the Backtest Lab page; the Lab has its own data label (ADR-067).
+- "Your DPD history" panel on `/backtest`: choose a file, match columns if needed, read the validation report, then use the history; clear it again.
+- Checks in `validate-dpd.ts`:
+  - percent rule;
+  - row schema;
+  - duplicates;
+  - district codes not in the climate data are left out;
+  - length rule V-12 to V-14;
+  - a warning for each event window the file does not cover.
+- Store `backtestUpload` and `selectBacktestDataMode`. The YOUR DATA notice replaces the method-demo banner on your data. The slide stamp follows the Lab. The Data page shows the DPD history and "Clear my data" clears it.
+- **Bug fix:** the percent rule overflowed the call stack on long columns (`Math.max(...)`). This also affected large portfolio uploads with percent PDs. Regression test added.
+
+**Evidence:**
+- Production probe with the demo history converted to percentages (67,800 rows): report in about 1 s with the percent warning and 24 months (12 evaluated). Results equal the demo (73% / 60% / 2.8×), which confirms the conversion.
+- No network request after the upload and empty browser storage. Axe clean on `/backtest` (your data), `/backtest/slide` and `/data`. Slide PDF is 1 page with the YOUR DATA stamp. A reload returns to DEMO.
+- Lint and typecheck clean. 805 tests pass; coverage 95.5% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7.
+
+**Next:** 4.5.6 business-case engine (R-01 to R-07; the recall link only for early warning on your own DPD, A-30).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.5 Backtest Lab UI
 **Did:**

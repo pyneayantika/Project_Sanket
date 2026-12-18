@@ -1,9 +1,15 @@
-/** Backtest Lab store slice (ROADMAP 4.5.5): lazy load of the event windows and DPD, settings. */
+/** Backtest Lab store slice (ROADMAP 4.5.5, 4.5.5b): lazy load, settings, the user's DPD history. */
 import { describe, expect, it, vi } from "vitest";
 import { DATA_FILES } from "@/config";
 import { DEFAULT_STRESS_SETTINGS } from "@/engine/backtest";
 import { backtestFixture } from "@/lib/__tests__/backtest-fixture";
-import { createAppStore, DEFAULT_BACKTEST_SETTINGS } from "@/store/app-store";
+import {
+  createAppStore,
+  DEFAULT_BACKTEST_SETTINGS,
+  selectBacktestDataMode,
+  selectDataMode,
+} from "@/store/app-store";
+import { loan } from "@/engine/__tests__/fixtures";
 import type { Fetcher } from "@/data/loaders";
 
 const { data } = backtestFixture();
@@ -71,5 +77,39 @@ describe("backtest store slice", () => {
     };
     store.getState().setBacktestSettings(next);
     expect(store.getState().backtestSettings).toEqual(next);
+  });
+
+  it("holds the user's DPD history with its own data label, apart from the portfolio's", () => {
+    const store = createAppStore();
+    expect(selectBacktestDataMode(store.getState())).toBe("demo");
+    const upload = {
+      rows: data.dpd,
+      fileName: "dpd.csv",
+      months: 24,
+      evaluatedMonths: 12,
+    };
+    store.getState().setBacktestUpload(upload);
+    expect(store.getState().backtestUpload).toBe(upload);
+    expect(selectBacktestDataMode(store.getState())).toBe("your-data");
+    expect(selectDataMode(store.getState())).toBe("demo");
+    store.getState().clearBacktestUpload();
+    expect(store.getState().backtestUpload).toBeNull();
+    expect(selectBacktestDataMode(store.getState())).toBe("demo");
+  });
+
+  it('"Clear my data" drops the DPD history as well as the portfolio', () => {
+    const store = createAppStore();
+    store
+      .getState()
+      .setUpload({ loans: [loan()], policies: [], fileName: "p.csv" });
+    store.getState().setBacktestUpload({
+      rows: data.dpd,
+      fileName: "dpd.csv",
+      months: 24,
+      evaluatedMonths: 12,
+    });
+    store.getState().clearUpload();
+    expect(store.getState().upload).toBeNull();
+    expect(store.getState().backtestUpload).toBeNull();
   });
 });

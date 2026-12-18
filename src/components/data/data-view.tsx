@@ -23,6 +23,7 @@ export function DataView({
   const upload = useAppStore((s) => s.upload);
   const demo = useAppStore((s) => s.demo);
   const clearUpload = useAppStore((s) => s.clearUpload);
+  const dpd = useAppStore((s) => s.backtestUpload);
 
   return (
     <div className="flex flex-col gap-8">
@@ -43,26 +44,12 @@ export function DataView({
           Data in use
         </h2>
         {upload ? (
-          <>
-            <p className="text-sm">
-              <span className="font-medium">YOUR DATA</span> from{" "}
-              {upload.fileName}: {n(upload.loans.length)} loans and{" "}
-              {n(upload.policies.length)} policies. Held in memory in this tab
-              only.
-            </p>
-            <div>
-              <button
-                type="button"
-                onClick={clearUpload}
-                className="h-9 rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-muted"
-              >
-                Clear my data
-              </button>
-              <span className="ml-3 text-xs text-muted-foreground">
-                Removes your data from this tab and goes back to the demo.
-              </span>
-            </div>
-          </>
+          <p className="text-sm">
+            <span className="font-medium">YOUR DATA</span> from{" "}
+            {upload.fileName}: {n(upload.loans.length)} loans and{" "}
+            {n(upload.policies.length)} policies. Held in memory in this tab
+            only.
+          </p>
         ) : (
           <p className="text-sm">
             <span className="font-medium">DEMO</span>: synthetic portfolio
@@ -71,6 +58,28 @@ export function DataView({
               : ""}
             . {SYNTHETIC_LABEL}
           </p>
+        )}
+        {dpd && (
+          <p className="text-sm">
+            Backtest Lab: <span className="font-medium">YOUR DATA</span> DPD
+            history from {dpd.fileName} ({dpd.months} months). Held in memory in
+            this tab only.
+          </p>
+        )}
+        {(upload || dpd) && (
+          <div>
+            <button
+              type="button"
+              onClick={clearUpload}
+              className="h-9 rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-muted"
+            >
+              Clear my data
+            </button>
+            <span className="ml-3 text-xs text-muted-foreground">
+              Removes your portfolio and DPD history from this tab and goes back
+              to the demo.
+            </span>
+          </div>
         )}
       </section>
 
@@ -134,8 +143,8 @@ export function DataView({
               {TEMPLATES.dpd_history.title}
             </a>{" "}
             <span className="text-muted-foreground">
-              ({TEMPLATES.dpd_history.file}). For the Backtest Lab; uploading it
-              comes with the backtest.
+              ({TEMPLATES.dpd_history.file}). For the Backtest Lab; upload it on
+              the Backtest Lab page.
             </span>
           </li>
         </ul>

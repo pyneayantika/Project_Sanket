@@ -84,6 +84,12 @@ export const BACKTEST_TEXT = {
   },
   methodDemoBanner:
     "Method demo: synthetic DPD history with a planted climate effect. Not evidence of real-world performance.",
+  /** 4.5.5b (ADR-067): the Lab's own label when the user's DPD history is in use. */
+  yourDataBanner:
+    "YOUR DATA · DPD history processed in your browser only. Flags come from a prototype whose coefficients are not validated: read the results as an indication on your book, not as proof.",
+  /** 4.5.5b (PO): shown when the header (portfolio) label says DEMO but the Lab uses your DPD. */
+  portfolioNote:
+    "The header label is for the portfolio, which is still the demo. This backtest uses only your DPD history and the climate data.",
 } as const;
 
 /**

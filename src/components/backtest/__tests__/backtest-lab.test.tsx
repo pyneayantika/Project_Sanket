@@ -1,4 +1,4 @@
-/** Backtest Lab and slide (ROADMAP 4.5.5, PRD M12, METHODOLOGY §12 v0.12). */
+/** Backtest Lab and slide (ROADMAP 4.5.5, 4.5.5b, PRD M12, METHODOLOGY §12 v0.12). */
 import {
   act,
   fireEvent,
@@ -16,6 +16,8 @@ import { backtestFixture } from "@/lib/__tests__/backtest-fixture";
 import { createAppStore } from "@/store/app-store";
 import { AppStoreProvider } from "@/store/provider";
 import { engineApi } from "@/workers/engine-api";
+import { createUploadApi } from "@/workers/upload-api";
+import type { DpdRow } from "@/data/schemas";
 
 function storeWithData() {
   const { data, hazard } = backtestFixture();
@@ -245,6 +247,154 @@ describe("BacktestSlide", () => {
     expect(screen.getByRole("button", { name: "Download PDF" })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent(
       "Running the backtest…",
+    );
+  });
+});
+
+const DPD_HEADER = "entity,segment,district_code,month,exposure_inr,dpd30_rate";
+
+function dpdFile(rows: readonly DpdRow[], name = "my-dpd.csv"): File {
+  const text = [
+    DPD_HEADER,
+    ...rows.map((r) =>
+      [
+        r.entity,
+        r.segment,
+        r.district_code,
+        r.month,
+        r.exposure_inr,
+        r.dpd30_rate,
+      ].join(","),
+    ),
+  ].join("\n");
+  const bytes = new TextEncoder().encode(text);
+  const file = new File([bytes], name);
+  Object.defineProperty(file, "arrayBuffer", {
+    value: () => Promise.resolve(bytes.slice().buffer),
+  });
+  return file;
+}
+
+describe("BacktestLab: your DPD history (4.5.5b)", () => {
+  const uploadWorker = () => ({
+    upload: createUploadApi(),
+    terminate: vi.fn(),
+  });
+
+  it("uploads, reports, switches the Lab to YOUR DATA, reruns on it and clears back", async () => {
+    const store = storeWithData();
+    wrap(
+      store,
+      <BacktestLab createEngine={engine} createUploadWorker={uploadWorker} />,
+    );
+    await screen.findByRole("heading", { name: /two methods side by side/ });
+
+    // District 2 (the false alarm on the demo history) is stressed in June 2024 in "my" book.
+    const mine = backtestFixture().data.dpd.map((r) =>
+      r.district_code === "2" && r.month === "2024-06"
+        ? { ...r, dpd30_rate: 0.04 }
+        : r,
+    );
+    fireEvent.change(screen.getByLabelText(/Choose a file/), {
+      target: { files: [dpdFile(mine)] },
+    });
+    await screen.findByText("Validation report: my-dpd.csv");
+    expect(screen.getByText("24 (12)")).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Use this DPD history (96 rows)" }),
+      );
+    });
+
+    const note = screen.getByRole("note", { name: "Your data" });
+    expect(note).toHaveTextContent(BACKTEST_TEXT.yourDataBanner);
+    expect(note).toHaveTextContent(BACKTEST_TEXT.portfolioNote);
+    expect(screen.queryByRole("note", { name: "Method demo" })).toBeNull();
+    expect(store.getState().backtestUpload).toMatchObject({
+      fileName: "my-dpd.csv",
+      months: 24,
+      evaluatedMonths: 12,
+    });
+    expect(
+      screen.getByText(/from my-dpd.csv: 96 rows, 24 months/),
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      const acute = screen.getByRole("region", { name: "Early warning" });
+      expect(
+        within(within(acute).getByRole("table"))
+          .getAllByRole("cell")
+          .map((c) => c.textContent),
+      ).toEqual(["", "2Hit", "0False alarm", "1Miss", "1All clear"]);
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Clear my DPD history" }),
+    );
+    expect(store.getState().backtestUpload).toBeNull();
+    expect(
+      screen.getByRole("note", { name: "Method demo" }),
+    ).toBeInTheDocument();
+  });
+
+  it("refuses a history too short for a year-on-year comparison", async () => {
+    wrap(
+      storeWithData(),
+      <BacktestLab createEngine={engine} createUploadWorker={uploadWorker} />,
+    );
+    const short = backtestFixture().data.dpd.filter((r) => r.month < "2024-01");
+    fireEvent.change(screen.getByLabelText(/Choose a file/), {
+      target: { files: [dpdFile(short)] },
+    });
+    await screen.findByText("Validation report: my-dpd.csv");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "no month with the same month a year earlier",
+    );
+    expect(
+      screen.getByRole("button", { name: /Use this DPD history/ }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel this file" }));
+    expect(screen.getByLabelText(/Choose a file/)).toBeInTheDocument();
+  });
+
+  it("asks for a column match when the headers differ, and blocks personal data", async () => {
+    wrap(
+      storeWithData(),
+      <BacktestLab createEngine={engine} createUploadWorker={uploadWorker} />,
+    );
+    const text = `${DPD_HEADER},borrower_name\nNBFC,NBFC_MSME,1,2023-01,100,0.02,x`;
+    const bytes = new TextEncoder().encode(text);
+    const file = new File([bytes], "named.csv");
+    Object.defineProperty(file, "arrayBuffer", {
+      value: () => Promise.resolve(bytes.slice().buffer),
+    });
+    fireEvent.change(screen.getByLabelText(/Choose a file/), {
+      target: { files: [file] },
+    });
+    await screen.findByText(/Match the columns of named.csv/);
+    expect(screen.queryByLabelText("This file is")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Blocked for privacy: borrower_name",
+    );
+  });
+
+  it("stamps the slide with the Lab's YOUR DATA label", async () => {
+    const store = storeWithData();
+    store.getState().setBacktestUpload({
+      rows: backtestFixture().data.dpd,
+      fileName: "my-dpd.csv",
+      months: 24,
+      evaluatedMonths: 12,
+    });
+    wrap(store, <BacktestSlide createEngine={engine} />);
+    const slide = await screen.findByRole("region", {
+      name: /would Sanket have flagged/,
+    });
+    expect(
+      within(slide).getByRole("note", { name: "Your data" }),
+    ).toBeInTheDocument();
+    expect(slide).toHaveTextContent(
+      `Methodology ${METHODOLOGY_VERSION} · YOUR DATA · processed in your browser only`,
     );
   });
 });
