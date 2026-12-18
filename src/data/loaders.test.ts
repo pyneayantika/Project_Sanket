@@ -57,6 +57,7 @@ describe("loaders on the committed files", () => {
       (f) => /\.(json|csv)$/.test(f) && f !== DATA_FILES.manifest,
     );
     expect(files).toContain(DATA_FILES.hazardDailyEvents);
+    expect(files).toContain(DATA_FILES.demoDpd);
     for (const file of files) expect(outputs, file).toContain(`public${file}`);
   });
 

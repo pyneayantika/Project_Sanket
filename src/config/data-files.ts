@@ -14,6 +14,8 @@ export const DATA_FILES = {
   hazardDailyEvents: "/data/hazard_daily_events.v0.1.json",
   demoLoans: "/data/synthetic/loans.v0.1.csv",
   demoPolicies: "/data/synthetic/policies.v0.1.csv",
+  /** Synthetic DPD history, Jan 2023 – Dec 2024, seed 7 (METHODOLOGY §12.5); Backtest Lab demo only, loaded lazily. */
+  demoDpd: "/data/synthetic/dpd_history.v0.1.csv",
   /** Folder of the downloadable BYOD templates (written by pipeline/25_templates.py). */
   templates: "/data/templates",
 } as const;
