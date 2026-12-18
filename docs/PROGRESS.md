@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.4 backtest golden and leakage tests done (ADR-065) on branch `claude/dreamy-gates-v8bhw0`; 4.5.3 to 4.5.4 not yet merged. Next: 4.5.5 M12 Backtest Lab UI. |
+| Current phase / task | 4.5.3, methodology v0.12 and 4.5.4 merged to `main` at `cff6a4e`. Next: 4.5.5 M12 Backtest Lab UI. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -34,6 +34,7 @@
 - Lint and typecheck clean. 757 tests pass; coverage 95.96% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7.
 
 **Next:** 4.5.5 M12 Backtest Lab UI: presets, both methods side by side with roles and definitions (v0.12), settings, metrics, hits / misses map, banner and synthetic line, slide export.
+**Merged:** `main` fast-forwarded to `cff6a4e` on PO request, together with 4.5.3 and the v0.12 methodology update; CI run 50321346851 green on the first attempt.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PO decision on the 4.5.3 finding, methodology v0.12
 **Did:**
@@ -52,6 +53,7 @@
 **Evidence:** Lint and typecheck clean. 736 tests pass; coverage 95.96% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7 (the app loads the v0.12 data). One coverage run failed P-06 (`engine.property.test.ts`, random inputs, 1e-9 tolerance) once; the next 30 runs passed and the failing seed was not captured. Nothing in this change touches the engine or that test. Watch item: if it fails again, record the fast-check seed and counterexample before any change; never loosen the test to pass.
 
 **Next:** 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03; 4.5.5 Lab UI must meet the new M12 criteria; 4.5.6 must enforce A-30 (R-07).
+**Merged:** `main` fast-forwarded to `cff6a4e` with 4.5.4; see that entry.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.3 backtest engine
 **Did:**
@@ -75,6 +77,7 @@
 - pytest 110; build OK; Playwright 7 / 7.
 
 **Next:** 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03 (add to the test-integrity check), then 4.5.5 Backtest Lab UI.
+**Merged:** `main` fast-forwarded to `cff6a4e` with 4.5.4; see that entry.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.2 synthetic DPD history
 **Did:** Found 4.5.2 already delivered by 1.10 (ADR-031 / 032 / 033). Re-ran `21_synthetic_dpd.py` and `25_templates.py`: byte-identical outputs. Re-ran `22_calibrate_kappa.py`: reproduces the recorded demo backtest. Added `DATA_FILES.demoDpd` (Backtest Lab, lazy), checked against the manifest. ADR-062; ROADMAP 4.5.2 ticked. Note: this container no longer has the IMD archive cache; not needed for 4.5.2 (the generator reads the committed event file).
