@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.5b DPD history upload done (ADR-067) on branch `claude/dreamy-gates-v8bhw0`; 4.5.5 and 4.5.5b not yet merged. Next: 4.5.6 business-case engine (R-01 to R-07). |
+| Current phase / task | 4.5.5 Backtest Lab UI and 4.5.5b DPD history upload merged to main at f164dd1 (CI run 50340361928 green). Next: 4.5.6 business-case engine (R-01 to R-07). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -41,6 +41,7 @@
 - Lint and typecheck clean. 805 tests pass; coverage 95.5% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7.
 
 **Next:** 4.5.6 business-case engine (R-01 to R-07; the recall link only for early warning on your own DPD, A-30).
+**Merged:** to main at f164dd1 on 2026-12-18; CI run 50340361928 green on the first try.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.5 Backtest Lab UI
 **Did:**
@@ -56,6 +57,7 @@
 - Lint and typecheck clean. 782 tests pass; coverage 95.98% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7.
 
 **Next:** 4.5.5b DPD history upload (YOUR DATA backtest), then 4.5.6 business-case engine (R-01 to R-07).
+**Merged:** to main at f164dd1 on 2026-12-18; CI run 50340361928 green on the first try.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.4 backtest golden and leakage tests
 **Did:**
