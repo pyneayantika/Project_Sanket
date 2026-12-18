@@ -158,10 +158,10 @@ Determinism: seeded synthetic data, pure engine, versioned data and methodology 
 ## 6. Security and privacy
 
 - No authentication in public MVP; no server-side storage
-- Content Security Policy restricting `connect-src` to self, Open-Meteo and the AI route
+- Content Security Policy with `connect-src 'self'` only (`src/config/security-headers.ts`, wired in `next.config.ts`; ADR-072). Open-Meteo and the LLM providers are reached server-side through `/api/forecast` and `/api/ask`, which are same-origin, so the page itself never talks to another host. Also nosniff, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `Referrer-Policy: no-referrer` and a Permissions-Policy. Zod runs jitless, so no `eval` is needed
 - API keys only in Vercel environment variables, never `NEXT_PUBLIC_*`
 - `/api/ask` validates payload size and rejects anything resembling row-level data
-- Dependency audit in CI (`npm audit --audit-level=high`)
+- Dependency audit (`pnpm audit --audit-level=high`) at every release check (SECURITY.md §2); not yet a CI step
 
 ---
 

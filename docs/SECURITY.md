@@ -30,7 +30,7 @@
 
 **Dependencies and headers**
 - [ ] `pnpm audit --audit-level=high` clean (or exceptions documented)
-- [ ] Content Security Policy restricts `connect-src` to self, Open-Meteo and the AI route
+- [ ] Content Security Policy restricts `connect-src` to self (Open-Meteo and LLM providers are reached server-side via `/api/forecast` and `/api/ask`); no CSP violation in the app (`e2e/security-headers.spec.ts`, ADR-072)
 - [ ] No unused or abandoned packages added since the last release
 
 **Data and attribution**
@@ -47,3 +47,31 @@
 - [ ] Secrets set as **environment variables in the cloud environment settings**, never committed
 - [ ] Network access left at the default limited level unless a task truly needs more
 - [ ] No real or internal data used in cloud sessions; synthetic and public data only
+
+---
+
+## 4. Release check log
+
+### 2026-12-18 · §2 full check for v0.1.5 (ROADMAP 4.5.10, ADR-072) · branch `claude/dreamy-gates-v8bhw0`
+
+The tag itself is held by the PO until ROADMAP 4.6 to 4.8 and Phase 5 are done; re-run the failed or changed items at tag time.
+
+| Item | Result | Evidence |
+|---|---|---|
+| Secret scan, full history | Pass (with a gap) | Regex scan of every commit on every ref (163 commits; Groq, OpenRouter, Gemini, OpenAI, Anthropic, GitHub, AWS, Slack and Hugging Face key formats, private-key headers, `key/secret/token/password = …`) and of `public/data`: no match. Only `.env.example` was ever committed, with empty keys. Gap: gitleaks is not installed here and the GitHub secret-scanning API is not reachable from this environment. Run one of them at tag time |
+| `.gitignore` | Pass | `git check-ignore` matches `.env.local`, `pipeline/cache/`, `pipeline/raw/`, `pipeline/.venv/` |
+| Keys never `NEXT_PUBLIC_*` | Pass | The only `NEXT_PUBLIC_` variable is `NEXT_PUBLIC_DEPLOYMENT` (public / enterprise flag, not a secret) |
+| V-09 and E-13 | Pass | `e2e/network-leak.spec.ts`, `e2e/dpd-upload.spec.ts`; CI run 50371207634 on main |
+| No data in storage, analytics, logs | Pass | V-09 and E-13 check storage, cookies and console; privacy-surface test; no telemetry package |
+| `/api/ask` guard | Not applicable | The route is a 501 stub; the guard is ROADMAP 6.2 (v0.2) |
+| Enterprise flag blocks external LLMs (E-15) | Not applicable | v0.2 (ROADMAP 6.4) |
+| Forbidden columns (V-05) | Pass | `src/data/privacy.test.ts`, `src/data/upload/upload.test.ts`; the DPD upload uses the same `checkColumns` |
+| `pnpm audit --audit-level=high` | Pass, 2 moderate noted | No high or critical. Two moderate `minimatch` advisories (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) via `write-excel-file → archiver-node → readdir-glob`: Node file globbing, not used by the browser build we ship (`universal-single-thread`). Re-check when write-excel-file updates |
+| CSP | Fixed in this check | There was none. Added (ADR-072); production probe: 15 pages, workers, uploads, both Excel downloads and the map with zero violations. Zod's eval probe made one violation per page, fixed with `jitless` |
+| Unused packages | Fixed | `lucide-react` was never imported (scaffold); removed. `cn` is shadcn's own package (ADR-019) |
+| `manifest.json` sources | Pass | 9 sources, each with URL, date and licence; IMD's licence is "not stated" on the download pages, and the LGD cross-check's is "not recorded"; both say why |
+| Map boundaries | Pass | `boundary_depiction` in the manifest; outer boundary per the official depiction (ADR-025) |
+| Footer and exports carry disclaimer, version, mode | Pass | Footer test; E-08, E-11, E-12 |
+| Footer attribution | Fixed | It named NASA NEX-GDDP-CMIP6 and Open-Meteo, which are not used, and missed World Bank CCKP, LGD / DataMeet and GHSL. Now `DATA_ATTRIBUTION` in config, matching the manifest; README too |
+| LLM evaluation, provider disclosure | Not applicable | v0.2 (ROADMAP 6.2b, 6.3) |
+

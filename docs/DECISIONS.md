@@ -610,6 +610,30 @@
 
 ---
 
+### ADR-072 · 2026-12-18 · Release check: CSP with connect-src 'self', Zod jitless, accurate attribution; v0.1.5 tag held (ROADMAP 4.5.10)
+- **Decision (PO):**
+  - Run SECURITY.md §2 now and fix what fails. Hold the `v0.1.5` tag until ROADMAP 4.6 to 4.8 and Phase 5 are done: v0.1.0 was never tagged, and its Scenarios (M6) and Regulatory (M9) pages are still placeholders.
+  - Add a Content Security Policy now.
+- **Design:**
+  - `src/config/security-headers.ts` builds the headers; `next.config.ts` sends them on every route.
+  - `connect-src 'self'` only. Open-Meteo (V1) and the LLM providers (v0.2) are called server-side by the same-origin `/api/forecast` and `/api/ask`, so the page never needs another host. That is stricter than the old checklist wording and gives a browser-level block on data leaving the page.
+  - Scripts keep `'unsafe-inline'`, because Next.js inlines its bootstrap; nonces would need every page rendered dynamically. `'unsafe-eval'` is allowed only in development (React refresh).
+  - Also nosniff, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `Referrer-Policy: no-referrer` and a Permissions-Policy.
+  - `z.config({ jitless: true })` in `src/data/schemas.ts`. Zod 4 probes `Function("")` to decide whether to compile validators with `eval`; under the CSP that probe logged a violation on every page. Validation results are unchanged.
+  - The footer credits come from `DATA_ATTRIBUTION`, matching `manifest.json`: World Bank CCKP, LGD / DataMeet and GHSL are added; NASA NEX-GDDP and Open-Meteo, which are not used, are removed. Open-Meteo returns with the V1 forecast.
+  - `lucide-react` removed (never imported).
+- **Tests:**
+  - Unit tests for the headers and for jitless.
+  - `e2e/security-headers.spec.ts`: headers on every page, no violation while the app runs (workers, blob download), and a self-check that an off-site POST is blocked.
+  - Production probe: zero violations.
+- **Alternatives:** nonce-based CSP via middleware (forces dynamic rendering); allow Open-Meteo in `connect-src` as the old checklist said (not needed, wider).
+- **Consequences:**
+  - A future client-side call to another host fails until the CSP and this ADR change; that is the intent.
+  - `pnpm audit` is not in CI (ARCHITECTURE corrected).
+  - Open for the PO: RULES §10's example list still names NASA NEX and Open-Meteo.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

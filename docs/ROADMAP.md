@@ -81,7 +81,7 @@
 - [x] 4.5.7 M13 Business Case UI (levers, cases, costs, charts, source tags)
 - [x] 4.5.8 Excel export with live formulas (inputs / calculations / summary)
 - [x] 4.5.9 E2E E-11 to E-13; update README demo script to the 5-part narrative (BRIEF.md §9)
-- [ ] 4.5.10 SECURITY.md §2, then **release `v0.1.5`** (demo-ready with proof and money)
+- [ ] 4.5.10 SECURITY.md §2, then **release `v0.1.5`** (demo-ready with proof and money). §2 done 2026-12-18 (SECURITY.md §4, ADR-072); the tag is held by the PO until 4.6 to 4.8 and Phase 5 are done
 
 ## Phase 5: Scenarios and Regulatory Mapping (≈1 week)
 

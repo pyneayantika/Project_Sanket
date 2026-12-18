@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.9 (E2E E-11 to E-13, README demo script) merged to main at `ebe9ca6`; CI green. Next: 4.5.10 SECURITY.md §2 and release v0.1.5. |
+| Current phase / task | 4.5.10 SECURITY.md §2 done (ADR-072, SECURITY.md §4) on branch `claude/dreamy-gates-v8bhw0`; not yet merged. The v0.1.5 tag is held by the PO until 4.6 to 4.8 and Phase 5. Next: PO to choose the next task (4.6 E2E E-01 to E-03 + Lighthouse, 4.7 README, or Phase 5). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,23 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.10 SECURITY.md §2 (tag held)
+**Found:** v0.1.0 was never tagged (4.6 to 4.8 open), and the Scenarios and Regulatory pages are placeholders. PO decisions: check now, tag later; add a CSP now (ADR-072).
+**Did:**
+- Ran the full §2 check; the record is in SECURITY.md §4.
+- Added the CSP and hardening headers, with `connect-src 'self'`.
+- Zod jitless, which removes the per-page eval violation.
+- Footer and README attribution now match the manifest.
+- Removed the unused `lucide-react`.
+- Tests: header unit tests, a jitless test, a footer attribution test, and `e2e/security-headers.spec.ts` (headers on every page, no violation, off-site POST blocked).
+**Evidence:**
+- Gates: lint, typecheck, 870 unit tests, coverage 95.71% lines (engine 100%), pytest 110, build, e2e 12 of 12.
+- Production probe: 15 pages, workers, the 67,800-row DPD upload, both Excel downloads and the map with zero CSP violations, no errors, axe clean.
+- Secret scan: 163 commits, no match.
+- `pnpm audit`: no high; 2 moderate (minimatch via write-excel-file, not in the browser build).
+**Open:** run gitleaks or GitHub secret scanning at tag time (not reachable here); RULES §10 example list; `pnpm audit` in CI?
+**Next:** PO to choose: 4.6, 4.7 or Phase 5, then the v0.1.0 / v0.1.5 tags.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.9 E2E E-11 to E-13 and README
 **Did:**
