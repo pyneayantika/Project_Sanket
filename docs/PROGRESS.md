@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.6 done (ADR-073): E2E E-01 to E-03, axe on every page, start-up data parsed in the worker, Lighthouse gate in CI (desktop median of 3). Not yet merged to main. Next: merge on request, then 4.7 README or Phase 5. |
+| Current phase / task | 4.6 done (ADR-073) and merged to main at `023e304`; CI run 50382383539 green, the first with e2e (17 of 17) and the Lighthouse gate (desktop 100 / 92 / 99 / 99 / 100, a11y 100). Next: 4.7 README or Phase 5. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
+| Last green CI commit | `023e304` on `main` (CI run 50382383539, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -42,6 +42,7 @@
 - Mutation checks: without the fix, the layout-shift e2e reads 0.17 and fails; undimming only with results makes the new unit test fail.
 **Decision to note:** the gate uses the desktop profile (PRD: desktop-first, read-only summary on mobile); mobile performance is a known gap (ADR-073).
 **Next:** merge to main on request (first CI run with e2e and the Lighthouse gate), then 4.7 README or Phase 5.
+**Merged:** to main at `023e304` (fast-forward), 2026-12-18. CI run 50382383539 green, checked step by step: Playwright and axe 17 of 17. Lighthouse gate passed: desktop Performance 100 / 92 / 99 / 99 / 100, Accessibility 100; mobile (information only) 75 / 75 / 69 / 74 / 94.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.10 SECURITY.md §2 (tag held)
 **Found:** v0.1.0 was never tagged (4.6 to 4.8 open), and the Scenarios and Regulatory pages are placeholders. PO decisions: check now, tag later; add a CSP now (ADR-072).
