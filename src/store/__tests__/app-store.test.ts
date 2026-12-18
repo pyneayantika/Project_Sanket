@@ -196,6 +196,71 @@ describe("engine input from the state", () => {
   });
 });
 
+describe("saved events (4.4)", () => {
+  const ev = (intensity: number, footprint = ["101"]) => ({
+    name: `Cyclone ${intensity}`,
+    peril: "cyclone" as const,
+    intensity,
+    footprint,
+  });
+
+  it("saves up to the maximum, refuses duplicates and removes by id", () => {
+    const store = ready();
+    const s = () => store.getState();
+    expect(s().savedEvents).toEqual([]);
+    expect(s().saveEvent(ev(80))).toBe("saved");
+    expect(s().saveEvent({ ...ev(80), name: "Other name" })).toBe("duplicate");
+    expect(s().saveEvent(ev(85))).toBe("saved");
+    expect(s().saveEvent(ev(90))).toBe("saved");
+    expect(s().saveEvent(ev(95))).toBe("full");
+    expect(s().savedEvents.map((e) => e.name)).toEqual([
+      "Cyclone 80",
+      "Cyclone 85",
+      "Cyclone 90",
+    ]);
+    const ids = s().savedEvents.map((e) => e.id);
+    expect(new Set(ids).size).toBe(3);
+    s().removeSavedEvent(ids[1]!);
+    expect(s().savedEvents.map((e) => e.name)).toEqual([
+      "Cyclone 80",
+      "Cyclone 90",
+    ]);
+    expect(s().saveEvent(ev(95))).toBe("saved");
+  });
+
+  it("keeps a copy of the footprint, and only the event settings", () => {
+    const store = ready();
+    const footprint = ["101"];
+    store.getState().saveEvent(ev(80, footprint));
+    footprint.push("999");
+    const [saved] = store.getState().savedEvents;
+    expect(saved!.footprint).toEqual(["101"]);
+    expect(Object.keys(saved!).sort()).toEqual([
+      "footprint",
+      "id",
+      "intensity",
+      "name",
+      "peril",
+    ]);
+  });
+
+  it("eventInput: the current input in event mode for the given event", () => {
+    const store = ready();
+    store.getState().setHorizon("2050");
+    store.getState().setScenario("hothouse");
+    const input = store.getState().eventInput(ev(80), AT)!;
+    expect(input.context).toEqual({
+      mode: "event",
+      horizon: "2050",
+      scenario: "hothouse",
+      event: { peril: "cyclone", intensity: 80, footprint: ["101"] },
+    });
+    expect(input.loans).toBe(DEMO.loans);
+    expect(store.getState().mode).toBe("chronic");
+    expect(createAppStore().getState().eventInput(ev(80), AT)).toBeNull();
+  });
+});
+
 describe("uploads and Clear my data", () => {
   const upload = {
     fileName: "my-book.csv",

@@ -7,7 +7,7 @@
  * to localStorage, sessionStorage or IndexedDB (SECURITY.md §1, PRD M2).
  */
 import { createStore } from "zustand/vanilla";
-import { DATA_FILES } from "@/config";
+import { DATA_FILES, EVENT_COMPARE } from "@/config";
 import type { Horizon, Scenario } from "@/config";
 import {
   DataLoadError,
@@ -17,6 +17,7 @@ import {
 import type { DistrictShapes, Fetcher, Portfolio } from "@/data/loaders";
 import type { DistrictHazard, Manifest } from "@/data/schemas";
 import type { EventSpec } from "@/engine/hazard";
+import { sameEvent } from "@/lib/event";
 import {
   DEFAULT_ENGINE_ASSUMPTIONS,
   isCustomAssumptions,
@@ -31,6 +32,9 @@ export type { Horizon, Scenario };
 export type DataMode = "demo" | "your-data";
 export type CalcMode = "chronic" | "event";
 export type ActiveEvent = EventSpec & { name?: string };
+/** An event saved for comparison (4.4): settings only, never results or portfolio rows. */
+export type SavedEvent = EventSpec & { id: string; name: string };
+export type SaveEventResult = "saved" | "duplicate" | "full";
 
 /** What the UI needs to show about a failure; never row data. */
 export type AppError = { kind: string; file?: string; message: string };
@@ -71,6 +75,8 @@ export type AppState = {
   /** The event in use; `name` is for display only (header chip), the engine ignores it. */
   event: ActiveEvent | null;
   assumptions: EngineAssumptions;
+  /** Events saved for comparison, in memory only (4.4, ADR-059); at most EVENT_COMPARE.maxSaved. */
+  savedEvents: SavedEvent[];
 
   results: ResultsState;
 };
@@ -88,8 +94,13 @@ export type AppActions = {
   setUpload(upload: UploadedPortfolio): void;
   /** "Clear my data": drops the upload (and its results) and returns to the demo. */
   clearUpload(): void;
+  /** Saves an event for comparison; refuses the same event twice or more than the maximum. */
+  saveEvent(event: EventSpec & { name: string }): SaveEventResult;
+  removeSavedEvent(id: string): void;
   /** Builds the engine input from the state, or null while data is missing. */
   engineInput(computedAt: string): EngineInput | null;
+  /** The same input in event mode for `event` (comparison runs), or null while data is missing. */
+  eventInput(event: EventSpec, computedAt: string): EngineInput | null;
   /** Scores the current state; a result that comes back after a newer run started is dropped. */
   runEngine(engine: EngineRunner, computedAt?: string): Promise<void>;
 };
@@ -109,6 +120,7 @@ export const INITIAL_STATE: AppState = {
   mode: "chronic",
   event: null,
   assumptions: DEFAULT_ENGINE_ASSUMPTIONS,
+  savedEvents: [],
   results: { status: "idle" },
 };
 
@@ -129,6 +141,7 @@ export function previousOutput(results: ResultsState): EngineOutput | null {
 
 export function createAppStore(initial: Partial<AppState> = {}) {
   let runId = 0;
+  let savedId = 0;
   return createStore<AppStore>()((set, get) => ({
     ...INITIAL_STATE,
     ...initial,
@@ -162,6 +175,23 @@ export function createAppStore(initial: Partial<AppState> = {}) {
     setAssumptions: (assumptions) => set({ assumptions }),
     resetAssumptions: () => set({ assumptions: DEFAULT_ENGINE_ASSUMPTIONS }),
 
+    saveEvent(event) {
+      const saved = get().savedEvents;
+      if (saved.some((e) => sameEvent(e, event))) return "duplicate";
+      if (saved.length >= EVENT_COMPARE.maxSaved) return "full";
+      const entry: SavedEvent = {
+        id: `event-${++savedId}`,
+        name: event.name,
+        peril: event.peril,
+        intensity: event.intensity,
+        footprint: [...event.footprint],
+      };
+      set({ savedEvents: [...saved, entry] });
+      return "saved";
+    },
+    removeSavedEvent: (id) =>
+      set({ savedEvents: get().savedEvents.filter((e) => e.id !== id) }),
+
     setUpload: (upload) => {
       runId++;
       set({ upload, results: { status: "idle" } });
@@ -187,6 +217,21 @@ export function createAppStore(initial: Partial<AppState> = {}) {
             ? { mode: "event", horizon: s.horizon, scenario, event: s.event }
             : { mode: "chronic", horizon: s.horizon, scenario },
         meta: { dataVersion: DATA_FILES.version, computedAt },
+      };
+    },
+
+    eventInput(event, computedAt) {
+      const base = get().engineInput(computedAt);
+      if (!base) return null;
+      const { peril, intensity, footprint } = event;
+      return {
+        ...base,
+        context: {
+          mode: "event",
+          horizon: base.context.horizon,
+          scenario: base.context.scenario,
+          event: { peril, intensity, footprint },
+        },
       };
     },
 

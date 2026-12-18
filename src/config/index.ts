@@ -10,6 +10,7 @@ export type {
   PerilActionRule,
 } from "@/config/actions";
 export {
+  EVENT_COMPARE,
   EVENT_INTENSITY,
   EVENT_INTENSITY_LABELS,
   EVENT_PRESETS,

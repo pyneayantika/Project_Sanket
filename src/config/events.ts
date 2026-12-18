@@ -119,3 +119,8 @@ export const EVENT_PRESETS: readonly EventPreset[] = [
     },
   },
 ];
+
+/** Saved events and comparison (PRD M5, ROADMAP 4.4, ADR-059): kept in memory, at most 3. */
+export const EVENT_COMPARE = {
+  maxSaved: 3,
+} as const;
