@@ -149,5 +149,5 @@ def test_exposed_only_ranks_among_nonzero_values_and_keeps_zero_at_zero() -> Non
 def test_methodology_version_and_rag_are_read_from_the_ts_config() -> None:
     from ts_config import methodology_version, rag_bounds
 
-    assert methodology_version() == "v0.10"
+    assert methodology_version() == "v0.11"
     assert rag_bounds() == (40.0, 70.0)

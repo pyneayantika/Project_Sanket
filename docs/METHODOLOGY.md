@@ -1,7 +1,8 @@
-# Sanket: Scoring Methodology (v0.10)
+# Sanket: Scoring Methodology (v0.11)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.11 (2026-12-18):** the event intensity (0–100) is shown with its band and an illustrative IMD-style category for the peril (§6.4, A-28, ADR-056). Labels only; no score, loss or band edge changes.
 > **v0.10 (2026-12-17):** reported average PD and LGD (base and climate) for a set of loans are EAD-weighted, as for aggregated uploads (§6.3, A-27, ADR-050). A reporting definition; no score, PD, LGD or ECL changes.
 > **v0.9 (2026-12-17):** in event mode the scores (EWCRS, CI10, hotspots, peril contributions) stay chronic, for the selected horizon and scenario; only ΔECL and claims use the event footprint (§6.5, A-26, ADR-041). No other formula changed.
 > **v0.8 (2026-12-17):** peril contribution defined for "why this score": each peril's points in the composite score, `c_p = w_p × H_p`, adding up to the CRS, and exposure-weighted at district level so they add up to the group district score (§3.4, A-25, ADR-040). A score explanation, not a split of rupee loss. No other formula changed.
@@ -11,7 +12,7 @@
 > **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.10 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.11 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -273,6 +274,18 @@ Claims_event = Σ_policies in footprint  SI × DR(seg, peril, band(event_intensi
 
 Heat: DR = 0 for motor and property in v0.1. Intensity < 40: DR = 0.
 
+**Event intensity labels (v0.11, A-28, display only).** The Event Simulator shows the 0–100 intensity with its band
+and an illustrative category in IMD wording. The intensity is a hazard score, not a wind speed or rainfall amount;
+the label helps the user pick a plausible value. Losses depend on the band only (§6.1 uses `h = intensity / 100`).
+
+| Intensity | Band | Cyclone | Rain | Heat |
+|---|---|---|---|---|
+| 0–39 | Below Amber (no event claims) | Depression or deep depression | Heavy rain | Hot, below heatwave |
+| 40–55 | Amber | Cyclonic storm | Very heavy rain | Heatwave |
+| 56–70 | Amber | Severe cyclonic storm | Very heavy rain | Heatwave |
+| 71–85 | Red | Very severe cyclonic storm | Extremely heavy rain | Severe heatwave |
+| 86–100 | Red | Extremely severe or super cyclonic storm | Extremely heavy rain | Severe heatwave |
+
 **Chronic mode (indicative annual expected loss, AAL):**
 ```
 AAL = Σ_policies Σ_p∈{rain, cyclone}  SI × DR_red(seg, p) × f_p × h_p
@@ -365,6 +378,7 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-28 | Event intensity labels: band plus an IMD-style category per peril (0–39, 40–55, 56–70, 71–85, 86–100) | §6.4 (v0.11) | ESG / risk | Display only; intensity is a score, not a physical measure |
 | A-27 | Reported average PD and LGD are EAD-weighted over the loans in the set | §6.3 (v0.10) | Credit risk | Display only; matches aggregated uploads (DATA §3.4) |
 | A-26 | Event mode: scores, EWCRS, CI10, hotspots and drivers stay chronic (selected horizon and scenario); only losses use the event | §6.5 (v0.9) | Risk | Event-only scores would be 0 outside the footprint |
 | A-25 | Peril contribution = w_p × H_p (points), exposure-weighted at district level; score explanation, not a rupee split | §3.4 (v0.8) | Risk | Display only; no number changes |

@@ -114,6 +114,14 @@ export const ASSUMPTIONS_REGISTER: readonly RegisterRow[] = [
     status: "Minor period mismatch",
   },
   {
+    id: "A-28",
+    assumption:
+      "Event intensity labels: band plus an IMD-style category per peril (0–39, 40–55, 56–70, 71–85, 86–100)",
+    value: "§6.4 (v0.11)",
+    owner: "ESG / risk",
+    status: "Display only; intensity is a score, not a physical measure",
+  },
+  {
     id: "A-27",
     assumption:
       "Reported average PD and LGD are EAD-weighted over the loans in the set",
