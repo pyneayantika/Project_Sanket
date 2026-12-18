@@ -32,3 +32,17 @@ export const EXPORTS = {
     decimal: "#,##0.00",
   },
 } as const;
+
+/**
+ * Data sources credited in the footer (RULES §10, SECURITY.md §2, ADR-072): every source the
+ * build uses, matching `public/data/manifest.json`. Open-Meteo is added when the V1 forecast
+ * goes live; NASA NEX-GDDP is not used (future climate comes from the World Bank CCKP).
+ */
+export const DATA_ATTRIBUTION = [
+  "India Meteorological Department (IMD) gridded rainfall and temperature",
+  "World Bank Climate Change Knowledge Portal: Copernicus ERA5 and CMIP6 (CC BY-SA 4.0)",
+  "NOAA IBTrACS (public domain)",
+  "District boundaries: LGD / Bharatmaps, Government of India, via DataMeet (CC0)",
+  "GHSL population 2020, European Commission JRC (CC BY 4.0), for the synthetic demo book",
+  "NGFS scenario names (proxies only)",
+] as const;

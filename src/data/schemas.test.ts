@@ -5,6 +5,7 @@
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import {
   BETA,
   ENTITIES,
@@ -52,6 +53,12 @@ function errors(result: {
     (i) => `${i.path.map(String).join(".")}: ${i.message}`,
   );
 }
+
+describe("zod configuration", () => {
+  it("never compiles validators with eval (the CSP blocks it; ADR-072)", () => {
+    expect(z.config().jitless).toBe(true);
+  });
+});
 
 describe("row schemas follow the templates", () => {
   it.each(Object.keys(TEMPLATES) as (keyof typeof TEMPLATES)[])(

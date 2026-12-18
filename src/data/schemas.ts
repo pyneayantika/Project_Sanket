@@ -30,6 +30,10 @@ import {
 } from "@/config";
 import type { EntityCode, SegmentCode } from "@/config";
 
+// No eval-compiled validators: the CSP blocks `eval`, and Zod's probe for it would log a CSP
+// violation on every page (SECURITY.md §2, ADR-072). Validation is the same either way.
+z.config({ jitless: true });
+
 // ---------------------------------------------------------------------------
 // Shared enums
 // ---------------------------------------------------------------------------

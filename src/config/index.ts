@@ -46,7 +46,12 @@ export type {
   BacktestPeril,
   BacktestPreset,
 } from "@/config/backtest";
-export { DATA_MODE_LABELS, DISCLAIMER, EXPORTS } from "@/config/exports";
+export {
+  DATA_ATTRIBUTION,
+  DATA_MODE_LABELS,
+  DISCLAIMER,
+  EXPORTS,
+} from "@/config/exports";
 export { EXPLAIN } from "@/config/explain";
 export {
   BASELINE_SCENARIO,

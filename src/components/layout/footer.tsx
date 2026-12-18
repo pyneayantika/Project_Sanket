@@ -1,5 +1,5 @@
 import { RUPEES_PER_CRORE } from "@/config/coefficients";
-import { DISCLAIMER } from "@/config/exports";
+import { DATA_ATTRIBUTION, DISCLAIMER } from "@/config/exports";
 import { formatCrore } from "@/lib/format";
 
 const RAG = [
@@ -28,16 +28,8 @@ export function Footer() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 max-w-3xl">
-        India Meteorological Department (IMD) · Copernicus ERA5 · NOAA IBTrACS ·
-        NASA NEX-GDDP-CMIP6 · NGFS · Weather data by{" "}
-        <a
-          className="underline decoration-border underline-offset-2"
-          href="https://open-meteo.com"
-        >
-          Open-Meteo.com
-        </a>{" "}
-        (CC BY 4.0).
+      <p className="mt-4 max-w-3xl" aria-label="Data sources">
+        Data: {DATA_ATTRIBUTION.join(" · ")}.
       </p>
       <p className="mt-3 tabular-nums">
         Display unit {formatCrore(RUPEES_PER_CRORE)}.

@@ -68,4 +68,4 @@ Before the meeting: open each page once so the data is loaded, and keep the head
 
 ## Data attribution
 
-India Meteorological Department (IMD) · Copernicus ERA5 · CMIP6 HighResMIP via Open-Meteo · NOAA IBTrACS · NGFS · Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+India Meteorological Department (IMD) gridded rainfall and temperature · World Bank Climate Change Knowledge Portal: Copernicus ERA5 and CMIP6 (CC BY-SA 4.0) · NOAA IBTrACS (public domain) · District boundaries: LGD / Bharatmaps, Government of India, via DataMeet (CC0) · GHSL population 2020, European Commission JRC (CC BY 4.0), for the synthetic demo book · NGFS scenario names (proxies only). Full list with URLs, dates and licences: `public/data/manifest.json`. Open-Meteo (CC BY 4.0) will be credited when the V1 7-day forecast goes live.

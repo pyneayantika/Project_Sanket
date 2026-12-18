@@ -93,4 +93,19 @@ describe("app shell", () => {
     expect(screen.getByText("Amber")).toBeInTheDocument();
     expect(screen.getByText("Red")).toBeInTheDocument();
   });
+
+  it("credits the data sources the build uses, and none it does not (RULES §10)", () => {
+    render(<Footer />);
+    const sources = screen.getByLabelText("Data sources");
+    for (const s of [
+      "IMD",
+      "World Bank Climate Change Knowledge Portal",
+      "IBTrACS",
+      "LGD / Bharatmaps",
+      "GHSL",
+    ]) {
+      expect(sources).toHaveTextContent(s);
+    }
+    expect(sources).not.toHaveTextContent(/NEX-GDDP|Open-Meteo/);
+  });
 });
