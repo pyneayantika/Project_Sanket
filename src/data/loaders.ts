@@ -9,6 +9,8 @@ import { feature } from "topojson-client";
 import { DATA_FILES, METHODOLOGY_VERSION } from "@/config";
 import {
   DistrictsTopologySchema,
+  DpdRowSchema,
+  HazardDailyEventsFileSchema,
   HazardScoresFileSchema,
   LoanRowSchema,
   ManifestSchema,
@@ -16,6 +18,8 @@ import {
 } from "@/data/schemas";
 import type {
   DistrictHazard,
+  DpdRow,
+  HazardDailyEventsFile,
   Loan,
   LoanRow,
   Manifest,
@@ -175,6 +179,47 @@ export async function loadHazardScores(
   }
   checkVersion(file, parsed.data.methodology_version);
   return parsed.data.districts;
+}
+
+/**
+ * hazard_daily_events: dated daily hazard for the Backtest Lab presets (METHODOLOGY §12.1).
+ * Returned whole; the backtest engine keeps only records dated on or before each flag date.
+ */
+export async function loadHazardDailyEvents(
+  fetcher: Fetcher = defaultFetcher,
+): Promise<HazardDailyEventsFile> {
+  const file = DATA_FILES.hazardDailyEvents;
+  const parsed = HazardDailyEventsFileSchema.safeParse(
+    await fetchJson(fetcher, file),
+  );
+  if (!parsed.success) {
+    throw new DataLoadError("invalid", file, issues(parsed.error));
+  }
+  checkVersion(file, parsed.data.methodology_version);
+  return parsed.data;
+}
+
+/** Demo / template DPD history CSV text → rows (§12.5). Every row must be valid. */
+export function dpdFromCsv(text: string, file = "DPD history CSV"): DpdRow[] {
+  return parseCsv(text, file).map((record, i) => {
+    const parsed = DpdRowSchema.safeParse(record);
+    if (!parsed.success) {
+      throw new DataLoadError(
+        "invalid",
+        file,
+        `data row ${i + 1}: ${issues(parsed.error)}`,
+      );
+    }
+    return parsed.data;
+  });
+}
+
+/** The demo DPD history (synthetic, planted heat effect: METHODOLOGY §12.5). */
+export async function loadDemoDpd(
+  fetcher: Fetcher = defaultFetcher,
+): Promise<DpdRow[]> {
+  const file = DATA_FILES.demoDpd;
+  return dpdFromCsv(await fetchText(fetcher, file), file);
 }
 
 /** Properties of a district boundary (`districts.topo.json`). */

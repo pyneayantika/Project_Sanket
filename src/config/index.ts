@@ -28,6 +28,17 @@ export {
 export { ASSUMPTIONS_REGISTER } from "@/config/assumptions-register";
 export type { RegisterRow } from "@/config/assumptions-register";
 export { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config/labels";
+export {
+  BACKTEST_ACUTE_THRESHOLDS,
+  BACKTEST_FLAG_METHODS,
+  BACKTEST_PRESETS,
+  BACKTEST_TEXT,
+} from "@/config/backtest";
+export type {
+  BacktestFlagMethod,
+  BacktestPeril,
+  BacktestPreset,
+} from "@/config/backtest";
 export { DATA_MODE_LABELS, DISCLAIMER, EXPORTS } from "@/config/exports";
 export { EXPLAIN } from "@/config/explain";
 export {

@@ -419,6 +419,33 @@
 
 ---
 
+### ADR-063 · 2026-12-18 · Backtest engine: point-in-time flags, stress, metrics, headline (ROADMAP 4.5.3)
+- **Decision:** `src/engine/backtest.ts` (pure) implements METHODOLOGY §12 with no formula change. Pieces:
+  - `pointInTime(records, as_of)` keeps records dated on or before `as_of`.
+  - `acuteFlags`: each candidate date D is decided from `pointInTime(days, D)` only, over a 14-calendar-day window ending at D. Null values never count as hits.
+  - `chronicFlags`: reads baseline (1991–2020) scores only, through `compositeScore`; the flag date is the season start.
+  - Stress (§12.3), `backtestMetrics` (§12.4; leads floored at 0; lift `null` = "n/a") and `backtestHeadline` (wording in `src/config/backtest.ts`).
+  - `runBacktest`: district result, a per-segment breakdown, and the cut-off the UI shows.
+  - Presets (heat 2024, Chennai 2023) and their acute thresholds (the §7 Amber bands) are in `src/config/backtest.ts`. `loadHazardDailyEvents`, `loadDemoDpd` and `dpdFromCsv` are in `src/data/loaders.ts`.
+- **Interpretations (no formula change; flagged to the PO):**
+  1. A chronic flag is per district: flagged when the baseline composite of **any segment that counts towards stress** (≥ 5% of the district's exposure) is Amber or Red. This mirrors the §12.3 stress rule. In the per-segment breakdown, only that segment's composite is used.
+  2. Exposure is each district-segment's **latest** month, not the file's last month. This is the same on the demo data and more robust for uploaded histories that end at different months.
+  3. "ΔDPD ≥ τ" is compared with a 1e-9 pp tolerance, so an exact 1.5 pp rise (e.g. 0.025 − 0.010) counts. On the demo data this matches the pipeline.
+  4. The result's `flags` hold evaluated districts only. A flagged district with no lending book is left out, as in the confusion matrix.
+- **Why:** The pipeline's reference implementation (`pipeline/backtest_demo.py`, used to calibrate κ) gives an exact cross-check. A test runs the engine on the committed files and matches it on both presets:
+  - heat 2024 acute: TP 227, FP 151, FN 85, TN 314; recall 72.8%, precision 60.1%, lift 2.82, lead 2.29 weeks; per-segment recall and precision as in `kappa_calibration.md`;
+  - Chennai 2023 acute: TP 1, FP 25, FN 36, TN 715.
+  Each run takes about 0.2 s on the full demo.
+- **Alternatives:**
+  - Chronic flag from the largest-exposure segment only: drops the stress rule's symmetry.
+  - Flag from the event peril's score alone: §12.2 says composite.
+  - Index-based rolling window, as in Python: the same for consecutive days, but wrong if a day is missing.
+- **Consequences:**
+  - The demo shows that the chronic method does not separate the 2024 heat stress (recall 40%, precision 42%, lift 0.94; acute: lift 2.8). The planted effect is excess heat above each district's own climatology, which a baseline score cannot see. The Lab (4.5.5) will show both methods side by side under the method-demo banner.
+  - The golden tests B-01 to B-06 and leakage tests L-01 to L-03 are 4.5.4. The unit tests already cover the same fixture and rules.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

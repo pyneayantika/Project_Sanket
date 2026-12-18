@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.1 and 4.5.2 verified and registered (ADR-061, ADR-062); merged to `main` at `0735adc`. Next: 4.5.3 `src/engine/backtest.ts`. |
+| Current phase / task | 4.5.3 backtest engine done (ADR-063) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,29 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.3 backtest engine
+**Did:**
+- Added `src/engine/backtest.ts` (pure, METHODOLOGY §12):
+  - point-in-time filter;
+  - acute flags (each date decided from data on or before it);
+  - chronic flags (baseline climatology only);
+  - stress, confusion matrix, metrics and headline;
+  - `runBacktest` with a per-segment breakdown and the cut-off.
+- Presets and wording in `src/config/backtest.ts`.
+- Loaders `loadHazardDailyEvents`, `loadDemoDpd` and `dpdFromCsv`.
+- ADR-063 (four interpretations flagged for the PO). ROADMAP 4.5.3 ticked.
+
+**Evidence:**
+- Matches `pipeline/backtest_demo.py` exactly on the demo files:
+  - heat 2024 acute: TP 227 / FP 151 / FN 85 / TN 314; recall 72.8%, precision 60.1%, lift 2.82, lead 2.29 weeks;
+  - Chennai 2023 acute: TP 1 / FP 25 / FN 36 / TN 715.
+- Chronic on heat 2024: recall 39.9%, precision 42.4%, lift 0.94.
+- About 0.2 s per run.
+- Lint and typecheck clean. 733 tests pass. Coverage 95.96% lines; engine 100% / 98.84% (`backtest.ts` 100% / 98.12%).
+- pytest 110; build OK; Playwright 7 / 7.
+
+**Next:** 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03 (add to the test-integrity check), then 4.5.5 Backtest Lab UI.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.2 synthetic DPD history
 **Did:** Found 4.5.2 already delivered by 1.10 (ADR-031 / 032 / 033). Re-ran `21_synthetic_dpd.py` and `25_templates.py`: byte-identical outputs. Re-ran `22_calibrate_kappa.py`: reproduces the recorded demo backtest. Added `DATA_FILES.demoDpd` (Backtest Lab, lazy), checked against the manifest. ADR-062; ROADMAP 4.5.2 ticked. Note: this container no longer has the IMD archive cache; not needed for 4.5.2 (the generator reads the committed event file).

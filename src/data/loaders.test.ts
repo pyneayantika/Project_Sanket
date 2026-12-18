@@ -9,7 +9,10 @@ import { describe, expect, it } from "vitest";
 import { DATA_FILES, METHODOLOGY_VERSION } from "@/config";
 import {
   DataLoadError,
+  dpdFromCsv,
+  loadDemoDpd,
   loadDemoPortfolio,
+  loadHazardDailyEvents,
   loadHazardScores,
   loadManifest,
   loadStartupData,
@@ -166,6 +169,61 @@ describe("failures", () => {
     );
     expect(e.kind).toBe("invalid");
     expect(e.message).toMatch(/data row 2: ead_inr/);
+  });
+});
+
+describe("backtest data (ROADMAP 4.5.3)", () => {
+  it("loads the dated event windows and the demo DPD history", async () => {
+    const events = await loadHazardDailyEvents(diskFetcher());
+    expect(events.windows.map((w) => w.id)).toEqual([
+      "heat_2024",
+      "chennai_floods_2023",
+    ]);
+    const dpd = await loadDemoDpd(diskFetcher());
+    expect(dpd).toHaveLength(67_800);
+    expect(dpd[0]).toEqual({
+      entity: "HFC",
+      segment: "HFC_HOME",
+      district_code: "1",
+      month: "2023-01",
+      exposure_inr: 2_280_976,
+      dpd30_rate: 0.00938,
+    });
+  });
+
+  it("an event file that fails its schema or version is rejected", async () => {
+    const e1 = await rejection(
+      loadHazardDailyEvents(
+        diskFetcher({
+          [DATA_FILES.hazardDailyEvents]: JSON.stringify({
+            methodology_version: METHODOLOGY_VERSION,
+          }),
+        }),
+      ),
+    );
+    expect(e1.kind).toBe("invalid");
+    const events = JSON.parse(
+      readFileSync(path.join(publicDir, DATA_FILES.hazardDailyEvents), "utf-8"),
+    ) as Record<string, unknown>;
+    const e2 = await rejection(
+      loadHazardDailyEvents(
+        diskFetcher({
+          [DATA_FILES.hazardDailyEvents]: JSON.stringify({
+            ...events,
+            methodology_version: "v9.9",
+          }),
+        }),
+      ),
+    );
+    expect(e2.kind).toBe("version");
+  });
+
+  it("a bad DPD row names the row", () => {
+    const csv =
+      "entity,segment,district_code,month,exposure_inr,dpd30_rate\n" +
+      "NBFC,NBFC_MSME,1,2024-01,100,0.02\n" +
+      "NBFC,NBFC_MSME,1,2024-13,100,0.02\n";
+    expect(() => dpdFromCsv(csv)).toThrow(/data row 2: month/);
   });
 });
 

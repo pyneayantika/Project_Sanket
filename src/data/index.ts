@@ -19,8 +19,11 @@ export type {
 } from "@/data/templates";
 export {
   DataLoadError,
+  dpdFromCsv,
   loadBoundaries,
+  loadDemoDpd,
   loadDemoPortfolio,
+  loadHazardDailyEvents,
   loadHazardScores,
   loadManifest,
   loadStartupData,

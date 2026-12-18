@@ -73,7 +73,7 @@
 
 - [x] 4.5.1 Pipeline: dated daily hazard for event windows (2024 heat, Dec 2023 Chennai floods) + monthly excess hot days
 - [x] 4.5.2 Synthetic DPD history generator (seed 7, real 2024 hazard timing) + DPD template
-- [ ] 4.5.3 `src/engine/backtest.ts`: point-in-time loader, flag methods, stress, confusion matrix, metrics, headline
+- [x] 4.5.3 `src/engine/backtest.ts`: point-in-time loader, flag methods, stress, confusion matrix, metrics, headline
 - [ ] 4.5.4 Golden B-01 to B-06 and leakage tests L-01 to L-03
 - [ ] 4.5.5 M12 Backtest Lab UI (presets, settings, metrics, hits/misses map, banner, slide export)
 - [ ] 4.5.6 `src/engine/business-case.ts` + golden R-01 to R-06

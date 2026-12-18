@@ -49,7 +49,7 @@ sanket/
 │   │       ├── forecast/route.ts   # Open-Meteo proxy + 6 h cache
 │   │       └── ask/route.ts        # LLM proxy (aggregates only) → src/lib/llm/
 │   ├── lib/llm/               # adapter.ts, providers.ts, fallback.ts, tools.ts, guard.ts
-│   ├── engine/                # PURE: hazard.ts, credit.ts, insurance.ts, aggregate.ts, event.ts, alerts.ts, explain.ts, index.ts
+│   ├── engine/                # PURE: hazard.ts, credit.ts, insurance.ts, aggregate.ts, event.ts, alerts.ts, explain.ts, backtest.ts, index.ts
 │   │   └── __tests__/         # unit, golden, property tests
 │   ├── config/                # coefficients.ts, thresholds.ts, segments.ts, version.ts, regulatory-map.ts
 │   ├── data/                  # loaders, Zod schemas, column mapper, validators
@@ -128,6 +128,8 @@ interface EngineOutput {
 **Event comparison (4.4, ADR-059).** The store keeps `savedEvents` (settings only, memory only, at most 3). `EventComparison` builds one event-mode input per saved event with `eventInput` and runs them in its own short-lived worker, so the page's results stay as they are; `src/lib/event-compare.ts` turns each output into a column.
 
 **Exports (4.5, ADR-060).** `src/lib/export/workbook.ts` (pure) builds the Metadata, Districts, Segments, Entities and Assumptions sheets from the engine output (aggregates only; rupees in crore; each sheet ends with `DISCLAIMER` and the version · data mode · assumptions · date stamp); `xlsx.ts` writes them with write-excel-file (single-thread build) and `ExportView` saves the Blob through a local object URL. `src/lib/export/board.ts` assembles the board summary; `BoardSummary` runs chronic and event results through `useSideRuns` (`src/store/use-side-runs.ts`, shared with the event comparison) and prints two A4 pages (`@page` in `globals.css`; app chrome is `print:hidden`).
+
+**Backtest engine (4.5.3, ADR-063).** `src/engine/backtest.ts` is pure. `acuteFlags` decides each date from `pointInTime(days, date)` only. `chronicFlags` reads baseline climatology only. `runBacktest` adds stress, the confusion matrix, metrics, a per-segment breakdown, the cut-off and the headline. Inputs come from `loadHazardDailyEvents` (dated windows), `loadDemoDpd` / `dpdFromCsv`, or an uploaded DPD history, and the hazard scores. Presets and wording are in `src/config/backtest.ts`. A demo-data test checks the result against `pipeline/backtest_demo.py`.
 
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
