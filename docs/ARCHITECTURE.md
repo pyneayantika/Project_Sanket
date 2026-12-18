@@ -131,6 +131,8 @@ interface EngineOutput {
 
 **Backtest engine (4.5.3, ADR-063).** `src/engine/backtest.ts` is pure. `acuteFlags` decides each date from `pointInTime(days, date)` only. `chronicFlags` reads baseline climatology only. `runBacktest` adds stress, the confusion matrix, metrics, a per-segment breakdown, the cut-off and the headline. Inputs come from `loadHazardDailyEvents` (dated windows), `loadDemoDpd` / `dpdFromCsv`, or an uploaded DPD history, and the hazard scores. Presets and wording are in `src/config/backtest.ts`. A demo-data test checks the result against `pipeline/backtest_demo.py`.
 
+**Backtest Lab (4.5.5, ADR-066).** `/backtest` → `BacktestLab` (`src/components/backtest/`). The store's `loadBacktestData` loads the dated event windows and demo DPD on demand, and `backtestSettings` holds the preset and stress settings. `useBacktest` (`src/store/use-backtest.ts`) runs both methods through `engineApi.backtest` in a short-lived worker. `src/lib/backtest-lab.ts` (pure) builds the inputs and the rows, texts and map categories. `OutcomeMap` reuses `LeafletMap` with outcome colours. `/backtest/slide` → `BacktestSlide`: one A4 landscape print page (`@page slide`).
+
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
 ---

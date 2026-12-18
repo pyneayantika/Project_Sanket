@@ -1,0 +1,397 @@
+"use client";
+/**
+ * Backtest Lab (PRD M12, ROADMAP 4.5.5, METHODOLOGY §12 v0.12, ADR-064/066). Both methods run
+ * side by side on the selected preset: the chronic score (where risk lives) and early
+ * warning (when it bites). Results sit under the method-demo banner and the synthetic-data
+ * line; definitions sit with the metrics. One map with a method switch shows hits, misses
+ * and false alarms. Runs happen in a short-lived worker; nothing leaves the browser.
+ */
+import Link from "next/link";
+import { useEffect, useId, useMemo, useState } from "react";
+import {
+  BACKTEST_FLAG_METHODS,
+  BACKTEST_METHOD_LABELS,
+  BACKTEST_OUTCOME_STYLE,
+  BACKTEST_TEXT,
+  SEGMENTS,
+} from "@/config";
+import type { BacktestFlagMethod } from "@/config";
+import type { BacktestResult } from "@/engine/backtest";
+import {
+  confusionCells,
+  cutoffText,
+  metricRows,
+  presetById,
+  ruleText,
+  segmentRows,
+  type MethodResults,
+} from "@/lib/backtest-lab";
+import { useAppStore } from "@/store/provider";
+import { useBacktest, type CreateBacktestEngine } from "@/store/use-backtest";
+import { BacktestSettingsForm } from "./backtest-settings";
+import { OutcomeMap } from "./outcome-map";
+
+/** Method-demo banner and the synthetic-data line (RULES, PRD M12, §12.6). */
+export function MethodDemoNotice() {
+  return (
+    <div
+      role="note"
+      aria-label="Method demo"
+      className="rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 print:border-amber-700"
+    >
+      <p className="font-semibold">{BACKTEST_TEXT.methodDemoBanner}</p>
+      <p>{BACKTEST_TEXT.syntheticNote}</p>
+    </div>
+  );
+}
+
+export function useDistrictNames(): Map<string, string> {
+  const hazard = useAppStore((s) => s.hazard);
+  return useMemo(
+    () =>
+      new Map(
+        (hazard ?? []).map((d) => [
+          d.district_code,
+          `${d.district_name}, ${d.state_name}`,
+        ]),
+      ),
+    [hazard],
+  );
+}
+
+function ConfusionTable({
+  result,
+  method,
+}: {
+  result: BacktestResult;
+  method: BacktestFlagMethod;
+}) {
+  const [tp, fp, fn, tn] = confusionCells(result.metrics);
+  const cell = (c: typeof tp) => (
+    <td className="border border-border p-2 text-right tabular-nums">
+      <span className="font-semibold">{c!.count}</span>
+      <span className="block text-[11px] text-muted-foreground">
+        {c!.label.split(" (")[0]}
+      </span>
+    </td>
+  );
+  return (
+    <table className="w-full border-collapse text-sm">
+      <caption className="mb-1 text-left text-xs text-muted-foreground">
+        {BACKTEST_METHOD_LABELS[method]}: districts by flag and later stress
+      </caption>
+      <thead>
+        <tr>
+          <td />
+          <th scope="col" className="p-1 text-right text-xs font-medium">
+            Stressed
+          </th>
+          <th scope="col" className="p-1 text-right text-xs font-medium">
+            Not stressed
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" className="p-1 text-left text-xs font-medium">
+            Flagged
+          </th>
+          {cell(tp)}
+          {cell(fp)}
+        </tr>
+        <tr>
+          <th scope="row" className="p-1 text-left text-xs font-medium">
+            Not flagged
+          </th>
+          {cell(fn)}
+          {cell(tn)}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function MethodCard({
+  method,
+  result,
+  peril,
+}: {
+  method: BacktestFlagMethod;
+  result: BacktestResult;
+  peril: "heat" | "rain";
+}) {
+  const id = useId();
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex flex-col gap-3 rounded-md border border-border p-4"
+    >
+      <header className="flex flex-col gap-1">
+        <h3 id={id} className="text-lg font-semibold">
+          {BACKTEST_METHOD_LABELS[method]}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          {BACKTEST_TEXT.methodRoles[method]}
+        </p>
+      </header>
+      <p className="text-base font-medium">{result.headline}</p>
+      <dl className="flex flex-col gap-1 text-xs">
+        <div>
+          <dt className="inline font-medium">Flagging rule: </dt>
+          <dd className="inline">{ruleText(method, peril)}</dd>
+        </div>
+        <div>
+          <dt className="inline font-medium">Cut-off: </dt>
+          <dd className="inline">{cutoffText(result.cutoff)}</dd>
+        </div>
+      </dl>
+      <ConfusionTable result={result} method={method} />
+    </section>
+  );
+}
+
+function MetricsTable({ results }: { results: MethodResults }) {
+  return (
+    <table className="w-full text-sm">
+      <caption className="sr-only">
+        Backtest metrics for both methods, with definitions
+      </caption>
+      <thead>
+        <tr className="border-b border-border">
+          <th scope="col" className="py-1 pr-3 text-left font-medium">
+            Metric
+          </th>
+          {BACKTEST_FLAG_METHODS.map((m) => (
+            <th
+              key={m}
+              scope="col"
+              className="py-1 pr-3 text-right font-medium"
+            >
+              {BACKTEST_METHOD_LABELS[m]}
+            </th>
+          ))}
+          <th scope="col" className="py-1 text-left font-medium">
+            What it means
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {metricRows(results).map((r) => (
+          <tr key={r.label} className="border-b border-border/50 align-top">
+            <th scope="row" className="py-1 pr-3 text-left font-medium">
+              {r.label}
+            </th>
+            <td className="py-1 pr-3 text-right tabular-nums">{r.chronic}</td>
+            <td className="py-1 pr-3 text-right tabular-nums">{r.acute}</td>
+            <td className="py-1 text-xs text-muted-foreground">
+              {r.definition}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function SegmentTable({ results }: { results: MethodResults }) {
+  return (
+    <table className="w-full text-sm">
+      <caption className="mb-1 text-left text-xs text-muted-foreground">
+        {
+          "Each segment's DPD rows backtested alone. For the chronic method, only that segment's score decides the flag."
+        }
+      </caption>
+      <thead>
+        <tr className="border-b border-border">
+          <th
+            scope="col"
+            rowSpan={2}
+            className="py-1 pr-3 text-left font-medium"
+          >
+            Segment
+          </th>
+          {BACKTEST_FLAG_METHODS.map((m) => (
+            <th
+              key={m}
+              scope="colgroup"
+              colSpan={3}
+              className="py-1 pr-3 text-center font-medium"
+            >
+              {BACKTEST_METHOD_LABELS[m]}
+            </th>
+          ))}
+        </tr>
+        <tr className="border-b border-border text-xs">
+          {BACKTEST_FLAG_METHODS.flatMap((m) =>
+            ["Hit rate", "Precision", "Lift"].map((h) => (
+              <th
+                key={`${m}-${h}`}
+                scope="col"
+                className="py-1 pr-3 text-right font-medium"
+              >
+                {h}
+              </th>
+            )),
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {segmentRows(results).map((r) => (
+          <tr key={r.segment} className="border-b border-border/50">
+            <th scope="row" className="py-1 pr-3 text-left font-medium">
+              {SEGMENTS[r.segment].label}
+            </th>
+            {BACKTEST_FLAG_METHODS.flatMap((m) =>
+              (["recall", "precision", "lift"] as const).map((k) => (
+                <td
+                  key={`${m}-${k}`}
+                  className="py-1 pr-3 text-right tabular-nums"
+                >
+                  {r.values[m][k]}
+                </td>
+              )),
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function BacktestLab({
+  createEngine,
+}: {
+  createEngine?: CreateBacktestEngine;
+}) {
+  const load = useAppStore((s) => s.load);
+  const backtestLoad = useAppStore((s) => s.backtestLoad);
+  const loadBacktestData = useAppStore((s) => s.loadBacktestData);
+  const presetId = useAppStore((s) => s.backtestSettings.presetId);
+  const preset = presetById(presetId);
+  const runs = useBacktest(createEngine);
+  const names = useDistrictNames();
+  const [mapMethod, setMapMethod] = useState<BacktestFlagMethod>("acute");
+
+  useEffect(() => {
+    void loadBacktestData();
+  }, [loadBacktestData]);
+
+  let status: string | null = null;
+  if (load.status === "error")
+    status = `The hazard data could not be loaded (${load.error.message}).`;
+  else if (backtestLoad.status === "error")
+    status = `The backtest data could not be loaded (${backtestLoad.error.message}).`;
+  else if (runs.status === "error")
+    status = `The backtest could not run (${runs.message}).`;
+  else if (runs.status !== "ready") status = "Running the backtest…";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Backtest Lab</h1>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Would Sanket have flagged the districts that later saw borrower
+          stress, and how far ahead? Each flag uses only data available on its
+          date. Both methods run on the same event and the same DPD history.
+        </p>
+      </header>
+
+      <MethodDemoNotice />
+      <BacktestSettingsForm />
+
+      <p
+        role="status"
+        className={status ? "text-sm text-muted-foreground" : "sr-only"}
+      >
+        {status ?? `Backtest ready: ${preset.label}.`}
+      </p>
+
+      {runs.status === "ready" && (
+        <>
+          <section aria-labelledby="bt-methods" className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="bt-methods" className="text-lg font-semibold">
+                {preset.label}: two methods side by side
+              </h2>
+              <Link
+                href="/backtest/slide"
+                className="text-sm font-medium underline underline-offset-2"
+              >
+                Export slide
+              </Link>
+            </div>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {BACKTEST_FLAG_METHODS.map((m) => (
+                <MethodCard
+                  key={m}
+                  method={m}
+                  result={runs.value[m]}
+                  peril={preset.peril}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="bt-metrics" className="flex flex-col gap-2">
+            <h2 id="bt-metrics" className="text-lg font-semibold">
+              Metrics and what they mean
+            </h2>
+            <MetricsTable results={runs.value} />
+          </section>
+
+          <section aria-labelledby="bt-map" className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="bt-map" className="text-lg font-semibold">
+                Hits, misses and false alarms
+              </h2>
+              <fieldset className="flex gap-1 text-sm">
+                <legend className="sr-only">Method shown on the map</legend>
+                {BACKTEST_FLAG_METHODS.map((m) => (
+                  <label
+                    key={m}
+                    className={`cursor-pointer rounded-md border px-3 py-1 ${
+                      mapMethod === m
+                        ? "border-foreground bg-muted font-medium"
+                        : "border-border"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="bt-map-method"
+                      value={m}
+                      checked={mapMethod === m}
+                      onChange={() => setMapMethod(m)}
+                      className="sr-only"
+                    />
+                    {BACKTEST_METHOD_LABELS[m]}
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+            <OutcomeMap
+              result={runs.value[mapMethod]}
+              methodLabel={BACKTEST_METHOD_LABELS[mapMethod]}
+              names={names}
+            />
+          </section>
+
+          <section
+            aria-labelledby="bt-segments"
+            className="flex flex-col gap-2"
+          >
+            <h2 id="bt-segments" className="text-lg font-semibold">
+              By segment
+            </h2>
+            <SegmentTable results={runs.value} />
+          </section>
+
+          <p className="text-xs text-muted-foreground">
+            {BACKTEST_OUTCOME_STYLE.none.label}: districts without a lending
+            book in the DPD history are left out of every count (METHODOLOGY
+            §12.4).
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

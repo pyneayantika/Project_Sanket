@@ -482,6 +482,37 @@
 
 ---
 
+### ADR-066 · 2026-12-18 · Backtest Lab UI: both methods side by side, one map with a method switch, print-page slide; DPD upload split to 4.5.5b (ROADMAP 4.5.5)
+- **Decision (PO):**
+  - **Scope.** The DPD upload moves to a new ROADMAP item, 4.5.5b, before the 4.5.9 e2e tests (E-13 needs it). 4.5.5 builds the Lab on the demo DPD history.
+  - **Map.** One map of hits, misses, false alarms and all-clears, with a Chronic | Early warning switch; the metrics stay side by side.
+  - **Slide.** A print page, `/backtest/slide`: one A4 landscape page saved through the browser's print dialog, as the board summary does (ADR-060). No new dependency.
+- **Design:**
+  - `/backtest` (`BacktestLab`) runs both methods for the selected preset through a new worker method, `engineApi.backtest` (`runBacktest` over Comlink), via `useBacktest`. As with `useSideRuns`, a result is shown only while its inputs are current. Each run takes about 0.2 s per method.
+  - The event windows and demo DPD (about 4 MB) load only when the Lab or slide opens: store `loadBacktestData`, `backtestData`, `backtestLoad`. The preset and stress settings live in the store (`backtestSettings`), so the slide reruns the same backtest.
+  - The chronic flag uses the current assumptions' weights (β, damage ratios), consistent with the rest of the app.
+  - `src/lib/backtest-lab.ts` (pure) builds the inputs and turns the results into:
+    - rule and cut-off texts;
+    - metric rows with the v0.12 definitions;
+    - the confusion cells;
+    - segment rows;
+    - map categories.
+  - Wording, limits (τ 0.5–5 pp; window start 1–3, end ≤ 6) and outcome colours are in `src/config/backtest.ts`.
+  - The colours are colour-blind-safe (Okabe–Ito). The legend shows counts, and a table lists every flagged or stressed district, so the map is not the only way to read the result.
+  - The method-demo banner and the synthetic-data line (§12.6) sit above the settings and on the slide.
+  - The slide uses a named CSS page (`@page slide`, A4 landscape), so the board summary stays portrait. Its date comes from the run, which keeps the server render free of dates. It always says DEMO, because the DPD history is the demo one until 4.5.5b.
+- **Why:**
+  - Splitting keeps the Lab reviewable now. The upload needs its own validation rules (DATA §3.5, UPLOAD_RULES `dpdMinMonths` / `dpdFullMonths`).
+  - One map halves the map rendering, and the switch keeps the comparison one click away.
+  - The print page matches the existing export pattern.
+- **Alternatives:** Lab and upload in one task; two maps side by side; a .pptx file (new library).
+- **Consequences:**
+  - The Lab shows demo results only, under the banner.
+  - 4.5.5b adds the DPD upload and the YOUR DATA mode. With it, the business-case recall link becomes available (A-30).
+  - E-11 (Lab e2e) is in 4.5.9.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

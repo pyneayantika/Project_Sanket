@@ -7,15 +7,24 @@
  * to localStorage, sessionStorage or IndexedDB (SECURITY.md §1, PRD M2).
  */
 import { createStore } from "zustand/vanilla";
-import { DATA_FILES, EVENT_COMPARE } from "@/config";
-import type { Horizon, Scenario } from "@/config";
+import { BACKTEST_PRESETS, DATA_FILES, EVENT_COMPARE } from "@/config";
+import type { BacktestPreset, Horizon, Scenario } from "@/config";
 import {
   DataLoadError,
   loadBoundaries as fetchBoundaries,
+  loadDemoDpd,
+  loadHazardDailyEvents,
   loadStartupData,
 } from "@/data/loaders";
 import type { DistrictShapes, Fetcher, Portfolio } from "@/data/loaders";
-import type { DistrictHazard, Manifest } from "@/data/schemas";
+import type {
+  DistrictHazard,
+  DpdRow,
+  HazardDailyEventsFile,
+  Manifest,
+} from "@/data/schemas";
+import { DEFAULT_STRESS_SETTINGS } from "@/engine/backtest";
+import type { StressSettings } from "@/engine/backtest";
 import type { EventSpec } from "@/engine/hazard";
 import { sameEvent } from "@/lib/event";
 import {
@@ -35,6 +44,23 @@ export type ActiveEvent = EventSpec & { name?: string };
 /** An event saved for comparison (4.4): settings only, never results or portfolio rows. */
 export type SavedEvent = EventSpec & { id: string; name: string };
 export type SaveEventResult = "saved" | "duplicate" | "full";
+
+/** Backtest Lab inputs (4.5.5): dated event windows and the demo DPD history, loaded on demand. */
+export type BacktestData = {
+  events: HazardDailyEventsFile;
+  dpd: DpdRow[];
+};
+
+/** The Lab's choices (PRD M12); kept in the store so the slide page reruns the same backtest. */
+export type BacktestSettings = {
+  presetId: BacktestPreset["id"];
+  stress: StressSettings;
+};
+
+export const DEFAULT_BACKTEST_SETTINGS: BacktestSettings = {
+  presetId: BACKTEST_PRESETS[0]!.id,
+  stress: DEFAULT_STRESS_SETTINGS,
+};
 
 /** What the UI needs to show about a failure; never row data. */
 export type AppError = { kind: string; file?: string; message: string };
@@ -68,6 +94,10 @@ export type AppState = {
   /** District boundaries, loaded only by the map (≈ 2.9 MB). */
   boundaries: DistrictShapes | null;
   boundariesLoad: LoadState;
+  /** Backtest Lab data (≈ 4 MB), loaded only by the Lab. */
+  backtestData: BacktestData | null;
+  backtestLoad: LoadState;
+  backtestSettings: BacktestSettings;
 
   horizon: Horizon;
   scenario: Scenario;
@@ -85,6 +115,9 @@ export type AppActions = {
   loadData(fetcher?: Fetcher): Promise<void>;
   /** Loads the boundaries once; does nothing while loading or once loaded. */
   loadBoundaries(fetcher?: Fetcher): Promise<void>;
+  /** Loads the event windows and demo DPD history once (Backtest Lab). */
+  loadBacktestData(fetcher?: Fetcher): Promise<void>;
+  setBacktestSettings(settings: BacktestSettings): void;
   setHorizon(horizon: Horizon): void;
   setScenario(scenario: Scenario): void;
   /** An event switches to event mode; null goes back to chronic. */
@@ -117,6 +150,9 @@ export const INITIAL_STATE: AppState = {
   upload: null,
   boundaries: null,
   boundariesLoad: { status: "idle" },
+  backtestData: null,
+  backtestLoad: { status: "idle" },
+  backtestSettings: DEFAULT_BACKTEST_SETTINGS,
   horizon: "baseline",
   scenario: "delayed",
   mode: "chronic",
@@ -169,6 +205,25 @@ export function createAppStore(initial: Partial<AppState> = {}) {
         set({ boundariesLoad: { status: "error", error: toAppError(e) } });
       }
     },
+
+    async loadBacktestData(fetcher) {
+      const status = get().backtestLoad.status;
+      if (status === "loading" || status === "ready") return;
+      set({ backtestLoad: { status: "loading" } });
+      try {
+        const [events, dpd] = await Promise.all([
+          loadHazardDailyEvents(fetcher),
+          loadDemoDpd(fetcher),
+        ]);
+        set({
+          backtestData: { events, dpd },
+          backtestLoad: { status: "ready" },
+        });
+      } catch (e) {
+        set({ backtestLoad: { status: "error", error: toAppError(e) } });
+      }
+    },
+    setBacktestSettings: (backtestSettings) => set({ backtestSettings }),
 
     setHorizon: (horizon) => set({ horizon }),
     setScenario: (scenario) => set({ scenario }),

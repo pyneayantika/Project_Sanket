@@ -94,3 +94,35 @@ export const BACKTEST_RECALL_LINK = {
   method: "acute",
   dataMode: "your-data",
 } as const satisfies { method: BacktestFlagMethod; dataMode: string };
+
+/** Editable stress settings in the Lab (PRD M12): τ in pp; window months after the flag month. */
+export const BACKTEST_LIMITS = {
+  thresholdPp: { min: 0.5, max: 5, step: 0.1 },
+  windowStartMonth: { min: 1, max: 3 },
+  windowEndMonth: { min: 1, max: 6 },
+} as const;
+
+export const BACKTEST_OUTCOMES = ["TP", "FP", "FN", "TN"] as const;
+export type BacktestOutcomeCode = (typeof BACKTEST_OUTCOMES)[number];
+
+/**
+ * Hits / misses map (PRD M12). Okabe–Ito colours (colour-blind safe); the outcome table
+ * repeats every value. "none": a district with no lending book in the DPD history.
+ */
+export const BACKTEST_OUTCOME_STYLE: Readonly<
+  Record<BacktestOutcomeCode | "none", { label: string; colour: string }>
+> = {
+  TP: { label: "Hit (flagged, then stressed)", colour: "#0072B2" },
+  FP: { label: "False alarm (flagged, not stressed)", colour: "#E69F00" },
+  FN: { label: "Miss (stressed, not flagged)", colour: "#D55E00" },
+  TN: { label: "All clear (neither)", colour: "#D9D9D9" },
+  none: { label: "Not evaluated (no lending book)", colour: "#FFFFFF" },
+};
+
+/** Method names shown in the Lab (§12.2, §12.6). */
+export const BACKTEST_METHOD_LABELS: Readonly<
+  Record<BacktestFlagMethod, string>
+> = {
+  chronic: "Chronic score",
+  acute: "Early warning",
+};

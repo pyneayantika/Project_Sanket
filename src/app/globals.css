@@ -137,6 +137,16 @@
   size: A4;
   margin: 14mm;
 }
+
+/* Backtest slide (4.5.5): one landscape page. */
+@page slide {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+.print-slide {
+  page: slide;
+}
 @media print {
   html,
   body {

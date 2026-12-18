@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.3, methodology v0.12 and 4.5.4 merged to `main` at `cff6a4e`. Next: 4.5.5 M12 Backtest Lab UI. |
+| Current phase / task | 4.5.5 Backtest Lab UI done (ADR-066) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.5b DPD history upload (or 4.5.6 business-case engine). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,21 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.5 Backtest Lab UI
+**Did:**
+- PO decisions: DPD upload split to a new 4.5.5b; one map with a method switch; print-page slide (ADR-066).
+- `/backtest`: presets, stress settings (τ, window), both methods side by side with roles, flagging rules, cut-offs, headlines and confusion matrices; metrics table with the v0.12 definitions; hits / misses map with a switch, legend counts and a district list; segment breakdown; method-demo banner and synthetic line.
+- `/backtest/slide`: one A4 landscape PDF page.
+- Store slice (`loadBacktestData`, `backtestSettings`); worker method `engineApi.backtest`; `useBacktest`; `src/lib/backtest-lab.ts`; config limits, outcome colours and method labels.
+- ROADMAP 4.5.5 ticked, 4.5.5b added; ARCHITECTURE §4 note.
+
+**Evidence:**
+- Production probe: results about 2 s after opening the page. Heat 2024 chronic 39.9% / 42.4% / 0.9×, early warning 72.8% / 60.1% / 2.8× (matches the engine). τ = 2 reruns (early warning lift 3.0×).
+- Slide PDF is 1 page; axe clean on `/backtest`, `/backtest/slide` and `/data`; no console errors.
+- Lint and typecheck clean. 782 tests pass; coverage 95.98% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7.
+
+**Next:** 4.5.5b DPD history upload (YOUR DATA backtest), then 4.5.6 business-case engine (R-01 to R-07).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.4 backtest golden and leakage tests
 **Did:**

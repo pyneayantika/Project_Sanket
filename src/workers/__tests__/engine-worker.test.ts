@@ -11,6 +11,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import { runEngine } from "@/engine/index";
 import type { EngineInput } from "@/engine/index";
+import { runBacktest } from "@/engine/backtest";
+import { DEFAULT_ENGINE_ASSUMPTIONS } from "@/engine/index";
+import { backtestInputs } from "@/lib/backtest-lab";
+import { backtestFixture } from "@/lib/__tests__/backtest-fixture";
 import { engineApi } from "@/workers/engine-api";
 import { wrapEngine } from "@/workers/engine-client";
 import type { EngineRemote } from "@/workers/engine-client";
@@ -52,6 +56,25 @@ const input = (over: Partial<EngineInput> = {}): EngineInput => ({
 });
 
 describe("engine worker (Comlink)", () => {
+  it("runs a backtest (4.5.5) with the same result as runBacktest, after structured clone", async () => {
+    const engine = connect();
+    const { data, hazard } = backtestFixture();
+    const inputs = backtestInputs(data, hazard, DEFAULT_ENGINE_ASSUMPTIONS, {
+      presetId: "heat_2024",
+      stress: {
+        thresholdPp: 1.5,
+        windowStartMonth: 1,
+        windowEndMonth: 3,
+        exposureShare: 0.05,
+      },
+    });
+    for (const method of ["chronic", "acute"] as const) {
+      expect(await engine.backtest(inputs[method])).toStrictEqual(
+        runBacktest(inputs[method]),
+      );
+    }
+  });
+
   it("returns the same output as runEngine on the main thread, after structured clone both ways", async () => {
     const engine = connect();
     const data = input();

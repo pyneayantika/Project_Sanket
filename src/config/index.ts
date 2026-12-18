@@ -31,12 +31,17 @@ export { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config/labels";
 export {
   BACKTEST_ACUTE_THRESHOLDS,
   BACKTEST_FLAG_METHODS,
+  BACKTEST_LIMITS,
+  BACKTEST_METHOD_LABELS,
+  BACKTEST_OUTCOME_STYLE,
+  BACKTEST_OUTCOMES,
   BACKTEST_PRESETS,
   BACKTEST_RECALL_LINK,
   BACKTEST_TEXT,
 } from "@/config/backtest";
 export type {
   BacktestFlagMethod,
+  BacktestOutcomeCode,
   BacktestPeril,
   BacktestPreset,
 } from "@/config/backtest";
