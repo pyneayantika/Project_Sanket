@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.7 Business Case UI done (ADR-069) on branch `claude/dreamy-gates-v8bhw0`; 4.5.6 and 4.5.7 not yet merged. Next: 4.5.8 Excel export with live formulas. |
+| Current phase / task | 4.5.8 Business Case Excel export with live formulas done (ADR-070) on branch `claude/dreamy-gates-v8bhw0`; 4.5.6 to 4.5.8 not yet merged. Next: 4.5.9 E2E E-11 to E-13 and README. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,24 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.8 Business Case Excel export
+**Did:**
+- "Export Excel" on `/business-case`. The workbook has Summary, Inputs (values, units, source tags) and Calculations (live formulas per METHODOLOGY §13), and is made in the browser. Every sheet carries the disclaimer and stamp (ADR-070).
+- `SheetValue` typed cells and formula cells in `xlsx.ts`; new formats `croreExact` and `decimal`; `EXPORTS.businessCaseFileStem`.
+- Tests:
+  - a formula evaluator (test-only);
+  - R-01 to R-03 from the formulas;
+  - a liveness check (editing the case on Inputs changes Summary);
+  - the n/a cases and link states;
+  - a property test against `businessCase()` (200 runs);
+  - component tests for the export and its error path.
+  A deliberate formula error made them fail.
+**Evidence:**
+- Gates: lint, typecheck, 864 tests, coverage 95.7% lines (engine 100% lines, 98.92% branches), pytest 110, build, e2e 7 of 7.
+- Production probe: the page shows ₹17.94 cr (Optimistic) and LibreOffice's recalculated Summary matches; no requests after the click; axe clean.
+- After editing the file to ΔECL 20 cr, LibreOffice gives R-01 (10.5 / 10.3 / 0.582524 / 27.636364), R-02 (5.25, 13.318182) and R-03 (15.75).
+**Next:** 4.5.9 E2E E-11 to E-13 and README.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.7 Business Case UI
 **Did:**

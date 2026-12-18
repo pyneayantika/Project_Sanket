@@ -17,6 +17,18 @@ export const EXPORTS = {
   boardHotspots: 10,
   /** Districts listed for the event on the board summary. */
   boardEventDistricts: 5,
-  /** Excel number formats: crore with two decimals, rates as percentages, scores as integers. */
-  formats: { crore: "#,##0.00", percent: "0.0%", score: "0.0" },
+  /** File name stem of the Business Case workbook (ROADMAP 4.5.8). */
+  businessCaseFileStem: "sanket-business-case",
+  /**
+   * Excel number formats: crore with two decimals, rates as percentages, scores with one
+   * decimal. `croreExact` keeps small inputs readable (₹20,000 a day is 0.002 crore);
+   * `decimal` is for multipliers and months.
+   */
+  formats: {
+    crore: "#,##0.00",
+    croreExact: "#,##0.00####",
+    percent: "0.0%",
+    score: "0.0",
+    decimal: "#,##0.00",
+  },
 } as const;

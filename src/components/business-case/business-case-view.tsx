@@ -4,15 +4,18 @@
  * engine's chronic annual ΔECL for the selected horizon and scenario: from the page's results
  * in chronic mode, else from a short side run. Every other input starts on the §13.4 worked
  * example (PO) and carries a source tag. The recall switch reads the Lab's last run.
- * Inputs stay in memory; nothing leaves the browser.
+ * Inputs stay in memory; nothing leaves the browser. "Export Excel" writes the inputs, live
+ * formulas and a summary in the browser (ROADMAP 4.5.8, ADR-070).
  */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   BUSINESS_CASE_CASE_LABELS,
   BUSINESS_CASE_DEFAULTS,
   BUSINESS_CASE_TEXT,
+  EXPORTS,
   type BusinessCaseFieldGroup,
 } from "@/config";
+import { saveBlob } from "@/components/export/export-view";
 import { KpiCard } from "@/components/kpi";
 import { businessCase, type BusinessCaseCase } from "@/engine/business-case";
 import {
@@ -23,10 +26,17 @@ import {
   recallLinkView,
   type RecallLinkView,
 } from "@/lib/business-case-view";
-import { contextLabel } from "@/lib/export/workbook";
+import { buildBusinessCaseWorkbook } from "@/lib/export/business-case-workbook";
+import { contextLabel, exportFileName } from "@/lib/export/workbook";
+import { workbookBlob } from "@/lib/export/xlsx";
 import { formatCrore } from "@/lib/format";
-import { selectOutput, type AppState, type AppStore } from "@/store/app-store";
-import { useAppStore } from "@/store/provider";
+import {
+  selectDataMode,
+  selectOutput,
+  type AppState,
+  type AppStore,
+} from "@/store/app-store";
+import { useAppStore, useAppStoreApi } from "@/store/provider";
 import { useSideRuns, type CreateEngine } from "@/store/use-side-runs";
 import { BenefitChart, CumulativeChart } from "./charts";
 import { FieldInput, SourceTag } from "./field-input";
@@ -58,11 +68,20 @@ function Fields({ group }: { group: BusinessCaseFieldGroup }) {
   );
 }
 
+type ExportStatus = { kind: "idle" | "busy" | "done" | "error"; text?: string };
+
 export function BusinessCaseView({
   createEngine,
+  save = saveBlob,
 }: {
   createEngine?: CreateEngine;
+  /** Replaced in tests. */
+  save?: (blob: Blob, fileName: string) => void;
 }) {
+  const api = useAppStoreApi();
+  const [exportStatus, setExportStatus] = useState<ExportStatus>({
+    kind: "idle",
+  });
   const mode = useAppStore((s) => s.mode);
   const output = useAppStore(selectOutput);
   const settings = useAppStore((s) => s.businessCase);
@@ -89,6 +108,36 @@ export function BusinessCaseView({
         : null,
     [chronic, settings, labRecall],
   );
+
+  const downloadExcel = async () => {
+    if (!chronic) return;
+    const s = api.getState();
+    const exportedAt = new Date().toISOString();
+    setExportStatus({ kind: "busy" });
+    try {
+      const sheets = buildBusinessCaseWorkbook({
+        settings,
+        deltaEclInr: chronic.group.deltaEcl,
+        scenarioLabel: contextLabel(chronic.meta),
+        labRecall,
+        dataMode: selectDataMode(s),
+        assumptions: s.assumptions,
+        exportedAt,
+      });
+      const name = exportFileName(
+        EXPORTS.businessCaseFileStem,
+        exportedAt,
+        "xlsx",
+      );
+      save(await workbookBlob(sheets), name);
+      setExportStatus({ kind: "done", text: `Saved ${name}.` });
+    } catch (e) {
+      setExportStatus({
+        kind: "error",
+        text: `The workbook could not be written: ${e instanceof Error ? e.message : String(e)}`,
+      });
+    }
+  };
 
   const setCase = (c: BusinessCaseCase) =>
     setBusinessCase({ ...settings, case: c });
@@ -147,7 +196,29 @@ export function BusinessCaseView({
         >
           Reset all inputs
         </button>
+        <button
+          type="button"
+          onClick={() => void downloadExcel()}
+          disabled={!result || exportStatus.kind === "busy"}
+          aria-describedby="bc-export-note"
+          className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        >
+          {exportStatus.kind === "busy" ? "Writing…" : "Export Excel"}
+        </button>
       </div>
+      <p id="bc-export-note" className="-mt-4 text-xs text-muted-foreground">
+        Sheets: Summary, Inputs and Calculations, with live formulas: change an
+        input in Excel and the results follow. Made in your browser; nothing is
+        uploaded.
+      </p>
+      {exportStatus.text && (
+        <p
+          role={exportStatus.kind === "error" ? "alert" : "status"}
+          className="text-sm"
+        >
+          {exportStatus.text}
+        </p>
+      )}
 
       <p
         role="status"

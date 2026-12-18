@@ -21,7 +21,12 @@ const output = (mode: "chronic" | "event" = "chronic") =>
     group: { deltaEcl: BUSINESS_CASE_EXAMPLE.climateCreditCostInr },
   }) as unknown as EngineOutput;
 
-function setup(opts: { labRecall?: LabRecall } = {}) {
+function setup(
+  opts: {
+    labRecall?: LabRecall;
+    save?: (blob: Blob, fileName: string) => void;
+  } = {},
+) {
   const store = createAppStore({
     load: { status: "ready" },
     results: { status: "ready", output: output() },
@@ -30,7 +35,7 @@ function setup(opts: { labRecall?: LabRecall } = {}) {
   const wrap = ({ children }: { children: ReactNode }) => (
     <AppStoreProvider store={store}>{children}</AppStoreProvider>
   );
-  render(<BusinessCaseView />, { wrapper: wrap });
+  render(<BusinessCaseView save={opts.save ?? vi.fn()} />, { wrapper: wrap });
   return store;
 }
 
@@ -173,6 +178,31 @@ describe("BusinessCaseView", () => {
     );
     expect(screen.getByRole("status")).toHaveTextContent(
       "Waiting for the engine results…",
+    );
+    expect(screen.getByRole("button", { name: "Export Excel" })).toBeDisabled();
+  });
+
+  it("exports the workbook in the browser and says where it went (4.5.8)", async () => {
+    const save = vi.fn<(blob: Blob, fileName: string) => void>();
+    setup({ save });
+    fireEvent.click(screen.getByLabelText(/Optimistic/));
+    fireEvent.click(screen.getByRole("button", { name: "Export Excel" }));
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const [blob, name] = save.mock.calls[0]!;
+    expect(blob.size).toBeGreaterThan(1000);
+    expect(name).toMatch(/^sanket-business-case-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(screen.getByText(`Saved ${name}.`)).toBeInTheDocument();
+  });
+
+  it("reports a failed export", async () => {
+    setup({
+      save: () => {
+        throw new Error("disk full");
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Export Excel" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The workbook could not be written: disk full",
     );
   });
 });

@@ -1,6 +1,8 @@
 /**
  * Writes the export workbook to an .xlsx Blob in the browser (write-excel-file, ADR-060).
  * Single-thread build: no worker, no network; the file is handed to the user as a download.
+ * Formula cells are written without a cached value: Excel and LibreOffice work them out when
+ * the file opens (ADR-070).
  */
 import writeXlsxFile, {
   type Cell,
@@ -11,12 +13,22 @@ import type { ColumnKind, SheetTable, SheetValue } from "@/lib/export/workbook";
 
 const FORMAT: Partial<Record<ColumnKind, string>> = {
   crore: EXPORTS.formats.crore,
+  croreExact: EXPORTS.formats.croreExact,
   percent: EXPORTS.formats.percent,
   score: EXPORTS.formats.score,
+  decimal: EXPORTS.formats.decimal,
 };
 
 function cell(value: SheetValue, kind: ColumnKind): Cell {
   if (value === null) return null;
+  if (typeof value === "object") {
+    const format = FORMAT[value.kind];
+    const typed =
+      "formula" in value
+        ? { value: value.formula, type: "Formula" as const }
+        : { value: value.number, type: Number };
+    return format ? { ...typed, format } : typed;
+  }
   if (typeof value === "number") {
     const format = FORMAT[kind];
     return format ? { value, type: Number, format } : { value, type: Number };

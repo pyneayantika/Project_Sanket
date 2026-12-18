@@ -29,8 +29,16 @@ import {
 import { DEFAULT_ENGINE_ASSUMPTIONS, type EngineAssumptions } from "@/engine";
 import { BAND_LABELS } from "@/lib/overview";
 
-export type ColumnKind = "text" | "crore" | "percent" | "score" | "number";
-export type SheetValue = string | number | null;
+export type ColumnKind =
+  "text" | "crore" | "croreExact" | "percent" | "score" | "decimal" | "number";
+/**
+ * A cell with its own format, for columns that mix units (the business-case inputs): a number,
+ * or a live Excel formula written without the leading "=" (ADR-070).
+ */
+export type SheetCell = { kind: ColumnKind } & (
+  { number: number } | { formula: string }
+);
+export type SheetValue = string | number | null | SheetCell;
 
 export type Column = { header: string; kind: ColumnKind; width: number };
 
@@ -72,7 +80,9 @@ export function assumptionsState(a: EngineAssumptions): string {
 }
 
 /** The line every export carries next to the disclaimer. */
-export function exportStamp(ctx: ExportContext): string {
+export function exportStamp(
+  ctx: Pick<ExportContext, "dataMode" | "assumptions" | "exportedAt">,
+): string {
   return [
     `Methodology ${METHODOLOGY_VERSION}`,
     DATA_MODE_LABELS[ctx.dataMode],

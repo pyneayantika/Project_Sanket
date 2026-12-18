@@ -572,6 +572,29 @@
 
 ---
 
+### ADR-070 · 2026-12-18 · Business Case Excel export: values on Inputs, live formulas on Calculations and Summary (ROADMAP 4.5.8)
+- **Decision:** "Export Excel" on `/business-case` writes three sheets in the browser:
+  - **Summary:** formulas that point at Calculations (case, ΔECL, B1 to B5, benefit, run cost, net, one-time cost, payback, ROI, cumulative net after 3 years).
+  - **Inputs:** values only, each with its unit and source tag: the engine's chronic ΔECL, the 17 fields, the lever switches (1/0), the selected case and the three multipliers, and the backtest link (applied 1/0, measured hit rate, reference hit rate, cap).
+  - **Calculations:** one formula per §13 step that points at Inputs: multiplier, preventable share used, capital freed, B1 to B5 (switch × multiplier × lever), benefit, run cost, one-time cost, net, payback `IF(net>0, …, "n/a")`, 3-year cost, ROI `IF(cost>0, …, "n/a")`, and cumulative years 0 to 3.
+  - Every sheet carries the illustrative note, the data mode, the disclaimer and the export stamp. Rupees are shown in crore.
+- **Design:**
+  - Builder: `src/lib/export/business-case-workbook.ts` (pure).
+  - `SheetValue` gains typed cells (`{number|formula, kind}`), so one column can mix units. `xlsx.ts` writes `type: "Formula"` cells without a leading "=".
+  - New formats: `croreExact` (so 0.002 crore stays readable) and `decimal`.
+  - The backtest link is written as applied (1) only when the page applied it. Otherwise the share is used unchanged.
+- **Why:**
+  - The live formulas let a reviewer audit and rework the case in Excel.
+  - The tests evaluate the exact formula strings with a test-only evaluator (`src/lib/export/__tests__/formula-eval.ts`). They must give R-01 to R-03 and match `businessCase()` for 200 random inputs, including the link states and the n/a cases. A deliberate formula error fails the tests.
+  - The probe used LibreOffice to recalculate the exported file. It reproduced R-01 to R-03 exactly and matched the page (₹17.94 cr, Optimistic, demo).
+- **Alternatives:** values only, with no formulas; formulas with cached values (write-excel-file cannot write them, and a zip post-process would need a new dependency).
+- **Consequences:**
+  - Formula cells carry no cached value. Excel, LibreOffice and Google Sheets work them out on open, but a quick-look previewer may show them blank.
+  - No new dependency.
+  - The formulas restate the engine, so a change to §13 must change both. The property test catches any drift.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
