@@ -595,6 +595,21 @@
 
 ---
 
+### ADR-071 · 2026-12-18 · E2E E-11 to E-13: engine-checked Lab, Excel read back with formulas, shared leak recorder (ROADMAP 4.5.9)
+- **Decision:**
+  - **E-11.** "Matches engine" is checked by running the backtest engine (`backtestInputs` + `runBacktest`) inside the Playwright test, on the same served files. The page's headlines and every metric cell must equal it.
+  - **E-12.** The downloaded workbook is read back by a small reader in `e2e/xlsx-reader.ts`: the zip's central directory, `zlib.inflateRawSync` and the sheet XML. The test's own evaluator (`src/lib/export/__tests__/formula-eval.ts`) then runs the file's formulas. "Values match R-01 to R-03" is checked by setting the file's ΔECL input to the §13.4 ₹20 crore and evaluating.
+  - **E-13.** The upload has the template's header with the demo DPD rows (enough months for a real run), and every exposure is set to a marker. The V-09 recorder moves to `e2e/leak-check.ts` and is shared.
+- **Why:**
+  - Readers such as read-excel-file return cached values only, and our formula cells have none (ADR-070). A full xlsx library would be a new dependency for a test.
+  - The 3-row template alone covers one district, too thin for a backtest.
+- **Alternatives:** LibreOffice in CI (heavy, not on the runner); compare the formula strings only (would not prove the values).
+- **Consequences:**
+  - No new dependency.
+  - The reader covers only what write-excel-file writes (shared strings, numbers, `<f>`). The README gains the 2-minute demo script (BRIEF §9).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

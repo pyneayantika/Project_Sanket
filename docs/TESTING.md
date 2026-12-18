@@ -151,6 +151,11 @@ Each property runs at function level (credit, insurance, hazard, aggregate, expl
 | E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed |
 | E-13 | Upload DPD history template → YOUR DATA banner → backtest runs → zero network requests with data | Passes V-09 rule |
 
+E-11 to E-13 (4.5.9, ADR-071):
+- `e2e/backtest-lab.spec.ts` (E-11) runs `runBacktest` in the test process on the files the server serves. The page and the slide must show the same headlines and metric values. It also checks the method-demo banner and the map legend, and that the slide PDF is one landscape page.
+- `e2e/business-case.spec.ts` (E-12) reads each downloaded workbook back with its formulas (`e2e/xlsx-reader.ts`, Node zlib only) and evaluates them with the unit-test evaluator. With the engine's ΔECL they must give the page's figure; with ΔECL set to ₹20 crore they must give R-01 to R-03.
+- `e2e/dpd-upload.spec.ts` (E-13) uses the V-09 recorder (`e2e/leak-check.ts`, shared with V-09). The upload has the template's header and the demo rows, with marker exposures.
+
 ---
 
 ## 6. Data contract and pipeline QA

@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.6 to 4.5.8 (business-case engine, page and Excel export) merged to main at `6a1de99`; CI green. Next: 4.5.9 E2E E-11 to E-13 and README. |
+| Current phase / task | 4.5.9 E2E E-11 to E-13 and README demo script done (ADR-071) on branch `claude/dreamy-gates-v8bhw0`; not yet merged. Next: 4.5.10 SECURITY.md §2 and release v0.1.5. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,17 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.9 E2E E-11 to E-13 and README
+**Did:**
+- E-11 `e2e/backtest-lab.spec.ts`: on the heatwave preset, the page's headlines and every metric match the engine run in the test on the served files; banner, map legend; slide with banner, disclaimer and stamp, one landscape PDF page.
+- E-12 `e2e/business-case.spec.ts`: for Conservative, Base and Optimistic, the export is read back with its formulas (`e2e/xlsx-reader.ts`). Calculations holds formulas; the file gives the page's figure, and R-01 to R-03 with the §13.4 ΔECL.
+- E-13 `e2e/dpd-upload.spec.ts`: a template-format upload with marker exposures → YOUR DATA → the backtest runs → slide and Business Case (switch enabled); no leak, nothing stored, demo again after reload. The V-09 recorder moves to `e2e/leak-check.ts`.
+- README: a 2-minute demo script (BRIEF §9: problem, insurance shift, event, proof, money, ask).
+**Evidence:**
+- Gates: lint, typecheck, 864 unit tests, coverage 95.7% lines (engine 100% lines), pytest 110, build, e2e 10 of 10.
+- A deliberate formula error in the export builder made E-12 fail (ROI 16.5 instead of 13.318182).
+**Next:** 4.5.10 SECURITY.md §2 and release v0.1.5.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.8 Business Case Excel export
 **Did:**

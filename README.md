@@ -32,6 +32,21 @@ pnpm install
 pnpm dev
 ```
 
+## Demo script (2 minutes)
+
+The five-part narrative from [`docs/BRIEF.md`](docs/BRIEF.md) §9, then the ask. Run it on the demo data (DEMO · synthetic data in the header). Every figure is illustrative.
+
+| # | Part | Where | Do | Say |
+|---|---|---|---|---|
+| 1 | **Problem** | Overview, then Hazard Map | Show the group KPIs and the hotspot table; open the map on heat. | "Each entity sees only its own book. The same districts drive risk in lending and insurance at once." |
+| 2 | **Insurance shift** | Entities → GI | Read sum insured in Red districts today, then switch the header to 2050 · hothouse. | "The exposure in high-hazard districts grows on today's book, before any growth." |
+| 3 | **Event** | Event Simulator | Run the preset "Odisha coast cyclone". | "One event: group loss across NBFC, HFC and GI, the split by district, and suggested actions." |
+| 4 | **Proof** | Backtest Lab | Keep "North India heatwave 2024". Compare the two methods; open the hits / misses map; Export slide. | "Point-in-time: each flag uses only data available on its date. This is a method demo on synthetic DPD (see the banner), not evidence." |
+| 5 | **Money** | Business Case | Choose Conservative; walk through the levers; Export Excel. | "Annual benefit, payback and 3-year ROI at conservative assumptions. The workbook has live formulas, so your team can replace every input." |
+| 6 | **Ask** | — | — | "Share anonymised district-level DPD history and NatCat outputs by district for a real pilot. The Backtest Lab and Data page take your files in the browser; nothing is uploaded." |
+
+Before the meeting: open each page once so the data is loaded, and keep the header on Baseline for parts 1 and 3 to 5.
+
 ## Docs
 
 | Doc | Purpose |
