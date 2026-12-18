@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.3 suggested actions (ADR-058) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.4 compare up to 3 events, save scenario to session. |
+| Current phase / task | 4.3 suggested actions (ADR-058) merged; `main` at `6b67c9d` (CI run 50296658295 green). Next: 4.4 compare up to 3 events, save scenario to session. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -25,6 +25,7 @@
 **Did:** METHODOLOGY §8 rules in `src/config/actions.ts`; pure `suggestedActions` and `redEventDistricts` in `src/engine/alerts.ts` (was an empty stub); engine roll-up `bySegmentDistrict`; `src/components/simulator/suggested-actions.tsx` in the event results panel (action, trigger, districts and exposure, reserve basis for insurance, "not advice" note, empty state). The panel now takes the event spec instead of the footprint. Assumption: "Red" = event intensity > 70 for the event's peril inside the footprint; hotspot rule = chronic group hotspots inside the footprint (ADR-058; no methodology change). ADR-058; ROADMAP 4.3 ticked.
 **Evidence:** lint, typecheck clean; 654 tests pass (59 files); coverage overall 96.03% lines, engine 100% lines / 99.27% branches; pytest 110; build OK; Playwright 6/6; axe clean on `/simulator` with actions. Probe (production, baseline): Odisha → home loans 7 districts ₹72.98 cr, insurance ₹82.91 cr with reserve basis ₹6.08 cr (= 4.2 claims), hotspot 5 districts; Chennai → home loans, insurance (reserve ₹6.24 cr), hotspot 4 districts; heatwave → collections 105 districts ₹363.07 cr; no console errors.
 **Next:** 4.4 compare up to 3 events side by side; save scenario to session.
+**Merged:** `main` fast-forwarded to `6b67c9d` on PO request; CI run 50296658295 green.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.2 event results
 **Did:** PO decisions: waterfall base = base ECL in the footprint; plain SVG. `src/lib/event-results.ts` (waterfall, entity / segment / district rows, shares, districts without exposure), `src/components/charts/event-waterfall.tsx`, `src/config/charts.ts` (Okabe–Ito colours), `src/components/simulator/event-results-panel.tsx` (KPIs, waterfall + table, three loss tables, top 10 districts / show all) replacing the 4.1 headline. ADR-057; ARCHITECTURE §4; ROADMAP 4.2 ticked.
