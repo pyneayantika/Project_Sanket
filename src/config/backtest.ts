@@ -101,6 +101,17 @@ export const BACKTEST_RECALL_LINK = {
   dataMode: "your-data",
 } as const satisfies { method: BacktestFlagMethod; dataMode: string };
 
+/** Why the business-case recall link cannot be used (PRD M13: "the switch stays off and says why"). */
+export const BUSINESS_CASE_LINK_TEXT = {
+  noBacktest: "No backtest has run yet. Open the Backtest Lab first.",
+  demoData:
+    "The backtest ran on the demo DPD history. Only a hit rate measured on your own DPD history can adjust the preventable share (METHODOLOGY 13.1, A-30).",
+  chronicMethod:
+    "Only the early-warning hit rate can adjust the preventable share; the chronic score is not designed to catch short-term stress (METHODOLOGY 13.1, A-30).",
+  noRecall:
+    "No district saw DPD stress in the backtest, so there is no hit rate to use.",
+} as const;
+
 /** Editable stress settings in the Lab (PRD M12): τ in pp; window months after the flag month. */
 export const BACKTEST_LIMITS = {
   thresholdPp: { min: 0.5, max: 5, step: 0.1 },

@@ -76,6 +76,8 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | R-06 | Backtest link on, recall 0.75 | PreventableShare unchanged (0.20); recall 1.0 → 0.266667; cap at 0.50 |
 | R-07 | Backtest link with demo-data recall, or with chronic-method recall | Link unavailable; PreventableShare stays 0.20; B1 still = ΔECL × 0.20 (A-30) |
 
+R-01 to R-07 are in `src/engine/__tests__/business-case.golden.test.ts`, built from the §13.4 worked example in rupees (`business-case-fixture.ts`). Unit and property tests (link states, team-time costs, cumulative series, case multiplier scales benefits and never costs, levers never negative) are in `business-case.test.ts`. The integrity check also requires every R ID (ADR-068).
+
 ### 2.3 Leakage tests (point-in-time)
 
 | ID | Test |

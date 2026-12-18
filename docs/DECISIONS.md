@@ -534,6 +534,22 @@
 
 ---
 
+### ADR-068 · 2026-12-18 · Business-case engine: one pure function, rupees, link reasons in config (ROADMAP 4.5.6)
+- **Decision:** `src/engine/business-case.ts` holds `businessCase(input)` and `linkPreventableShare(share, link)`, which implement METHODOLOGY §13 as written. Inputs and outputs are in rupees; formatting to crore happens at display.
+  - **Levers.** All five levers are always reported, with `enabled`; a lever that is off contributes 0.
+  - **Case multiplier.** It scales each lever's value, which is the same as scaling the benefit inputs, since each lever is linear in one of them (R-02: 10.5 × 0.5 = 5.25). It never scales costs.
+  - **B3.** It uses `max(0, CurrentBlanketBuffer − ΔECL)` with the same chronic ΔECL as B1. The §13.4 example's CapitalFreed of 30 crore is a blanket buffer of 50 crore (`BUSINESS_CASE_EXAMPLE.currentBlanketBufferInr`).
+  - **Costs.** One-time = build + build team-months × loaded monthly cost. Annual run = cloud + LLM + data + ongoing team-months × loaded monthly cost.
+  - **n/a values.** Payback is n/a (null) when NetAnnual ≤ 0. ROI is n/a when the 3-year cost is 0, rather than dividing by zero.
+  - **Cumulative series.** `cumulativeInr` gives years 0 to 3 for the M13 chart.
+  - **Recall link (A-30).** Off unless the switch is on. It applies only to early-warning recall in YOUR DATA mode (`BACKTEST_RECALL_LINK`), before the case multiplier. In every other case it is "unavailable", with a reason from `BUSINESS_CASE_LINK_TEXT`: no backtest, demo data, chronic method, or no recall. A recall outside [0, 1] is rejected.
+  - **Bad inputs.** Negative or non-finite amounts, rates above 1 and unknown cases throw a `RangeError`.
+- **Why:** The formulas are the source of truth, so the function mirrors them line by line. Rupees match every other engine function (RULES §4). Reasons in config let the UI show why the switch is off without wording in the engine.
+- **Alternatives:** a crore-based engine (rejected: mixed units); reading recall straight from the store (rejected: the engine stays pure, and the UI passes `{recall, method, dataMode}`).
+- **Consequences:** The 4.5.7 UI fills the inputs from engine outputs and defaults. The 4.5.8 Excel export must give the same numbers as live formulas; E-12 checks R-01 to R-03.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

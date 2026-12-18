@@ -177,6 +177,11 @@ describe("methodology values", () => {
       500,
     );
     expect(BUSINESS_CASE_EXAMPLE.capitalFreedInr / RUPEES_PER_CRORE).toBe(30);
+    expect(
+      (BUSINESS_CASE_EXAMPLE.currentBlanketBufferInr -
+        BUSINESS_CASE_EXAMPLE.climateCreditCostInr) /
+        RUPEES_PER_CRORE,
+    ).toBe(30);
     expect(BUSINESS_CASE_EXAMPLE.consultantSavedInr / RUPEES_PER_CRORE).toBe(
       0.3,
     );

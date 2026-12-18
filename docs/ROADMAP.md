@@ -77,7 +77,7 @@
 - [x] 4.5.4 Golden B-01 to B-06 and leakage tests L-01 to L-03
 - [x] 4.5.5 M12 Backtest Lab UI (presets, settings, metrics, hits/misses map, banner, slide export)
 - [x] 4.5.5b BYOD DPD history upload for the Backtest Lab (template kind, month-coverage rules, district match, YOUR DATA banner; browser only; split from 4.5.5 by the PO, ADR-066)
-- [ ] 4.5.6 `src/engine/business-case.ts` + golden R-01 to R-07
+- [x] 4.5.6 `src/engine/business-case.ts` + golden R-01 to R-07
 - [ ] 4.5.7 M13 Business Case UI (levers, cases, costs, charts, source tags)
 - [ ] 4.5.8 Excel export with live formulas (inputs / calculations / summary)
 - [ ] 4.5.9 E2E E-11 to E-13; update README demo script to the 5-part narrative (BRIEF.md §9)

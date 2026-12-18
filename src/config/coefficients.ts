@@ -87,6 +87,8 @@ export const BUSINESS_CASE_EXAMPLE = {
   climateCreditCostInr: 200_000_000,
   exposedPremiumInr: 5_000_000_000,
   capitalFreedInr: 300_000_000,
+  /** CapitalFreed 30 = max(0, buffer 50 − ΔECL 20) crore (§13.1 B3). */
+  currentBlanketBufferInr: 500_000_000,
   consultantSavedInr: 3_000_000,
   teamDaysSaved: 50,
   loadedDayCostInr: 20_000,

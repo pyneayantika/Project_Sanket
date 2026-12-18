@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Test-suite integrity (ROADMAP 2.8, RULES: golden tests always pass and are never skipped).
- * Every golden (G-xx, I-xx, backtest B-xx), leakage (L-xx) and property (P-xx) ID in TESTING.md §2 and §3 must be named by an
+ * Every golden (G-xx, I-xx, backtest B-xx, business case R-xx), leakage (L-xx) and property (P-xx) ID in TESTING.md §2 and §3 must be named by an
  * engine test, and no test file may skip, focus or park a test.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -20,7 +20,7 @@ function testFiles(dir: string): string[] {
   });
 }
 
-const tableIds = (prefix: "G" | "P" | "I" | "B" | "L") =>
+const tableIds = (prefix: "G" | "P" | "I" | "B" | "L" | "R") =>
   [...testing.matchAll(new RegExp(`^\\| (${prefix}-\\d{2}) \\|`, "gm"))].map(
     (m) => m[1]!,
   );
@@ -60,12 +60,22 @@ describe("test-suite integrity", () => {
     expect(tableIds("L")).toEqual(["L-01", "L-02", "L-03"]);
   });
 
+  it("TESTING.md lists R-01 to R-07", () => {
+    expect(tableIds("R")).toEqual(
+      Array.from(
+        { length: 7 },
+        (_, i) => `R-${String(i + 1).padStart(2, "0")}`,
+      ),
+    );
+  });
+
   it.each([
     ...tableIds("G"),
     ...tableIds("P"),
     ...tableIds("I"),
     ...tableIds("B"),
     ...tableIds("L"),
+    ...tableIds("R"),
   ])("%s is named by an engine test", (id) => {
     expect(engineText).toMatch(new RegExp(`\\b${id}\\b`));
   });

@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.5 Backtest Lab UI and 4.5.5b DPD history upload merged to main at f164dd1 (CI run 50340361928 green). Next: 4.5.6 business-case engine (R-01 to R-07). |
+| Current phase / task | 4.5.6 business-case engine done (ADR-068) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.7 Business Case UI. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,26 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.6 business-case engine
+**Did:**
+- `src/engine/business-case.ts` implements METHODOLOGY §13:
+  - levers B1 to B5;
+  - the case multiplier on benefits only;
+  - costs including internal team time;
+  - net annual, payback (n/a when net ≤ 0), 3-year ROI and the cumulative years 0 to 3;
+  - the recall link, only for early-warning recall on your own DPD (A-30), with the reason when it is unavailable.
+- Link reasons are in `BUSINESS_CASE_LINK_TEXT` (config). The §13.4 example gains its blanket buffer (50 crore, so 30 crore freed). `"business-case"` is added to `ENGINE_MODULES`. The integrity check now requires R-01 to R-07.
+- Golden R-01 to R-07, plus unit and property tests.
+- No formula change: §13 and R-01 to R-07 settle every value. Assumptions are recorded in ADR-068.
+
+**Evidence:**
+- R-01: benefit 10.5 crore, net 10.3, payback 0.582524 months, ROI 27.636364.
+- R-02: 5.25, ROI 13.318182. R-03: 15.75. R-04: 0, payback n/a. R-05: B3 = 0.
+- R-06: 0.20, 0.266667, cap 0.50. R-07: unavailable for demo or chronic recall, B1 = ΔECL × 0.20.
+- Lint and typecheck clean. 830 tests pass; coverage 95.5% lines, engine 100% / 98.92%. pytest 110; build OK; Playwright 7 / 7.
+
+**Next:** 4.5.7 Business Case UI (levers, cases, costs, charts, source tags, recall-link switch).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.5b DPD history upload
 **Did:**

@@ -44,6 +44,7 @@ export const ENGINE_MODULES = [
   "alerts",
   "explain",
   "backtest",
+  "business-case",
 ] as const;
 
 /** Every editable coefficient (Assumptions Panel, M8): β, γ, caps, damage ratios, frequencies. */

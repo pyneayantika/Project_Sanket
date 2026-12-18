@@ -37,6 +37,7 @@ export {
   BACKTEST_OUTCOMES,
   BACKTEST_PRESETS,
   BACKTEST_RECALL_LINK,
+  BUSINESS_CASE_LINK_TEXT,
   BACKTEST_TEXT,
 } from "@/config/backtest";
 export type {
