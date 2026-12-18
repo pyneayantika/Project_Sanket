@@ -3,12 +3,18 @@
  * M5 Event Simulator, event definition (PRD M5, ROADMAP 4.1, ADR-056): peril, intensity with
  * its band and IMD-style category (METHODOLOGY §6.4, A-28), footprint from a preset, a state,
  * single districts or the map. "Run event" switches every page to event mode for this event;
- * "Back to chronic" clears it. Results in detail come with 4.2.
+ * "Back to chronic" clears it. Results (4.2) with suggested actions (4.3); saved events and
+ * the side-by-side comparison (4.4).
  */
 import { useCallback, useMemo, useState } from "react";
+import {
+  EventComparison,
+  type CreateEngine,
+} from "@/components/simulator/event-comparison";
 import { EventResultsPanel } from "@/components/simulator/event-results-panel";
 import { FootprintMap } from "@/components/simulator/footprint-map";
 import {
+  EVENT_COMPARE,
   EVENT_INTENSITY,
   EVENT_PRESETS,
   MAP,
@@ -26,9 +32,16 @@ import {
   type DistrictInfo,
 } from "@/lib/event";
 import { formatCrore } from "@/lib/format";
+import type { SaveEventResult, SavedEvent } from "@/store/app-store";
 import { useAppStore } from "@/store/provider";
 
 type Draft = { peril: Peril; intensity: number; footprint: string[] };
+
+const SAVE_TEXT: Record<SaveEventResult, string> = {
+  saved: "Saved for comparison.",
+  duplicate: "This event is already saved.",
+  full: `${EVENT_COMPARE.maxSaved} events are saved: remove one to save another.`,
+};
 
 const BAND_TEXT = {
   green: "Below Amber: no event claims, small PD uplift",
@@ -38,12 +51,20 @@ const BAND_TEXT = {
 
 const n = (x: number) => x.toLocaleString("en-IN");
 
-export function EventSimulator() {
+export function EventSimulator({
+  createEngine,
+}: {
+  /** Engine for comparison runs; defaults to a Web Worker (tests pass the engine API). */
+  createEngine?: CreateEngine;
+} = {}) {
   const hazard = useAppStore((s) => s.hazard);
   const portfolio = useAppStore((s) => s.upload ?? s.demo);
   const active = useAppStore((s) => (s.mode === "event" ? s.event : null));
   const setEvent = useAppStore((s) => s.setEvent);
   const results = useAppStore((s) => s.results);
+  const saveEvent = useAppStore((s) => s.saveEvent);
+  const savedEvents = useAppStore((s) => s.savedEvents);
+  const [saveStatus, setSaveStatus] = useState<SaveEventResult | null>(null);
 
   const [draft, setDraft] = useState<Draft>(() =>
     active
@@ -93,8 +114,27 @@ export function EventSimulator() {
     [],
   );
 
+  const runSaved = useCallback(
+    (e: SavedEvent) => {
+      setDraft({
+        peril: e.peril,
+        intensity: e.intensity,
+        footprint: [...e.footprint],
+      });
+      setSaveStatus(null);
+      setEvent({
+        name: e.name,
+        peril: e.peril,
+        intensity: e.intensity,
+        footprint: e.footprint,
+      });
+    },
+    [setEvent],
+  );
+
   const run = () => {
     const preset = presetOf(draft);
+    setSaveStatus(null);
     setEvent({
       ...draft,
       name:
@@ -353,6 +393,20 @@ export function EventSimulator() {
           {active && (
             <button
               type="button"
+              onClick={() =>
+                setSaveStatus(
+                  saveEvent({ ...active, name: active.name ?? "Event" }),
+                )
+              }
+              disabled={savedEvents.some((e) => sameEvent(e, active))}
+              className="h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            >
+              Save for comparison
+            </button>
+          )}
+          {active && (
+            <button
+              type="button"
               onClick={() => setEvent(null)}
               className="h-9 rounded-md border border-border px-3 text-sm"
             >
@@ -360,6 +414,11 @@ export function EventSimulator() {
             </button>
           )}
         </div>
+        {saveStatus && (
+          <p role="status" className="text-sm">
+            {SAVE_TEXT[saveStatus]}
+          </p>
+        )}
         {draft.footprint.length === 0 && (
           <p className="text-sm text-muted-foreground">
             Pick a preset, a state or districts, or click the map.
@@ -380,6 +439,8 @@ export function EventSimulator() {
             Running the event…
           </p>
         ))}
+
+      <EventComparison onRun={runSaved} createEngine={createEngine} />
     </div>
   );
 }
