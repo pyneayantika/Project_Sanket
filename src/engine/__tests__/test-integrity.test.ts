@@ -31,10 +31,10 @@ describe("test-suite integrity", () => {
     .map((f) => readFileSync(f, "utf-8"))
     .join("\n");
 
-  it("TESTING.md lists G-01 to G-10 and P-01 to P-10", () => {
+  it("TESTING.md lists G-01 to G-11 and P-01 to P-10", () => {
     expect(tableIds("G")).toEqual(
       Array.from(
-        { length: 10 },
+        { length: 11 },
         (_, i) => `G-${String(i + 1).padStart(2, "0")}`,
       ),
     );

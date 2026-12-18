@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   BETA,
   DAMAGE_RATIOS,
+  EVENT_PRESETS,
   METHODOLOGY_VERSION,
   RUPEES_PER_CRORE,
 } from "@/config";
@@ -30,6 +31,7 @@ import {
   scoreExposures,
 } from "@/engine/index";
 import type { EngineAssumptions } from "@/engine/index";
+import { loadDemo } from "@/engine/__tests__/demo-data";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 
 const HAZARD = [
@@ -277,6 +279,48 @@ describe("runEngine", () => {
     expect(out.group.loss / cr).toBeCloseTo(4.865844, 6);
     expect(out.group.deltaEcl / cr).toBeCloseTo(0.6885 + 0.177344, 6);
     expect(out.group.insuranceLoss / cr).toBeCloseTo(4.0, 6);
+  });
+
+  it("G-11 the Odisha coast cyclone preset on the real hazard file = 4.865844 cr (TESTING.md §2)", () => {
+    const cr = RUPEES_PER_CRORE;
+    const preset = EVENT_PRESETS.find((p) => p.id === "odisha_coast_cyclone")!;
+    if (!("districtCodes" in preset.footprint))
+      throw new Error("listed preset");
+    const puri = "369";
+    expect(preset.footprint.districtCodes).toContain(puri);
+    const out = runEngine({
+      hazard: loadDemo().hazard,
+      loans: [
+        loan({
+          district_code: puri,
+          ead_inr: 50 * cr,
+          pd_base: 0.03,
+          lgd_base: 0.6,
+        }),
+        loan({
+          loan_id: "L2",
+          entity: "HFC",
+          segment: "HFC_HOME",
+          district_code: puri,
+          ead_inr: 80 * cr,
+          pd_base: 0.01,
+          lgd_base: 0.25,
+          secured: true,
+        }),
+      ],
+      policies: [policy({ district_code: puri, sum_insured_inr: 50 * cr })],
+      context: {
+        ...CHRONIC,
+        mode: "event",
+        event: {
+          peril: preset.peril,
+          intensity: preset.intensity,
+          footprint: preset.footprint.districtCodes,
+        },
+      },
+      meta: META,
+    });
+    expect(out.group.loss / cr).toBeCloseTo(4.865844, 6);
   });
 
   it("rolls up rows, explains districts and stamps meta", () => {
