@@ -387,6 +387,14 @@
 
 ---
 
+### ADR-059 · 2026-12-18 · Saved events in memory; comparison re-runs each on the current settings (ROADMAP 4.4)
+- **Decision:** Product owner, 2026-12-18: saved events are kept **in memory only** (store `savedEvents`; lost on reload, like uploads and assumption edits) and the comparison **re-runs each saved event on the current portfolio, horizon, scenario and assumptions**. "Save for comparison" (shown while an event runs) stores the event's settings only: name, peril, intensity, footprint codes; never results or rows. At most `EVENT_COMPARE.maxSaved` = 3 (PRD M5); the same event twice is refused. With two or more saved, `EventComparison` runs them one after the other in its own short-lived worker (as the ±50% sensitivity, ADR-053), re-running whenever data, horizon, scenario, assumptions or the saved list change; a stale or failed run is never shown as current. Table: peril and intensity (band), districts, exposure in the footprint, group event loss, ΔECL, illustrative claims, base ECL in the footprint, expected loss with the event, event loss per entity, number of suggested actions; largest value per row in bold (with screen-reader text). "Run" on a saved event makes it the active event and loads it into the form; "Remove" drops it. Pure summaries in `src/lib/event-compare.ts`, reusing `eventResults` (4.2) and `suggestedActions` (4.3).
+- **Why:** Memory only keeps the no-storage rule (SECURITY §1) without an exception. Re-running keeps every column on the same data and assumptions, so the comparison cannot mix horizons or uploads; ~0.8 s per event on the demo.
+- **Alternatives:** `sessionStorage` for the settings (survives reload; first use of browser storage); snapshot results at save time (instant, but columns could differ in data or assumptions).
+- **Consequences:** No engine or methodology change. In event mode the losses do not depend on the horizon (A-26: the event intensity replaces the chronic hazard), so changing the horizon re-runs the comparison with the same losses. Demo, baseline: Odisha ₹6.98 cr, Chennai ₹6.77 cr, heatwave ₹5.77 cr group event loss (matching 4.2); three events compared in ≈ 2.4 s. Tests: store (3), `event-compare.test.ts` (5), `event-comparison.test.tsx` (7); axe clean; V-09 passes.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
