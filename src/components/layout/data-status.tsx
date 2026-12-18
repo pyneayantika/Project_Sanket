@@ -10,7 +10,7 @@ export function DataStatus() {
     return (
       <div
         role="alert"
-        className="border-b border-rag-red bg-muted px-6 py-3 text-sm lg:px-10"
+        className="print:hidden border-b border-rag-red bg-muted px-6 py-3 text-sm lg:px-10"
       >
         <p className="font-medium">
           {version
@@ -30,7 +30,7 @@ export function DataStatus() {
     return (
       <div
         role="alert"
-        className="border-b border-rag-amber bg-muted px-6 py-3 text-sm lg:px-10"
+        className="print:hidden border-b border-rag-amber bg-muted px-6 py-3 text-sm lg:px-10"
       >
         <p className="font-medium">Scoring failed.</p>
         <p className="text-muted-foreground">{results.error.message}</p>

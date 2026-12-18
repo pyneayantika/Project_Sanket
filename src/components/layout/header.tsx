@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DATA_MODE_LABELS } from "@/config/exports";
 import { METHODOLOGY_VERSION } from "@/config/version";
 import { useShell, type Horizon, type Scenario } from "@/store/shell";
 
@@ -19,13 +20,10 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
 export function Header() {
   const shell = useShell();
   const scenarioApplies = shell.horizon !== "baseline";
-  const modeLabel =
-    shell.dataMode === "demo"
-      ? "DEMO · synthetic data"
-      : "YOUR DATA · processed in your browser only";
+  const modeLabel = DATA_MODE_LABELS[shell.dataMode];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+    <header className="print:hidden sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-6 py-4 lg:px-10">
         <Link
           href="/"

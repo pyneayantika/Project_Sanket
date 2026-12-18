@@ -1,4 +1,5 @@
 import { RUPEES_PER_CRORE } from "@/config/coefficients";
+import { DISCLAIMER } from "@/config/exports";
 import { formatCrore } from "@/lib/format";
 
 const RAG = [
@@ -9,11 +10,8 @@ const RAG = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border px-6 py-8 text-xs leading-5 text-muted-foreground lg:px-10">
-      <p className="max-w-3xl text-foreground">
-        Illustrative prototype. Coefficients not validated. Not regulatory,
-        credit or investment advice.
-      </p>
+    <footer className="print:hidden border-t border-border px-6 py-8 text-xs leading-5 text-muted-foreground lg:px-10">
+      <p className="max-w-3xl text-foreground">{DISCLAIMER}</p>
       <ul className="mt-4 flex flex-wrap gap-3" aria-label="Hazard bands">
         {RAG.map((band) => (
           <li key={band.label} className="flex items-center gap-2">

@@ -28,6 +28,7 @@ export {
 export { ASSUMPTIONS_REGISTER } from "@/config/assumptions-register";
 export type { RegisterRow } from "@/config/assumptions-register";
 export { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config/labels";
+export { DATA_MODE_LABELS, DISCLAIMER, EXPORTS } from "@/config/exports";
 export { EXPLAIN } from "@/config/explain";
 export {
   BASELINE_SCENARIO,
