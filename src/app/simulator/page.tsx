@@ -1,3 +1,5 @@
+import { EventSimulator } from "@/components/simulator";
+
 export default function SimulatorPage() {
-  return <h1>Event simulator</h1>;
+  return <EventSimulator />;
 }

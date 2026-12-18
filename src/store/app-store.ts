@@ -30,6 +30,7 @@ import type {
 export type { Horizon, Scenario };
 export type DataMode = "demo" | "your-data";
 export type CalcMode = "chronic" | "event";
+export type ActiveEvent = EventSpec & { name?: string };
 
 /** What the UI needs to show about a failure; never row data. */
 export type AppError = { kind: string; file?: string; message: string };
@@ -67,7 +68,8 @@ export type AppState = {
   horizon: Horizon;
   scenario: Scenario;
   mode: CalcMode;
-  event: EventSpec | null;
+  /** The event in use; `name` is for display only (header chip), the engine ignores it. */
+  event: ActiveEvent | null;
   assumptions: EngineAssumptions;
 
   results: ResultsState;
@@ -80,7 +82,7 @@ export type AppActions = {
   setHorizon(horizon: Horizon): void;
   setScenario(scenario: Scenario): void;
   /** An event switches to event mode; null goes back to chronic. */
-  setEvent(event: EventSpec | null): void;
+  setEvent(event: ActiveEvent | null): void;
   setAssumptions(assumptions: EngineAssumptions): void;
   resetAssumptions(): void;
   setUpload(upload: UploadedPortfolio): void;

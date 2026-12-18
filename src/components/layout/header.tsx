@@ -54,6 +54,32 @@ export function Header() {
             ? "Custom assumptions"
             : "Default assumptions"}
         </p>
+        <p
+          className={
+            shell.eventName
+              ? "flex items-center gap-2 rounded-full border border-brand px-3 py-1 text-xs font-medium text-foreground"
+              : "text-xs text-muted-foreground"
+          }
+          data-testid="calc-mode"
+        >
+          {shell.eventName ? (
+            <>
+              <span>
+                Event: {shell.eventName} · {shell.eventDistricts}{" "}
+                {shell.eventDistricts === 1 ? "district" : "districts"}
+              </span>
+              <button
+                type="button"
+                onClick={() => shell.setEvent(null)}
+                className="underline underline-offset-2"
+              >
+                Back to chronic
+              </button>
+            </>
+          ) : (
+            "Chronic risk"
+          )}
+        </p>
         <div className="ml-auto flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
             Horizon
