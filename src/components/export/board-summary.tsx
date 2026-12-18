@@ -424,11 +424,11 @@ export function BoardSummary({
           ev && outputs[1] ? { output: outputs[1], spec: ev } : null,
         ),
         context: contextLabel(outputs[0]!.meta),
+        date: new Date().toISOString().slice(0, 10),
       };
     },
     createEngine,
   );
-  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <div className="flex flex-col gap-6">
@@ -469,11 +469,15 @@ export function BoardSummary({
           <Page
             page={1}
             title={`Group climate risk: ${run.value.context}`}
-            stamp={`${today} · ${stamp}`}
+            stamp={`${run.value.date} · ${stamp}`}
           >
             <ChronicPage data={run.value.data} />
           </Page>
-          <Page page={2} title="Event result" stamp={`${today} · ${stamp}`}>
+          <Page
+            page={2}
+            title="Event result"
+            stamp={`${run.value.date} · ${stamp}`}
+          >
             <EventPage data={run.value.data} />
           </Page>
         </>
