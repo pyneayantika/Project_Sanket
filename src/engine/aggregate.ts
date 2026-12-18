@@ -89,6 +89,11 @@ export type EntityDistrictResult = Totals & {
   entity: EntityCode;
   district_code: string;
 };
+/** One segment in one district, for suggested actions (METHODOLOGY §8). */
+export type SegmentDistrictResult = Totals & {
+  segment: SegmentCode;
+  district_code: string;
+};
 
 export type Hotspot = {
   district_code: string;
@@ -117,6 +122,8 @@ export type AggregateResult = {
   byEntity: EntityResult[];
   /** Ordered by entity, then district code. */
   byEntityDistrict: EntityDistrictResult[];
+  /** Ordered by segment, then district code. */
+  bySegmentDistrict: SegmentDistrictResult[];
   group: GroupResult;
 };
 
@@ -215,11 +222,20 @@ export function aggregate(rows: readonly ExposureResult[]): AggregateResult {
     district_code: rs[0]!.district_code,
     ...totals(rs),
   }));
+  const bySegmentDistrict = groupBy(
+    rows,
+    (r) => `${r.segment}|${r.district_code}`,
+  ).map(([, rs]) => ({
+    segment: rs[0]!.segment,
+    district_code: rs[0]!.district_code,
+    ...totals(rs),
+  }));
   return {
     byDistrict,
     bySegment,
     byEntity,
     byEntityDistrict,
+    bySegmentDistrict,
     group: {
       ...totals(rows),
       concentration: concentrationIndex(rows),

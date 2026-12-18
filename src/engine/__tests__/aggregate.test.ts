@@ -424,6 +424,28 @@ describe("aggregate", () => {
     expect(out.byEntity.map((e) => e.entity)).toEqual(["HFC", "NBFC"]);
   });
 
+  it("rolls up each segment by district", () => {
+    const rows = [
+      row({ district_code: "D2", exposure: 5 }),
+      row({ district_code: "D1", exposure: 7, deltaEcl: 2 }),
+      row({ district_code: "D1", exposure: 3, deltaEcl: 1 }),
+      row({ district_code: "D1", segment: "NBFC_2W", exposure: 4 }),
+    ];
+    const out = aggregate(rows);
+    expect(
+      out.bySegmentDistrict.map((r) => [
+        r.segment,
+        r.district_code,
+        r.exposure,
+        r.deltaEcl,
+      ]),
+    ).toEqual([
+      ["NBFC_2W", "D1", 4, 0],
+      ["NBFC_MSME", "D1", 10, 3],
+      ["NBFC_MSME", "D2", 5, 0],
+    ]);
+  });
+
   it("rolls up each entity by district", () => {
     const rows = [
       row({ district_code: "D2", exposure: 5 }),
