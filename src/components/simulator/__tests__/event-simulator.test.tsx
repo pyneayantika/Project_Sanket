@@ -180,9 +180,12 @@ describe("Event simulator: defining the event", () => {
       }),
     );
     const result = screen.getByRole("region", {
-      name: "Odisha coast cyclone: group event loss",
+      name: "Odisha coast cyclone: results",
     });
-    expect(result).toHaveTextContent("ΔECL lending");
-    expect(result).toHaveTextContent("illustrative claims ₹1.60 cr");
+    expect(within(result).getByText("Group event loss")).toBeInTheDocument();
+    // 20 cr SI × 8% Red property damage ratio.
+    expect(
+      within(result).getByRole("row", { name: /^\+ Illustrative claims/ }),
+    ).toHaveTextContent("₹1.60 cr");
   });
 });

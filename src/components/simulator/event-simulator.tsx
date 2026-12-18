@@ -6,11 +6,11 @@
  * "Back to chronic" clears it. Results in detail come with 4.2.
  */
 import { useCallback, useMemo, useState } from "react";
+import { EventResultsPanel } from "@/components/simulator/event-results-panel";
 import { FootprintMap } from "@/components/simulator/footprint-map";
 import {
   EVENT_INTENSITY,
   EVENT_PRESETS,
-  ILLUSTRATIVE_CLAIMS_LABEL,
   MAP,
   PERILS,
   type Peril,
@@ -367,33 +367,19 @@ export function EventSimulator() {
         )}
       </section>
 
-      {active && (
-        <section
-          aria-labelledby="event-result"
-          className="flex flex-col gap-1 rounded-md border border-border p-4"
-        >
-          <h2 id="event-result" className="text-lg font-semibold">
-            {active.name ?? "Event"}: group event loss
-          </h2>
-          {output ? (
-            <>
-              <p className="text-2xl font-semibold tabular-nums">
-                {formatCrore(output.group.loss)}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                ΔECL lending {formatCrore(output.group.deltaEcl)} + illustrative
-                claims {formatCrore(output.group.insuranceLoss)}.{" "}
-                {ILLUSTRATIVE_CLAIMS_LABEL} The split by entity, segment and
-                district comes with the next step.
-              </p>
-            </>
-          ) : (
-            <p role="status" className="text-sm text-muted-foreground">
-              Running the event…
-            </p>
-          )}
-        </section>
-      )}
+      {active &&
+        (output ? (
+          <EventResultsPanel
+            name={active.name ?? "Event"}
+            output={output}
+            footprint={active.footprint}
+            names={byCode}
+          />
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">
+            Running the event…
+          </p>
+        ))}
     </div>
   );
 }
