@@ -355,6 +355,14 @@
 
 ---
 
+### ADR-055 · 2026-12-18 · Network-leak test (V-09) and privacy-surface guard (ROADMAP 3.7)
+- **Decision:** Two layers. (1) `e2e/network-leak.spec.ts`: upload the three templates with every ID replaced by `LEAKCHECK-…` and every amount by `9876543`, use them, visit every item in `NAV_ITEMS` in-app (so the data stays in memory), switch to 2050 / hothouse and re-run Overview, Entities, Map and the ±50% sensitivity. Every request seen by the browser context (page and workers) must be same-origin, GET or HEAD, without a body, and free of markers in URL and headers; no websocket frame or console message may carry a marker; localStorage and sessionStorage free of markers; no IndexedDB database, no Cache Storage entry; cookies free of markers; after a reload the app is back on DEMO. A second test plants a fetch, a beacon, a console line, a localStorage item and an IndexedDB database and expects each to be caught, so the check cannot pass by seeing nothing. (2) `src/security/privacy-surface.test.ts` (Vitest, every push): lists every use of `fetch`, XHR, beacons, websockets, EventSource, web storage, IndexedDB, Cache Storage, cookies, service workers and zustand `persist` in browser code under `src/`; only reviewed uses pass (today one: the reference-file loader); `DATA_FILES` must all be under `/data/`; no analytics or error-reporting package in `package.json`.
+- **Why:** Request interception proves the behaviour of today's pages; the static guard catches a new send or store path the day it is written, also in pages the e2e run does not drive. Markers in both IDs and amounts detect a leak of raw rows and of values derived one-to-one from them.
+- **Alternatives:** Checking only for `/api/` calls (misses beacons, third-party hosts and storage); a Content-Security-Policy `connect-src 'self'` header (worth adding at deployment, 0.8, but it would not catch same-origin leaks); lint rules (`no-restricted-globals`) instead of the test (lint is easy to disable per line; the test keeps the reasons in one list).
+- **Consequences:** CI runs the guard on every push; Playwright (V-09) runs on pull requests only, as for the other e2e specs. Server code (`src/app/api/`, `src/lib/llm/`) is outside the guard; its own rules (aggregates only to `/api/ask`) come with the Ask feature. Passing on the dev server and on the production build. While writing it, one run showed Leaflet's `_leaflet_pos` error on leaving a map page; it could not be reproduced (warm and cold server, several speeds), and the map's initial fit is now not animated, which removes the zoom animation that this error usually comes from.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

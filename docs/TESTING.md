@@ -121,7 +121,7 @@ Each property runs at function level (credit, insurance, hazard, aggregate, expl
 | V-06 | Unknown segment | Row rejected, allowed values listed |
 | V-07 | Empty file / wrong format | Friendly error, no crash |
 | V-08 | 100k-row file | Parsed and scored < 3 s; UI stays responsive (scoring part, in the worker, covered by `engine.perf.test.ts` since 2.9; parsing added with 3.6) |
-| V-09 | Network monitor during BYOD scoring | **Zero** requests containing portfolio data (Playwright request interception) |
+| V-09 | Network monitor during BYOD scoring | **Zero** requests containing portfolio data (Playwright request interception): `e2e/network-leak.spec.ts` uploads loans, policies and aggregated files carrying marker IDs and amounts, visits every page and re-runs the engine; every request same-origin GET without a body and free of markers, no marker in websocket frames or the console, no browser storage, DEMO after reload; a self-check plants leaks and expects them caught. Static guard: `src/security/privacy-surface.test.ts` |
 
 ---
 

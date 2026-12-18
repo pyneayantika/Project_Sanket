@@ -10,7 +10,7 @@
 - [ ] CI green: lint, typecheck, unit, golden, property, data-contract tests
 - [ ] `git diff` has no secrets: API keys, tokens, `.env*` files (except `.env.example` with empty values)
 - [ ] No real institution names, logos or customer data in code, fixtures, screenshots or docs
-- [ ] No new `fetch` / network call that could include portfolio rows
+- [ ] No new `fetch` / network call that could include portfolio rows (enforced in CI by `src/security/privacy-surface.test.ts`: a new network or storage API in `src/` fails until reviewed, ADR-055)
 - [ ] No hard-coded coefficients outside `src/config/`
 - [ ] Any new dependency has an ADR in DECISIONS.md
 
@@ -22,8 +22,8 @@
 - [ ] Keys exist only in Vercel / cloud-environment settings, never `NEXT_PUBLIC_*`
 
 **Privacy (portfolio data never leaves the browser in public mode)**
-- [ ] Playwright V-09 and E-13 pass (zero requests carrying upload data)
-- [ ] No portfolio data in `localStorage`, `sessionStorage`, IndexedDB, analytics or error logs
+- [ ] Playwright V-09 (`e2e/network-leak.spec.ts`) and E-13 pass (zero requests carrying upload data)
+- [ ] No portfolio data in `localStorage`, `sessionStorage`, IndexedDB, analytics or error logs (storage, cookies and console checked by V-09; no telemetry package, checked by the privacy-surface test)
 - [ ] `/api/ask` guard rejects row-level fields; payload size limit enforced
 - [ ] Enterprise flag blocks external LLM providers (E-15)
 - [ ] Forbidden-column check blocks PAN, Aadhaar, names, phone, email, account numbers (V-05)

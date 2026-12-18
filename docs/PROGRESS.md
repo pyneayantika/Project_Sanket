@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.6 M2 Data page (ADR-054) merged; `main` at `da36c90` (CI run 50154517699 green). Next: 3.7 network-leak E2E test (V-09). |
+| Current phase / task | 3.7 network-leak test V-09 (ADR-055) done on the branch; Phase 3 complete. `main` at 3.6 (`da36c90`). Next: 4.1 M5 footprint selection. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.7 network-leak E2E test (V-09)
+**Did:** `e2e/network-leak.spec.ts`: marker-carrying loans, policies and aggregated uploads; every nav page in YOUR DATA, re-run at 2050 / hothouse plus the ±50% sensitivity; all requests (page and workers) same-origin GET/HEAD, no body, no markers; no markers in websocket frames, console, web storage or cookies; no IndexedDB or Cache Storage; DEMO after reload; self-check test plants five kinds of leak and expects them caught. `src/security/privacy-surface.test.ts`: reviewed-uses list for network and storage APIs in browser code, `DATA_FILES` under `/data/`, no telemetry packages. Leaflet initial fit no longer animated (one unreproduced `_leaflet_pos` error). ADR-055; TESTING V-09 row; SECURITY checklist pointers; ROADMAP 3.7 ticked.
+**Evidence:** lint, typecheck clean; 593 tests pass (54 files); coverage overall 96.23% lines, engine 100% / 99.58%; pytest 110; build OK; Playwright 6/6 on the dev server; V-09 spec also passes against `pnpm start` (production build).
+**Next:** 4.1 M5 footprint selection. Open question for the PO: run Playwright on pushes to `main` as well (today pull requests only).
 
 ### 2026-12-17 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.6 M2 Data page
 **Did:** PO decisions: XLSX via read-excel-file (not SheetJS); unmapped columns block. `src/data/upload/` (read, columns, district-match, validate, session), upload worker over Comlink with transferred bytes, `/data` page: data in use + "Clear my data", template links, upload wizard (mapping screen, validation report, district confirmation, several files staged then "Use my data"). `UPLOAD_RULES.districtMatch` and `reportRowLimit` in config; `DATA_FILES.templates`. Tests: upload (36), perf (100k rows ≈ 0.7 s), worker (2), Data page (7), E-05/V-09 Playwright. Fixed the stale smoke e2e heading (Overview h1 changed in 3.2; Playwright runs only on PRs). ADR-054; ARCHITECTURE §1/§4; CLAUDE.md stack line; ROADMAP 3.6 ticked.
