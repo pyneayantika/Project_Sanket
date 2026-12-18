@@ -1,6 +1,7 @@
 export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
 export { DATA_FILES } from "@/config/data-files";
 export { MAP } from "@/config/map";
+export { EVENT_WATERFALL_COLOURS } from "@/config/charts";
 export {
   EVENT_INTENSITY,
   EVENT_INTENSITY_LABELS,
