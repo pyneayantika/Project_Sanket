@@ -371,6 +371,14 @@
 
 ---
 
+### ADR-057 · 2026-12-18 · Event results: footprint waterfall in plain SVG, splits by entity, segment and district (ROADMAP 4.2)
+- **Decision:** Product owner, 2026-12-18: the PRD M5 waterfall "base → ΔECL lending → claims → group" starts from the **base ECL of the loans in the footprint** (Σ PD_base × LGD_base × EAD over footprint districts), then + ΔECL lending, + illustrative claims, ending at the expected loss in the footprint with the event; the group event loss (§6.5) is the two middle steps. Drawn in **plain SVG** (no chart library; ADR-047 left this open), short labels under the bars, values on the bars and repeated in a table. The panel shows KPIs (group event loss, ΔECL, illustrative claims with its label, exposure in the footprint), then loss by entity (with EAD + SI inside the footprint), by segment and by district (footprint districts with exposure, largest loss first, top 10 then "Show all"; districts without group exposure are counted). Shares are of the group event loss; "—" when it is 0.
+- **Why:** The footprint base shows what the event adds on top of the provisions already held for those borrowers, with bars of comparable size; a whole-book base (several hundred crore) would flatten the event bars. Four bars do not justify ~100 KB of Recharts; the Overview chart is plain SVG too.
+- **Alternatives:** Whole-book base ECL; no base bar (drops the PRD's "base"); Recharts.
+- **Consequences:** No engine change: outside the footprint the event hazard is 0, so group ΔECL and claims equal the footprint sums (property-tested). Segments carry no footprint exposure (the engine has no segment × district roll-up); shown as "—" and not needed for the loss split. Demo, baseline: Odisha coast cyclone base ₹1.20 cr + ΔECL ₹0.90 cr + claims ₹6.08 cr = ₹8.18 cr (event loss ₹6.98 cr; GI 87%); Chennai urban flood ₹1.14 + 0.53 + 6.24 = ₹7.91 cr; North India heatwave ₹10.42 + 5.77 + 0 = ₹16.19 cr. Tests: `event-results.test.ts` (6, incl. a property), `event-results-panel.test.tsx` (5); axe clean on `/simulator` with results.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

@@ -121,6 +121,8 @@ interface EngineOutput {
 
 **Event Simulator (4.1, ADR-056).** `src/config/events.ts` (presets, A-28 label bands, slider range) and `src/lib/event.ts` (pure: labels, preset footprints, states, footprint editing, exposure inside the footprint) feed `src/components/simulator/` (`EventSimulator`, `FootprintMap`). The page keeps a draft event; "Run event" calls `setEvent({ peril, intensity, footprint, name })`, which switches the store to event mode so `EngineHost` re-runs and every page shows the event's losses; the header chip shows the event and goes back to chronic. `name` is display only.
 
+**Event results (4.2, ADR-057).** `src/lib/event-results.ts` (pure) turns an event-mode `EngineOutput` and the footprint into the waterfall (base ECL of the footprint districts → + ΔECL → + claims → total) and loss rows by entity (with exposure in the footprint from `byEntityDistrict`), segment and district (footprint districts with exposure, largest loss first). `EventResultsPanel` (`src/components/simulator/`) shows KPIs, the plain-SVG `EventWaterfall` (`src/components/charts/`, values repeated in a table) and the three tables.
+
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
 ---
