@@ -173,7 +173,7 @@ export function HazardMapView() {
             ))}
           </footer>
         </div>
-        <aside>
+        <aside aria-label="Selected district">
           {selectedView ? (
             <DistrictPanel
               view={selectedView}

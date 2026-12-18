@@ -21,7 +21,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <div className="flex min-h-screen flex-col lg:flex-row">
-          <aside className="w-full border-b border-border bg-muted/40 px-4 py-4 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:py-6">
+          <aside
+            aria-label="Sidebar"
+            className="w-full border-b border-border bg-muted/40 px-4 py-4 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:py-6"
+          >
             <p className="px-3 pb-4 text-xs tracking-wide text-muted-foreground">
               Climate risk signals
             </p>

@@ -147,7 +147,7 @@ export function LeafletMap({
       ref={container}
       className={`${heightClass} w-full rounded-md border border-border`}
       style={{ background: MAP.colours.background }}
-      role="img"
+      role="region"
       aria-label={label}
     />
   );

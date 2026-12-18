@@ -130,7 +130,7 @@ describe("LeafletMap", () => {
       />,
     );
     expect(fills(container)).toEqual(["#abcdef", "#123456", "#abcdef"]);
-    const box = getByRole("img", { name: "Hotspot map" });
+    const box = getByRole("region", { name: "Hotspot map" });
     expect(box.className).toContain("h-[300px]");
     const path = container.querySelectorAll("path.leaflet-interactive")[1]!;
     path.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
