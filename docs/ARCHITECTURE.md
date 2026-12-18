@@ -123,6 +123,8 @@ interface EngineOutput {
 
 **Event results (4.2, ADR-057).** `src/lib/event-results.ts` (pure) turns an event-mode `EngineOutput` and the footprint into the waterfall (base ECL of the footprint districts → + ΔECL → + claims → total) and loss rows by entity (with exposure in the footprint from `byEntityDistrict`), segment and district (footprint districts with exposure, largest loss first). `EventResultsPanel` (`src/components/simulator/`) shows KPIs, the plain-SVG `EventWaterfall` (`src/components/charts/`, values repeated in a table) and the three tables.
 
+**Suggested actions (4.3, ADR-058).** `src/engine/alerts.ts` (pure) evaluates the METHODOLOGY §8 rules in `src/config/actions.ts` on an event run: peril rules use the event intensity band in the footprint and the `bySegmentDistrict` roll-up; the hotspot rule uses `group.hotspots` inside the footprint. `SuggestedActions` renders them in the event results panel.
+
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
 ---

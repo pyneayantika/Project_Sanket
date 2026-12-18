@@ -379,6 +379,14 @@
 
 ---
 
+### ADR-058 · 2026-12-18 · Suggested actions: METHODOLOGY §8 rules on the event run (ROADMAP 4.3)
+- **Decision:** The four §8 rules live in `src/config/actions.ts` (trigger, segments, action text in §8's words; `Claims_event` written as "illustrative event claims") and are evaluated by the pure `suggestedActions(output, event)` in `src/engine/alerts.ts`. In event mode the peril score that drives the losses is the event intensity inside the footprint and 0 elsewhere (§6.1), so "peril Red in a district" = the event's peril, intensity > 70 (the existing `RAG.redAbove`), district in the footprint; a peril rule also needs group exposure > 0 in one of its segments there (heat: `NBFC_MSME`, `NBFC_2W`; rain / cyclone: `HFC_HOME`; rain / cyclone: `GI_*`). The hotspot rule fires for each §6.5 group hotspot (chronic, A-26) inside the footprint, at any intensity. Each fired action lists its districts (largest exposure first, five named then "and n more"), the exposure of the matching segments, and for the insurance rule the initial event reserve basis = event claims of the matching policies. Shown in the event results panel under the KPIs, with "Rule-based suggestions from METHODOLOGY §8, not advice"; when nothing fires the panel says why. New engine roll-up `bySegmentDistrict` (segment × district totals, like `byEntityDistrict`).
+- **Why:** Reading "Red" on the event's own peril score reuses the §3.4 cut-off and the hazard the losses already use, so no new threshold or methodology version is needed; the chronic CRS would fire heat actions during a cyclone. The segment × district roll-up is the smallest engine change that lets the MSME / two-wheeler rule be checked per district.
+- **Alternatives:** Red on the chronic CRS of the district; all group hotspots regardless of footprint; actions computed in the UI from raw rows (would move scoring logic out of the engine).
+- **Consequences:** No formula, threshold or coefficient changes; methodology stays v0.11. Interpretation recorded here; if the PO wants it in METHODOLOGY §8 that is a v0.12 note. Below Red (intensity ≤ 70) only the hotspot rule can fire. Demo, baseline: Odisha coast cyclone → home loans (7 districts, ₹72.98 cr), insurance (7 districts, ₹82.91 cr SI, reserve basis ₹6.08 cr), group hotspot (5 districts, ₹167.37 cr); Chennai urban flood → home loans (4, ₹207.34 cr), insurance (4, ₹212.32 cr, reserve ₹6.24 cr), hotspot (4, ₹449.20 cr); North India heatwave → collections (105 districts, ₹363.07 cr). Tests: `alerts.test.ts` (14, incl. a property and the Odisha preset on demo data), `aggregate.test.ts` (+1), `event-results-panel.test.tsx` (+3); axe clean on `/simulator` with actions.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

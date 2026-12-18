@@ -62,7 +62,7 @@
 
 - [x] 4.1 M5 footprint selection (map click, state, presets)
 - [x] 4.2 Event results: group loss, waterfall, entity / segment / district split
-- [ ] 4.3 Suggested actions (rule-based)
+- [x] 4.3 Suggested actions (rule-based)
 - [ ] 4.4 Compare up to 3 events
 - [ ] 4.5 M11 PDF board summary + Excel export
 - [ ] 4.6 E2E E-01 to E-05, E-08; Lighthouse and axe pass
