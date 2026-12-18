@@ -446,6 +446,24 @@
 
 ---
 
+### ADR-064 · 2026-12-18 · Backtest framing, metric definitions and recall link; methodology v0.12 (PO decision on the 4.5.3 finding)
+- **Decision:** The PO accepted the 4.5.3 finding (demo heat 2024: chronic recall 40%, lift 0.94; acute recall 73%, lift 2.8) with these changes:
+  1. **Framing.** Both methods stay in the Backtest Lab, side by side under the method-demo banner. The chronic method is never described as failed. The Lab says: "The chronic score shows where risk lives. It is not designed to catch short-term anomalies. Anomaly-based early warning shows when it bites." On demo data it adds: "Synthetic data. The DPD effect is planted from heat above each district's own normal, so this shows the two methods behave differently, not that either works on a real book." This is METHODOLOGY §12.6; the wording is in `BACKTEST_TEXT` (`methodRoles`, `syntheticNote`).
+  2. **Metric definitions** in METHODOLOGY §12, version bumped to **v0.12**:
+     - the flagging rule behind each method in full, with ADR-063 interpretation 1 now approved as A-29 (chronic: any segment with ≥ 5% of the district's exposure has a baseline composite ≥ 40);
+     - which districts are counted;
+     - what recall and precision count;
+     - what lift is measured against: the stress rate of **unflagged districts in the same backtest**, not the national average or random selection;
+     - the latest-month exposure and the inclusive "≥ τ" rule (ADR-063 interpretations 2 and 3).
+     The PO chose to document the current rules rather than add an exposure-ranked (top-decile) rule. The Lab's definition texts are in `BACKTEST_TEXT.definitions`.
+  3. **Business-case link (M13).** B1 stays `ClimateCreditCost` = the engine's chronic ΔECL × PreventableShare, never a recall. The recall adjustment to PreventableShare is available only for **early-warning (acute) recall on the user's own DPD history** (YOUR DATA); demo or chronic recall never applies (A-30, `BACKTEST_RECALL_LINK`, TESTING R-07). The PO picked this from the options after the original message was cut off.
+- **Re-stamp:** `METHODOLOGY_VERSION` v0.12; the four JSON data files, the data dictionary and the manifest were re-stamped (only the version fields and hashes change); version-pinned tests were updated. No score, loss, threshold or coefficient changes; demo backtest results unchanged.
+- **Why:** A low chronic recall on an event backtest is expected by design: chronic shows where, early warning shows when. Without stated definitions, a recall or lift figure can be misread, especially lift's baseline. Tying the business case to measured recall only on real data and the method built for timing stops a planted demo signal from inflating the ROI.
+- **Alternatives:** Drop the chronic method from the Lab (loses the "where" story). Let demo recall adjust PreventableShare (the planted effect would drive the ROI). Add a top-decile rule (PO declined for now).
+- **Consequences:** 4.5.5 (Lab UI) must show both methods, the roles, the synthetic line and the definitions (PRD M12 criteria added). 4.5.6 (business case) must enforce A-30 (R-07 added). A guard test (`src/config/backtest-text.test.ts`) keeps the config wording in line with METHODOLOGY.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

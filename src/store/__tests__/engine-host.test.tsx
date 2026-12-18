@@ -95,7 +95,7 @@ describe("DataStatus", () => {
               kind: "version",
               file: "/data/manifest.json",
               message:
-                "/data/manifest.json: methodology v0.1, this build expects v0.11",
+                "/data/manifest.json: methodology v0.1, this build expects v0.12",
             },
           },
         }}
@@ -107,7 +107,7 @@ describe("DataStatus", () => {
     expect(alert).toHaveTextContent(
       "The data files do not match this version of Sanket.",
     );
-    expect(alert).toHaveTextContent("this build expects v0.11");
+    expect(alert).toHaveTextContent("this build expects v0.12");
   });
 
   it("explains a load failure and a scoring failure", () => {

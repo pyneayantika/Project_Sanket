@@ -114,6 +114,22 @@ export const ASSUMPTIONS_REGISTER: readonly RegisterRow[] = [
     status: "Minor period mismatch",
   },
   {
+    id: "A-30",
+    assumption:
+      "Business-case backtest link uses recall from the early-warning (acute) method on the user's own DPD history only",
+    value: "§13.1 (v0.12)",
+    owner: "Finance / risk",
+    status: "Demo and chronic recall never adjust PreventableShare",
+  },
+  {
+    id: "A-29",
+    assumption:
+      "Chronic backtest flag per district: any segment with ≥ 5% of the district's exposure has baseline composite ≥ 40",
+    value: "§12.2 (v0.12)",
+    owner: "Risk",
+    status: "Definition; mirrors the §12.3 stress rule",
+  },
+  {
     id: "A-28",
     assumption:
       "Event intensity labels: band plus an IMD-style category per peril (0–39, 40–55, 56–70, 71–85, 86–100)",

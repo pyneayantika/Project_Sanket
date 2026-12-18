@@ -27,8 +27,8 @@ import {
 } from "@/config";
 
 describe("methodology values", () => {
-  it("uses methodology v0.11 and assumptions A-01 through A-16 only", () => {
-    expect(METHODOLOGY_VERSION).toBe("v0.11");
+  it("uses methodology v0.12 and assumptions A-01 through A-16 only", () => {
+    expect(METHODOLOGY_VERSION).toBe("v0.12");
     expect(ASSUMPTION_IDS).toEqual([
       "A-01",
       "A-02",

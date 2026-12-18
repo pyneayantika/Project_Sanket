@@ -1,5 +1,5 @@
 {
-  "methodology_version": "v0.11",
+  "methodology_version": "v0.12",
   "peril": "cyclone",
   "metric": "cyclone_index",
   "unit": "intensity-weighted tracks per year",

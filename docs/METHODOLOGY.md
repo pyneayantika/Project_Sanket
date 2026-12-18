@@ -1,7 +1,8 @@
-# Sanket: Scoring Methodology (v0.11)
+# Sanket: Scoring Methodology (v0.12)
 
 > This is the single source of truth for every formula in the engine.
 > Code in `src/engine/` must implement exactly what is written here. If code and this document disagree, this document wins until changed through `DECISIONS.md`.
+> **v0.12 (2026-12-18):** backtest definitions written out. These cover the flagging rule behind each method (a chronic flag per district is any segment with ≥ 5% of the district's exposure scoring Amber or Red, A-29), the set of districts counted, what recall and precision count, and what lift is measured against (§12.2–12.4). §12.6 says how to read the two methods. The business-case recall link is limited to early-warning (acute) recall on the user's own DPD history (§13.1, A-30, ADR-064). No score, loss, threshold or coefficient changes; the demo backtest results are unchanged.
 > **v0.11 (2026-12-18):** the event intensity (0–100) is shown with its band and an illustrative IMD-style category for the peril (§6.4, A-28, ADR-056). Labels only; no score, loss or band edge changes.
 > **v0.10 (2026-12-17):** reported average PD and LGD (base and climate) for a set of loans are EAD-weighted, as for aggregated uploads (§6.3, A-27, ADR-050). A reporting definition; no score, PD, LGD or ECL changes.
 > **v0.9 (2026-12-17):** in event mode the scores (EWCRS, CI10, hotspots, peril contributions) stay chronic, for the selected horizon and scenario; only ΔECL and claims use the event footprint (§6.5, A-26, ADR-041). No other formula changed.
@@ -12,7 +13,7 @@
 > **v0.4 (2026-12-16):** demo DPD κ calibrated to backtest targets: MSME 0.42, 2W 0.35, consumer 0.14, home 0.035 pp per excess hot day (§12.5, A-16, ADR-032); §12.3 states the observation window for unflagged districts. Engine formulas and coefficients unchanged.
 > **v0.3 (2026-12-16):** the acute backtest flag needs ≥ 1 day for rain and ≥ 3 days for heat (§12.2, ADR-029).
 > **v0.2 (2026-12-16):** cyclone scores rank among exposed districts only (§3.2, ADR-027). No other formula, threshold or coefficient changed from v0.1.
-> **All coefficients in v0.11 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
+> **All coefficients in v0.12 are illustrative assumptions, not validated parameters.** They live in `src/config/coefficients.ts` and are listed in the Assumptions Register (Section 9).
 
 ---
 
@@ -378,6 +379,8 @@ Each alerted district lists: exposure by entity, segments affected, and **pre-se
 | A-17 | (Retired: scenario scaling no longer needed; real SSPs from CCKP) | — | — | Retired |
 | A-18 | Future very-heavy-rain days scale with the model's relative change in days > 50 mm | ratio method | ESG / risk | Proxy: CCKP has no 115.6 mm index |
 | A-19 | Model reference 1995–2014 vs IMD baseline 1991–2020 | accepted | ESG | Minor period mismatch |
+| A-30 | Business-case backtest link uses recall from the early-warning (acute) method on the user's own DPD history only | §13.1 (v0.12) | Finance / risk | Demo and chronic recall never adjust PreventableShare |
+| A-29 | Chronic backtest flag per district: any segment with ≥ 5% of the district's exposure has baseline composite ≥ 40 | §12.2 (v0.12) | Risk | Definition; mirrors the §12.3 stress rule |
 | A-28 | Event intensity labels: band plus an IMD-style category per peril (0–39, 40–55, 56–70, 71–85, 86–100) | §6.4 (v0.11) | ESG / risk | Display only; intensity is a score, not a physical measure |
 | A-27 | Reported average PD and LGD are EAD-weighted over the loans in the set | §6.3 (v0.10) | Credit risk | Display only; matches aggregated uploads (DATA §3.4) |
 | A-26 | Event mode: scores, EWCRS, CI10, hotspots and drivers stay chronic (selected horizon and scenario); only losses use the event | §6.5 (v0.9) | Risk | Event-only scores would be 0 outside the footprint |
@@ -434,6 +437,11 @@ For every flag, the engine may use **only hazard data dated on or before the fla
 | `chronic` | District composite CRS (for the segment) is Red or Amber, using baseline climatology only (1991–2020) | Start of event season (e.g., 1 April for heat, 1 October for northeast-monsoon floods) |
 | `acute` | Observed daily hazard crosses the §7 Amber threshold on ≥ `n_days` days in a rolling 14-day window; `n_days` per peril: heat 3, rain 1 (v0.3) | First date the rule is met |
 
+**Flagging rules in full (v0.12, A-29).**
+- **Chronic (structural).** For each segment that counts towards the district's stress (§12.3: at least 5% of the district's exposure), take the composite score `CRS` (§3.4) from baseline scores only (1991–2020 climatology; never a future horizon, never dated observations). The district is flagged on the season start if **any** of those segments has `CRS ≥ 40` (Amber or Red). In a per-segment breakdown, only that segment's score is used. A district with no hazard record is never flagged.
+- **Acute (early warning).** Daily values: district Tmax for heat, district rainfall for rain. A day is a hit when the value is at or above the §7 Amber band: 42 °C for heat, 115.6 mm for rain. A missing value is never a hit. For each date D, count the hits in the 14 calendar days ending on D. The district is flagged on the first D where that count reaches `n_days`. Only records dated on or before D are read (§12.1).
+- Neither rule ranks districts or uses exposure to choose them (for example, no top-decile cut). Exposure only decides which segments count (§12.3) and the exposure-weighted hit rate (§12.4).
+
 ### 12.3 Stress definition
 
 ```
@@ -445,6 +453,8 @@ Stressed_d,seg = true  if  max over observation window of ΔDPD ≥ τ
 Months are calendar months after the month of the flag date (flag on 9 May → June, July, August). For a district that is never flagged, the window is months 1–3 after the event season start (§12.2: 1 April for heat → May–July; 1 October for northeast-monsoon floods) (v0.4).
 
 District-level stress (for headline metrics) = stressed in any segment with exposure ≥ 5% of the district's total.
+
+Exposure for this test is each segment's latest month in the DPD history (v0.12). "≥ τ" includes a rise of exactly τ: 0.025 − 0.010 is a 1.5 pp rise and counts as stressed. A month with no row for that month or for the same month a year earlier is skipped.
 
 ### 12.4 Metrics
 
@@ -458,6 +468,14 @@ Over all districts with exposure, with F = flagged and S = stressed:
 | Lead time (per TP district) | (start date of first stressed month − flag date) in weeks, floor at 0 |
 | Median lead time | median over TP districts |
 | Exposure-weighted hit rate | Σ exposure of TP / Σ exposure of (TP + FN) |
+
+**Definitions (v0.12).**
+- **Districts counted:** every district with lending exposure (> 0) in the DPD history. A district that crosses a flagging rule but has no lending book is not counted, so it is neither a hit nor a false alarm.
+- **Flagged (F):** the district meets the selected method's rule (§12.2). **Stressed (S):** §12.3. TP = F and S; FP = F, not S (false alarm); FN = S, not F (miss); TN = neither.
+- **Hit rate (recall):** of the districts that later saw DPD stress, the share the rule flagged *before* the stress window.
+- **Precision:** of the flagged districts, the share that later saw stress.
+- **Lift: what it is measured against.** Lift is the stress rate among flagged districts (= precision) divided by the stress rate among **unflagged districts in the same backtest**. It is not compared with the national average, random selection or the other method. Lift 1.0 means flagged districts were stressed no more often than unflagged ones; lift 2.8 means 2.8 times as often.
+- **Segment breakdown:** the same backtest run on one segment's rows alone. Every district with that segment counts, and for the chronic method only that segment's score decides the flag.
 
 Headline: *"Sanket would have flagged {recall}% of districts that later saw DPD stress, a median of {lead} weeks ahead (precision {precision}%, lift {lift}×)."*
 
@@ -481,6 +499,16 @@ exposure_m = exposure at Dec 2024 × 1.01^(m − Dec 2024);   DPD30 floored at 0
 Base level, season and shock size: demo-only generator values, approved by the product owner 2026-12-16 (ADR-031). Settings in `src/config/synthetic.ts`; κ, lag, ε and the shock share in `BACKTEST`. Excess hot days for January 2023 (lag to December 2022, outside the event file) are taken as 0.
 Because the effect is planted, a demo backtest proves only that the method recovers a known signal. The UI must say so (PRD M12).
 
+### 12.6 Reading the two methods (v0.12)
+
+The two methods answer different questions and are shown side by side, each with its own metrics.
+- The chronic score shows **where** risk lives. It is not designed to catch short-term anomalies.
+- Anomaly-based early warning (acute) shows **when** it bites.
+
+A low chronic hit rate on an event backtest is therefore expected. It is not a failed method and must not be described as one.
+
+On the demo data the Backtest Lab adds this line beside the method-demo banner: *"Synthetic data. The DPD effect is planted from heat above each district's own normal, so this shows the two methods behave differently, not that either works on a real book."* The planted effect (§12.5) is driven by excess hot days over each district's 1991–2020 mean, which a baseline score cannot see by construction.
+
 ---
 
 ## 13. Business case (M13)
@@ -498,6 +526,8 @@ All values in ₹ crore per year unless stated.
 | B5 Green growth (off by default) | `GreenAUMPipeline × NetMargin` | user inputs |
 
 Optional link to backtest: `PreventableShare_adj = PreventableShare × (measured recall / 0.75)`, capped at 50%.
+- **When it is available (v0.12, A-30).** Only for recall measured by the early-warning (acute) method on the user's own uploaded DPD history (YOUR DATA mode). Demo-data recall and chronic-method recall never adjust PreventableShare. When the link cannot be used, the switch stays off and says why.
+- B1's `ClimateCreditCost` is always the engine's chronic annual ΔECL for the selected scenario. A backtest recall never replaces it or scales it; it can only scale PreventableShare, as above.
 
 ### 13.2 Case multipliers
 

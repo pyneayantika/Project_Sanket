@@ -46,7 +46,7 @@ export const BACKTEST_ACUTE_THRESHOLDS: Readonly<
 };
 
 /**
- * Wording (§12.4, PRD M12). Placeholders: {recall} {lead} {precision} {lift}, filled by
+ * Wording (§12.4, PRD M12). Placeholders: {recall} {lead} {precision} {lift} (headline), {minDays} {threshold} {span} (acute rule), filled by
  * `backtestHeadline` in the engine.
  */
 export const BACKTEST_TEXT = {
@@ -57,6 +57,40 @@ export const BACKTEST_TEXT = {
   noHits:
     "Sanket flagged none of the {stressed} districts that later saw DPD stress (precision {precision}, lift {lift}).",
   notAvailable: "n/a",
+  /** §12.6 (v0.12): how to read the two methods, shown beside the results. */
+  methodRoles: {
+    chronic:
+      "The chronic score shows where risk lives. It is not designed to catch short-term anomalies.",
+    acute: "Anomaly-based early warning shows when it bites.",
+  },
+  /** §12.6 (v0.12): shown beside the method-demo banner on demo data. */
+  syntheticNote:
+    "Synthetic data. The DPD effect is planted from heat above each district's own normal, so this shows the two methods behave differently, not that either works on a real book.",
+  /** §12.4 (v0.12) definitions, shown with the metrics. */
+  definitions: {
+    recall:
+      "Hit rate: of the districts that later saw DPD stress, the share the method flagged before the stress window.",
+    precision:
+      "Precision: of the flagged districts, the share that later saw stress.",
+    lift: "Lift: stress rate among flagged districts ÷ stress rate among unflagged districts in the same backtest. 1.0 = no better than unflagged.",
+    rule: {
+      chronic:
+        "Flagged when any segment with at least 5% of the district's exposure has a baseline (1991–2020) climate risk score of 40 or more (Amber or Red), on the season start.",
+      acute:
+        "Flagged on the first day the district has {minDays} or more days at or above {threshold} within {span} days, using only data up to that day.",
+    },
+    universe:
+      "Districts counted: every district with lending exposure in the DPD history.",
+  },
   methodDemoBanner:
     "Method demo: synthetic DPD history with a planted climate effect. Not evidence of real-world performance.",
 } as const;
+
+/**
+ * Business-case link (METHODOLOGY §13.1, v0.12, A-30): a measured recall may scale
+ * PreventableShare only when it comes from this method on the user's own DPD history.
+ */
+export const BACKTEST_RECALL_LINK = {
+  method: "acute",
+  dataMode: "your-data",
+} as const satisfies { method: BacktestFlagMethod; dataMode: string };

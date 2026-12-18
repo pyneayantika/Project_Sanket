@@ -74,6 +74,7 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | R-04 | All levers off | AnnualBenefit 0; payback "n/a" |
 | R-05 | CurrentBlanketBuffer < ΔECL | B3 = 0 (never negative) |
 | R-06 | Backtest link on, recall 0.75 | PreventableShare unchanged (0.20); recall 1.0 → 0.266667; cap at 0.50 |
+| R-07 | Backtest link with demo-data recall, or with chronic-method recall | Link unavailable; PreventableShare stays 0.20; B1 still = ΔECL × 0.20 (A-30) |
 
 ### 2.3 Leakage tests (point-in-time)
 

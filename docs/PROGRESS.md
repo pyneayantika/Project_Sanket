@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.3 backtest engine done (ADR-063) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03. |
+| Current phase / task | 4.5.3 backtest engine (ADR-063) and the PO decision on its finding: framing, metric definitions and recall link, methodology v0.12 (ADR-064), on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,24 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PO decision on the 4.5.3 finding, methodology v0.12
+**Did:**
+- PO accepted the chronic vs early-warning finding with changes (ADR-064). The message was cut off; the PO picked the recall-link rule and "document current rules" from options.
+- METHODOLOGY v0.12:
+  - §12.2 flagging rules in full (A-29);
+  - §12.3 exposure and "≥ τ";
+  - §12.4 definitions (districts counted, recall, precision, what lift is measured against);
+  - new §12.6 reading the two methods, with the PO wording;
+  - §13.1 recall link limited to acute recall on the user's own data (A-30).
+- Config: `BACKTEST_TEXT.methodRoles`, `syntheticNote`, `definitions`; `BACKTEST_RECALL_LINK`. Register A-29 and A-30.
+- PRD M12 and M13 criteria; TESTING R-07; ROADMAP 4.5.6 now R-01 to R-07.
+- Data files, dictionary and manifest re-stamped v0.12 (version fields only).
+- Guard test `src/config/backtest-text.test.ts`.
+
+**Evidence:** Lint and typecheck clean. 736 tests pass; coverage 95.96% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7 (the app loads the v0.12 data). One coverage run failed P-06 (`engine.property.test.ts`, random inputs, 1e-9 tolerance) once; the next 30 runs passed and the failing seed was not captured. Nothing in this change touches the engine or that test. Watch item: if it fails again, record the fast-check seed and counterexample before any change; never loosen the test to pass.
+
+**Next:** 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03; 4.5.5 Lab UI must meet the new M12 criteria; 4.5.6 must enforce A-30 (R-07).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.3 backtest engine
 **Did:**

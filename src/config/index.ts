@@ -32,6 +32,7 @@ export {
   BACKTEST_ACUTE_THRESHOLDS,
   BACKTEST_FLAG_METHODS,
   BACKTEST_PRESETS,
+  BACKTEST_RECALL_LINK,
   BACKTEST_TEXT,
 } from "@/config/backtest";
 export type {

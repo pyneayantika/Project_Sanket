@@ -1,5 +1,5 @@
 /** Methodology document version. Shown on every screen and export. */
-export const METHODOLOGY_VERSION = "v0.11" as const;
+export const METHODOLOGY_VERSION = "v0.12" as const;
 
 /**
  * Assumption ids defined in METHODOLOGY.md §9 and §13.

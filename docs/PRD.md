@@ -185,6 +185,9 @@ Acceptance criteria:
 - [ ] Results: hit rate (recall), precision, lift, median lead time (weeks), confusion matrix, map of hits / misses / false alarms, segment breakdown
 - [ ] Headline sentence auto-generated: *"Sanket would have flagged X% of districts that later saw DPD stress, a median of Y weeks ahead."*
 - [ ] **Demo mode banner on results:** "Method demo: synthetic DPD history with a planted climate effect. Not evidence of real-world performance."
+- [ ] Both methods side by side under the banner, with their roles (METHODOLOGY §12.6, v0.12): "The chronic score shows where risk lives. It is not designed to catch short-term anomalies. Anomaly-based early warning shows when it bites." Never describe either method as failed.
+- [ ] On demo data, one line beside the banner: "Synthetic data. The DPD effect is planted from heat above each district's own normal, so this shows the two methods behave differently, not that either works on a real book."
+- [ ] Metric definitions shown with the results (§12.4): the flagging rule behind recall for the selected method, which districts are counted, and that lift compares the stress rate of flagged districts with that of unflagged districts in the same backtest
 - [ ] BYOD: upload DPD history template (district × segment × month), processed in browser only; banner switches to YOUR DATA
 - [ ] Export: one-slide PDF of the headline result + metrics + method notes
 
@@ -198,7 +201,7 @@ Acceptance criteria:
 - [ ] Case selector: Conservative / Base / Optimistic (multipliers on benefit inputs)
 - [ ] Cost inputs: one-time build, annual run (cloud, LLM, data), internal team-months × loaded cost
 - [ ] Outputs: annual benefit by lever (bar), net annual benefit, payback (months), 3-year ROI, 3-year cumulative chart
-- [ ] Optional link to Backtest Lab: use measured hit rate to scale "preventable share" (switch, off by default)
+- [ ] Optional link to Backtest Lab: use measured hit rate to scale "preventable share" (switch, off by default). Available only for early-warning (acute) recall on the user's own DPD history; on demo data or the chronic method the switch stays off and says why (METHODOLOGY §13.1, A-30). B1 always uses the engine's chronic ΔECL, never a recall.
 - [ ] Excel export **with live formulas** (inputs sheet, calculations sheet, summary sheet) so finance can audit and change it
 - [ ] Every input shows its source: "from engine", "default assumption" or "user input"
 

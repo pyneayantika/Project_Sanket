@@ -1,10 +1,10 @@
 {
-  "methodology_version": "v0.11",
+  "methodology_version": "v0.12",
   "generated_on": "2026-12-18",
   "data_mode": "demo",
   "mock": false,
   "build": {
-    "built_from_commit": "8ac6f5ffadf82501b65dcea739e1cafdf57eead9",
+    "built_from_commit": "b0241e160b1cc20e8ed95403743204898ab6ff80",
     "pipeline_and_config_clean": false,
     "note": "built_from_commit is the commit checked out when the files were generated; the files are committed on top of it."
   },
@@ -1204,8 +1204,8 @@
     {
       "file": "public/data/cyclone_index.v0.1.json",
       "bytes_lf": 468277,
-      "sha256_lf": "b5e88f35477bdd2653e4891c1b434ce2dfdd90fea025fa1541bc4ed5680b4365",
-      "methodology_version": "v0.11",
+      "sha256_lf": "0acf6cf228273abbf05f74f5519135a764d7125c363f9fd9cb9ca43ed6008e72",
+      "methodology_version": "v0.12",
       "records": 792,
       "produced_by": "04_fetch_ibtracs.py",
       "script_commit": "e27ae89",
@@ -1247,8 +1247,8 @@
     {
       "file": "public/data/hazard_daily_events.v0.1.json",
       "bytes_lf": 1149041,
-      "sha256_lf": "97f849afa31609b8022eb49f9213a070a31ea59849716a1988653677e3d85816",
-      "methodology_version": "v0.11",
+      "sha256_lf": "a2d5950599796d06335a63983312026f7d08b57ad5fb8f031e14a3ab3c1c28c0",
+      "methodology_version": "v0.12",
       "records": 792,
       "days": 214,
       "produced_by": "13_event_windows.py",
@@ -1263,8 +1263,8 @@
     {
       "file": "public/data/hazard_raw.v0.1.json",
       "bytes_lf": 4750885,
-      "sha256_lf": "6b35268fca2c5bbd1321db7e528d7887fe5ab50997cdd6eff7617374a0a2c8c3",
-      "methodology_version": "v0.11",
+      "sha256_lf": "7e24df8501a5bf1201c2a538bdd7c10cecb89979dbbb891584900aa9905963a6",
+      "methodology_version": "v0.12",
       "records": 792,
       "lgd_master_districts": 790,
       "produced_by": "12_scores.py",
@@ -1282,8 +1282,8 @@
     {
       "file": "public/data/hazard_scores.v0.1.json",
       "bytes_lf": 1332502,
-      "sha256_lf": "058717b516f96fc731ed3d0bb4450f7fa050702c0b9a62372711a39d6622a858",
-      "methodology_version": "v0.11",
+      "sha256_lf": "b57c0b7350977b9bb817c9820853f5d88d8eaad24c2fca4ec24d55560a0e8539",
+      "methodology_version": "v0.12",
       "records": 792,
       "lgd_master_districts": 790,
       "produced_by": "12_scores.py",
@@ -1337,7 +1337,7 @@
       "file": "public/data/synthetic/dpd_history.v0.1.csv",
       "bytes_lf": 2892943,
       "sha256_lf": "3ae4348a467879d98947b35b63e2ed0506f923933b2b5afa937612b841fe3872",
-      "methodology_version": "v0.11",
+      "methodology_version": "v0.12",
       "records": 67800,
       "label": "Synthetic, illustrative, not representative of any institution. Planted heat effect (METHODOLOGY §12.5): a backtest on it is a method demo, not evidence.",
       "produced_by": "21_synthetic_dpd.py (seed 7), after 20",
@@ -1397,7 +1397,7 @@
     {
       "file": "public/data/templates/data_dictionary.md",
       "bytes_lf": 10665,
-      "sha256_lf": "b1dc7bd5b512c1008c4f0f7253396051e718f01e0fb8d109dc0c2b47312306c3",
+      "sha256_lf": "eb003c71be93eb65c03530752ab3efdfa0ff0a9a21f5a7c998e719b7493c722a",
       "methodology_version": null,
       "produced_by": "25_templates.py, after 20 and 21",
       "script_commit": "b1df6af",
