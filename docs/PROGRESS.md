@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.8 Business Case Excel export with live formulas done (ADR-070) on branch `claude/dreamy-gates-v8bhw0`; 4.5.6 to 4.5.8 not yet merged. Next: 4.5.9 E2E E-11 to E-13 and README. |
+| Current phase / task | 4.5.6 to 4.5.8 (business-case engine, page and Excel export) merged to main at `6a1de99`; CI green. Next: 4.5.9 E2E E-11 to E-13 and README. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -38,6 +38,7 @@
 - Production probe: the page shows ₹17.94 cr (Optimistic) and LibreOffice's recalculated Summary matches; no requests after the click; axe clean.
 - After editing the file to ΔECL 20 cr, LibreOffice gives R-01 (10.5 / 10.3 / 0.582524 / 27.636364), R-02 (5.25, 13.318182) and R-03 (15.75).
 **Next:** 4.5.9 E2E E-11 to E-13 and README.
+**Merged:** to main at `6a1de99` (fast-forward), 2026-12-18; CI run 50363215910 green.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.7 Business Case UI
 **Did:**
@@ -63,6 +64,7 @@
 - Lint and typecheck clean. 849 tests pass; coverage 95.7% lines, engine 100% / 98.92%. pytest 110; build OK; Playwright 7 / 7.
 
 **Next:** 4.5.8 Excel export with live formulas (inputs, calculations and summary sheets; E-12).
+**Merged:** to main at `6a1de99` (fast-forward), 2026-12-18; CI run 50363215910 green.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.6 business-case engine
 **Did:**
@@ -83,6 +85,7 @@
 - Lint and typecheck clean. 830 tests pass; coverage 95.5% lines, engine 100% / 98.92%. pytest 110; build OK; Playwright 7 / 7.
 
 **Next:** 4.5.7 Business Case UI (levers, cases, costs, charts, source tags, recall-link switch).
+**Merged:** to main at `6a1de99` (fast-forward), 2026-12-18; CI run 50363215910 green.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.5b DPD history upload
 **Did:**
