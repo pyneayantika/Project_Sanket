@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.6 done (ADR-073) and merged to main at `023e304`; CI run 50382383539 green, the first with e2e (17 of 17) and the Lighthouse gate (desktop 100 / 92 / 99 / 99 / 100, a11y 100). Next: 4.7 README or Phase 5. |
+| Current phase / task | 4.7 README done (ADR-074), not yet merged to main. 4.6 is on main (`023e304`). Next: merge on request, then Phase 5 (5.1 Scenarios, 5.2 Regulatory, 5.3 E-06) before 4.8 and the v0.1.0 tag. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `023e304` on `main` (CI run 50382383539, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,24 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.7 README
+**Found:**
+- The README already had the demo script and credits, but its disclaimer wording differed from RULES §7.
+- It listed Scenario Explorer, Regulatory mapping and Ask Sanket as MVP features, though their pages are placeholders.
+- It had no screenshots.
+**Did:**
+- README: exact disclaimer; a "What is built" status table; six screenshots following the demo script; quick start and commands; privacy and security; disclaimers.
+- `scripts/readme-screenshots.mjs` retakes the screenshots from a production build.
+- `src/config/readme.contract.test.ts`: disclaimer, credits, images, and no "compliant" or "validated".
+**Evidence:**
+- Gates: lint, typecheck, 882 unit tests, coverage 95.44% lines.
+- The contract test fails on a planted banned word and a broken image link.
+- No app code changed, so the e2e suite and the build were not re-run (both green at `023e304`).
+**For the PO (demo message, not code):**
+- On the demo book the insurance shift is small: sum insured in Red districts goes from ₹631 cr to ₹663 cr (+1.0% of SI) at 2050 hothouse, so part 2's "grows" line is true but modest.
+- The Business Case shows 3-year ROI 1,531% and payback 1.0 month even in the Conservative case, because the §13.4 worked-example costs are small against the demo ΔECL. A finance audience may find that hard to believe.
+**Next:** merge on request; Phase 5; then 4.8 and v0.1.0.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.6 E2E, axe, Lighthouse
 **Found:**

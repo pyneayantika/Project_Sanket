@@ -156,6 +156,8 @@ E-11 to E-13 (4.5.9, ADR-071):
 - `e2e/business-case.spec.ts` (E-12) reads each downloaded workbook back with its formulas (`e2e/xlsx-reader.ts`, Node zlib only) and evaluates them with the unit-test evaluator. With the engine's ΔECL they must give the page's figure; with ΔECL set to ₹20 crore they must give R-01 to R-03.
 - `e2e/dpd-upload.spec.ts` (E-13) uses the V-09 recorder (`e2e/leak-check.ts`, shared with V-09). The upload has the template's header and the demo rows, with marker exposures.
 
+README contract (4.7, ADR-074): `src/config/readme.contract.test.ts` checks that the README has the exact disclaimer and every data credit, that its images exist, and that it never says "compliant" or "validated".
+
 E-01 to E-03, axe and Lighthouse (4.6, ADR-073):
 - `e2e/overview.spec.ts` (E-01): the KPIs must equal `overviewKpis(runEngine(…))` on the served files with the store's defaults. After one warm-up visit, the DEMO label, methodology version and group exposure must be visible within 3 s. A second test measures layout shift on `/`, `/backtest` and `/business-case` in a 1350 × 940 window and fails at 0.1 or more.
 - `e2e/hazard-map.spec.ts` (E-02): toggles every peril, then clicks a district shape on the Leaflet map and a named district (Puri) in the table. The panel's scores must equal the `hazard_scores` file, or show "No reliable … data" where ADR-023 excludes a peril.

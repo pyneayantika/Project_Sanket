@@ -665,6 +665,21 @@
 
 ---
 
+### ADR-074 · 2026-12-18 · README for the MVP: screenshots from a script, honest status table, contract test (ROADMAP 4.7)
+- **Decision:**
+  - The README opens with the exact RULES §7 disclaimer and an Overview screenshot.
+  - A "What is built" table gives each module's status: built, ROADMAP 5.1/5.2, v0.2 or V1. Scenario Explorer, Regulatory mapping and Ask Sanket are listed as not built yet; the old feature list presented them as MVP features.
+  - Six screenshots, one per step of the demo script, sit in `docs/screenshots/`. They are taken from a production build on the demo data by `scripts/readme-screenshots.mjs` (Playwright, already a dependency), at 1350 × 940.
+  - New sections: quick start and commands, privacy and security (browser-only data, `connect-src 'self'`, blocked personal-data columns), and disclaimers (synthetic data, assumptions, illustrative claims, method-demo backtest, worked-example business case, "mapped to" for regulation).
+  - `src/config/readme.contract.test.ts`: the README must carry `DISCLAIMER` word for word and every `DATA_ATTRIBUTION` source. Every linked image must exist, and "compliant", "compliance" and "validated" (except "not validated") must not appear.
+- **Why:** a script keeps the screenshots reproducible when the UI changes. The contract test stops the README drifting from the app's own disclaimer and credits (it had already drifted once, ADR-072).
+- **Alternatives:** hand-taken screenshots (not reproducible); an animated GIF (large, cannot be diffed); JPEG (smaller, blurs text).
+- **Consequences:**
+  - About 950 KB of PNGs in the repository. Retake them with the script after visible UI changes.
+  - The status table must be updated as Phase 5 and v0.2 land.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
