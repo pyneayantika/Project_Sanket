@@ -7,6 +7,11 @@ export const DATA_FILES = {
   manifest: "/data/manifest.json",
   boundaries: "/data/districts.topo.json",
   hazardScores: "/data/hazard_scores.v0.1.json",
+  /**
+   * Dated daily hazard for the backtest event windows and monthly hot days (DATA.md §3.6,
+   * ROADMAP 1.8 / 4.5.1). Loaded only by the Backtest Lab, never at startup.
+   */
+  hazardDailyEvents: "/data/hazard_daily_events.v0.1.json",
   demoLoans: "/data/synthetic/loans.v0.1.csv",
   demoPolicies: "/data/synthetic/policies.v0.1.csv",
   /** Folder of the downloadable BYOD templates (written by pipeline/25_templates.py). */

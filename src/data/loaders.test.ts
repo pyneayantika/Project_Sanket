@@ -48,6 +48,18 @@ async function rejection(p: Promise<unknown>): Promise<DataLoadError> {
 }
 
 describe("loaders on the committed files", () => {
+  it("every JSON and CSV in DATA_FILES is a manifest output (hashes: manifest contract test)", () => {
+    const manifest = JSON.parse(manifestText) as {
+      outputs: { file: string }[];
+    };
+    const outputs = new Set(manifest.outputs.map((o) => o.file));
+    const files = Object.values(DATA_FILES).filter(
+      (f) => /\.(json|csv)$/.test(f) && f !== DATA_FILES.manifest,
+    );
+    expect(files).toContain(DATA_FILES.hazardDailyEvents);
+    for (const file of files) expect(outputs, file).toContain(`public${file}`);
+  });
+
   it("load the manifest, hazard scores and demo portfolio, consistent with each other", async () => {
     const { manifest, hazard, demo } = await loadStartupData(diskFetcher());
     expect(manifest.methodology_version).toBe(METHODOLOGY_VERSION);
