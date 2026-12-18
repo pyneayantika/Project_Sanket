@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.7 README done (ADR-074), not yet merged to main. 4.6 is on main (`023e304`). Next: merge on request, then Phase 5 (5.1 Scenarios, 5.2 Regulatory, 5.3 E-06) before 4.8 and the v0.1.0 tag. |
+| Current phase / task | 4.7 README done (ADR-074) and merged to main at `6ed31b5`; CI run 50385852242 green (unit, build, e2e 17 of 17, Lighthouse gate). Next: Phase 5 (5.1 Scenarios, 5.2 Regulatory, 5.3 E-06), then 4.8 and the v0.1.0 tag. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `023e304` on `main` (CI run 50382383539, success, e2e and Lighthouse included). |
+| Last green CI commit | `6ed31b5` on `main` (CI run 50385852242, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -38,6 +38,13 @@
 - On the demo book the insurance shift is small: sum insured in Red districts goes from ₹631 cr to ₹663 cr (+1.0% of SI) at 2050 hothouse, so part 2's "grows" line is true but modest.
 - The Business Case shows 3-year ROI 1,531% and payback 1.0 month even in the Conservative case, because the §13.4 worked-example costs are small against the demo ΔECL. A finance audience may find that hard to believe.
 **Next:** merge on request; Phase 5; then 4.8 and v0.1.0.
+**Merged:**
+- To main at `ed431da` on 2026-12-18. CI run 50385074103 **failed** in the unit step on two timing tests:
+  - The 4.6 worker data-load test timed out at the 5 s default: it parsed the full 70,000-row demo data twice under coverage.
+  - V-08 (upload budget) took 3.33 s against 3 s, likely slowed by that test's extra CPU.
+- Fix `6ed31b5`: the worker test serves the demo CSVs cut to 500 rows and has a 30 s limit. The V-08 budget is unchanged.
+- Main fast-forwarded to `6ed31b5`; CI run 50385852242 green: e2e 17 of 17; Lighthouse desktop 99 / 92 / 99 / 100 / 100, accessibility 100.
+- Main was red for about 10 minutes.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.6 E2E, axe, Lighthouse
 **Found:**
