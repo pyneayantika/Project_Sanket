@@ -363,6 +363,14 @@
 
 ---
 
+### ADR-056 · 2026-12-18 · Event Simulator: footprint selection, presets, intensity labels; methodology v0.11 (ROADMAP 4.1)
+- **Decision:** Product owner, 2026-12-18. `/simulator` defines an event: peril (radio), intensity (0–100 slider) and a footprint built from a preset, a whole state, single districts (keyboard pickers) or clicks on the map (click toggles a district). Footprint size and the loans, EAD, policies and sum insured inside update live; **"Run event"** applies it (`setEvent`, event mode on every page) and a header chip "Event: name · n districts · Back to chronic" shows it while it is on. A run is named after its preset when it matches one exactly, otherwise "Custom <peril> event, intensity <n>". The intensity is shown with its band and an IMD-style category per peril (**A-28, METHODOLOGY §6.4, v0.11**; labels only, the bands are the loss bands). Presets (`src/config/events.ts`): Odisha coast cyclone, the 7 coastal districts of the synthetic cluster, cyclone 85 (the worked-example intensity); Chennai urban flood, Chennai, Thiruvallur, Kancheepuram, Chengalpattu, rain 80; North India heatwave, districts of Uttar Pradesh, Rajasthan, Haryana, Delhi and Punjab with baseline heat > 70 (105 districts), heat 80. Change control §14 followed for v0.11: METHODOLOGY.md, `METHODOLOGY_VERSION`, data files, data dictionary and manifest re-stamped (values unchanged), register row A-28.
+- **Why:** A Run button keeps the other pages stable while the user edits and makes "the event in use" explicit (header chip, RULES golden rule 7 in spirit). IMD words help pick a plausible intensity without pretending the score is a wind speed or rainfall amount. Presets reuse districts already in the config, and the heatwave preset is a data rule rather than a hand list, so it follows the hazard file.
+- **Alternatives:** Live re-run on every change (≈ 0.9 s per run on the demo; other pages would change while editing); band labels only (PRD asks for IMD categories); a wider Tamil Nadu flood preset (all 8 coastal districts; PO kept the four Dec 2023 districts); presets as hand-picked district lists for the heatwave (would drift from the data).
+- **Consequences:** Demo results (baseline): Odisha coast cyclone ₹6.98 cr (ΔECL ₹0.90 cr + illustrative claims ₹6.08 cr); North India heatwave ₹5.77 cr (ΔECL only; heat damage ratio 0 by method); a run ≈ 0.9 s. G-11: the Odisha preset reproduces the worked example (₹4.865844 cr). Accessibility: the map container is now a labelled region (axe `nested-interactive` on every map page) and the two `aside` landmarks are named. Results in detail (waterfall, splits) are 4.2; saving and comparing events 4.4. Tests: `src/lib/event.test.ts` (23), `event-simulator.test.tsx` (7).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

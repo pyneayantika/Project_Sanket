@@ -60,7 +60,7 @@
 
 ## Phase 4: Event Simulator and Exports (≈1 week) → **MVP demo-ready**
 
-- [ ] 4.1 M5 footprint selection (map click, state, presets)
+- [x] 4.1 M5 footprint selection (map click, state, presets)
 - [ ] 4.2 Event results: group loss, waterfall, entity / segment / district split
 - [ ] 4.3 Suggested actions (rule-based)
 - [ ] 4.4 Compare up to 3 events

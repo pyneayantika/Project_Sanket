@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 3.7 network-leak test V-09 (ADR-055) merged; Phase 3 complete. `main` at `804583a` (CI run 50254239574 green). Next: 4.1 M5 footprint selection. |
+| Current phase / task | 4.1 M5 footprint selection (ADR-056, methodology v0.11) done on the branch; `main` at 3.7 (`804583a`). Next: 4.2 event results. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.1 M5 footprint selection
+**Did:** PO decisions: band + IMD-style labels (A-28, methodology v0.11, re-stamped per §14); presets as proposed; Run button. `src/config/events.ts`, `src/lib/event.ts`, `src/components/simulator/` (presets, peril, slider with label, state / district pickers, map click toggle, footprint chips and exposure, Run event / Clear footprint / Back to chronic, group event loss headline); store `ActiveEvent` with display `name`; header chip `calc-mode`. Map container `role="region"` (axe nested-interactive) and named `aside` landmarks (pre-existing on `/map`). Fixed `addToFootprint` letting repeated incoming codes through (caught by its test). ADR-056; TESTING G-11; ARCHITECTURE §4; ROADMAP 4.1 ticked.
+**Evidence:** lint, typecheck clean; 623 tests pass (56 files); coverage overall 95.81% lines, engine 100% / 99.58%; pytest 110; build OK; Playwright 6/6; axe clean on `/simulator`, `/map`, `/` with maps loaded. Probe (production): Odisha preset 7 districts, 1,286 loans (₹117.36 cr EAD), 618 policies (₹82.91 cr SI); map click 7 → 6 → 7; run ≈ 0.9 s → ₹6.98 cr; heatwave 105 districts → ₹5.77 cr; Overview shows the same in event mode; no console errors.
+**Next:** 4.2 event results (waterfall, entity / segment / district split).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 3.7 network-leak E2E test (V-09)
 **Did:** `e2e/network-leak.spec.ts`: marker-carrying loans, policies and aggregated uploads; every nav page in YOUR DATA, re-run at 2050 / hothouse plus the ±50% sensitivity; all requests (page and workers) same-origin GET/HEAD, no body, no markers; no markers in websocket frames, console, web storage or cookies; no IndexedDB or Cache Storage; DEMO after reload; self-check test plants five kinds of leak and expects them caught. `src/security/privacy-surface.test.ts`: reviewed-uses list for network and storage APIs in browser code, `DATA_FILES` under `/data/`, no telemetry packages. Leaflet initial fit no longer animated (one unreproduced `_leaflet_pos` error). ADR-055; TESTING V-09 row; SECURITY checklist pointers; ROADMAP 3.7 ticked.

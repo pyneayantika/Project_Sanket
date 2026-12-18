@@ -38,6 +38,7 @@ Coverage target: **engine ≥ 95% lines and branches**; overall ≥ 70%. Enforce
 | G-08 | Any segment, all H = 0 | PD_climate = PD_base; ΔECL = 0 |
 | G-09 | Property, rain event, H=55 (Amber), SI 10 cr | Claims = 0.10 |
 | G-10 | Motor, cyclone event, H=35 | Claims = 0 (below Amber) |
+| G-11 | G-04 loans and policy placed in Puri, event = "Odisha coast cyclone" preset (cyclone 85, footprint from the preset on the real hazard file) | 4.865844 (PRD M5 "demo preset reproduces golden example"; `src/lib/event.test.ts`) |
 
 ### 2.0 Insurance exposure golden tests
 
