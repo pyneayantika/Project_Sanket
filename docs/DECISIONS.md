@@ -464,6 +464,24 @@
 
 ---
 
+### ADR-065 · 2026-12-18 · Backtest golden and leakage tests run through the real path, with planted look-ahead to prove the leakage tests bite (ROADMAP 4.5.4)
+- **Decision:**
+  - **B-01 to B-06** (`backtest.golden.test.ts`) use a 100-district DPD fixture: 24 months flat at 2%; a +2 pp rise in July 2024 for the 20 stressed districts; flag dates set as whole weeks before 1 July, so the 15 lead times are exact with a median of 4. The fixture runs through `evaluateBacktest`, the same path as the app.
+  - B-04's "negative leads floored to 0" is checked on `backtestMetrics`. The window starts the month after the flag, so `evaluateBacktest` itself cannot produce a negative lead.
+  - B-06 checks the full headline sentence.
+  - **L-01 to L-03** (`backtest.leakage.test.ts`) are properties over random dates, random daily series (1–5 districts, 1–60 days, null gaps) and random acute rules:
+    - L-01: `pointInTime` never returns a later record or drops an earlier one; and every acute flag is reproduced from only the records dated on or before it.
+    - L-02: chronic flags are unchanged by any future-horizon scores, and in `runBacktest` by the dated series.
+    - L-03: rewriting a flagged district's data after its flag date changes no flag; rewriting every district after a cut-off changes no flag dated on or before the cut-off and adds none.
+  - The CI integrity check now requires every B and L ID in TESTING.md to be named by an engine test.
+- **Why:** These tests carry the Backtest Lab's credibility claim ("no look-ahead, ever"). To show they would catch leakage, two look-ahead bugs were planted temporarily: acute flags reading 3 days ahead failed L-01 and L-03; chronic flags reading 2050 scores failed L-02. The engine was restored unchanged.
+- **Alternatives:**
+  - Golden tests on `backtestMetrics` alone: misses the stress rule and lead-time arithmetic.
+  - Leakage by example only: misses edge cases such as missing days, window edges and null values.
+- **Consequences:** No engine, methodology or data change. A future change to `backtest.ts` that adds look-ahead or reads future scores fails CI.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

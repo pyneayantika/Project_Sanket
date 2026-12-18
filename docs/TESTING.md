@@ -84,6 +84,8 @@ Fixture: 100 districts; 20 stressed; 25 flagged, of which 15 stressed; lead time
 | L-02 | Chronic flag method uses only 1991–2020 climatology |
 | L-03 | Changing post-flag hazard data does not change any flag |
 
+B-01 to B-06 are in `src/engine/__tests__/backtest.golden.test.ts`. They run DPD rows through `evaluateBacktest`, not only the metrics function. L-01 to L-03 are fast-check properties in `backtest.leakage.test.ts`. The CI integrity check (`test-integrity.test.ts`) requires every B and L ID to be named by an engine test (ADR-065).
+
 ---
 
 ## 3. Property-based tests

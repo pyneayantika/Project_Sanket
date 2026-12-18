@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.3 backtest engine (ADR-063) and the PO decision on its finding: framing, metric definitions and recall link, methodology v0.12 (ADR-064), on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5.4 golden B-01 to B-06 and leakage L-01 to L-03. |
+| Current phase / task | 4.5.4 backtest golden and leakage tests done (ADR-065) on branch `claude/dreamy-gates-v8bhw0`; 4.5.3 to 4.5.4 not yet merged. Next: 4.5.5 M12 Backtest Lab UI. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,20 @@
 ---
 
 ## Session log
+
+### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.4 backtest golden and leakage tests
+**Did:**
+- `backtest.golden.test.ts`: B-01 to B-06 on the TESTING §2.1 fixture, through `evaluateBacktest`.
+- `backtest.leakage.test.ts`: L-01 to L-03 as fast-check properties.
+- Test-integrity check extended to the B and L IDs.
+- TESTING note; ADR-065; ROADMAP 4.5.4 ticked.
+
+**Evidence:**
+- B-01 TP 15, FP 10, FN 5, TN 70. B-02 recall 0.75, precision 0.60. B-03 lift 9.0. B-04 median lead 4 weeks, negatives floored. B-05 lift n/a. B-06 headline exact.
+- Planted look-ahead (acute reading 3 days ahead; chronic reading 2050 scores) failed L-01, L-03 and L-02 respectively; the engine was restored unchanged.
+- Lint and typecheck clean. 757 tests pass; coverage 95.96% lines, engine 100% / 98.84%. pytest 110; build OK; Playwright 7 / 7.
+
+**Next:** 4.5.5 M12 Backtest Lab UI: presets, both methods side by side with roles and definitions (v0.12), settings, metrics, hits / misses map, banner and synthetic line, slide export.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PO decision on the 4.5.3 finding, methodology v0.12
 **Did:**
