@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.9 E2E E-11 to E-13 and README demo script done (ADR-071) on branch `claude/dreamy-gates-v8bhw0`; not yet merged. Next: 4.5.10 SECURITY.md §2 and release v0.1.5. |
+| Current phase / task | 4.5.9 (E2E E-11 to E-13, README demo script) merged to main at `ebe9ca6`; CI green. Next: 4.5.10 SECURITY.md §2 and release v0.1.5. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -31,6 +31,7 @@
 - Gates: lint, typecheck, 864 unit tests, coverage 95.7% lines (engine 100% lines), pytest 110, build, e2e 10 of 10.
 - A deliberate formula error in the export builder made E-12 fail (ROI 16.5 instead of 13.318182).
 **Next:** 4.5.10 SECURITY.md §2 and release v0.1.5.
+**Merged:** to main at `ebe9ca6` (fast-forward), 2026-12-18; CI run 50371207634 green (E-11 to E-13 included).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.8 Business Case Excel export
 **Did:**
