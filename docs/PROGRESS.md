@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.5.10 SECURITY.md §2 done (ADR-072, SECURITY.md §4) on branch `claude/dreamy-gates-v8bhw0`; not yet merged. The v0.1.5 tag is held by the PO until 4.6 to 4.8 and Phase 5. Next: PO to choose the next task (4.6 E2E E-01 to E-03 + Lighthouse, 4.7 README, or Phase 5). |
+| Current phase / task | 4.5.10 SECURITY.md §2 done (ADR-072, SECURITY.md §4) and merged to main at `d1f52eb`; CI green. The v0.1.5 tag is held by the PO until 4.6 to 4.8 and Phase 5. Next: PO to choose the next task (4.6 E2E E-01 to E-03 + Lighthouse, 4.7 README, or Phase 5). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -37,6 +37,7 @@
 - `pnpm audit`: no high; 2 moderate (minimatch via write-excel-file, not in the browser build).
 **Open:** run gitleaks or GitHub secret scanning at tag time (not reachable here); RULES §10 example list; `pnpm audit` in CI?
 **Next:** PO to choose: 4.6, 4.7 or Phase 5, then the v0.1.0 / v0.1.5 tags.
+**Merged:** to main at `d1f52eb` (fast-forward), 2026-12-18; CI run 50374962440 green (security headers e2e included). No tag.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.5.9 E2E E-11 to E-13 and README
 **Did:**
