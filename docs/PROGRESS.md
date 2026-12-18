@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.4 event comparison (ADR-059) on branch `claude/dreamy-gates-v8bhw0`, not yet merged. Next: 4.5 M11 PDF board summary + Excel export. |
+| Current phase / task | 4.4 event comparison (ADR-059) merged; `main` at `00f08d2` (CI run 50300250108 green). Next: 4.5 M11 PDF board summary + Excel export. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `1456d03` on `main` (CI run 49898517235, success). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -25,6 +25,7 @@
 **Did:** PO decisions: saved events in memory only; comparison re-runs each saved event on the current settings. Store `savedEvents`, `saveEvent` (refuses duplicates and a fourth), `removeSavedEvent`, `eventInput(event)`; `EVENT_COMPARE.maxSaved` = 3; `src/lib/event-compare.ts` (summary per event, side-by-side rows, largest marked); `src/components/simulator/event-comparison.tsx` (saved list with Run / Remove, comparison in a short-lived worker, status, table); "Save for comparison" in the simulator; `EventSimulator` takes an optional `createEngine` for tests. ADR-059; ARCHITECTURE §4; ROADMAP 4.4 ticked.
 **Evidence:** lint, typecheck clean; 669 tests pass (61 files); coverage overall 96.25% lines, engine 100% / 99.27%; pytest 110; build OK; Playwright 6/6 (V-09 included); axe clean on `/simulator` with the comparison. Probe (production, baseline): three presets saved and compared in ≈ 2.4 s; group event loss Odisha ₹6.98 cr, Chennai ₹6.77 cr, heatwave ₹5.77 cr (as in 4.2); horizon 2050 re-runs (≈ 2.5 s, same losses by A-26); remove updates the list; no console errors, only same-origin GETs.
 **Next:** 4.5 M11 PDF board summary + Excel export.
+**Merged:** `main` fast-forwarded to `00f08d2` on PO request; CI run 50300250108 green.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.3 suggested actions
 **Did:** METHODOLOGY §8 rules in `src/config/actions.ts`; pure `suggestedActions` and `redEventDistricts` in `src/engine/alerts.ts` (was an empty stub); engine roll-up `bySegmentDistrict`; `src/components/simulator/suggested-actions.tsx` in the event results panel (action, trigger, districts and exposure, reserve basis for insurance, "not advice" note, empty state). The panel now takes the event spec instead of the footprint. Assumption: "Red" = event intensity > 70 for the event's peril inside the footprint; hotspot rule = chronic group hotspots inside the footprint (ADR-058; no methodology change). ADR-058; ROADMAP 4.3 ticked.
