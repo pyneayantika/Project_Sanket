@@ -1,9 +1,11 @@
-/** Event results panel (ROADMAP 4.2): KPIs, waterfall, splits, district list. */
+/** Event results panel (ROADMAP 4.2, 4.3): KPIs, waterfall, splits, districts, actions. */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EventResultsPanel } from "@/components/simulator/event-results-panel";
+import { SuggestedActions } from "@/components/simulator/suggested-actions";
 import { RUPEES_PER_CRORE } from "@/config";
 import { runEngine } from "@/engine";
+import { aggregate } from "@/engine/aggregate";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 
 const cr = RUPEES_PER_CRORE;
@@ -15,7 +17,8 @@ const names = new Map(
   codes.map((c, i) => [c, { district_name: `D${i + 1}`, state_name: "S" }]),
 );
 
-function setup(footprint = codes) {
+function setup(footprint = codes, intensity = 85) {
+  const event = { peril: "cyclone" as const, intensity, footprint };
   const output = runEngine({
     hazard,
     loans: [
@@ -46,7 +49,7 @@ function setup(footprint = codes) {
       mode: "event",
       horizon: "baseline",
       scenario: "delayed",
-      event: { peril: "cyclone", intensity: 85, footprint },
+      event,
     },
     meta: { dataVersion: "v0.1", computedAt: "2026-12-18T00:00:00Z" },
   });
@@ -54,7 +57,7 @@ function setup(footprint = codes) {
     <EventResultsPanel
       name="Test cyclone"
       output={output}
-      footprint={footprint}
+      event={event}
       names={names}
     />,
   );
@@ -120,5 +123,57 @@ describe("EventResultsPanel", () => {
     expect(
       screen.getByText("1 footprint district has no group exposure."),
     ).toBeInTheDocument();
+  });
+
+  it("suggests the §8 actions the event triggers", () => {
+    setup();
+    const region = screen.getByRole("region", { name: "Suggested actions" });
+    expect(region).toHaveTextContent(/not advice/);
+    const items = within(region).getAllByRole("listitem");
+    expect(items.map((i) => i.dataset.action)).toEqual([
+      "flood_home_loans",
+      "flood_insurance",
+    ]);
+    expect(items[0]).toHaveTextContent(
+      "Prepare moratorium / restructuring readiness",
+    );
+    expect(items[0]).toHaveTextContent("1 district, ₹80.00 cr exposure: D1.");
+    expect(items[1]).toHaveTextContent(
+      "Initial event reserve basis: ₹4.00 cr (illustrative claims)",
+    );
+  });
+
+  it("names five districts, then counts the rest", () => {
+    const out = aggregate(
+      codes.slice(0, 7).map((c, i) => ({
+        entity: "HFC" as const,
+        segment: "HFC_HOME" as const,
+        district_code: c,
+        exposure: (10 - i) * cr,
+        crs: 50,
+        eclBase: 0,
+        eclClimate: 0,
+        deltaEcl: 0,
+        insuranceLoss: 0,
+        partial: false,
+      })),
+    );
+    render(
+      <SuggestedActions
+        output={out}
+        event={{ peril: "rain", intensity: 90, footprint: codes }}
+        names={names}
+      />,
+    );
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      "7 districts, ₹49.00 cr exposure: D1, D2, D3, D4, D5 and 2 more.",
+    );
+  });
+
+  it("says no rule fires below Red", () => {
+    setup(codes, 70);
+    const region = screen.getByRole("region", { name: "Suggested actions" });
+    expect(within(region).queryAllByRole("listitem")).toHaveLength(0);
+    expect(region).toHaveTextContent(/No rule fires for this event/);
   });
 });

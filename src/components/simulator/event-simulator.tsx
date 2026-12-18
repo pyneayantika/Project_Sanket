@@ -372,7 +372,7 @@ export function EventSimulator() {
           <EventResultsPanel
             name={active.name ?? "Event"}
             output={output}
-            footprint={active.footprint}
+            event={active}
             names={byCode}
           />
         ) : (

@@ -1,13 +1,15 @@
 "use client";
 /**
  * Event results (PRD M5, ROADMAP 4.2, ADR-057): group event loss, the footprint waterfall and
- * the split by entity, segment and district. Claims are illustrative (METHODOLOGY §6.6).
+ * the split by entity, segment and district; suggested actions (4.3, METHODOLOGY §8). Claims are illustrative (METHODOLOGY §6.6).
  */
 import { useMemo, useState } from "react";
 import { EventWaterfall } from "@/components/charts";
 import { KpiCard } from "@/components/kpi";
+import { SuggestedActions } from "@/components/simulator/suggested-actions";
 import { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config";
 import type { EngineOutput } from "@/engine";
+import type { EventSpec } from "@/engine/hazard";
 import {
   eventResults,
   type DistrictName,
@@ -91,14 +93,15 @@ function LossTable({
 export function EventResultsPanel({
   name,
   output,
-  footprint,
+  event,
   names,
 }: {
   name: string;
   output: EngineOutput;
-  footprint: readonly string[];
+  event: EventSpec;
   names: ReadonlyMap<string, DistrictName>;
 }) {
+  const footprint = event.footprint;
   const r = useMemo(
     () => eventResults(output, footprint, names),
     [output, footprint, names],
@@ -138,6 +141,8 @@ export function EventResultsPanel({
           note="EAD + sum insured"
         />
       </dl>
+
+      <SuggestedActions output={output} event={event} names={names} />
 
       <section
         aria-labelledby="waterfall-title"

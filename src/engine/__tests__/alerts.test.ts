@@ -3,9 +3,11 @@
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { RAG, SUGGESTED_ACTIONS } from "@/config";
+import { EVENT_PRESETS, RAG, SUGGESTED_ACTIONS } from "@/config";
 import type { EntityCode, SegmentCode } from "@/config";
 import { SEGMENTS } from "@/config";
+import { runEngine } from "@/engine";
+import { loadDemo } from "@/engine/__tests__/demo-data";
 import { aggregate } from "@/engine/aggregate";
 import type { ExposureResult, Hotspot } from "@/engine/aggregate";
 import { redEventDistricts, suggestedActions } from "@/engine/alerts";
@@ -204,5 +206,36 @@ describe("suggestedActions (METHODOLOGY §8)", () => {
         },
       ),
     );
+  });
+});
+
+describe("suggestedActions on the demo portfolio", () => {
+  it("the Odisha coast cyclone preset triggers the home-loan, insurance and no heat rule", () => {
+    const preset = EVENT_PRESETS.find((p) => p.id === "odisha_coast_cyclone")!;
+    if (!("districtCodes" in preset.footprint))
+      throw new Error("listed preset");
+    const ev: EventSpec = {
+      peril: preset.peril,
+      intensity: preset.intensity,
+      footprint: preset.footprint.districtCodes,
+    };
+    const out = runEngine({
+      ...loadDemo(),
+      context: {
+        mode: "event",
+        horizon: "baseline",
+        scenario: "delayed",
+        event: ev,
+      },
+      meta: { dataVersion: "test", computedAt: "2026-12-18T00:00:00Z" },
+    });
+    const actions = suggestedActions(out, ev);
+    expect(ids(actions)).toContain("flood_insurance");
+    expect(ids(actions)).not.toContain("heat_collections");
+    const gi = actions.find((a) => a.id === "flood_insurance")!;
+    const giClaims = out.bySegmentDistrict
+      .filter((r) => r.segment.startsWith("GI_"))
+      .reduce((s, r) => s + r.insuranceLoss, 0);
+    expect(gi.reserve).toBeCloseTo(giClaims, 6);
   });
 });
