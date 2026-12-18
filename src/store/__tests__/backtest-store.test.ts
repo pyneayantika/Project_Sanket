@@ -58,6 +58,15 @@ describe("backtest store slice", () => {
     expect(f).toHaveBeenCalledTimes(2);
   });
 
+  it("uses the loader it is given (the Lab's worker loader, 4.6)", async () => {
+    const store = createAppStore();
+    const files = { events: data.events, dpd: data.dpd };
+    const load = vi.fn(async () => files);
+    await store.getState().loadBacktestData(undefined, load);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(store.getState().backtestData).toEqual(files);
+  });
+
   it("reports a failed load and can retry", async () => {
     const store = createAppStore();
     await store

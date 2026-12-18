@@ -6,6 +6,7 @@
  * Lab's current settings and DPD history. Carries the Lab's data notice, the disclaimer, the methodology
  * version, data mode, assumptions state and date (RULES §6–7).
  */
+import { loadBacktestFilesInWorker } from "@/workers/engine-client";
 import Link from "next/link";
 import { useEffect } from "react";
 import {
@@ -50,7 +51,7 @@ export function BacktestSlide({
   const preset = presetById(settings.presetId);
 
   useEffect(() => {
-    void loadBacktestData();
+    void loadBacktestData(undefined, loadBacktestFilesInWorker);
   }, [loadBacktestData]);
 
   // The date comes from the run (client only), so the server render has none (prerender).

@@ -8,7 +8,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -38,12 +38,14 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # On pull requests and on main (4.6, ADR-073): E-01 to E-13, axe on every page.
       - name: Playwright and axe
-        if: github.event_name == 'pull_request'
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:e2e
 
+      # Release gate (PRD §7, RELEASE-PLAN; ADR-073): desktop median of 3 runs per main page,
+      # fails below Performance 80 or Accessibility 90; mobile scores are printed for information.
       - name: Lighthouse
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
@@ -53,7 +55,4 @@ jobs:
             sleep 2
           done
           curl -sf http://127.0.0.1:3000 > /dev/null
-          npx --yes lighthouse@12 http://127.0.0.1:3000 \
-            --only-categories=performance,accessibility \
-            --chrome-flags="--headless --no-sandbox --disable-gpu" \
-            --output=json --output-path=./lighthouse.json
+          node scripts/lighthouse-gate.mjs http://127.0.0.1:3000

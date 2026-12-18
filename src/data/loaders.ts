@@ -35,11 +35,14 @@ export type DataLoadErrorKind = "network" | "invalid" | "version";
 export class DataLoadError extends Error {
   readonly kind: DataLoadErrorKind;
   readonly file: string;
+  /** The message without the file name, so the error can be rebuilt after a worker hop. */
+  readonly detail: string;
   constructor(kind: DataLoadErrorKind, file: string, message: string) {
     super(`${file}: ${message}`);
     this.name = "DataLoadError";
     this.kind = kind;
     this.file = file;
+    this.detail = message;
   }
 }
 
@@ -220,6 +223,22 @@ export async function loadDemoDpd(
 ): Promise<DpdRow[]> {
   const file = DATA_FILES.demoDpd;
   return dpdFromCsv(await fetchText(fetcher, file), file);
+}
+
+export type BacktestFiles = {
+  events: HazardDailyEventsFile;
+  dpd: DpdRow[];
+};
+
+/** What the Backtest Lab needs: the dated event windows and the demo DPD history. */
+export async function loadBacktestFiles(
+  fetcher: Fetcher = defaultFetcher,
+): Promise<BacktestFiles> {
+  const [events, dpd] = await Promise.all([
+    loadHazardDailyEvents(fetcher),
+    loadDemoDpd(fetcher),
+  ]);
+  return { events, dpd };
 }
 
 /** Properties of a district boundary (`districts.topo.json`). */

@@ -88,7 +88,8 @@ export function EntityScorecards({
         role="tabpanel"
         id={`${id}-panel`}
         aria-labelledby={`${id}-tab-${active}`}
-        className={running ? "opacity-60" : ""}
+        // Dim stale results while they rerun; never the "Scoring…" message (axe contrast, 4.6).
+        className={running && output ? "opacity-60" : ""}
       >
         <p aria-live="polite" className="sr-only">
           {running ? "Updating results…" : ""}

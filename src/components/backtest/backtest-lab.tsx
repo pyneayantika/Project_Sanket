@@ -7,6 +7,7 @@
  * and false alarms. The user's own DPD history can replace the demo one (4.5.5b). Runs happen
  * in a short-lived worker; nothing leaves the browser.
  */
+import { loadBacktestFilesInWorker } from "@/workers/engine-client";
 import Link from "next/link";
 import type { CreateUploadWorker } from "@/components/data/upload-wizard";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -313,7 +314,7 @@ export function BacktestLab({
   }, [finished, labMode, preset.label, setLabRecall]);
 
   useEffect(() => {
-    void loadBacktestData();
+    void loadBacktestData(undefined, loadBacktestFilesInWorker);
   }, [loadBacktestData]);
 
   let status: string | null = null;

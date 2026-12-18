@@ -23,11 +23,15 @@ import type {
 import {
   DataLoadError,
   loadBoundaries as fetchBoundaries,
-  loadDemoDpd,
-  loadHazardDailyEvents,
+  loadBacktestFiles,
   loadStartupData,
 } from "@/data/loaders";
-import type { DistrictShapes, Fetcher, Portfolio } from "@/data/loaders";
+import type {
+  DistrictShapes,
+  Fetcher,
+  Portfolio,
+  StartupData,
+} from "@/data/loaders";
 import type {
   DistrictHazard,
   DpdRow,
@@ -165,11 +169,18 @@ export type AppState = {
 };
 
 export type AppActions = {
-  loadData(fetcher?: Fetcher): Promise<void>;
+  /** `load` defaults to the main-thread loader; the app passes the worker one (4.6). */
+  loadData(
+    fetcher?: Fetcher,
+    load?: (fetcher?: Fetcher) => Promise<StartupData>,
+  ): Promise<void>;
   /** Loads the boundaries once; does nothing while loading or once loaded. */
   loadBoundaries(fetcher?: Fetcher): Promise<void>;
   /** Loads the event windows and demo DPD history once (Backtest Lab). */
-  loadBacktestData(fetcher?: Fetcher): Promise<void>;
+  loadBacktestData(
+    fetcher?: Fetcher,
+    load?: (fetcher?: Fetcher) => Promise<BacktestData>,
+  ): Promise<void>;
   setBacktestSettings(settings: BacktestSettings): void;
   setBacktestUpload(upload: UploadedDpd): void;
   /** Drops the user's DPD history; the Lab goes back to the demo one. */
@@ -246,10 +257,10 @@ export function createAppStore(initial: Partial<AppState> = {}) {
     ...INITIAL_STATE,
     ...initial,
 
-    async loadData(fetcher) {
+    async loadData(fetcher, load = loadStartupData) {
       set({ load: { status: "loading" } });
       try {
-        const { manifest, hazard, demo } = await loadStartupData(fetcher);
+        const { manifest, hazard, demo } = await load(fetcher);
         set({ manifest, hazard, demo, load: { status: "ready" } });
       } catch (e) {
         set({ load: { status: "error", error: toAppError(e) } });
@@ -268,15 +279,12 @@ export function createAppStore(initial: Partial<AppState> = {}) {
       }
     },
 
-    async loadBacktestData(fetcher) {
+    async loadBacktestData(fetcher, load = loadBacktestFiles) {
       const status = get().backtestLoad.status;
       if (status === "loading" || status === "ready") return;
       set({ backtestLoad: { status: "loading" } });
       try {
-        const [events, dpd] = await Promise.all([
-          loadHazardDailyEvents(fetcher),
-          loadDemoDpd(fetcher),
-        ]);
+        const { events, dpd } = await load(fetcher);
         set({
           backtestData: { events, dpd },
           backtestLoad: { status: "ready" },

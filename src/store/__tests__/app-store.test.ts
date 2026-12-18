@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DATA_FILES, METHODOLOGY_VERSION } from "@/config";
+import { DataLoadError, loadStartupData } from "@/data/loaders";
 import type { Fetcher } from "@/data/loaders";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import { DEFAULT_ENGINE_ASSUMPTIONS, runEngine } from "@/engine/index";
@@ -136,6 +137,25 @@ describe("loadData", () => {
     });
     expect(s.hazard).toBeNull();
     expect(s.engineInput(AT)).toBeNull();
+  });
+
+  it("uses the loader it is given (the app's worker loader, 4.6), errors included", async () => {
+    const store = createAppStore();
+    const real = await loadStartupData(diskFetcher());
+    const load = vi.fn(async () => real);
+    await store.getState().loadData(undefined, load);
+    expect(load).toHaveBeenCalledWith(undefined);
+    expect(store.getState().hazard).toBe(real.hazard);
+    expect(store.getState().load.status).toBe("ready");
+
+    const failing = createAppStore();
+    await failing.getState().loadData(undefined, async () => {
+      throw new DataLoadError("invalid", DATA_FILES.demoLoans, "row 3: bad");
+    });
+    expect(failing.getState().load).toMatchObject({
+      status: "error",
+      error: { kind: "invalid", file: DATA_FILES.demoLoans },
+    });
   });
 
   it("a failed request is a network error", async () => {

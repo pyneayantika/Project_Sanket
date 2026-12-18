@@ -21,6 +21,7 @@ export {
   DataLoadError,
   dpdFromCsv,
   loadBoundaries,
+  loadBacktestFiles,
   loadDemoDpd,
   loadDemoPortfolio,
   loadHazardDailyEvents,

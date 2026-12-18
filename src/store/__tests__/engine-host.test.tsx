@@ -44,6 +44,23 @@ describe("EngineHost", () => {
     expect(loadData).toHaveBeenCalledTimes(1);
   });
 
+  it("hands the start-up loader it is given to loadData (worker loader, 4.6)", () => {
+    const store = createAppStore();
+    const loadData = vi.fn(async () => {});
+    store.setState({ loadData });
+    const loadStartup = vi.fn();
+    render(
+      <AppStoreProvider store={store}>
+        <EngineHost
+          createEngine={() => ({ engine: engineApi, terminate: () => {} })}
+          loadStartup={loadStartup}
+        />
+      </AppStoreProvider>,
+    );
+    expect(loadData).toHaveBeenCalledWith(undefined, loadStartup);
+    expect(loadStartup).not.toHaveBeenCalled();
+  });
+
   it("scores once data is there, again when an input changes, not for other changes", async () => {
     const { store, run } = host(READY);
     await act(async () => {});

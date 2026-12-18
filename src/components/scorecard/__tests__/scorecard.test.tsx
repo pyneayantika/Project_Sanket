@@ -104,6 +104,11 @@ describe("EntityScorecards", () => {
     expect(screen.getByText("Scoring the portfolio…")).toBeInTheDocument();
   });
 
+  it("does not dim the waiting message during the first run (contrast, 4.6)", () => {
+    renderPage({ results: { status: "running", previous: null } });
+    expect(screen.getByRole("tabpanel")).not.toHaveClass("opacity-60");
+  });
+
   it("shows the NBFC scorecard first, with every lending KPI", () => {
     const output = run();
     renderPage({ results: { status: "ready", output } });

@@ -15,7 +15,15 @@ import { runBacktest } from "@/engine/backtest";
 import { DEFAULT_ENGINE_ASSUMPTIONS } from "@/engine/index";
 import { backtestInputs } from "@/lib/backtest-lab";
 import { backtestFixture } from "@/lib/__tests__/backtest-fixture";
-import { engineApi } from "@/workers/engine-api";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { DATA_FILES } from "@/config";
+import {
+  DataLoadError,
+  loadBacktestFiles,
+  loadStartupData,
+} from "@/data/loaders";
+import { engineApi, settle, unsettle } from "@/workers/engine-api";
 import { wrapEngine } from "@/workers/engine-client";
 import type { EngineRemote } from "@/workers/engine-client";
 
@@ -161,5 +169,68 @@ describe("createEngineWorker", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+const publicDir = path.resolve(import.meta.dirname, "../../../public");
+
+/** `fetch` for the worker's same-origin paths, served from public/; `status` overrides per file. */
+function stubFetch(status: Record<string, number> = {}) {
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (status[url]) return new Response("", { status: status[url] });
+    return new Response(await readFile(path.join(publicDir, url)));
+  });
+}
+
+describe("data loads in the worker (4.6, ADR-073)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads the start-up data off the main thread, equal to the main-thread loader", async () => {
+    stubFetch();
+    const engine = connect();
+    const settled = await engine.loadStartup();
+    expect(settled.ok).toBe(true);
+    expect(unsettle(settled)).toStrictEqual(await loadStartupData());
+  });
+
+  it("loads the Backtest Lab files, equal to the main-thread loader", async () => {
+    stubFetch();
+    const engine = connect();
+    expect(unsettle(await engine.loadBacktest())).toStrictEqual(
+      await loadBacktestFiles(),
+    );
+  });
+
+  it("a load error comes back as the same DataLoadError (kind, file, message)", async () => {
+    stubFetch({ [DATA_FILES.demoPolicies]: 503 });
+    const engine = connect();
+    const settled = await engine.loadStartup();
+    expect(settled.ok).toBe(false);
+    let direct: unknown;
+    await loadStartupData().catch((e) => (direct = e));
+    let hopped: unknown;
+    try {
+      unsettle(settled);
+    } catch (e) {
+      hopped = e;
+    }
+    expect(hopped).toBeInstanceOf(DataLoadError);
+    expect(hopped).toMatchObject({
+      kind: "network",
+      file: DATA_FILES.demoPolicies,
+      message: (direct as Error).message,
+    });
+  });
+
+  it("any other error keeps its name and message", async () => {
+    const settled = await settle(Promise.reject(new TypeError("boom")));
+    expect(() => unsettle(settled)).toThrow("boom");
+    try {
+      unsettle(settled);
+    } catch (e) {
+      expect(e).toMatchObject({ name: "TypeError", message: "boom" });
+    }
+    const odd = await settle(Promise.reject("plain"));
+    expect(() => unsettle(odd)).toThrow("plain");
   });
 });

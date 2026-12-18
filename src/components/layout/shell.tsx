@@ -7,12 +7,18 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { DataStatus } from "@/components/layout/data-status";
 import { EngineHost } from "@/store/engine-host";
 import { AppStoreProvider } from "@/store/provider";
-import { createEngineWorker } from "@/workers/engine-client";
+import {
+  createEngineWorker,
+  loadStartupDataInWorker,
+} from "@/workers/engine-client";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AppStoreProvider>
-      <EngineHost createEngine={createEngineWorker} />
+      <EngineHost
+        createEngine={createEngineWorker}
+        loadStartup={loadStartupDataInWorker}
+      />
       <div className="min-h-screen bg-background text-foreground">
         <a
           href="#content"
@@ -33,7 +39,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
             <DataStatus />
-            <main id="content" className="flex-1 px-6 py-8 lg:px-10 print:p-0">
+            {/* At least a screen tall, so the footer starts below the fold and does not jump
+                when results arrive (layout shift, 4.6). */}
+            <main
+              id="content"
+              className="min-h-screen flex-1 px-6 py-8 lg:px-10 print:min-h-0 print:p-0"
+            >
               {children}
             </main>
             <Footer />

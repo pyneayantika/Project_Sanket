@@ -25,7 +25,7 @@ export function Sidebar({ className = "" }: { className?: string }) {
               >
                 <span>{item.label}</span>
                 {"v1" in item && item.v1 ? (
-                  <span className="rounded border border-border px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground">
+                  <span className="rounded border border-border px-1.5 py-0.5 text-[10px] font-medium tracking-wide">
                     V1
                   </span>
                 ) : null}

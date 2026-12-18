@@ -6,6 +6,7 @@
  */
 import { useEffect } from "react";
 import { useAppStoreApi } from "@/store/provider";
+import type { StartupData } from "@/data/loaders";
 import type { AppState, EngineRunner } from "@/store/app-store";
 
 /** The inputs that change the engine output. */
@@ -26,9 +27,12 @@ const same = (a: readonly unknown[], b: readonly unknown[]) =>
 
 export function EngineHost({
   createEngine,
+  loadStartup,
 }: {
   /** Returns the engine and a cleanup; the app passes the Web Worker client. */
   createEngine: () => { engine: EngineRunner; terminate: () => void };
+  /** Loads the start-up data; the app passes the worker loader (4.6, ADR-073). */
+  loadStartup?: () => Promise<StartupData>;
 }) {
   const api = useAppStoreApi();
 
@@ -36,7 +40,8 @@ export function EngineHost({
     const { engine, terminate } = createEngine();
     let last = inputsOf(api.getState());
     const run = () => void api.getState().runEngine(engine);
-    if (api.getState().load.status === "idle") void api.getState().loadData();
+    if (api.getState().load.status === "idle")
+      void api.getState().loadData(undefined, loadStartup);
     else run();
     const unsubscribe = api.subscribe((state) => {
       const next = inputsOf(state);
@@ -48,7 +53,7 @@ export function EngineHost({
       unsubscribe();
       terminate();
     };
-  }, [api, createEngine]);
+  }, [api, createEngine, loadStartup]);
 
   return null;
 }
