@@ -411,6 +411,14 @@
 
 ---
 
+### ADR-062 · 2026-12-18 · 4.5.2 met by the 1.10 DPD generator; verified and registered for the browser (ROADMAP 4.5.2)
+- **Decision:** ROADMAP 4.5.2 (synthetic DPD history, seed 7, real 2024 hazard timing, plus the DPD template) was delivered by 1.10 (ADR-031; κ calibrated in ADR-032, methodology v0.4; template from one column spec, ADR-033). Verified for 4.5.2 on the current code: `21_synthetic_dpd.py` and `25_templates.py` re-run to **byte-identical** outputs (67,800 rows: 777 districts × 4 lending segments × 24 months, Jan 2023 – Dec 2024; generator checks pass); `22_calibrate_kappa.py` reproduces the recorded demo backtest exactly (recall 72.8%, precision 60.1%, lift 2.82, median lead 2.29 weeks; config κ = calibrated κ; in target on 20 of 20 other seeds). Columns and rules match DATA.md §3.5; contract tests already check columns, month range, row count and rates. The one gap closed: `DATA_FILES.demoDpd` so the Backtest Lab can load it lazily (covered by the 4.5.1 manifest-output test).
+- **Why:** Same as ADR-061: verifying reproducibility gives the assurance; regenerating changes nothing.
+- **Alternatives:** Regenerate and recommit (no change); re-calibrate κ (no reason: targets still met).
+- **Consequences:** No data, methodology or schema change. The DPD file stays synthetic with a planted climate effect: any backtest on it is a method demo, never evidence (PRD M12 banner, RULES). Next is 4.5.3, the backtest engine, which is new code.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
