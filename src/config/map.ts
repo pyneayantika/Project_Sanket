@@ -16,6 +16,9 @@ export const MAP = {
     background: "#ffffff",
     /** GI sum-insured bubbles (3.4b): dark outline, see-through fill over the bands. */
     bubble: "#1f4b6e",
+    /** Event Simulator (4.1): districts in the footprint, and the rest. */
+    footprint: "#0072b2",
+    outsideFootprint: "#e6e6e6",
   },
   /** Largest bubble radius in pixels; area is proportional to sum insured. */
   bubbleMaxRadius: 18,

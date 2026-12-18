@@ -2,6 +2,16 @@ export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
 export { DATA_FILES } from "@/config/data-files";
 export { MAP } from "@/config/map";
 export {
+  EVENT_INTENSITY,
+  EVENT_INTENSITY_LABELS,
+  EVENT_PRESETS,
+} from "@/config/events";
+export type {
+  EventPreset,
+  EventPresetFootprint,
+  IntensityLabelRow,
+} from "@/config/events";
+export {
   ASSUMPTION_LIMITS,
   READ_ONLY_THRESHOLD_NOTES,
   SENSITIVITY,
