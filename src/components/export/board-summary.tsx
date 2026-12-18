@@ -65,7 +65,7 @@ function Page({
   return (
     <section
       aria-labelledby={`board-page-${page}`}
-      className="flex flex-col gap-4 rounded-md border border-border p-6 print:min-h-[265mm] print:break-after-page print:rounded-none print:border-0 print:p-0"
+      className={`${page === 1 ? "print:break-after-page " : ""}flex flex-col gap-4 rounded-md border border-border p-6 print:min-h-[265mm] print:rounded-none print:border-0 print:p-0`}
     >
       <header className="flex flex-col gap-1 border-b border-border pb-2">
         <p className="text-xs text-muted-foreground">
