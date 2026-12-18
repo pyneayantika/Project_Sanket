@@ -107,7 +107,9 @@ export function LeafletMap({
     layer.current = geo;
     bubbleLayer.current = L.layerGroup().addTo(map);
     const bounds = geo.getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds);
+    // No animation: an animated zoom still running when the page is left makes Leaflet
+    // read a removed map ("_leaflet_pos" of undefined); seen once during the V-09 e2e run.
+    if (bounds.isValid()) map.fitBounds(bounds, { animate: false });
     return () => {
       layer.current = null;
       bubbleLayer.current = null;
