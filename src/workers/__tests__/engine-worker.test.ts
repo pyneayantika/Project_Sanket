@@ -174,11 +174,21 @@ describe("createEngineWorker", () => {
 
 const publicDir = path.resolve(import.meta.dirname, "../../../public");
 
-/** `fetch` for the worker's same-origin paths, served from public/; `status` overrides per file. */
+/** Rows kept from each CSV: the round trip is under test here, not parsing 70,000 rows (loaders tests). */
+const CSV_ROWS = 500;
+
+/**
+ * `fetch` for the worker's same-origin paths, served from public/; CSVs cut to their header and
+ * first CSV_ROWS rows, so this test stays light next to the timing budgets (V-08). `status`
+ * overrides per file.
+ */
 function stubFetch(status: Record<string, number> = {}) {
   vi.stubGlobal("fetch", async (url: string) => {
     if (status[url]) return new Response("", { status: status[url] });
-    return new Response(await readFile(path.join(publicDir, url)));
+    const text = await readFile(path.join(publicDir, url), "utf8");
+    if (!url.endsWith(".csv")) return new Response(text);
+    const lines = text.split("\n");
+    return new Response(lines.slice(0, CSV_ROWS + 1).join("\n"));
   });
 }
 
@@ -190,8 +200,10 @@ describe("data loads in the worker (4.6, ADR-073)", () => {
     const engine = connect();
     const settled = await engine.loadStartup();
     expect(settled.ok).toBe(true);
-    expect(unsettle(settled)).toStrictEqual(await loadStartupData());
-  });
+    const data = unsettle(settled);
+    expect(data.demo.loans).toHaveLength(CSV_ROWS);
+    expect(data).toStrictEqual(await loadStartupData());
+  }, 30_000);
 
   it("loads the Backtest Lab files, equal to the main-thread loader", async () => {
     stubFetch();
@@ -199,7 +211,7 @@ describe("data loads in the worker (4.6, ADR-073)", () => {
     expect(unsettle(await engine.loadBacktest())).toStrictEqual(
       await loadBacktestFiles(),
     );
-  });
+  }, 30_000);
 
   it("a load error comes back as the same DataLoadError (kind, file, message)", async () => {
     stubFetch({ [DATA_FILES.demoPolicies]: 503 });
