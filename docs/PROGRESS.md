@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.8 release check done (ADR-077, SECURITY.md §4). Tags `v0.1.0` and `v0.1.5` for `main` at `a261c8b` still to be created by the PO (the session cannot push tags). Next: Phase 6 (v0.2: Ask Sanket). |
+| Current phase / task | 4.8 release check done (ADR-077) and merged to main at `f0d4ea8`; CI run 50520900030 green on attempt 2 (audit step, unit 924, build, e2e 18 of 18, Lighthouse). Tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. Next: Phase 6 (v0.2: Ask Sanket). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `a261c8b` on `main` (CI run 50510900689, success, e2e and Lighthouse included). |
+| Last green CI commit | `f0d4ea8` on `main` (CI run 50520900030, attempt 2, success, audit, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -29,6 +29,7 @@
 **Evidence:** audit exit 0 (2 moderate, noted); the rest of §2 as in the log; last CI on `a261c8b` green with e2e 18 of 18 and Lighthouse.
 **Open for the PO:** the two moderate `minimatch` advisories wait on a write-excel-file update; IRDAI "self-assessment" wording (5.2); mobile performance gap (information only).
 **Next:** merge the release docs and CI step on request; Phase 6 (v0.2).
+**Merged:** 2026-12-19, fast-forward of `main` to `f0d4ea8`. CI run 50520900030: attempt 1 failed on V-08 only (100,000 upload rows parsed in 3.41 s against the 3 s budget; no code changed in this merge, and the same test failed at 3.33 s after the 4.7 merge). The failed job was re-run once: attempt 2 green, V-08 at 2.26 s; new audit step passed (2 moderate), 924 unit tests, build, Playwright and axe 18 of 18, Lighthouse desktop performance 98 / 90 / 98 / 98 / 100, accessibility 100; mobile 63–86 (information only). V-08 has now failed on 2 of the last 6 main runs: decision for the PO.
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 5.3 E2E E-06
 **Did:** `e2e/scenario-switch.spec.ts`: Overview at Baseline → header to 2050 · Hothouse → KPIs equal the engine at each point and move in the expected direction; the Hazard Map (via the sidebar) keeps the choice, its colours match the hazard file before and after switching back and forth, and Barmer's panel shows the higher 2050 heat score.
