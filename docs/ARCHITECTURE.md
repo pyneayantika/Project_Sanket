@@ -137,6 +137,8 @@ interface EngineOutput {
 
 **Scenario Explorer (5.1, ADR-075).** `/scenarios` → `ScenarioExplorer` (`src/components/scenarios/`). `matrixInputs` (`src/lib/scenario-explorer.ts`, pure) builds 7 chronic inputs from `engineInput`; `useSideRuns` runs them in a short-lived worker; `summariseAll` keeps group totals and the group district score per district. `scenarioMatrix`, `districtChanges`, `biggestMovers` and `heatInversion` feed the matrix, `ChangeMap` (Leaflet, bins in `src/config/scenario-explorer.ts`) and the movers table. The comparison point is page state, not store state.
 
+**Regulatory mapping (5.2, ADR-076).** `/regulatory` → `RegulatoryMapping` (`src/components/regulatory/`). Data is static config: `src/config/regulatory-map.ts` (sources, outputs, mappings, not-covered list) mirrors METHODOLOGY §15. `src/lib/regulatory.ts` (pure) builds the matrix (`regulatoryMatrix`) and each regulator's view (`regulatoryView`). No store, worker or network use; source links open the issuers' sites in a new tab.
+
 **Worker (2.9, ADR-044).** `src/workers/engine-api.ts` is the object exposed over Comlink (`run(input) → runEngine(input)`); `engine.worker.ts` exposes it; `engine-client.ts` gives the UI `createEngineWorker()` → `{ engine, terminate }`, where `await engine.run(input)` scores off the main thread. Input and output are plain data, copied by structured clone; nothing leaves the browser. Budget: 100k rows score in < 3 s directly and through the round trip (`engine.perf.test.ts`, CI); measured ≈ 0.3 s and ≈ 0.45 s. `pnpm bench` prints timings at 10k, 70k and 100k rows.
 
 ---

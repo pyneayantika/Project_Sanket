@@ -107,6 +107,8 @@ B-01 to B-06 are in `src/engine/__tests__/backtest.golden.test.ts`. They run DPD
 
 Each property runs at function level (credit, insurance, hazard, aggregate, explain tests) and P-02 to P-06 and P-08 also at engine level, on random portfolios through `runEngine` (`engine.property.test.ts`, ADR-042).
 
+Contract: `src/config/regulatory-map.test.ts` keeps the regulatory config equal to METHODOLOGY §15 (sources, rows, not-covered items), allows only the issuers' https sites as links, and rejects compliance or validation wording (ADR-076).
+
 Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: the Scenario Explorer's change bin never goes down as the score change goes up (ADR-075).
 
 ---

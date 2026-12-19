@@ -86,7 +86,7 @@
 ## Phase 5: Scenarios and Regulatory Mapping (≈1 week)
 
 - [x] 5.1 M6 scenario matrix + map compare + biggest movers (2026-12-19, ADR-075)
-- [ ] 5.2 M9 Regulatory mapping with RBI and IRDAI views (incl. IRDAI climate self-assessment)
+- [x] 5.2 M9 Regulatory mapping with RBI and IRDAI views (incl. IRDAI climate self-assessment) (2026-12-19, ADR-076; the "self-assessment" wording was not found in the IRDAI texts, see METHODOLOGY §15.3)
 - [ ] 5.3 E2E E-06
 
 ## Phase 6: AI Analyst and polish (≈1 week)

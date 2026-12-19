@@ -696,6 +696,23 @@
 
 ---
 
+### ADR-076 · 2026-12-19 · Regulatory mapping from the issuers' own texts, in METHODOLOGY §15 (ROADMAP 5.2)
+- **Decision:**
+  - The output-to-requirement rows live in a new METHODOLOGY §15 (PO choice). `src/config/regulatory-map.ts` mirrors it, and `regulatory-map.test.ts` checks every source and row against the markdown, so the two cannot drift. This ends ADR-020's "rows stay empty until the methodology lists them"; the old empty-list check in `methodology-values.test.ts` moved to the new test.
+  - The methodology version stays v0.12: §15 changes no formula, threshold or coefficient (§14).
+  - Each reference was read in the issuer's own text on 2026-12-19 (PO approved network access to rbi.org.in, rbidocs.rbi.org.in, irdai.gov.in, sebi.gov.in and ifrs.org). Ind AS 109 para 5.5.17 could not be read from an allowed host, so it is tagged "To verify" on the page.
+  - `/regulatory` has three tabs: an all-frameworks matrix (outputs × sources, PRD M9 criterion 1), "For lenders (RBI)" and "For insurers (IRDAI)" (criterion 2). Each source shows its reference, status, who it applies to and a link (criterion 4). The words are "supports" (a Sanket number is a direct input) and "mapped to" (relevant background) only (criterion 3). A "Not covered by Sanket" box lists the gaps.
+- **Findings from the sources (for the PO):**
+  - The RBI disclosure framework is still the Feb 2024 draft; no final version was found.
+  - The RBI NBFC Directions of 28 Nov 2025 (RBI/DOR/2025-26/364) apply only to deposit-taking NBFCs and HFCs (para 3). Their operative paragraphs (6–19) cover green deposits only; the climate-risk assessment is in the Introduction's stated objective. Mapped accordingly ("mapped to"), with the green-deposit paragraphs listed as not covered.
+  - The IRDAI CG Regulations 2024 have no "climate risk self-assessment". The requirement is Regulation 11(2): the Board establishes a Climate Risk Management framework. The 22 May 2024 Master Circular has no climate text. RELEASE-PLAN and PRD wording kept as is; flagged "To verify" on the page.
+  - BRSR Core KPIs are about the entity's own operations, so no Sanket output maps to them; the full BRSR format's Section A Q26 (material risks with financial implications) does.
+- **Why:** M9 needs links and the right paragraphs; quoting from memory risked wrong references in a page meant for disclosure leads.
+- **Alternatives:** rows in config only (METHODOLOGY would stop being the single source); references from memory, all marked "To verify" (weaker; rejected by the PO).
+- **Consequences:** when a regulator finalises or amends a text, update §15 and the config together (the test fails otherwise) and change the checked date. The `InfoRef` popover must not sit inside a `<p>` (it renders `<details>`); a component test now checks the nesting.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
