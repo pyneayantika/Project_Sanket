@@ -1,6 +1,8 @@
 export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
 export { DATA_FILES } from "@/config/data-files";
 export { MAP } from "@/config/map";
+export { SCENARIO_EXPLORER } from "@/config/scenario-explorer";
+export type { ChangeBinKey } from "@/config/scenario-explorer";
 export { EVENT_WATERFALL_COLOURS } from "@/config/charts";
 export { SUGGESTED_ACTIONS, SUGGESTED_ACTIONS_NOTE } from "@/config/actions";
 export type {

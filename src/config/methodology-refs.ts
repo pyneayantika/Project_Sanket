@@ -14,6 +14,17 @@ export type MethodologyRef = {
 };
 
 export const METHODOLOGY_REFS = {
+  scenarios: {
+    section: "§4",
+    heading: "4. Scenarios (NGFS proxies)",
+    formula:
+      "orderly = SSP1-2.6, delayed = SSP2-4.5, hothouse = SSP3-7.0; 2030 = 2020–2039, 2050 = 2040–2059",
+  },
+  groupScore: {
+    section: "§6.5",
+    heading: "6.5 Group aggregation",
+    formula: "GDS_d = Σ_seg Exposure_d,seg × CRS_d,seg / Σ_seg Exposure_d,seg",
+  },
   ead: {
     section: "§5",
     heading: "5. Layer 2: Exposure",

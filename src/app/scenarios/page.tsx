@@ -1,3 +1,5 @@
+import { ScenarioExplorer } from "@/components/scenarios";
+
 export default function ScenariosPage() {
-  return <h1>Scenarios</h1>;
+  return <ScenarioExplorer />;
 }

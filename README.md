@@ -27,7 +27,7 @@ Status as of methodology v0.12. The plan is in [`docs/RELEASE-PLAN.md`](docs/REL
 | Business Case: annual benefit, payback and 3-year ROI; Excel with live formulas | Built |
 | Bring-Your-Own-Data: upload a portfolio, processed in your browser only | Built |
 | Exports: Excel workbook and a 2-page board summary PDF | Built |
-| Scenario Explorer: scenario × horizon matrix, biggest movers | Next (ROADMAP 5.1) |
+| Scenario Explorer: scenario × horizon matrix, change map, biggest movers | Built |
 | Regulatory mapping: RBI, IRDAI, BRSR Core, IFRS S2, Ind AS 109 | Next (ROADMAP 5.2) |
 | Ask Sanket: plain-language Q&A on aggregated results via a swappable open model | v0.2 (the page and `/api/ask` are placeholders) |
 | 7-day early warning, NatCat output import, crop insurance exposure | V1 |
