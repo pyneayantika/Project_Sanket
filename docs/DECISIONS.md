@@ -680,6 +680,22 @@
 
 ---
 
+### ADR-075 · 2026-12-19 · Scenario Explorer: 7 runs in a side worker, page-local comparison, group district score (ROADMAP 5.1)
+- **Decision:**
+  - `/scenarios` runs the engine 7 times in chronic mode: baseline once, then each of the 3 scenarios at 2030 and 2050, on today's book. The runs go through `useSideRuns` in a short-lived worker, so the page's main results stay as they are.
+  - The matrix shows group loss (ΔECL + AAL) and the group's exposure-weighted score for each cell, with the change against baseline. Baseline is one cell: it uses observed climate, so it is the same for every scenario.
+  - Clicking a future cell sets the comparison for this page only. It starts at 2050 · Hothouse, or at the header's choice when the header is on a future horizon. The header, which drives the other pages, does not change (PO choice).
+  - The change map and the "biggest movers" table use the group district score (GDS, §6.5), in score points, baseline → selected (PO choice). The movers table shows the 10 biggest rises and the peril whose hazard score rises most there.
+  - The A-20 note (hothouse heat below orderly in some districts) is computed from the hazard file, not typed in: 139 districts, up to 28.4 score points, mainly Uttar Pradesh, Bihar, West Bengal and Jharkhand. The caveats box covers A-09 (proxy mapping), A-08 (cyclone ×1.0) and "today's book".
+  - Bins and colours are in `src/config/scenario-explorer.ts` (Okabe–Ito blue for "lower", grey for "little change", orange steps for rises). `src/lib/scenario-explorer.ts` is pure and has its own tests.
+- **Why:** the comparison is a question you ask on this page, so moving the global header would surprise people on other pages. The group district score is a single figure per district, the same one the Hazard Map and Overview use, so the map and movers line up with the rest of the app.
+- **Alternatives:** change the header from a cell (rejected: side effect on other pages); rank movers by ΔECL in rupees (favours the biggest books, not the climate change); hard-code the A-20 numbers (they would go stale when the hazard file changes).
+- **Consequences:**
+  - On the demo data, all 7 runs finish about 5 s after the page opens (70k rows each).
+  - On the demo book, Hothouse does not have the highest loss: at 2030 it is the lowest of the three (₹50.43 cr against ₹51.20 cr for Orderly), and at 2050 it is below Orderly (₹53.30 cr against ₹53.73 cr). This fits A-20 (each scenario uses a different set of models; the heat inversion is in high-exposure states), and the note beside the matrix explains it. A common model set (V1) should remove it.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

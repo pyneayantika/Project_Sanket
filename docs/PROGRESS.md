@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 4.7 README done (ADR-074) and merged to main at `6ed31b5`; CI run 50385852242 green (unit, build, e2e 17 of 17, Lighthouse gate). Next: Phase 5 (5.1 Scenarios, 5.2 Regulatory, 5.3 E-06), then 4.8 and the v0.1.0 tag. |
+| Current phase / task | 5.1 Scenario Explorer done (ADR-075), on the branch, not merged yet. Next: 5.2 Regulatory, 5.3 E-06, then 4.8 and the v0.1.0 tag. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `6ed31b5` on `main` (CI run 50385852242, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,22 @@
 ---
 
 ## Session log
+
+### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 5.1 Scenario Explorer
+**Found:** `/scenarios` was a placeholder heading. The A-20 heat inversion was only described in METHODOLOGY, not counted.
+**Did:**
+- `/scenarios`: a matrix of group loss and score (baseline plus 3 scenarios × 2030 and 2050), a change map of the group district score, the 10 biggest movers with their driving peril, the A-20 note (computed from the hazard file), and caveats (A-08, A-09, today's book).
+- Clicking a cell changes the comparison on this page only (PO choice); the header is untouched.
+- `src/lib/scenario-explorer.ts` (pure, 15 tests including a fast-check property on the change bins), `src/config/scenario-explorer.ts`, 6 component tests, and methodology refs for §4 and §6.5.
+- README status row: Scenario Explorer → Built.
+**Evidence:**
+- Gates: lint, typecheck, 903 unit tests, coverage 96.03% lines; pytest 110; build.
+- Production build: 7 runs finish about 5 s after the page opens; axe 0 violations (the first pass found `label-content-name-mismatch` on the 6 cells; fixed by replacing the aria-label with visible text plus screen-reader text); no console errors.
+- e2e 17 of 17 (axe-smoke covers `/scenarios`).
+**For the PO (demo message):**
+- On the demo book, Hothouse does not have the highest loss: at 2030 it is the lowest of the three scenarios, and at 2050 it is below Orderly. This fits A-20 (139 districts where 2050 hothouse heat is below orderly, by up to 28.4 points, mainly in UP, Bihar, WB and Jharkhand). The page says so, but expect the question in a demo.
+- At 2050 · Hothouse no district's group score goes down; Thoothukkudi (+12.1, heat) and Barmer (+11.2) rise most.
+**Next:** merge on request; 5.2 Regulatory; 5.3 E-06.
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.7 README
 **Found:**
