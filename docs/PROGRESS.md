@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Session ended with nothing in progress (see the Handover entry). Phases 0–5 done except 0.8 (Vercel); V-08 timing fix (ADR-078) on `main`. Next: 6.1 Aggregates query API, then 6.2 (needs PO decisions on LLM providers and keys). Tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. |
+| Current phase / task | ROADMAP **6.1** done (aggregates query API). Next: **6.2** LLM adapter (needs PO on providers and keys). Phases 0–5 done except 0.8 (Vercel). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` at session end; a new session can continue on it or branch from `main` |
 | Last green CI commit | `8bfdd81` on `main` (CI run 50529125010, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-20 · Cursor · branch `main` · ROADMAP 6.1
+**Did:** `src/lib/aggregates-query.ts`: pure `getGroupSummary`, `getEntitySummary`, `getTopDistricts`, `getDistrictDetail`, `getEventResult`, `getBacktestSummary`, `getBusinessCase` over `EngineOutput` (aggregates only; optional hazard, event, backtest and business case). `src/lib/llm/tools.ts`: OpenAI-style tool definitions and `executeAggregateTool`. Four unit tests.
+**Tests:** lint and typecheck clean. `pnpm test`: 928 passed; 2 existing failures unchanged (`map-layer.contract` topo 3 MB cap; `methodology-refs` §15 heading line endings).
+**Next:** 6.2 LLM adapter (PO: providers and keys).
+**Methodology:** No formula or METHODOLOGY.md changes.
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Handover (session end)
 **Stopping point:** no work in progress. The working tree is clean and every commit is pushed to `claude/dreamy-gates-v8bhw0`. The branch is fast-forwarded into `main` (merge recorded below). Phases 0–5 are done except 0.8 (Vercel); 4.8 release check done; V-08 timing fix (ADR-078) done. Last task finished: V-08 timing fix. Nothing from Phase 6 has started.
