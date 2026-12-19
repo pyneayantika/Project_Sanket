@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 5.3 E-06 done, on the branch, not merged yet. Phase 5 complete. Next: 4.8 (SECURITY §2 and the v0.1.0 tag), then Phase 6. |
+| Current phase / task | Phase 5 complete: 5.3 E-06 merged to main at `a261c8b`; CI run 50510900689 green (unit 924, build, e2e 18 of 18, Lighthouse gate). Next: 4.8 (SECURITY §2 and the v0.1.0 tag), then Phase 6. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `251d486` on `main` (CI run 50508964061, success, e2e and Lighthouse included). |
+| Last green CI commit | `a261c8b` on `main` (CI run 50510900689, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -26,6 +26,7 @@
 **Evidence:** e2e 18 of 18 (was 17). Mutation: pinning the map's view to baseline makes E-06 fail. Lint, typecheck, 924 unit tests. No app code changed, so no new build or Lighthouse run locally.
 **Note:** no ADR; a test only, following the E-01 and E-02 pattern.
 **Next:** merge on request; then 4.8 and the v0.1.0 tag.
+**Merged:** 2026-12-19, fast-forward of `main` to `a261c8b`. CI run 50510900689 green: lint, typecheck, 924 unit tests, build, Playwright and axe 18 of 18 (E-06 included), Lighthouse desktop performance 99 / 94 / 99 / 100 / 100 and accessibility 100 on every page; mobile performance 70–92 (information only).
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 5.2 Regulatory mapping
 **Found:** `/regulatory` was a placeholder. No mapping rows existed (ADR-020 kept them empty until the methodology listed them).
