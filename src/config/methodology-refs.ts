@@ -14,6 +14,12 @@ export type MethodologyRef = {
 };
 
 export const METHODOLOGY_REFS = {
+  regulatory: {
+    section: "§15",
+    heading: "15. Regulatory mapping (M9)",
+    formula:
+      "supports = a direct input to the item; mapped to = relevant background only",
+  },
   scenarios: {
     section: "§4",
     heading: "4. Scenarios (NGFS proxies)",

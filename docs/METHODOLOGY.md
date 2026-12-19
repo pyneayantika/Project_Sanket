@@ -576,3 +576,58 @@ Any change to a formula, threshold or coefficient default:
 2. Record the change in `DECISIONS.md`.
 3. Update golden tests in `TESTING.md` and `src/engine/__tests__/`.
 4. Update `METHODOLOGY_VERSION` in `src/config/version.ts` (shown in UI and exports).
+
+---
+
+## 15. Regulatory mapping (M9)
+
+> Added 2026-12-19 (ADR-076). A mapping, not a formula: no score, loss, threshold or coefficient changes, so the methodology version stays v0.12 (§14). `src/config/regulatory-map.ts` mirrors this section and a test keeps the two in step.
+
+Sanket outputs **support** or are **mapped to** parts of the documents below. They do not make a firm meet any requirement. Every disclosure stays the firm's own judgement, and Sanket's numbers are illustrative (RULES §7). Wording is "supports" where a Sanket number is a direct input to the item, and "mapped to" where it is relevant background only.
+
+### 15.1 Sources
+
+"Checked" means the reference was read in the issuer's own text on 2026-12-19. "To verify" means it was not, and the page shows it with that tag.
+
+| Source id | Document | Issuer, date, reference | Status | Applies to | Checked |
+|---|---|---|---|---|---|
+| rbi-draft-2024 | Draft Disclosure framework on Climate-related Financial Risks, 2024 | RBI, 28 Feb 2024, DOR.SFG.REC (draft) | Draft; final version not found on 2026-12-19 | Scheduled commercial banks, AIFIs, Tier-IV UCBs, top and upper layer NBFCs | Checked |
+| rbi-nbfc-cc-2025 | Reserve Bank of India (Non-Banking Financial Companies – Climate Finance and Management of Climate Change Risks) Directions, 2025 | RBI, 28 Nov 2025, RBI/DOR/2025-26/364 | In force | Deposit-taking NBFCs and deposit-taking HFCs (para 3) | Checked |
+| irdai-cg-2024 | IRDAI (Corporate Governance for Insurers) Regulations, 2024 | IRDAI, notified 21 Mar 2024, F. No. IRDAI/Reg/7/201/2024; Master Circular 22 May 2024 | In force | All insurers | Checked |
+| ifrs-s2 | IFRS S2 Climate-related Disclosures | ISSB, June 2023 | Issued | Entities applying ISSB standards | Checked |
+| brsr | Business Responsibility and Sustainability Report format (updated) | SEBI, 12 Jul 2023, SEBI/HO/CFD/CFD-SEC-2/P/CIR/2023/122, Annexure II | In force | Listed entities | Checked |
+| ind-as-109 | Ind AS 109 Financial Instruments (expected credit loss) | MCA / ICAI; converged with IFRS 9 | In force | Ind AS reporters | To verify |
+
+### 15.2 Mapping
+
+| Id | Sanket output | Source id | Reference | Relation | Checked |
+|---|---|---|---|---|---|
+| R-01 | scenarios | rbi-draft-2024 | Annex 1, Strategy, enhanced: how and when climate scenario analysis was carried out, scenarios used, time horizons | supports | Checked |
+| R-02 | creditOverlay | rbi-draft-2024 | Annex 1, Strategy, baseline: current and anticipated effects of climate-related financial risks on the business model | supports | Checked |
+| R-03 | creditOverlay | rbi-draft-2024 | Annex 1, Risk Management, baseline: how the impact of climate-related risk drivers on credit risk profiles is assessed | supports | Checked |
+| R-04 | hazard | rbi-draft-2024 | Annex 1, Risk Management, baseline: how climate-related financial risks are monitored | supports | Checked |
+| R-05 | exposureBands | rbi-draft-2024 | Annex 1, Metrics and Targets, enhanced: amount and percentage of assets vulnerable to physical and transition risks | supports | Checked |
+| R-06 | assumptions | rbi-draft-2024 | Para 8: disclose assumptions / proxies used for the metrics; Annex 1, Risk Management, enhanced: inputs and parameters | supports | Checked |
+| R-07 | hazard | rbi-nbfc-cc-2025 | Introduction: stated objective of a comprehensive assessment of climate change risks, integrated into risk management | mapped to | Checked |
+| R-08 | creditOverlay | ind-as-109 | Para 5.5.17: ECL reflects reasonable and supportable information about current conditions and forecasts of future economic conditions | mapped to | To verify |
+| R-09 | hazard | irdai-cg-2024 | Regulation 11(2): Board-established Climate Risk Management framework | supports | Checked |
+| R-10 | insuranceExposure | irdai-cg-2024 | Regulation 11(2): Climate Risk Management framework, sized to the insurer's operations | supports | Checked |
+| R-11 | eventSim | irdai-cg-2024 | Regulation 11(2): Climate Risk Management framework | mapped to | Checked |
+| R-12 | exports | irdai-cg-2024 | Regulation 11(1): Board-approved ESG framework, monitored and reviewed by the Board each year | mapped to | Checked |
+| R-13 | scenarios | ifrs-s2 | Para 22: climate resilience, using climate-related scenario analysis | supports | Checked |
+| R-14 | creditOverlay | ifrs-s2 | Paras 15–16: current and anticipated financial effects | supports | Checked |
+| R-15 | insuranceExposure | ifrs-s2 | Paras 15–16: current and anticipated financial effects | supports | Checked |
+| R-16 | hazard | ifrs-s2 | Para 25(a): processes to identify, assess, prioritise and monitor climate-related risks | supports | Checked |
+| R-17 | exposureBands | ifrs-s2 | Para 29(c): amount and percentage of assets or business activities vulnerable to physical risks | supports | Checked |
+| R-18 | groupLoss | brsr | Section A, Q26: material issues that present a risk, with their financial implications | supports | Checked |
+
+Sanket outputs (ids above): `hazard` district hazard scores (Hazard Map); `scenarios` scenario × horizon results (Scenario Explorer); `creditOverlay` climate-adjusted PD, LGD and ΔECL (Entities); `exposureBands` exposure in Amber and Red districts (Overview); `insuranceExposure` sum insured in Red districts and illustrative expected claims (Entities); `groupLoss` group correlated loss (Overview); `eventSim` event loss (Event Simulator); `assumptions` methodology version and assumptions register (Assumptions); `exports` Excel and board summary (Export).
+
+### 15.3 Not covered
+
+- **RBI NBFC Directions 2025, paras 6–19 (green deposits, financing framework, use of proceeds, verification, impact assessment, reporting):** Sanket does not track green deposits or green finance.
+- **RBI draft 2024 and IFRS S2 para 29(a)–(b), Metrics and Targets on emissions:** financed emissions and transition risk are V2.
+- **BRSR Core (Annexure I):** its KPIs are the entity's own operations (energy, emissions, water, waste and so on). Sanket produces none of them.
+- **IRDAI "climate risk self-assessment":** RELEASE-PLAN names one under the CG Regulations 2024. Neither the Regulations nor the 22 May 2024 Master Circular contain those words; the requirement found is Regulation 11(2). To verify with the PO.
+- **Governance items (Board oversight, remuneration):** Sanket gives inputs to them, not the items.
+- **Ind AS 109 staging and lifetime ECL:** v0.1 uses a 12-month PD (§6.3); staging is V2.

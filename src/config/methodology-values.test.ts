@@ -19,8 +19,6 @@ import {
   LENDING_SEGMENTS,
   METHODOLOGY_VERSION,
   RAG,
-  REGULATORY_FRAMEWORKS,
-  REGULATORY_MAPPINGS,
   RUPEES_PER_CRORE,
   SCENARIO_PROXIES,
   SEGMENTS,
@@ -191,19 +189,6 @@ describe("methodology values", () => {
     );
     expect(BUSINESS_CASE_EXAMPLE.oneTimeCostInr / RUPEES_PER_CRORE).toBe(0.5);
     expect(BUSINESS_CASE_EXAMPLE.annualRunCostInr / RUPEES_PER_CRORE).toBe(0.2);
-  });
-
-  it("names the §1 frameworks and does not claim compliance", () => {
-    expect(REGULATORY_FRAMEWORKS.map((framework) => framework.id)).toEqual([
-      "bcbs-2022",
-      "ngfs",
-      "ifrs-s2",
-      "rbi-draft",
-      "ind-as-109",
-    ]);
-    expect(REGULATORY_MAPPINGS).toEqual([]);
-    const text = JSON.stringify(REGULATORY_FRAMEWORKS).toLowerCase();
-    expect(text).not.toContain("compliant");
   });
 
   it("labels peril contributions as score points, not rupees (§3.4, A-25)", () => {

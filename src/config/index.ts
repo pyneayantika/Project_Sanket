@@ -92,12 +92,20 @@ export {
   RUPEES_PER_CRORE,
 } from "@/config/coefficients";
 export {
-  REGULATORY_FRAMEWORKS,
+  REGULATORY_CHECKED_ON,
   REGULATORY_MAPPINGS,
+  REGULATORY_NOT_COVERED,
+  REGULATORY_SOURCES,
+  SANKET_OUTPUTS,
 } from "@/config/regulatory-map";
 export type {
   RegulatoryMapping,
   RegulatoryRelation,
+  RegulatorySource,
+  RegulatorySourceId,
+  RegulatoryView,
+  SanketOutput,
+  SanketOutputId,
 } from "@/config/regulatory-map";
 export type { EntityCode, SegmentCode } from "@/config/segments";
 export {

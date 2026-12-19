@@ -1,3 +1,5 @@
+import { RegulatoryMapping } from "@/components/regulatory";
+
 export default function RegulatoryPage() {
-  return <h1>Regulatory</h1>;
+  return <RegulatoryMapping />;
 }
