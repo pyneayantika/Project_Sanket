@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 5.1 Scenario Explorer done (ADR-075), on the branch, not merged yet. Next: 5.2 Regulatory, 5.3 E-06, then 4.8 and the v0.1.0 tag. |
+| Current phase / task | 5.1 Scenario Explorer done (ADR-075) and merged to main at `19cfff0`; CI run 50494395977 green (unit 903, build, e2e 17 of 17, Lighthouse gate). Next: 5.2 Regulatory, 5.3 E-06, then 4.8 and the v0.1.0 tag. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `6ed31b5` on `main` (CI run 50385852242, success, e2e and Lighthouse included). |
+| Last green CI commit | `19cfff0` on `main` (CI run 50494395977, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -36,6 +36,7 @@
 - On the demo book, Hothouse does not have the highest loss: at 2030 it is the lowest of the three scenarios, and at 2050 it is below Orderly. This fits A-20 (139 districts where 2050 hothouse heat is below orderly, by up to 28.4 points, mainly in UP, Bihar, WB and Jharkhand). The page says so, but expect the question in a demo.
 - At 2050 · Hothouse no district's group score goes down; Thoothukkudi (+12.1, heat) and Barmer (+11.2) rise most.
 **Next:** merge on request; 5.2 Regulatory; 5.3 E-06.
+**Merged:** 2026-12-19, fast-forward of `main` to `19cfff0`. CI run 50494395977 green: lint, typecheck, 903 unit tests, build, Playwright and axe 17 of 17, Lighthouse desktop performance 99 / 91 / 98 / 99 / 100 and accessibility 100 on every page; mobile performance 65–91 (information only).
 
 ### 2026-12-18 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.7 README
 **Found:**
