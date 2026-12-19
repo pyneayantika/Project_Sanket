@@ -16,7 +16,7 @@
 7. **Disclaimer on every export and the footer:** "Illustrative prototype. Coefficients not validated. Not regulatory, credit or investment advice."
 8. **No references to any real institution's data, logo or branding** in the public build. Entities are generic: NBFC, HFC, GI.
 9. **Map of India** must use boundaries consistent with the official depiction of India; record the source in `manifest.json`.
-10. **Attribution** for every external data source (IMD, Copernicus, NOAA IBTrACS, NASA NEX, NGFS, Open-Meteo CC BY 4.0) on the About / footer.
+10. **Attribution** for every external data source on the About / footer, matching `DATA_ATTRIBUTION` in `src/config/exports.ts` and the sources in `public/data/manifest.json`: IMD gridded data, World Bank CCKP (Copernicus ERA5 and CMIP6, CC BY-SA 4.0), NOAA IBTrACS, LGD / Bharatmaps boundaries via DataMeet (CC0), GHSL population (CC BY 4.0) and NGFS scenario names. Open-Meteo (CC BY 4.0) is added when V1 early warning ships.
 
 ## 2. Methodology rules
 

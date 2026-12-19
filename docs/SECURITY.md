@@ -52,6 +52,28 @@
 
 ## 4. Release check log
 
+### 2026-12-19 · §2 full check for v0.1.0 and v0.1.5 (ROADMAP 4.8 and 4.5.10, ADR-077) · branch `claude/dreamy-gates-v8bhw0`
+
+Both tags are to go on `main` at `a261c8b` (Phase 5 complete; CI run 50510900689 green: unit 924, build, Playwright and axe 18 of 18, Lighthouse gate). Items unchanged since the 2026-12-18 check were re-checked, not assumed. **Tags not yet on GitHub:** this session can push only its own branch; pushing the tags over git and creating them through the GitHub API were both refused. The PO creates them (ADR-077).
+
+| Item | Result | Evidence |
+|---|---|---|
+| Secret scan, full history | Pass (gap closed) | gitleaks v8.30.1, built from its tagged source (commit `83d9cd6`; release downloads are blocked from this environment, Go checks modules against `go.sum`): `gitleaks git --log-opts=--all` over 182 commits on every ref, **no leaks found**. `gitleaks dir` on the working tree flagged 23 matches, all in `.next/` (Next's generated preview keys in local build output): git-ignored, never committed. GitHub secret scanning and push protection are enabled on the repository |
+| `.gitignore` | Pass | `git check-ignore` matches `.env.local`, `pipeline/cache/`, `pipeline/raw/`, `pipeline/.venv/` |
+| Keys never `NEXT_PUBLIC_*` | Pass | Only `NEXT_PUBLIC_DEPLOYMENT` (public / enterprise flag) |
+| V-09 and E-13 | Pass | `e2e/network-leak.spec.ts`, `e2e/dpd-upload.spec.ts`, in CI on `main` (run 50510900689) |
+| No data in storage, analytics, logs | Pass | V-09 and E-13; privacy-surface test; no telemetry package |
+| `/api/ask` guard; enterprise flag (E-15) | Not applicable | `/api/ask` is still a 501 stub; both are v0.2 (ROADMAP 6.2, 6.4) |
+| Forbidden columns (V-05) | Pass | Unit tests in CI |
+| `pnpm audit --audit-level=high` | Pass, 2 moderate noted | Same two moderate `minimatch` advisories (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) via `write-excel-file → archiver-node → readdir-glob`, not in the browser build. Now a CI step on every run (ADR-077) |
+| CSP | Pass | `e2e/security-headers.spec.ts` in CI; the new Scenarios and Regulatory pages included (every `NAV_ITEMS` page). Regulatory source links are navigations in a new tab, not fetches |
+| Unused packages | Pass | No dependency added or changed since `afa319c` (12-18 check); every dependency is imported, except `react-dom`, which Next requires |
+| `manifest.json` sources | Pass | Unchanged since the 12-18 check (9 sources) |
+| Map boundaries | Pass | `boundary_depiction` in the manifest (ADR-025); manifest contract test |
+| Footer and exports carry disclaimer, version, mode | Pass | Footer test; E-08, E-11, E-12 |
+| RULES §10 attribution list | Fixed | It still named NASA NEX (not used) and missed CCKP, LGD / DataMeet and GHSL; now matches `DATA_ATTRIBUTION` and the manifest (PO choice) |
+| LLM evaluation, provider disclosure | Not applicable | v0.2 (ROADMAP 6.2b, 6.3) |
+
 ### 2026-12-18 · §2 full check for v0.1.5 (ROADMAP 4.5.10, ADR-072) · branch `claude/dreamy-gates-v8bhw0`
 
 The tag itself is held by the PO until ROADMAP 4.6 to 4.8 and Phase 5 are done; re-run the failed or changed items at tag time.

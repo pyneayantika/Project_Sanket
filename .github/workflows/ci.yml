@@ -24,6 +24,11 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # SECURITY.md §2: fail on any high or critical advisory (ADR-077). Moderate ones are
+      # listed in the release check log instead.
+      - name: Dependency audit
+        run: pnpm audit --audit-level=high
+
       - name: Lint
         run: pnpm lint
 

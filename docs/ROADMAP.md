@@ -67,7 +67,7 @@
 - [x] 4.5 M11 PDF board summary + Excel export
 - [x] 4.6 E2E E-01 to E-05, E-08; Lighthouse and axe pass. Done 2026-12-18 (ADR-073): E-01 to E-03 added (E-04, E-05, E-08 existed); axe on every page; start-up data loaded in the worker; Lighthouse gate in CI (desktop median of 3: Performance ≥ 80, Accessibility ≥ 90; mobile printed for information)
 - [x] 4.7 README with screenshots, demo script, attributions, disclaimers. Done 2026-12-18 (ADR-074): status table, six screenshots from `scripts/readme-screenshots.mjs`, quick start, privacy, disclaimers; README contract test
-- [ ] 4.8 SECURITY.md §2 full check, then **MVP release tag `v0.1.0`**
+- [x] 4.8 SECURITY.md §2 full check, then **MVP release tag `v0.1.0`** (§2 check done 2026-12-19, ADR-077, SECURITY.md §4; tag to be created by the PO, see PROGRESS)
 
 ## Phase 4.5: Proof and Money (≈1 week)
 
@@ -81,7 +81,7 @@
 - [x] 4.5.7 M13 Business Case UI (levers, cases, costs, charts, source tags)
 - [x] 4.5.8 Excel export with live formulas (inputs / calculations / summary)
 - [x] 4.5.9 E2E E-11 to E-13; update README demo script to the 5-part narrative (BRIEF.md §9)
-- [ ] 4.5.10 SECURITY.md §2, then **release `v0.1.5`** (demo-ready with proof and money). §2 done 2026-12-18 (SECURITY.md §4, ADR-072); the tag is held by the PO until 4.6 to 4.8 and Phase 5 are done
+- [x] 4.5.10 SECURITY.md §2, then **release `v0.1.5`** (§2 check done 2026-12-19 with v0.1.0, ADR-077; tag to be created by the PO) (demo-ready with proof and money). §2 done 2026-12-18 (SECURITY.md §4, ADR-072); the tag is held by the PO until 4.6 to 4.8 and Phase 5 are done
 
 ## Phase 5: Scenarios and Regulatory Mapping (≈1 week)
 

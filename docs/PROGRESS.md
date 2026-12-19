@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Phase 5 complete: 5.3 E-06 merged to main at `a261c8b`; CI run 50510900689 green (unit 924, build, e2e 18 of 18, Lighthouse gate). Next: 4.8 (SECURITY §2 and the v0.1.0 tag), then Phase 6. |
+| Current phase / task | 4.8 release check done (ADR-077, SECURITY.md §4). Tags `v0.1.0` and `v0.1.5` for `main` at `a261c8b` still to be created by the PO (the session cannot push tags). Next: Phase 6 (v0.2: Ask Sanket). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `a261c8b` on `main` (CI run 50510900689, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,15 @@
 ---
 
 ## Session log
+
+### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.8 release check and tags
+**Did:**
+- SECURITY.md §2 full check (log in §4). gitleaks v8.30.1, built from source: no leaks in 182 commits on every ref; the 23 working-tree matches are all in the git-ignored `.next/` build output.
+- CI: `pnpm audit --audit-level=high` step (PO choice). RULES §10 attribution list now matches the sources used (PO choice).
+- Tags `v0.1.0` and `v0.1.5` for `a261c8b` (PO choice: both, same commit) made locally, but not on GitHub: pushing them was refused twice ("remote end hung up"), and the GitHub tag API returned 403 ("write access to this path is not permitted"). The PO creates them (Releases → Draft a new release → tag, target commit `a261c8b`).
+**Evidence:** audit exit 0 (2 moderate, noted); the rest of §2 as in the log; last CI on `a261c8b` green with e2e 18 of 18 and Lighthouse.
+**Open for the PO:** the two moderate `minimatch` advisories wait on a write-excel-file update; IRDAI "self-assessment" wording (5.2); mobile performance gap (information only).
+**Next:** merge the release docs and CI step on request; Phase 6 (v0.2).
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 5.3 E2E E-06
 **Did:** `e2e/scenario-switch.spec.ts`: Overview at Baseline → header to 2050 · Hothouse → KPIs equal the engine at each point and move in the expected direction; the Hazard Map (via the sidebar) keeps the choice, its colours match the hazard file before and after switching back and forth, and Barmer's panel shows the higher 2050 heat score.

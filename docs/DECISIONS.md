@@ -713,6 +713,18 @@
 
 ---
 
+### ADR-077 · 2026-12-19 · v0.1.0 and v0.1.5 tagged together; gitleaks from source; audit in CI (ROADMAP 4.8, 4.5.10)
+- **Decision (PO choices):**
+  - Tag `v0.1.0` (demo-ready: M1–M6, M8, M9, M11) and `v0.1.5` (adds M12 Backtest Lab and M13 Business Case) on the same `main` commit, `a261c8b`, the last commit with a green CI run that includes e2e and Lighthouse. Both scopes were complete there; the later commits on the branch are docs and the CI step below.
+  - The full-history secret scan uses gitleaks v8.30.1. Release binaries cannot be downloaded from this environment, so it was built from the tagged source with Go (modules checked against `go.sum`) in the scratch folder; it is not a project dependency.
+  - CI runs `pnpm audit --audit-level=high` after Install, on every pull request and push to `main`. Moderate advisories do not fail the build; they are listed in the SECURITY.md §4 log.
+  - RULES §10 lists the sources actually used, matching `DATA_ATTRIBUTION` and the manifest.
+- **Why:** both release scopes were done, and tagging one commit twice keeps the release plan's numbering without inventing a scope split. The audit step catches a new high advisory between releases rather than at the next tag.
+- **Alternatives:** tag only v0.1.0 (leaves a finished scope untagged); install gitleaks as a dev dependency (a new package for a release-time check); ask the PO to read GitHub's alerts page (could not be checked from here).
+- **Consequences:** the tags could not be pushed from the cloud session (git tag push and the GitHub tag API were both refused; only the session branch is writable), so the PO creates them on GitHub at `a261c8b`. A high or critical advisory in any dependency now fails CI until it is fixed or documented. The audit needs the npm registry at CI time.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
