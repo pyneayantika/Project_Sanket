@@ -11,8 +11,8 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | V-08 timing fix (ADR-078) merged to main at `c651770`; CI run 50525342608 green (Performance budgets step: upload 652 ms, engine 726 ms). Tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. Next: Phase 6 (v0.2: Ask Sanket). |
-| Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
+| Current phase / task | Session ended with nothing in progress (see the Handover entry). Phases 0–5 done except 0.8 (Vercel); V-08 timing fix (ADR-078) on `main`. Next: 6.1 Aggregates query API, then 6.2 (needs PO decisions on LLM providers and keys). Tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. |
+| Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` at session end; a new session can continue on it or branch from `main` |
 | Last green CI commit | `c651770` on `main` (CI run 50525342608, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
@@ -20,6 +20,23 @@
 ---
 
 ## Session log
+
+### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Handover (session end)
+**Stopping point:** no work in progress. The working tree is clean and every commit is pushed to `claude/dreamy-gates-v8bhw0`. The branch is fast-forwarded into `main` (merge recorded below). Phases 0–5 are done except 0.8 (Vercel); 4.8 release check done; V-08 timing fix (ADR-078) done. Last task finished: V-08 timing fix. Nothing from Phase 6 has started.
+**Next tasks (ROADMAP order):**
+1. 6.1 Aggregates query API: tool functions over the engine output (pure, no network, no new dependency expected).
+2. 6.2 `src/lib/llm/` adapter, providers, fallback and guard, plus the `/api/ask` route, with unit tests on mocked providers. Needs PO decisions first (below).
+3. 6.2b evaluation set (about 20 questions) per provider, written to `docs/research/llm-eval.md`; pick the default.
+4. 6.3 M10 UI with the "data sent" disclosure; 6.4 E2E E-09, E-10, E-14, E-15; 6.5 demo video and case study; 6.6 SECURITY.md §2 and release `v0.2.0`.
+5. Still open from Phase 0: 0.8 connect the repo to Vercel and make the first preview deploy (needs the PO's Vercel login).
+**Open decisions / actions for the PO:**
+- Create tags `v0.1.0` and `v0.1.5` on GitHub at `a261c8b` (Releases → Draft a new release → target `a261c8b`). The cloud session cannot push tags, and its local copies are lost when the container is reclaimed.
+- Before 6.2: which LLM providers to enable, API keys for them (saved as environment secrets, never in the repo), network hosts for those providers, and approval of any new dependency (ADR needed). The rules forbid calling a provider SDK directly or hard-coding a model ID.
+- Two moderate `minimatch` advisories via write-excel-file: waiting on an upstream update (CI fails only on high or critical).
+- IRDAI wording: the CG Regulations 2024 have no "climate risk self-assessment"; the mapping uses Reg 11(2) (Board climate risk framework). Confirm whether a separate self-assessment document exists (5.2).
+- Mobile Lighthouse performance 63–92 (information only; the gate is desktop).
+- Blocker before any pilot: the official LGD modifications report to replace the provisional crosswalk (4 VERIFY rows, Sankoo).
+**Test status:** no known failures. Locally: lint and typecheck clean, 926 unit tests pass, coverage lines 96.11% with engine thresholds met, `pnpm test:perf` 4 of 4, pytest 110. Last CI on `main` (`c651770`, run 50525342608) green on every step. History: V-08 failed on 2 of 7 `main` merges before ADR-078; it has not failed since.
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · V-08 timing fix
 **Did (PO choice: separate timing run):** the two 100k-row timing tests now run only in a new `pnpm test:perf` (no coverage, one file at a time), a CI step after the unit tests. Each takes one warm-up, then the median of 3 runs, budget still 3 s; helper `src/setup/median-timing.ts` with tests. `pnpm test` and `pnpm test:coverage` skip them. ADR-078; TESTING V-08 row and §8; CLAUDE.md commands.
