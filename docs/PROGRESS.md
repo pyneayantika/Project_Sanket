@@ -13,7 +13,7 @@
 | Release | MVP (v0.x) |
 | Current phase / task | Session ended with nothing in progress (see the Handover entry). Phases 0–5 done except 0.8 (Vercel); V-08 timing fix (ADR-078) on `main`. Next: 6.1 Aggregates query API, then 6.2 (needs PO decisions on LLM providers and keys). Tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` at session end; a new session can continue on it or branch from `main` |
-| Last green CI commit | `c651770` on `main` (CI run 50525342608, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
+| Last green CI commit | `8bfdd81` on `main` (CI run 50529125010, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -36,6 +36,7 @@
 - IRDAI wording: the CG Regulations 2024 have no "climate risk self-assessment"; the mapping uses Reg 11(2) (Board climate risk framework). Confirm whether a separate self-assessment document exists (5.2).
 - Mobile Lighthouse performance 63–92 (information only; the gate is desktop).
 - Blocker before any pilot: the official LGD modifications report to replace the provisional crosswalk (4 VERIFY rows, Sankoo).
+**Merged:** 2026-12-19, fast-forward of `main` to `8bfdd81` (this handover). CI run 50529125010 green on every step: audit, lint, typecheck, unit tests, Performance budgets, build, Playwright and axe, Lighthouse. The commit recording this line was pushed to both the branch and `main`, so they end the session identical.
 **Test status:** no known failures. Locally: lint and typecheck clean, 926 unit tests pass, coverage lines 96.11% with engine thresholds met, `pnpm test:perf` 4 of 4, pytest 110. Last CI on `main` (`c651770`, run 50525342608) green on every step. History: V-08 failed on 2 of 7 `main` merges before ADR-078; it has not failed since.
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · V-08 timing fix
