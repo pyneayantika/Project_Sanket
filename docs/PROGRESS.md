@@ -11,9 +11,9 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | V-08 timing fix done (ADR-078): timing tests run alone in `pnpm test:perf`, median of 3; not yet merged. 4.8 merged at `f0d4ea8`; tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. Next: merge on request; Phase 6 (v0.2: Ask Sanket). |
+| Current phase / task | V-08 timing fix (ADR-078) merged to main at `c651770`; CI run 50525342608 green (Performance budgets step: upload 652 ms, engine 726 ms). Tags `v0.1.0` and `v0.1.5` for `a261c8b` still to be created by the PO. Next: Phase 6 (v0.2: Ask Sanket). |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
-| Last green CI commit | `f0d4ea8` on `main` (CI run 50520900030, attempt 2, success, audit, e2e and Lighthouse included). |
+| Last green CI commit | `c651770` on `main` (CI run 50525342608, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
@@ -25,6 +25,7 @@
 **Did (PO choice: separate timing run):** the two 100k-row timing tests now run only in a new `pnpm test:perf` (no coverage, one file at a time), a CI step after the unit tests. Each takes one warm-up, then the median of 3 runs, budget still 3 s; helper `src/setup/median-timing.ts` with tests. `pnpm test` and `pnpm test:coverage` skip them. ADR-078; TESTING V-08 row and §8; CLAUDE.md commands.
 **Evidence:** `pnpm test:perf` 4 of 4, four runs: upload 606–783 ms (was 1.3–2.2 s in the coverage suite locally, up to 3.41 s in CI), engine 866–1191 ms, worker round trip 903–1133 ms. Mutation: a 500 ms budget fails at 895 ms. Lint, typecheck, 926 unit tests (924 − 4 timing tests + 6 helper tests), coverage lines 96.11%, engine thresholds pass. No app code changed, so no build, e2e or Lighthouse run.
 **Next:** merge on request (the first CI run on `main` shows the new step's timings); tags still with the PO; Phase 6 (v0.2).
+**Merged:** 2026-12-19, fast-forward of `main` to `c651770`. CI run 50525342608 green on the first attempt: audit, lint, typecheck, 926 unit tests, new Performance budgets step 4 of 4 (upload 652 ms, engine 726 ms, worker round trip 809 ms; were up to 3.41 s inside the coverage run), build, Playwright and axe 18 of 18, Lighthouse gate passed.
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 4.8 release check and tags
 **Did:**
