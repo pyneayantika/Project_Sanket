@@ -40,6 +40,11 @@ jobs:
       - name: Unit, golden, property, and data-contract tests
         run: pnpm test:coverage
 
+      # TESTING.md V-08 (ADR-078): the 100k-row timing tests run on their own, with no
+      # coverage and one file at a time; each takes the median of 3 runs after a warm-up.
+      - name: Performance budgets
+        run: pnpm test:perf
+
       - name: Build
         run: pnpm build
 

@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test": "vitest run --exclude 'src/**/*.perf.test.ts'",
+    "test:coverage": "vitest run --coverage --exclude 'src/**/*.perf.test.ts'",
+    "test:perf": "vitest run perf.test --no-file-parallelism --silent=false",
     "test:e2e": "playwright test",
     "bench": "vitest bench --run --reporter=verbose",
     "prepare": "husky"

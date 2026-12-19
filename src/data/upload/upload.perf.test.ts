@@ -2,13 +2,14 @@
 /**
  * V-08, parsing part (TESTING.md §4, ROADMAP 3.6): a 100k-row loan CSV built from the demo
  * book is read, mapped and validated in < 3 s by the upload session the worker runs.
- * Scoring the same size is covered by `engine.perf.test.ts`.
+ * Scoring the same size is covered by `engine.perf.test.ts`. Runs in `pnpm test:perf` only
+ * (ADR-078): one warm-up, then the median of 3 runs, each on a fresh upload session.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { performance } from "node:perf_hooks";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createUploadSession } from "@/data/upload";
+import { medianTime } from "@/setup/median-timing";
 
 const ROWS = 100_000;
 const BUDGET_MS = 3_000;
@@ -47,17 +48,18 @@ beforeAll(() => {
 
 describe("V-08 upload parsing budget", () => {
   it(`reads and validates ${ROWS.toLocaleString("en")} rows in < ${BUDGET_MS} ms`, async () => {
-    const session = createUploadSession(districts);
-    const t0 = performance.now();
-    const loaded = await session.load("big.csv", csv);
-    if (!loaded.ok) throw new Error(loaded.message);
-    const result = session.validate("loans", loaded.mapping!);
-    const ms = performance.now() - t0;
-    expect(result).toMatchObject({
-      ok: true,
-      report: { rowCount: ROWS, acceptedCount: ROWS, rejectedCount: 0 },
-    });
+    const readAndValidate = async () => {
+      const session = createUploadSession(districts);
+      const loaded = await session.load("big.csv", csv);
+      if (!loaded.ok) throw new Error(loaded.message);
+      const result = session.validate("loans", loaded.mapping!);
+      expect(result).toMatchObject({
+        ok: true,
+        report: { rowCount: ROWS, acceptedCount: ROWS, rejectedCount: 0 },
+      });
+    };
+    const ms = await medianTime(readAndValidate);
     console.log(`upload read + validate ${ROWS} rows: ${ms.toFixed(0)} ms`);
     expect(ms).toBeLessThan(BUDGET_MS);
-  }, 30_000);
+  }, 60_000);
 });
