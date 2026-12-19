@@ -130,7 +130,7 @@ Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: 
 | V-05 | Column `PAN` or `customer_name` present | Upload blocked with privacy message |
 | V-06 | Unknown segment | Row rejected, allowed values listed |
 | V-07 | Empty file / wrong format | Friendly error, no crash |
-| V-08 | 100k-row file | Parsed and scored < 3 s; UI stays responsive (scoring part, in the worker, covered by `engine.perf.test.ts` since 2.9; parsing added with 3.6) |
+| V-08 | 100k-row file | Parsed and scored < 3 s; UI stays responsive (scoring part, in the worker, covered by `engine.perf.test.ts` since 2.9; parsing added with 3.6). Runs in `pnpm test:perf`: no coverage, one file at a time, median of 3 after a warm-up (ADR-078) |
 | V-09 | Network monitor during BYOD scoring | **Zero** requests containing portfolio data (Playwright request interception): `e2e/network-leak.spec.ts` uploads loans, policies and aggregated files carrying marker IDs and amounts, visits every page and re-runs the engine; every request same-origin GET without a body and free of markers, no marker in websocket frames or the console, no browser storage, DEMO after reload; a self-check plants leaks and expects them caught. Static guard: `src/security/privacy-surface.test.ts` |
 
 ---
@@ -201,8 +201,8 @@ E-01 to E-03, axe and Lighthouse (4.6, ADR-073):
 ## 8. CI pipeline (`.github/workflows/ci.yml`)
 
 ```
-install → lint → typecheck → unit + golden + property + data-contract tests (coverage gate)
-       → build → Playwright E2E + axe (PR and main) → Lighthouse gate (main: desktop median of 3,
+install → dependency audit → lint → typecheck → unit + golden + property + data-contract tests
+       (coverage gate) → performance budgets (`pnpm test:perf`, V-08) → build → Playwright E2E + axe (PR and main) → Lighthouse gate (main: desktop median of 3,
          Performance ≥ 80, Accessibility ≥ 90)
 ```
 

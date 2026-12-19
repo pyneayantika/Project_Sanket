@@ -725,6 +725,14 @@
 
 ---
 
+### ADR-078 · 2026-12-19 · V-08 timing tests run on their own, median of 3 (TESTING V-08)
+- **Decision (PO choice):** the two 100k-row timing tests (`upload.perf.test.ts`, `engine.perf.test.ts`) leave `pnpm test` and `pnpm test:coverage` (`--exclude 'src/**/*.perf.test.ts'`) and run in `pnpm test:perf`: no coverage, one file at a time (`--no-file-parallelism`), console output kept. CI runs it as a "Performance budgets" step right after the unit tests. Each budget takes one warm-up, then the median of 3 timed runs (shared helper `src/setup/median-timing.ts`, with its own tests); the upload test builds a fresh session for every run. The budget stays 3 s.
+- **Why:** V-08 failed 2 of the last 7 `main` merges (3.33 s and 3.41 s) with no code change; CI timings ranged 1.66–3.41 s over 13 runs. Locally the same upload took 0.67 s alone and 1.3–2.2 s inside the coverage suite, so the noise came from v8 coverage and the other test files running in parallel, not from the code. Alone and without coverage it now takes 0.6–0.8 s (engine 0.87–1.19 s, worker round trip 0.90–1.13 s).
+- **Alternatives:** raise the budget (hides a real slowdown and moves away from the PRD's 3 s); retry the test on failure (a flaky gate); best-of-3 everywhere (the engine test used it; the median is slightly stricter, since two of three runs must be under budget).
+- **Consequences:** `pnpm test` no longer checks the timings; run `pnpm test:perf` too (CLAUDE.md commands list). Coverage is unchanged (lines 96.1%, engine thresholds pass) because the timing tests exercised code that other tests already cover. A one-off slow run no longer fails CI; a slowdown on most runs still does (mutation check: a 500 ms budget fails at 895 ms).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

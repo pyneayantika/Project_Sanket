@@ -40,6 +40,7 @@ pnpm lint             # ESLint
 pnpm typecheck        # tsc --noEmit
 pnpm test             # Vitest (unit, golden, property, data contract)
 pnpm test:coverage    # engine ≥ 95%
+pnpm test:perf        # V-08 timing budgets (100k rows < 3 s), no coverage
 pnpm test:e2e         # Playwright
 pnpm bench            # engine timings (10k / 70k / 100k rows)
 pnpm build            # production build
