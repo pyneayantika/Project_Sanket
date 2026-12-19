@@ -155,6 +155,8 @@ Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: 
 | E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed |
 | E-13 | Upload DPD history template → YOUR DATA banner → backtest runs → zero network requests with data | Passes V-09 rule |
 
+E-06 (5.3): `e2e/scenario-switch.spec.ts` switches the header from Baseline to 2050 · Hothouse on the Overview. The KPIs must equal `runEngine` run in the test process on the served files, at both points. The served data must move in the expected direction (exposure unchanged; group score, climate loss and Red districts up), so the test checks a real change. On the Hazard Map, reached through the sidebar, the header choice stays, and the count of district shapes per fill colour must equal the hazard file's bands for the boundaries, before and after switching back and forth. Barmer's panel shows its higher 2050 heat score. A mutation that pins the map to baseline makes it fail.
+
 E-11 to E-13 (4.5.9, ADR-071):
 - `e2e/backtest-lab.spec.ts` (E-11) runs `runBacktest` in the test process on the files the server serves. The page and the slide must show the same headlines and metric values. It also checks the method-demo banner and the map legend, and that the slide PDF is one landscape page.
 - `e2e/business-case.spec.ts` (E-12) reads each downloaded workbook back with its formulas (`e2e/xlsx-reader.ts`, Node zlib only) and evaluates them with the unit-test evaluator. With the engine's ΔECL they must give the page's figure; with ΔECL set to ₹20 crore they must give R-01 to R-03.

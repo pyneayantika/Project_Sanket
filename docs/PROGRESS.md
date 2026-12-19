@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 5.2 Regulatory mapping done (ADR-076) and merged to main at `251d486`; CI run 50508964061 green (unit 924, build, e2e 17 of 17, Lighthouse gate). Next: 5.3 E-06, then 4.8 and the v0.1.0 tag. |
+| Current phase / task | 5.3 E-06 done, on the branch, not merged yet. Phase 5 complete. Next: 4.8 (SECURITY §2 and the v0.1.0 tag), then Phase 6. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code); merge to `main` on request |
 | Last green CI commit | `251d486` on `main` (CI run 50508964061, success, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 5.3 E2E E-06
+**Did:** `e2e/scenario-switch.spec.ts`: Overview at Baseline → header to 2050 · Hothouse → KPIs equal the engine at each point and move in the expected direction; the Hazard Map (via the sidebar) keeps the choice, its colours match the hazard file before and after switching back and forth, and Barmer's panel shows the higher 2050 heat score.
+**Evidence:** e2e 18 of 18 (was 17). Mutation: pinning the map's view to baseline makes E-06 fail. Lint, typecheck, 924 unit tests. No app code changed, so no new build or Lighthouse run locally.
+**Note:** no ADR; a test only, following the E-01 and E-02 pattern.
+**Next:** merge on request; then 4.8 and the v0.1.0 tag.
 
 ### 2026-12-19 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 5.2 Regulatory mapping
 **Found:** `/regulatory` was a placeholder. No mapping rows existed (ADR-020 kept them empty until the methodology listed them).
