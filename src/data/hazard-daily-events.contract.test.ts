@@ -53,7 +53,7 @@ function addDays(iso: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-describe("hazard_daily_events.v0.1.json", () => {
+describe("hazard_daily_events.v0.1.json", { timeout: 30_000 }, () => {
   it("matches the methodology version and the hazard file's districts", () => {
     expect(events.methodology_version).toBe(METHODOLOGY_VERSION);
     expect([...codes].sort()).toEqual(

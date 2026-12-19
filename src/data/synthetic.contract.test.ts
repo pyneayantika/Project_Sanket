@@ -43,7 +43,7 @@ const dpd = read("dpd_history.v0.1.csv");
 const FORBIDDEN =
   /name|phone|email|pan|aadhaar|address|account|birth|dob|mobile/i;
 
-describe("synthetic portfolio files", () => {
+describe("synthetic portfolio files", { timeout: 30_000 }, () => {
   it("use the template columns and no personal-data fields", () => {
     expect(loans.columns).toEqual([
       "loan_id",
@@ -137,7 +137,7 @@ describe("synthetic portfolio files", () => {
   });
 });
 
-describe("synthetic DPD history", () => {
+describe("synthetic DPD history", { timeout: 30_000 }, () => {
   it("is a full monthly panel for every lending district × segment", () => {
     const months = new Set(dpd.rows.map((r) => r.month));
     expect([...months].sort()[0]).toBe(SYNTHETIC_DPD.firstMonth);

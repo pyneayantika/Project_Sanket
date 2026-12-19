@@ -12,7 +12,7 @@ const headings = readFileSync(
   join(process.cwd(), "docs/METHODOLOGY.md"),
   "utf8",
 )
-  .split("\n")
+  .split(/\r?\n/)
   .filter((l) => /^#{2,3} /.test(l))
   .map((l) => l.replace(/^#{2,3} /, ""));
 

@@ -21,6 +21,12 @@
 
 ## Session log
 
+### 2026-12-20 · Cursor · branch `main` · Windows Vitest fixes
+**Did:** `.gitattributes` (`eol=lf` for text and JSON). Renormalised `public/data/*.json` and `docs/METHODOLOGY.md` (TopoJSON 2,875,174 B, under 3 MB cap). `methodology-refs.test.ts` splits on `/\r?\n/`. 30 s timeouts on heavy contract/integration tests (`synthetic`, `hazard-daily-events`, Odisha `alerts` preset).
+**Tests:** lint, typecheck clean. `pnpm test`: **930 passed** (85 files).
+**Next:** 6.2 LLM adapter (PO: providers and keys).
+**Methodology:** No formula or METHODOLOGY.md content changes.
+
 ### 2026-12-20 · Cursor · branch `main` · ROADMAP 6.1
 **Did:** `src/lib/aggregates-query.ts`: pure `getGroupSummary`, `getEntitySummary`, `getTopDistricts`, `getDistrictDetail`, `getEventResult`, `getBacktestSummary`, `getBusinessCase` over `EngineOutput` (aggregates only; optional hazard, event, backtest and business case). `src/lib/llm/tools.ts`: OpenAI-style tool definitions and `executeAggregateTool`. Four unit tests.
 **Tests:** lint and typecheck clean. `pnpm test`: 928 passed; 2 existing failures unchanged (`map-layer.contract` topo 3 MB cap; `methodology-refs` §15 heading line endings).
