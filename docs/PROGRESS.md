@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | ROADMAP **6.2b** and **6.4** done. Next: **6.5** demo assets, **6.6** SECURITY §2 / **v0.2.0**, **0.8** Vercel. |
+| Current phase / task | **`v0.2.0` tagged** (6.6 SECURITY §2). Next: **6.5** demo video / case study, **0.8** Vercel. MVP gate review per RELEASE-PLAN. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` at session end; a new session can continue on it or branch from `main` |
 | Last green CI commit | `8bfdd81` on `main` (CI run 50529125010, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Cursor · branch `main` · ROADMAP 6.6 · release **v0.2.0**
+**Did:** SECURITY.md §2 full check logged (§4). Ask guard tests; fixed `route.test.ts` Response.status. Tag **`v0.2.0`** on `main`.
+**Tests:** lint, typecheck clean. `pnpm test`: **947 passed**. `pnpm audit --audit-level=high`: exit 0 (2 moderate noted). Secret regex scan: 194 commits, clean.
+**Open:** ROADMAP **6.5** (demo video / case study), **0.8** Vercel.
+**Methodology:** No formula changes.
 
 ### 2026-12-21 · Cursor · branch `main` · ROADMAP 6.2b + 6.4
 **Did:** 20-question eval set (`eval-questions.ts`) with CI ground truth; `docs/research/llm-eval.md` and `scripts/llm-eval.mjs`. Enterprise LLM restriction (`NEXT_PUBLIC_DEPLOYMENT=enterprise` → selfhosted only). E2E: E-09 (`ask-unconfigured`), E-10 (`keyboard-nav`), E-14 (`ask` mocked fallback UI); E-15 in `route.test.ts`. Playwright passes empty `GROQ_API_KEY` on CI.

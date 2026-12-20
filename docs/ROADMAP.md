@@ -97,7 +97,7 @@
 - [x] 6.3 M10 UI with "data sent" disclosure; opt-in in YOUR DATA mode
 - [x] 6.4 E2E E-09, E-10, E-14, E-15
 - [ ] 6.5 Demo video (2 minutes) + case study write-up for portfolio
-- [ ] 6.6 SECURITY.md §2, then **release `v0.2.0`**
+- [x] 6.6 SECURITY.md §2, then **release `v0.2.0`**
 
 ## After MVP
 

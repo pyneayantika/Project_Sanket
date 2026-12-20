@@ -39,7 +39,7 @@ describe("/api/ask", () => {
         }),
       }),
     );
-    expect(res.status()).toBe(503);
+    expect(res.status).toBe(503);
     const body = (await res.json()) as { error: string };
     expect(body.error).toMatch(/self-hosted/i);
     process.env.NEXT_PUBLIC_DEPLOYMENT = "public";

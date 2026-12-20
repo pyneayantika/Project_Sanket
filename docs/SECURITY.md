@@ -52,6 +52,30 @@
 
 ## 4. Release check log
 
+### 2026-12-21 · §2 full check for **v0.2.0** (ROADMAP 6.6, Ask Sanket / Phase 6) · branch `main`
+
+Tag **`v0.2.0`** at the commit that contains this log entry (after the small §2 follow-up fixes). Phase 6.5 (demo video and case study) remains open on the roadmap; this release covers **M10 Ask Sanket** and evaluation E2E (6.1–6.4, 6.2b).
+
+| Item | Result | Evidence |
+|---|---|---|
+| CI (lint, typecheck, unit) | Pass | `pnpm lint`, `pnpm typecheck`, `pnpm test`: **947** passed (93 files) on `main` |
+| Secret scan, full history | Pass (gap noted) | Regex scan of `git log --all -p` over **194** commits (Groq, OpenRouter, Gemini, `sk-or-`, private-key headers): **no matches**. gitleaks not installed on this machine; GitHub secret scanning assumed enabled on the remote |
+| `.gitignore` | Pass | `git check-ignore`: `.env.local`, `pipeline/cache/`, `pipeline/raw/`, `pipeline/.venv/` |
+| Keys never `NEXT_PUBLIC_*` | Pass | Only `NEXT_PUBLIC_DEPLOYMENT` (flag, not a secret) |
+| V-09 and E-13 | Pass (CI) | In GitHub Actions on `main`; run locally when changing upload or privacy surface |
+| No data in storage, analytics, logs | Pass | `src/security/privacy-surface.test.ts`; V-09; no telemetry package |
+| `/api/ask` guard; size limit | Pass | `src/lib/llm/guard.ts`, `src/lib/llm/__tests__/guard.test.ts`; route tests |
+| Enterprise flag blocks external LLMs (E-15) | Pass | `src/lib/llm/env.ts`, `src/app/api/ask/route.test.ts` |
+| Forbidden columns (V-05) | Pass | Upload and privacy unit tests unchanged in CI |
+| `pnpm audit --audit-level=high` | Pass, 2 moderate noted | Same `minimatch` chain via `write-excel-file` (not in browser bundle) |
+| CSP | Pass | `e2e/security-headers.spec.ts` (includes `/ask`) |
+| Unused packages | Pass | No new abandoned deps since v0.1.5 check |
+| `manifest.json` sources | Pass | Manifest contract tests |
+| Map boundaries | Pass | `boundary_depiction`; map-layer contract |
+| Footer and exports | Pass | Footer / export contract and E2E unchanged |
+| LLM evaluation | Pass (ground truth) | `eval-questions.test.ts` (20 Q); default **groq** in `docs/research/llm-eval.md`; optional live run via `scripts/llm-eval.mjs` |
+| Provider + payload disclosure (M10) | Pass | Ask UI: provider, model, disclaimer, `dataSent` details; YOUR DATA opt-in |
+
 ### 2026-12-19 · §2 full check for v0.1.0 and v0.1.5 (ROADMAP 4.8 and 4.5.10, ADR-077) · branch `claude/dreamy-gates-v8bhw0`
 
 Both tags are to go on `main` at `a261c8b` (Phase 5 complete; CI run 50510900689 green: unit 924, build, Playwright and axe 18 of 18, Lighthouse gate). Items unchanged since the 2026-12-18 check were re-checked, not assumed. **Tags not yet on GitHub:** this session can push only its own branch; pushing the tags over git and creating them through the GitHub API were both refused. The PO creates them (ADR-077).
