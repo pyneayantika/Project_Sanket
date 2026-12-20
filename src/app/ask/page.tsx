@@ -1,3 +1,6 @@
+import { AskView } from "@/components/ask";
+import { isLlmConfigured } from "@/lib/llm/env";
+
 export default function AskPage() {
-  return <h1>Ask Sanket</h1>;
+  return <AskView llmConfigured={isLlmConfigured()} />;
 }

@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | ROADMAP **6.1** done (aggregates query API). Next: **6.2** LLM adapter (needs PO on providers and keys). Phases 0–5 done except 0.8 (Vercel). |
+| Current phase / task | ROADMAP **6.2–6.3** done (Ask Sanket M10). Next: **6.2b** eval set, **6.4** E2E, **0.8** Vercel. Phases 0–5 done except 0.8. |
 | Active branch | `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` at session end; a new session can continue on it or branch from `main` |
 | Last green CI commit | `8bfdd81` on `main` (CI run 50529125010, attempt 1, success: audit, Performance budgets, e2e and Lighthouse included). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Cursor · branch `main` · ROADMAP 6.2–6.3 Ask Sanket (M10)
+**Did:** Pluggable LLM layer (`env`, `adapter`, `fallback`, `guard`, `ask` orchestration). `/api/ask` GET/POST server-side only. M10 UI: no-key banner + illustrative examples; live ask with provider/model, disclaimer, aggregate `dataSent` disclosure; YOUR DATA opt-in checkbox. Tests: env, mocked Groq, route, AskView; privacy allowlist for `/api/ask` fetch.
+**Tests:** lint and typecheck clean. `pnpm test`: **938 passed** (89 files).
+**Next:** 6.2b provider eval; 6.4 E2E E-09/10/14/15.
+**Methodology:** No formula or METHODOLOGY.md changes.
 
 ### 2026-12-20 · Cursor · branch `main` · Windows Vitest fixes
 **Did:** `.gitattributes` (`eol=lf` for text and JSON). Renormalised `public/data/*.json` and `docs/METHODOLOGY.md` (TopoJSON 2,875,174 B, under 3 MB cap). `methodology-refs.test.ts` splits on `/\r?\n/`. 30 s timeouts on heavy contract/integration tests (`synthetic`, `hazard-daily-events`, Odisha `alerts` preset).

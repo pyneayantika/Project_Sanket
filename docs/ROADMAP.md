@@ -92,9 +92,9 @@
 ## Phase 6: AI Analyst and polish (≈1 week)
 
 - [x] 6.1 Aggregates query API (tool functions over engine output)
-- [ ] 6.2 `src/lib/llm/` adapter + providers (groq, openrouter, gemini, ollama, selfhosted) + fallback + guard; `/api/ask` route; unit tests with mocked providers
+- [x] 6.2 `src/lib/llm/` adapter + providers (groq, openrouter, gemini, ollama, selfhosted) + fallback + guard; `/api/ask` route; unit tests with mocked providers
 - [ ] 6.2b Evaluation question set (~20) run against each provider; record in `docs/research/llm-eval.md`; pick default
-- [ ] 6.3 M10 UI with "data sent" disclosure; opt-in in YOUR DATA mode
+- [x] 6.3 M10 UI with "data sent" disclosure; opt-in in YOUR DATA mode
 - [ ] 6.4 E2E E-09, E-10, E-14, E-15
 - [ ] 6.5 Demo video (2 minutes) + case study write-up for portfolio
 - [ ] 6.6 SECURITY.md §2, then **release `v0.2.0`**

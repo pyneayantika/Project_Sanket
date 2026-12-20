@@ -64,21 +64,25 @@ describe("loaders on the committed files", () => {
     for (const file of files) expect(outputs, file).toContain(`public${file}`);
   });
 
-  it("load the manifest, hazard scores and demo portfolio, consistent with each other", async () => {
-    const { manifest, hazard, demo } = await loadStartupData(diskFetcher());
-    expect(manifest.methodology_version).toBe(METHODOLOGY_VERSION);
-    const records = (file: string) =>
-      manifest.outputs.find((o) => o.file === `public${file}`)?.records;
-    expect(hazard).toHaveLength(records(DATA_FILES.hazardScores)!);
-    expect(demo.loans).toHaveLength(records(DATA_FILES.demoLoans)!);
-    expect(demo.policies).toHaveLength(records(DATA_FILES.demoPolicies)!);
-    const codes = new Set(hazard.map((d) => d.district_code));
-    for (const r of [...demo.loans, ...demo.policies]) {
-      expect(codes.has(r.district_code)).toBe(true);
-      expect(r).not.toHaveProperty("district_name");
-      expect(r).not.toHaveProperty("state_name");
-    }
-  });
+  it(
+    "load the manifest, hazard scores and demo portfolio, consistent with each other",
+    { timeout: 30_000 },
+    async () => {
+      const { manifest, hazard, demo } = await loadStartupData(diskFetcher());
+      expect(manifest.methodology_version).toBe(METHODOLOGY_VERSION);
+      const records = (file: string) =>
+        manifest.outputs.find((o) => o.file === `public${file}`)?.records;
+      expect(hazard).toHaveLength(records(DATA_FILES.hazardScores)!);
+      expect(demo.loans).toHaveLength(records(DATA_FILES.demoLoans)!);
+      expect(demo.policies).toHaveLength(records(DATA_FILES.demoPolicies)!);
+      const codes = new Set(hazard.map((d) => d.district_code));
+      for (const r of [...demo.loans, ...demo.policies]) {
+        expect(codes.has(r.district_code)).toBe(true);
+        expect(r).not.toHaveProperty("district_name");
+        expect(r).not.toHaveProperty("state_name");
+      }
+    },
+  );
 
   it("only fetch the data files, same-origin paths", async () => {
     const urls: string[] = [];

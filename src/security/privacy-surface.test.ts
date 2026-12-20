@@ -36,6 +36,10 @@ const ALLOWED: Record<string, Record<string, string>> = {
     fetch:
       "GET of the public reference files in DATA_FILES (same origin, no body)",
   },
+  "components/ask/ask-view.tsx": {
+    fetch:
+      "POST aggregate summaries only to same-origin /api/ask (no row-level portfolio data)",
+  },
 };
 
 /** Server-only code never runs in the browser; it is checked by its own rules (no rows to /api/ask). */
