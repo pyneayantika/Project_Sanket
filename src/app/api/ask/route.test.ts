@@ -22,6 +22,29 @@ describe("/api/ask", () => {
     expect(body.configured).toBe(false);
   });
 
+  it("POST refuses external providers in enterprise mode (E-15)", async () => {
+    process.env.NEXT_PUBLIC_DEPLOYMENT = "enterprise";
+    process.env.LLM_ENABLED = "true";
+    process.env.LLM_FALLBACK_ORDER = "groq,selfhosted";
+    process.env.GROQ_API_KEY = "external";
+    process.env.GROQ_MODEL = "m";
+    process.env.SELFHOSTED_BASE_URL = "";
+
+    const res = await POST(
+      new Request("http://localhost/api/ask", {
+        method: "POST",
+        body: JSON.stringify({
+          question: "hi",
+          context: { engine: {} },
+        }),
+      }),
+    );
+    expect(res.status()).toBe(503);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toMatch(/self-hosted/i);
+    process.env.NEXT_PUBLIC_DEPLOYMENT = "public";
+  });
+
   it("POST returns 503 when no provider is configured", async () => {
     process.env.GROQ_API_KEY = "";
     const res = await POST(

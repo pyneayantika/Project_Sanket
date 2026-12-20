@@ -38,6 +38,7 @@ yarn-error.log*
 .env*
 !.env.example
 .env.local
+docs/research/llm-eval-live-appendix.txt
 
 # pipeline working files (raw climate inputs stay out of git)
 pipeline/cache/

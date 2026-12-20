@@ -92,13 +92,20 @@ export function resolveProvider(id: ProviderId): ResolvedProvider | null {
   return { id, baseUrl: spec.baseUrl, apiKey, model };
 }
 
-/** True when LLM is on and at least one provider in the fallback chain is configured. */
-export function isLlmConfigured(): boolean {
-  if (!llmEnabled()) return false;
-  return fallbackOrder().some((id) => resolveProvider(id) !== null);
+export function isEnterpriseDeployment(): boolean {
+  return read("NEXT_PUBLIC_DEPLOYMENT") === "enterprise";
 }
 
 export function configuredProviders(): ProviderId[] {
   if (!llmEnabled()) return [];
-  return fallbackOrder().filter((id) => resolveProvider(id) !== null);
+  let chain = fallbackOrder().filter((id) => resolveProvider(id) !== null);
+  if (isEnterpriseDeployment()) {
+    chain = chain.filter((id) => id === "selfhosted");
+  }
+  return chain;
+}
+
+/** True when LLM is on and at least one allowed provider is configured. */
+export function isLlmConfigured(): boolean {
+  return configuredProviders().length > 0;
 }

@@ -3,7 +3,7 @@ import {
   validateAskRequest,
   toQueryContext,
 } from "@/lib/llm/guard";
-import { isLlmConfigured } from "@/lib/llm/env";
+import { isEnterpriseDeployment, isLlmConfigured } from "@/lib/llm/env";
 import { runAskSanket } from "@/lib/llm/ask";
 
 export const runtime = "nodejs";
@@ -21,10 +21,10 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!isLlmConfigured()) {
-    return Response.json(
-      { error: "Ask Sanket is not configured. Add an API key on the server." },
-      { status: 503 },
-    );
+    const error = isEnterpriseDeployment()
+      ? "Enterprise mode allows only a self-hosted LLM (SELFHOSTED_BASE_URL and model)."
+      : "Ask Sanket is not configured. Add an API key on the server.";
+    return Response.json({ error }, { status: 503 });
   }
 
   let raw = "";

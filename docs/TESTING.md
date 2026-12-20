@@ -152,7 +152,7 @@ Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: 
 | E-11 | Backtest Lab: preset "North India heatwave 2024" → metrics, map, headline, method-demo banner → export slide | Matches engine; banner present |
 | E-12 | Business Case: switch Conservative / Base / Optimistic → export Excel → formulas present in calculations sheet | Values match R-01 to R-03 |
 | E-14 | Ask Sanket with first provider mocked to return 429 → answer comes from next provider; UI shows provider used | Fallback works |
-| E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed |
+| E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed; `src/app/api/ask/route.test.ts` |
 | E-13 | Upload DPD history template → YOUR DATA banner → backtest runs → zero network requests with data | Passes V-09 rule |
 
 E-06 (5.3): `e2e/scenario-switch.spec.ts` switches the header from Baseline to 2050 · Hothouse on the Overview. The KPIs must equal `runEngine` run in the test process on the served files, at both points. The served data must move in the expected direction (exposure unchanged; group score, climate loss and Red districts up), so the test checks a real change. On the Hazard Map, reached through the sidebar, the header choice stays, and the count of district shapes per fill colour must equal the hazard file's bands for the boundaries, before and after switching back and forth. Barmer's panel shows its higher 2050 heat score. A mutation that pins the map to baseline makes it fail.
