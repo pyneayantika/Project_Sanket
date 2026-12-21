@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | 6.5: case study done (`docs/CASE-STUDY.md`); demo video after a UI design pass (PO). `v0.2.1` released. Next: UI design pass → demo video; **0.8** Vercel; MVP gate interviews. Optional: tags `v0.1.0` and `v0.1.5` (`a261c8b`). |
+| Current phase / task | **0.8 Vercel done**: live at https://sanket-ashen.vercel.app (ADR-080). Pending: PO adds `GROQ_API_KEY` in Vercel. 6.5: case study done; demo video after the UI design pass. Next: UI design pass → demo video; MVP gate interviews. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `fbb0387` on `main` (CI run 50756287616: audit, Performance budgets, build, e2e 21 of 21 incl. E-09 and E-14, axe, Lighthouse). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 0.8 Vercel
+**Did (ADR-080, PO choices):** Vercel project `sanket` created through the Vercel connector and linked to the repo (production branch `main`). First deployment of `ec7ce29` READY. Production address **https://sanket-ashen.vercel.app** made public; previews and deployment URLs stay behind Vercel login. Node 24.x on Vercel and in `package.json` `engines`. Vercel env vars set: `GROQ_MODEL`, `LLM_FALLBACK_ORDER=groq`, `LLM_ENABLED=true`, `NEXT_PUBLIC_DEPLOYMENT=public`. README links the live demo.
+**Evidence (fetched through the Vercel connector; this sandbox cannot reach vercel.app):** `/` 200 with DEMO banner and disclaimer; CSP `connect-src 'self'`, HSTS, `X-Frame-Options: DENY` and the other headers served; `/data/manifest.json` 200; `/api/ask` reports `configured: false` (no key yet). Lint, typecheck, 947 unit tests.
+**Pending (PO):** add `GROQ_API_KEY` (sensitive, Production) in Vercel → Settings → Environment Variables, then redeploy; I then check `/api/ask` reports `configured: true`. Not yet checked: the site in a real browser (map, worker scoring) and anonymous access.
+**Watch:** Ask Sanket on a public URL has no per-visitor rate limit; anyone with the link can spend the Groq free-tier quota.
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 6.5 (case study half)
 **Did:** `docs/CASE-STUDY.md`, first person (PO choice): problem, users, what was built, 9 decisions with trade-offs, how I worked, results against BRIEF §8.1, what went wrong (v0.2.0 on a red build, flaky V-08, regulatory assumptions), what's next and the ask. Every figure traced to the repo or CI; unproven items labelled (synthetic data, method demo, interviews not started). Linked from the README docs table.

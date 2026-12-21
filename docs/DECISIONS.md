@@ -741,6 +741,14 @@
 
 ---
 
+### ADR-080 · 2026-12-21 · Vercel: public production address, protected previews, Node 24 (ROADMAP 0.8)
+- **Decision (PO choices):** Vercel project `sanket` (Hobby, team "pyneayantika's projects") linked to `pyneayantika/Project_Sanket`; production branch `main`, so every push to `main` deploys and other branches get preview deployments. Production address `https://sanket-ashen.vercel.app` is public; Vercel Authentication stays on for deployment-specific URLs and all previews (`prod_deployment_urls_and_all_previews`). Node pinned to 24.x on Vercel and in `package.json` `engines`, matching CI. Non-secret Ask Sanket settings are Vercel environment variables (`GROQ_MODEL`, `LLM_FALLBACK_ORDER=groq`, `LLM_ENABLED`, `NEXT_PUBLIC_DEPLOYMENT=public`); the PO adds `GROQ_API_KEY` as a sensitive variable in the Vercel dashboard. No `vercel.json`: framework and pnpm version are detected.
+- **Why:** a portfolio and interview demo needs a link anyone can open; the public build holds synthetic data only and uploads never leave the browser (CSP `connect-src 'self'`, served headers checked on the live site). Previews of unmerged work stay private. Vercel defaulted to Node 26, which CI never tests.
+- **Alternatives:** keep everything behind Vercel login until after the UI pass (no shareable link); protect only previews (`preview`), which would also make every production deployment URL public; leave Ask Sanket off on the public site (protects free-tier quota from strangers; the PO chose to turn it on).
+- **Consequences:** anyone with the link can use Ask Sanket and so spend the Groq free-tier quota; the route has the guard's size and content limits but no per-visitor rate limit, so watch usage. Functions run in `iad1` (Vercel default). Vercel Hobby is for non-commercial use (BRIEF §10). Each push to `main` redeploys; CI and Vercel build separately, so a red CI does not stop a Vercel deploy.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

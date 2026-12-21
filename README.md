@@ -4,6 +4,8 @@
 
 Sanket is a district-level climate risk engine for retail-heavy financial groups. It turns heat, extreme rain and cyclone hazard into climate-adjusted credit losses, a forward-looking view of insurance exposure, and group-level correlated risk across lending and insurance, with an event simulator, backtest and business case.
 
+**Live demo:** [sanket-ashen.vercel.app](https://sanket-ashen.vercel.app) (synthetic data; uploads stay in your browser).
+
 > ⚠️ **Illustrative prototype. Coefficients not validated. Not regulatory, credit or investment advice.** Runs on synthetic data; see [Disclaimers](#disclaimers).
 
 ![Group overview on the demo data](docs/screenshots/1-overview.png)

@@ -15,7 +15,7 @@
 - [x] 0.5 Folder structure per ARCHITECTURE.md §3; `.env.example`
 - [x] 0.6 `src/config/` files: `segments.ts`, `coefficients.ts`, `thresholds.ts`, `version.ts`, `regulatory-map.ts` with values from METHODOLOGY.md
 - [x] 0.7 App shell: header (mode banner, methodology version, scenario selector), sidebar nav, footer with disclaimer + attributions
-- [ ] 0.8 Connect repo to Vercel; first preview deploy
+- [x] 0.8 Connect repo to Vercel; first preview deploy (2026-12-21: project `sanket`, production https://sanket-ashen.vercel.app, ADR-080)
 
 ## Phase 1: Data (≈1 week; scripts in `pipeline/`, see DATA.md §1–2)
 
