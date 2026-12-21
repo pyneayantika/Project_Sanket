@@ -62,7 +62,7 @@ No keys or downloads are needed: the hazard scores, boundaries and synthetic por
 | `pnpm lint` · `pnpm typecheck` | ESLint and TypeScript |
 | `pnpm test` · `pnpm test:coverage` | Unit, golden, property and data-contract tests (coverage gate: engine ≥ 95%, overall ≥ 70%) |
 | `pnpm test:perf` | Timing budgets: 100k rows read, checked and scored in < 3 s (median of 3, no coverage) |
-| `pnpm test:e2e` | Playwright journeys E-01 to E-06, E-08 to E-14, E-16 and E-17, leak check, security headers, axe on every page. Builds a production server first for E-14, E-16 and E-17 |
+| `pnpm test:e2e` | Playwright journeys E-01 to E-06, E-08 to E-14 and E-16, leak check, security headers, axe on every page. Builds a production server first for E-14 and E-16 |
 | `pnpm bench` | Engine timings at 10k, 70k and 100k rows |
 | `pnpm build` · `pnpm start` | Production build and server |
 | `node scripts/lighthouse-gate.mjs <url>` | Lighthouse gate on a running production build (desktop median of 3: Performance ≥ 80, Accessibility ≥ 90) |
