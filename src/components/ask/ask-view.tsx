@@ -87,7 +87,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
           role="status"
         >
           <p className="font-medium">Add an API key to enable Ask Sanket</p>
-          <p className="mt-1 text-muted-foreground">
+          <p className="mt-1 text-foreground">
             Set <code className="text-xs">GROQ_API_KEY</code> in{" "}
             <code className="text-xs">.env.local</code> on the server and
             restart <code className="text-xs">pnpm dev</code>. Keys stay
