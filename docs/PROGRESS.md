@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **Ask Sanket answers live** (ADR-081 fix). 0.8 Vercel done. 6.5: case study done; demo video after the UI design pass. Next: Ask answer quality (names, ranking), UI design pass → demo video; MVP gate interviews. |
+| Current phase / task | **Ask Sanket answer quality done** (ADR-082): live check 12 of 12. 0.8 Vercel done. 6.5: case study done; demo video after the UI design pass. Next: UI design pass → demo video; MVP gate interviews. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket answer quality (ADR-082)
+**Did:** new system prompt (glossary of data terms, rank with `getTopDistricts`, names, units, bands from config, answer every part, one in-app screen link, refusals kept); seed summary adds the top 5 districts by score with names, hotspots get names and a "not a ranking" definition; `getDistrictDetail` takes a district name (candidates when ambiguous); answers render a safe Markdown subset (tables, lists, bold, italics, in-app links only; no new dependency); one log line per failed provider attempt (status, code, short message; never prompt, data or key); optional tool arguments accept `null`; `tool_use_failed` retried once, then next provider.
+**Found on the way:** questions needing a tool failed as "busy" about half the time. Once logged: groq `400 tool_use_failed` because the model sent `band: null` and our schema did not allow it; a 400 was final.
+**Evidence:** lint, typecheck, 994 unit tests (coverage gates pass), build, e2e 22 of 22 (before the server-only changes). Live check on the public site, 6 questions, ground truth from the request the page sent: 12 of 12 over two rounds on `8e5beaa`, no provider errors logged (`docs/research/llm-eval.md` §5).
+**Open:** groq free tier caps tokens per minute, so a fast burst can still return "busy" (no per-visitor limit either). Only groq has been checked live; Gemini fallback not exercised. Keys: still recommend rotating both.
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket live fix (ADR-081)
 **Found:** with keys set, the live Ask page stayed on "Thinking…". The browser sent 5.0 MB of aggregates (district, entity-district, segment-district tables and the full hazard file); Vercel refused it (413 `FUNCTION_PAYLOAD_TOO_LARGE`, 4.5 MB cap) before our code ran, and our guard (512 KB) would have refused it too. No rows were in it. Tests missed it: E-14 mocks the reply; the route test used two districts.

@@ -757,6 +757,14 @@
 
 ---
 
+### ADR-082 · 2026-12-21 · Ask Sanket answer quality: prompt, named rankings, name lookup, rendered answers
+- **Decision:** (1) A new system prompt in `src/lib/llm/prompt.ts` replaces the four-line one in the adapter (still one system message). It holds a glossary of data terms (`ewcrs`, `delta_ecl`, …) and rules: rank with `getTopDistricts`, never from the hotspot list; name districts as "Name, State (code)"; give units and bands (thresholds from `RAG` in config); answer every part; state the view once; end with one link to an in-app screen (list built from `NAV_ITEMS`, without V1 pages and Ask itself), with a hint for which screen fits; keep the refusals and the RULES §5 wording. (2) The seed summary adds `top_districts_by_score` (5, with names and bands); hotspots get names and a `hotspot_definition` that says they are not a ranking. (3) `getDistrictDetail` accepts `district_name` (exact, case-insensitive match first, then partial); zero or several matches return candidates, never a guess. (4) Answers render a small Markdown subset (`src/lib/ask/markdown.ts`): paragraphs, bold, italics, inline code, lists, tables, and links only to allowed in-app screens; anything else stays text, and React escapes all of it. No new dependency. (5) Each failed provider attempt logs one line: provider, HTTP status, provider error code and the first 200 characters of its message; never the prompt, aggregates or a key. (6) Optional tool parameters also accept `null` in the schemas sent to providers, and a `null` argument means "not given". (7) On `tool_use_failed` the same provider is asked once more (`TOOL_USE_RETRIES`), then the next provider; other 400s stay final.
+- **Why:** the first live answer ranked from the hotspot list (a §6.5 concentration flag sorted by exposure), so it left out the top district, gave bare codes, skipped the group score and showed a Markdown table as pipes. Questions by district name had no way to find a code. Provider failures were invisible: every error became a 503 "busy" with no log. Once logged, the live failures were groq `400 tool_use_failed`: the model sent `band: null`, which our schema did not allow, and a 400 was treated as final.
+- **Alternatives:** a Markdown library such as `react-markdown` (new dependency and a wider surface than answers need); a name-to-code tool of its own (one more round trip); rely on the old prompt and tool descriptions only (that is what failed).
+- **Consequences:** live check on the public site, 12 of 12 over two rounds (`docs/research/llm-eval.md` §5). The groq free tier limits tokens per minute; a burst of questions can still return "busy", and the log line now says which provider failed and why. A retry or rate-limit message is a possible follow-up.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

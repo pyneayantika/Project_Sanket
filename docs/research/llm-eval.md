@@ -41,14 +41,38 @@ Record manually:
 
 | Provider | Model (env) | Avg latency (5 Q) | Numeric accuracy (spot check) | Default? |
 |---|---|---:|---|---|
-| groq | `GROQ_MODEL` | — | — | **Yes (public)** |
+| groq | `openai/gpt-oss-120b` (live, 2026-12-21) | 1.4 s (12 answers, §5) | 12 of 12 after ADR-082 fixes | **Yes (public)** |
 | openrouter | `OPENROUTER_MODEL` | — | — | Fallback |
 | gemini | `GEMINI_MODEL` | — | — | Fallback |
 | ollama | `OLLAMA_MODEL` | — | — | Local dev |
 | selfhosted | `SELFHOSTED_MODEL` | — | — | Enterprise only |
+
+## 5. Live end-to-end check on the public site (2026-12-21, ADR-081 / ADR-082)
+
+Six questions asked through the real page at `sanket-ashen.vercel.app/ask` (demo data, baseline · delayed), 20 s apart. Ground truth comes from the aggregates the page actually sent (the gzip request body, unzipped), never from the model. An answer passes when it is HTTP 200, names every expected district, contains every expected number (to 0, 1 or 2 decimals) and has a link to an in-app screen.
+
+| ID | Question | Expected (from engine) | Tool the model called |
+|---|---|---|---|
+| Q1 | Which three districts carry the most group climate risk, and what is the group climate risk score? | Puducherry, Chennai, Chengalpattu; 39.59 | seed summary |
+| Q2 | What is the group ΔECL in crore? | ₹38.26 crore | seed summary |
+| Q3 | How much group exposure sits in Red districts? | ₹1,207.3 crore | seed summary |
+| Q4 | Which NBFC MSME districts have the highest heat hazard score? Top three. | Adilabad, Yavatmal, Kumuram Bheem Asifabad | `getTopDistricts` (heat, NBFC_MSME) |
+| Q5 | How exposed is Pune? | Pune; ₹52.35 crore | `getDistrictDetail` (by name) |
+| Q6 | Which three districts have the largest climate-driven credit loss (ΔECL)? | Chennai, Ganjam, Cuddalore | `getTopDistricts` (sort `delta_ecl`) |
+
+| Build | Passed | What failed |
+|---|---|---|
+| Before ADR-082 (first live answer) | Q1 wrong | Ranked from the hotspot list: missed Puducherry, bare codes, no group score, table shown as pipes |
+| Prompt + seed + rendering (`5bb2066`) | 3 of 6 | Q1 no group score; Q4–Q6 "busy" (cause not logged yet) |
+| + failure logging, glossary (`de90158`) | 5 of 6 | Q1 no group score. Log then showed groq `400 tool_use_failed`: `/band: expected string, but got null` |
+| + group-score wording (`d5f8782`) | 5 of 6 | Q4 the same `tool_use_failed` |
+| + null allowed on optional tool arguments, one retry (`8e5beaa`) | **12 of 12** (two rounds) | none; no provider errors logged |
+
+Limits: one provider (groq), six questions, demo data and one view. Groq's free tier caps tokens per minute, so a fast burst of questions can still return "busy".
 
 ## 4. Decision log
 
 | Date | Decision |
 |---|---|
 | 2026-12-21 | Default remains **Groq** for public demo; CI validates aggregate ground truth without calling providers. |
+| 2026-12-21 | Live check on the public site: 12 of 12 after ADR-082 (§5). Keep `openai/gpt-oss-120b` on groq. |
