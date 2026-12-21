@@ -749,6 +749,14 @@
 
 ---
 
+### ADR-081 · 2026-12-21 · Ask Sanket: slim and gzip the aggregates context
+- **Decision (PO choice):** the browser sends `/api/ask` a slimmed context, gzipped with the built-in Compression Streams API (no dependency), marked by header `X-Sanket-Encoding: gzip`. Slimming keeps every row the Ask tools read and drops what they never read: per-entity driver tables (`explainByEntity` sent as `{}`), map centroids and other hazard fields, and hazard scores for horizons and scenarios other than the run's (baseline is kept). Non-integer numbers keep 7 significant digits (`ASK_NUMBER_SIGNIFICANT_DIGITS`). The server takes at most 1.5 MB on the wire (`MAX_ASK_WIRE_BYTES`) and unzips with an 8 MB output cap (`MAX_ASK_BODY_BYTES`, replaces 512 KB), then runs the same row-identifier, schema and refusal checks. Plain JSON bodies are still accepted under the same limits. The page shows an error instead of hanging when a reply is not JSON.
+- **Why:** on the live site no question could be answered. The demo context was 5.0 MB of JSON (district, entity-district and segment-district tables plus the full hazard file). Vercel refuses function bodies over 4.5 MB (413 `FUNCTION_PAYLOAD_TOO_LARGE`), and our own guard would have refused anything over 512 KB. Tests never caught it: E-14 mocks the reply and the route test used a two-district fixture. The size depends on districts × segments, not on portfolio rows: the demo is 3.7 MB slimmed and about 0.5 MB gzipped; the worst case (every segment in every one of 792 districts) is about 4.1 MB unzipped.
+- **Alternatives:** run the tools in the browser and send only each tool result (smallest data footprint, but a round trip per tool call and a larger rewrite); send a fixed summary of the top districts (questions about other districts could not be answered); raise limits only (still over Vercel's cap).
+- **Consequences:** what leaves the browser is unchanged in kind (aggregates only, never rows) and smaller. Tests: every Ask tool gives the same answer on the slim and full contexts at demo scale; demo scale fits both limits with headroom; oversize, zip-bomb and corrupt bodies are refused; row identifiers inside a gzip body are still refused; E-16 sends a real, unmocked request on the keyed server and must reach the provider step. Mutation: a server that ignores the gzip header fails four route tests.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

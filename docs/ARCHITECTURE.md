@@ -224,7 +224,7 @@ Model IDs and free-tier limits change often: read them from env vars, never hard
 | `adapter.ts` | Single `chat({ messages, tools })` function using the OpenAI-compatible chat-completions format; normalises responses and tool calls |
 | `fallback.ts` | Tries providers in `LLM_FALLBACK_ORDER`; on 429 / 5xx / timeout (default 20 s) moves to the next; records which provider answered |
 | `tools.ts` | Tool definitions over **aggregated** engine output only: `getGroupSummary`, `getEntitySummary`, `getTopDistricts`, `getDistrictDetail`, `getEventResult`, `getBacktestSummary`, `getBusinessCase` |
-| `guard.ts` | Zod schema on request body; size limit; rejects row-level fields (`loan_id`, `policy_id`, any forbidden column); refusal rules (no compliance verdicts, no individual credit decisions, no investment advice) |
+| `guard.ts` | Zod schema on request body; size limits on the wire and after unzipping a gzip body (ADR-081); rejects row-level fields (`loan_id`, `policy_id`, any forbidden column); refusal rules (no compliance verdicts, no individual credit decisions, no investment advice) |
 
 Response shown in UI includes: answer, numbers cited with links to screens, provider + model used, and the exact aggregate payload sent ("data sent" disclosure).
 
