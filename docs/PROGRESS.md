@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **Ask Sanket answer quality done** (ADR-082): live check 12 of 12. 0.8 Vercel done. 6.5: case study done; demo video after the UI design pass. Next: UI design pass → demo video; MVP gate interviews. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map done (dark dashboard). Next: Event Simulator, Entities, Overview, then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,10 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PR #1 conflict fixed; design system adopted (ADR-084)
+**Did (PO request):** reverted the "direction A" UI pass (4 commits, code and docs) so `main` returned exactly to `8979be2`, PR #1's base; merged `p6/dark-hazard-map` with no conflicts; the result equals PR #1's tree. ADR-084 records that the Claude Design "Sanket" design system is the UI reference.
+**Next:** remaining tabs in the design system's layouts, one per branch (ADR-083 order: Event Simulator, Entities, Overview, then Scenarios, Backtest Lab, Business Case).
 
 ### 2026-12-22 · Claude · branch `p6/dark-hazard-map` · UI design pass: Hazard Map (ADR-083)
 **Did:** dark dashboard theme as a token scope (`.dash`, routes in `DASH_THEMES`); Hazard Map rebuilt with controls over the map, books beside it and a district search. Other tabs keep the light look. No change to the engine, data or methodology; display settings added in `src/config/map.ts`.

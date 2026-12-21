@@ -773,6 +773,14 @@
 
 ---
 
+### ADR-084 · 2026-12-22 · Sanket design system is the UI source; "direction A" withdrawn
+- **Decision (PO):** the Sanket design system made in Claude Design (tokens, voice, and the four dashboard layouts: HazardMapScreen, EventSimulatorScreen, LendingScreen, GroupOverviewScreen) is the reference for all UI work. A separate light "direction A" pass (ink sidebar, serif type, warm ground, grouped menu, segmented header, Ask box; pushed to `main` on 2026-12-21 as commits `9151d95` to `82efee1`) is reverted in full, and the dark Hazard Map (ADR-083, PR #1) is merged on top. Remaining tabs follow ADR-083: one tab per branch, in the design system's layout, ground and accent for that tab.
+- **Why:** direction A was not what the PO expected and broke the design system's rules (Geist only, 1px borders and no shadows, flat module rail, dark dashboard tab by tab). Both changes touched the same files and both used ADR-083, so PR #1 could not merge.
+- **Alternatives:** keep direction A for the light pages and the dark look on `/map` (two design languages at once); resolve conflict by conflict (keeps parts of a look the PO rejected).
+- **Consequences:** `main` equals PR #1's tree. Features that came only with direction A are gone with it: the header Ask box, phone tab bar, Overview insight headline, Early Warning explainer page and tab icon. Any of them can come back inside the design system's layouts when that tab is done.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
