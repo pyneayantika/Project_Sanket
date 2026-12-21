@@ -89,6 +89,37 @@ describe("GroupOverview", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("leads with where the Red exposure sits, and lists the highest scores (ADR-083)", () => {
+    const output = run();
+    renderOverview({ results: { status: "ready", output } });
+    const red = output.group.exposureByBand.red;
+    expect(red).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /sits in Red districts\.$/,
+    );
+    expect(
+      screen.getByText(/Hotland is the largest group hotspot/),
+    ).toBeInTheDocument();
+    const top = screen
+      .getByRole("heading", {
+        name: "Highest group climate risk scores",
+      })
+      .closest("section")!;
+    const items = within(top).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/Hotland, Coast State/);
+    expect(within(top).getByRole("link", { name: "Open map" })).toHaveAttribute(
+      "href",
+      "/map",
+    );
+  });
+
+  it("keeps a neutral headline while scoring", () => {
+    renderOverview({});
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Correlated climate exposure across the group",
+    );
+  });
+
   it("shows the four KPIs from the engine output, with the illustrative label", () => {
     const output = run();
     renderOverview({ results: { status: "ready", output } });

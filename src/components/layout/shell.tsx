@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DataStatus } from "@/components/layout/data-status";
 import { EngineHost } from "@/store/engine-host";
@@ -11,6 +13,22 @@ import {
   createEngineWorker,
   loadStartupDataInWorker,
 } from "@/workers/engine-client";
+
+function Wordmark({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="flex flex-col">
+      <Link
+        href="/"
+        className="self-start rounded-sm font-serif text-xl font-semibold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-white"
+      >
+        Sanket
+      </Link>
+      {compact ? null : (
+        <span className="text-[11px] text-ink-muted">Climate risk signals</span>
+      )}
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -22,20 +40,44 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-background text-foreground">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-40 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
         >
           Skip to content
         </a>
         <div className="flex min-h-screen flex-col lg:flex-row">
           <aside
             aria-label="Sidebar"
-            className="print:hidden w-full border-b border-border bg-muted/40 px-4 py-4 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:py-6"
+            className="print:hidden hidden bg-ink lg:block lg:w-60 lg:shrink-0"
           >
-            <p className="px-3 pb-4 text-xs tracking-wide text-muted-foreground">
-              Climate risk signals
-            </p>
-            <Sidebar />
+            {/* The ink column runs the page's full height; the menu inside stays in view. */}
+            <div className="sticky top-0 flex h-screen flex-col gap-7 overflow-y-auto px-3 py-6">
+              <div className="px-3">
+                <Wordmark />
+              </div>
+              <Sidebar />
+            </div>
           </aside>
+          <div className="print:hidden flex items-center justify-between bg-ink px-4 py-3 lg:hidden">
+            <Wordmark compact />
+            <Link
+              href="/export"
+              aria-label="Export"
+              className="inline-flex size-9 items-center justify-center rounded-md bg-white/10 text-white"
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+              </svg>
+            </Link>
+          </div>
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
             <DataStatus />
@@ -43,13 +85,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 when results arrive (layout shift, 4.6). */}
             <main
               id="content"
-              className="min-h-screen flex-1 px-6 py-8 lg:px-10 print:min-h-0 print:p-0"
+              className="min-h-screen flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 print:min-h-0 print:p-0"
             >
               {children}
             </main>
             <Footer />
+            {/* Room for the phone tab bar. */}
+            <div aria-hidden className="h-20 lg:hidden print:hidden" />
           </div>
         </div>
+        <MobileNav />
       </div>
     </AppStoreProvider>
   );

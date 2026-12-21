@@ -164,6 +164,12 @@ export type AppState = {
   assumptions: EngineAssumptions;
   /** Events saved for comparison, in memory only (4.4, ADR-059); at most EVENT_COMPARE.maxSaved. */
   savedEvents: SavedEvent[];
+  /**
+   * A question typed in the header's Ask box, handed to Ask Sanket in memory (never a URL or
+   * storage, SECURITY §2). Ask Sanket takes it once and clears it; nothing is sent until the
+   * user presses Ask there.
+   */
+  askDraft: string;
 
   results: ResultsState;
 };
@@ -186,6 +192,7 @@ export type AppActions = {
   /** Drops the user's DPD history; the Lab goes back to the demo one. */
   clearBacktestUpload(): void;
   setLabRecall(recall: LabRecall): void;
+  setAskDraft(question: string): void;
   setBusinessCase(settings: BusinessCaseSettings): void;
   resetBusinessCase(): void;
   setHorizon(horizon: Horizon): void;
@@ -232,6 +239,7 @@ export const INITIAL_STATE: AppState = {
   event: null,
   assumptions: DEFAULT_ENGINE_ASSUMPTIONS,
   savedEvents: [],
+  askDraft: "",
   results: { status: "idle" },
 };
 
@@ -298,6 +306,7 @@ export function createAppStore(initial: Partial<AppState> = {}) {
       set({ backtestUpload, labRecall: null }),
     clearBacktestUpload: () => set({ backtestUpload: null, labRecall: null }),
     setLabRecall: (labRecall) => set({ labRecall }),
+    setAskDraft: (askDraft) => set({ askDraft }),
     setBusinessCase: (businessCase) => set({ businessCase }),
     resetBusinessCase: () =>
       set({ businessCase: DEFAULT_BUSINESS_CASE_SETTINGS }),
