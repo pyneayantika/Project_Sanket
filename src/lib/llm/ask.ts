@@ -1,7 +1,7 @@
 import type { AggregatesQueryContext } from "@/lib/aggregates-query";
 import {
-  AGGREGATE_TOOL_DEFINITIONS,
   executeAggregateTool,
+  PROVIDER_TOOL_DEFINITIONS,
 } from "@/lib/llm/tools";
 import type { ChatFetcher, ChatMessage } from "@/lib/llm/adapter";
 import { chatWithFallback } from "@/lib/llm/fallback";
@@ -28,14 +28,7 @@ export async function runAskSanket(
   options?: { fetch?: ChatFetcher },
 ): Promise<AskSanketResult> {
   const dataSent: DataSentRecord[] = [];
-  const tools = AGGREGATE_TOOL_DEFINITIONS.map((t) => ({
-    type: "function" as const,
-    function: {
-      name: t.function.name,
-      description: t.function.description,
-      parameters: t.function.parameters as Record<string, unknown>,
-    },
-  }));
+  const tools = PROVIDER_TOOL_DEFINITIONS;
 
   const seed = getGroupSummary(ctx);
   dataSent.push({ tool: "getGroupSummary", args: {}, result: seed });

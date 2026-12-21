@@ -142,10 +142,47 @@ export const AGGREGATE_TOOL_DEFINITIONS = [
   },
 ] as const;
 
+/**
+ * Tool definitions as sent to providers (ADR-082). Models often send `null` for an optional
+ * argument and some providers (Groq) reject a call that does not match the schema, so every
+ * optional property also accepts null.
+ */
+export const PROVIDER_TOOL_DEFINITIONS = AGGREGATE_TOOL_DEFINITIONS.map((t) => {
+  const params = t.function.parameters as {
+    properties: Record<string, Record<string, unknown>>;
+    required?: readonly string[];
+  };
+  const required = new Set(params.required ?? []);
+  const properties = Object.fromEntries(
+    Object.entries(params.properties).map(([key, schema]) => {
+      if (required.has(key)) return [key, schema];
+      const type = schema.type as string;
+      const nullable: Record<string, unknown> = {
+        ...schema,
+        type: [type, "null"],
+      };
+      if (Array.isArray(schema.enum)) nullable.enum = [...schema.enum, null];
+      return [key, nullable];
+    }),
+  );
+  return {
+    type: "function" as const,
+    function: {
+      name: t.function.name,
+      description: t.function.description,
+      parameters: { ...params, properties } as Record<string, unknown>,
+    },
+  };
+});
+
+/** Run a tool call; a `null` argument means "not given". */
 export function executeAggregateTool(
   name: string,
   args: Record<string, unknown>,
   ctx: AggregatesQueryContext,
 ): unknown {
-  return runAggregateTool(name as AggregateToolName, args, ctx);
+  const given = Object.fromEntries(
+    Object.entries(args).filter(([, v]) => v !== null && v !== undefined),
+  );
+  return runAggregateTool(name as AggregateToolName, given, ctx);
 }
