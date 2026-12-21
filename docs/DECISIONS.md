@@ -765,6 +765,14 @@
 
 ---
 
+### ADR-083 · 2026-12-21 · UI design pass: direction A (risk committee) with B's controls and Ask box
+- **Decision:** the PO chose direction A from the design canvas, with two extras from B. (1) Ink-navy sidebar (`--color-ink` #0e2233) with the 13 pages grouped Analyse / Act / Prove / Set up (`NAV_GROUPS` in `src/components/layout/nav.ts`; `NAV_ITEMS` is the flat list derived from it). (2) Phones get a compact ink top bar and a bottom tab bar; a tab opens a sheet with its group's pages (`mobile-nav.tsx`). (3) Header: data mode, methodology, assumptions and calculation mode as chips; Horizon and Scenario as segmented controls (`segmented.tsx`: native radios under a fieldset, so keys, labels and disabled state work as before); an "Ask about your portfolio" box and Export. (4) The Ask box hands the question to Ask Sanket through the store (`askDraft`, memory only, cleared once read), never the URL, and sends nothing: the user still presses Ask there, and the your-data confirmation still applies. (5) Overview leads with an insight headline built from engine output (`redExposureInsight`, `overviewHeadline`: Red exposure and its share, the two entities that carry most of it, the largest group hotspot), then the climate loss as an ink "lead" card, the other KPIs, entity bands, the five highest group scores (`topDistrictsByScore`) and the hotspots, each in a card. (6) Warm paper ground (#f6f5f1), white cards; Source Serif 4 for page titles and figures through `next/font` (self-hosted at build, no runtime request to Google; no new package). Paper prints white. RAG colours and the disclaimer are unchanged.
+- **Why:** the critique of the live app found no visual identity, 13 links stacked above the content on phones, no "so what" on the landing page, unfinished native controls and a flat menu. A reads like a board paper, which suits the buyers (risk committees) and prints well; B's segmented controls and Ask box make the two most-used actions one click.
+- **Alternatives:** B whole (top menus; less room for 13 pages, weaker in print); C (dark command centre; strong in a demo, poor for print and board packs); a component library restyle (new dependency, not needed for this scope).
+- **Consequences:** header tests use the radios (`e2e/header-controls.ts`); E-01 matches the KPI label exactly, since the headline also says "group exposure". New E-17 (phone tab bar; header Ask box prefills Ask Sanket, unsent). Other pages take the new frame, tokens, cards and serif titles; their inner controls (some native selects, plain tables) are left for a follow-up pass.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
