@@ -733,6 +733,14 @@
 
 ---
 
+### ADR-079 · 2026-12-21 · E2E: a second, keyed production server for E-14
+- **Decision:** Playwright starts two servers. The dev server (port 3100) runs every spec except `ask.spec.ts`, with all LLM keys set to empty strings so E-09 always sees "no key" (an empty value already in the environment wins over `.env.local`). A production server (`next start`, port 3101) with a fake Groq key runs `ask.spec.ts` (E-14) in project `chromium-llm-key`; the test mocks `/api/ask` in the browser, so nothing reaches a provider. On CI it uses the build made in the step before; locally its command builds first (about a minute) so E-14 tests current code. Both runtime skips are removed.
+- **Why:** E-14 returned early and passed whenever the server had no key, which is always the case on CI, so it checked nothing there; locally the opposite held for E-09. Two `next dev` servers cannot share one project folder (Next 16 locks `.next/dev`), and a second build folder would make Next rewrite `tsconfig.json`. A production server also covers the fault fixed in `ab71188` (key status frozen at build time).
+- **Alternatives:** keep the skips (one of the two tests never runs anywhere); give the app a test-only switch for the key status (test code in production paths); a second dev server with its own `distDir` (rewrites `tsconfig.json` on each run).
+- **Consequences:** `pnpm test:e2e` locally runs a production build first. E-09 and E-14 run everywhere. Mutation checks: removing the fake key, or deciding `/ask` at build time again, both fail E-14.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

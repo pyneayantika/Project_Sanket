@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **`v0.2.1` released** at `f7ae886` (build fix after `v0.2.0`; CI green incl. e2e, axe, Lighthouse). Next: **6.5** demo video / case study, **0.8** Vercel, MVP gate review per RELEASE-PLAN. Open: E-14 checks nothing on CI; README Ask Sanket row; tags `v0.1.0` and `v0.1.5` (`a261c8b`) still missing. |
+| Current phase / task | **`v0.2.1` released** at `f7ae886`; E-14 fixed to run on CI (ADR-079). Next: **6.5** demo video / case study, **0.8** Vercel, MVP gate review per RELEASE-PLAN. Open: README Ask Sanket row; tags `v0.1.0` and `v0.1.5` (`a261c8b`) still missing. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `3af7177` on `main` (CI run 50743564636, success: audit, Performance budgets, build, e2e, axe and Lighthouse). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,12 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · E-14 now checks something on CI
+**Found:** E-14 (Ask Sanket fallback UI) returned early and passed when the server had no LLM key, which is always so on CI; E-09 was skipped locally for the opposite reason.
+**Did (ADR-079):** Playwright runs two servers: the dev server with every LLM key empty (all specs but `ask.spec.ts`) and a production server with a fake Groq key for E-14 (project `chromium-llm-key`). Skips removed from E-09 and E-14. TESTING E-09 and E-14 rows updated.
+**Evidence:** e2e 21 of 21 locally and in CI mode, with E-09 and E-14 both executed. Mutations: keyed server without its key, and `/ask` decided at build time again, each fail E-14. Lint, typecheck, 947 unit tests.
+**Note:** `pnpm test:e2e` locally now runs a production build first (about a minute).
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Fix the production build (after v0.2.0)
 **Found:** CI on `main` failed at Build on every commit from `9b7ae33` (Ask Sanket) onwards, including the `v0.2.0` tag (`5c4bf71`): `export const runtime = "nodejs"` in `src/app/api/ask/route.ts` is not allowed with `cacheComponents`. So Playwright, axe and Lighthouse never ran on Phase 6 in CI. Once the build worked, two other faults showed:

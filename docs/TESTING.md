@@ -147,11 +147,11 @@ Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: 
 | E-06 | Scenario: switch to 2050 hothouse → map and KPIs update | Values change in expected direction |
 | E-07 | Early Warning with API mocked down → cached snapshot + warning | No blank page |
 | E-08 | Export PDF and Excel → files contain version, mode, disclaimer | Present |
-| E-09 | Ask Sanket with no API key → graceful unavailable state | No error page |
+| E-09 | Ask Sanket with no API key → graceful unavailable state | No error page; dev server with every LLM key empty (ADR-079) |
 | E-10 | Keyboard-only navigation through main pages | All interactive elements reachable |
 | E-11 | Backtest Lab: preset "North India heatwave 2024" → metrics, map, headline, method-demo banner → export slide | Matches engine; banner present |
 | E-12 | Business Case: switch Conservative / Base / Optimistic → export Excel → formulas present in calculations sheet | Values match R-01 to R-03 |
-| E-14 | Ask Sanket with first provider mocked to return 429 → answer comes from next provider; UI shows provider used | Fallback works |
+| E-14 | Ask Sanket with first provider mocked to return 429 → answer comes from next provider; UI shows provider used | Fallback works; own production server with a fake key, project `chromium-llm-key` (ADR-079) |
 | E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed; `src/app/api/ask/route.test.ts` |
 | E-13 | Upload DPD history template → YOUR DATA banner → backtest runs → zero network requests with data | Passes V-09 rule |
 
