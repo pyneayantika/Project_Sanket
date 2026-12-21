@@ -11,15 +11,22 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **0.8 Vercel done**: live at https://sanket-ashen.vercel.app (ADR-080). Pending: PO adds `GROQ_API_KEY` in Vercel. 6.5: case study done; demo video after the UI design pass. Next: UI design pass → demo video; MVP gate interviews. |
+| Current phase / task | **Ask Sanket answers live** (ADR-081 fix). 0.8 Vercel done. 6.5: case study done; demo video after the UI design pass. Next: Ask answer quality (names, ranking), UI design pass → demo video; MVP gate interviews. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
-| Last green CI commit | `fbb0387` on `main` (CI run 50756287616: audit, Performance budgets, build, e2e 21 of 21 incl. E-09 and E-14, axe, Lighthouse). |
+| Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
 | Blockers | Official LGD modifications report to replace the provisional crosswalk before any pilot (4 VERIFY rows, Sankoo). 0.8 (Vercel) still open. |
 
 ---
 
 ## Session log
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket live fix (ADR-081)
+**Found:** with keys set, the live Ask page stayed on "Thinking…". The browser sent 5.0 MB of aggregates (district, entity-district, segment-district tables and the full hazard file); Vercel refused it (413 `FUNCTION_PAYLOAD_TOO_LARGE`, 4.5 MB cap) before our code ran, and our guard (512 KB) would have refused it too. No rows were in it. Tests missed it: E-14 mocks the reply; the route test used two districts.
+**Did (PO chose slim + compress):** browser slims the context (only what the tools read, 7 significant digits) and gzips it (`CompressionStream`, no dependency); server caps 1.5 MB on the wire and 8 MB unzipped, then runs the same guards; the page shows an error instead of hanging on a non-JSON reply. New tests: tool answers equal on slim vs full at demo scale (792 districts × 6 segments), size budget, oversize / zip bomb / corrupt gzip / row ids refused, E-16 real unmocked request on the keyed server. Mutation: server ignoring gzip fails 4 route tests.
+**Evidence:** lint, typecheck, 959 unit tests (coverage gates pass), build, e2e 22 of 22 locally; CI run 50833459205 green on `2c0e011`; Vercel production `dpl_7RNd7hue…` READY. Live question: request 498 KB gzip, 200 in 2.1 s, `Provider: groq · Model: openai/gpt-oss-120b`, no console errors.
+**Open (answer quality, not fixed):** asked for the top three districts, the model answered from the group hotspot list (a narrower §6.5 definition), so it left out the top district (600 Puducherry, 92.05), listed codes without names, and skipped the group score (39.6). Follow-up: add names to hotspot rows and steer the prompt to `getTopDistricts` for ranking questions; render markdown tables in answers.
+**Keys:** PO reports both keys re-added as secrets; still recommend rotating them, since the earlier values appeared in tool output.
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · ROADMAP 0.8 Vercel
 **Did (ADR-080, PO choices):** Vercel project `sanket` created through the Vercel connector and linked to the repo (production branch `main`). First deployment of `ec7ce29` READY. Production address **https://sanket-ashen.vercel.app** made public; previews and deployment URLs stay behind Vercel login. Node 24.x on Vercel and in `package.json` `engines`. Vercel env vars set: `GROQ_MODEL`, `LLM_FALLBACK_ORDER=groq`, `LLM_ENABLED=true`, `NEXT_PUBLIC_DEPLOYMENT=public`. README links the live demo.
