@@ -41,7 +41,7 @@ test("E-01 Overview: demo KPIs, DEMO banner and methodology version within 3 s",
 
   // Warm the server (first compile in dev), then time a fresh visit.
   await page.goto("/");
-  await expect(page.getByText("Group exposure", { exact: true })).toBeVisible({
+  await expect(page.getByText("Group exposure")).toBeVisible({
     timeout: 60_000,
   });
 

@@ -2,71 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  isActivePath,
-  isV1,
-  NAV_GROUPS,
-  type NavItem,
-} from "@/components/layout/nav";
-import { cn } from "@/lib/utils";
+import { isActivePath, NAV_ITEMS } from "@/components/layout/nav";
 
-/** The desktop menu: four labelled groups on the ink sidebar (ADR-083). */
 export function Sidebar({ className = "" }: { className?: string }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Modules" className={cn("flex flex-col gap-5", className)}>
-      {NAV_GROUPS.map((group) => (
-        <div key={group.id} className="flex flex-col gap-1">
-          <p
-            id={`nav-${group.id}`}
-            className="px-3 text-[10px] font-semibold tracking-[0.14em] text-ink-muted uppercase"
-          >
-            {group.label}
-          </p>
-          <ul aria-labelledby={`nav-${group.id}`} className="flex flex-col">
-            {group.items.map((item) => (
-              <li key={item.href}>
-                <NavLink
-                  item={item}
-                  active={isActivePath(pathname, item.href)}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <nav aria-label="Modules" className={className}>
+      <ul className="flex flex-col gap-1">
+        {NAV_ITEMS.map((item) => {
+          const active = isActivePath(pathname, item.href);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "flex items-center justify-between rounded-md bg-brand/10 px-3 py-2 text-sm font-medium text-brand"
+                    : "flex items-center justify-between rounded-md px-3 py-2 text-sm text-foreground hover:bg-muted"
+                }
+              >
+                <span>{item.label}</span>
+                {"v1" in item && item.v1 ? (
+                  <span className="rounded border border-border px-1.5 py-0.5 text-[10px] font-medium tracking-wide">
+                    V1
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
-  );
-}
-
-export function NavLink({
-  item,
-  active,
-  onNavigate,
-}: {
-  item: NavItem;
-  active: boolean;
-  onNavigate?: () => void;
-}) {
-  return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex items-center justify-between rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
-        active
-          ? "bg-white/12 font-medium text-white"
-          : "text-ink-foreground hover:bg-white/6 hover:text-white",
-      )}
-    >
-      <span>{item.label}</span>
-      {isV1(item) ? (
-        <span className="rounded border border-white/25 px-1.5 py-0.5 text-[10px] font-medium tracking-wide">
-          V1
-        </span>
-      ) : null}
-    </Link>
   );
 }

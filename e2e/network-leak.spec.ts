@@ -6,7 +6,6 @@ import {
 } from "@playwright/test";
 import { NAV_ITEMS } from "../src/components/layout/nav";
 import { leakChecker } from "./leak-check";
-import { choose } from "./header-controls";
 
 /**
  * V-09 (TESTING.md §4, SECURITY.md §1, ROADMAP 3.7): with an uploaded portfolio in use,
@@ -107,8 +106,8 @@ test("V-09 no portfolio data leaves the page or is stored", async ({
   for (const item of NAV_ITEMS) await visit(item.label);
 
   // Re-run the engine under other settings.
-  await choose(page, "Horizon", "2050");
-  await choose(page, "Scenario", "Hothouse");
+  await page.getByLabel("Horizon").selectOption("2050");
+  await page.getByLabel("Scenario").selectOption("hothouse");
   for (const label of ["Overview", "Entities", "Hazard Map", "Assumptions"])
     await visit(label);
   await page.getByRole("button", { name: /Run ±50% on all β/ }).click();

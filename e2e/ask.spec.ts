@@ -83,21 +83,3 @@ test("E-16 real demo context reaches the provider step", async ({ page }) => {
   expect(((await res.json()) as { error: string }).error).toMatch(/busy/i);
   await expect(page.getByText(/AI assistant busy/i)).toBeVisible();
 });
-
-/** E-17 (ADR-083): runs on the keyed server, where the question form renders. */
-test("E-17 the header Ask box opens Ask Sanket with the question, unsent", async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
-  await page.goto("/");
-  const box = page.getByRole("textbox", { name: "Ask about your portfolio" });
-  await box.fill("How exposed is Pune?");
-  await box.press("Enter");
-  await expect(page).toHaveURL(/\/ask$/);
-  // The question is in memory, never in the address.
-  expect(page.url()).not.toContain("Pune");
-  await expect(page.getByLabel(/Your question/i)).toHaveValue(
-    "How exposed is Pune?",
-    { timeout: 60_000 },
-  );
-});

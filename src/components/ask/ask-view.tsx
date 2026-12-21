@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AnswerMarkdown } from "./answer-markdown";
 import { ASK_ILLUSTRATIVE_EXAMPLES } from "@/lib/ask/examples";
@@ -30,11 +30,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
   const resultsReady = useAppStore(
     (s: AppState) => selectOutput(s) !== null && s.load.status === "ready",
   );
-  // A question typed in the header's Ask box, taken once; nothing is sent until Ask is pressed.
-  const [question, setQuestion] = useState(() => api.getState().askDraft);
-  useEffect(() => {
-    if (api.getState().askDraft) api.getState().setAskDraft("");
-  }, [api]);
+  const [question, setQuestion] = useState("");
   const [shareConfirmed, setShareConfirmed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

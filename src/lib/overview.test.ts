@@ -7,10 +7,7 @@ import {
   entityBandBars,
   hotspotFill,
   hotspotRows,
-  overviewHeadline,
   overviewKpis,
-  redExposureInsight,
-  topDistrictsByScore,
 } from "@/lib/overview";
 
 const row = (over: Partial<ExposureResult>): ExposureResult => ({
@@ -172,116 +169,5 @@ describe("hotspotFill", () => {
     expect(hotspotFill("D1", set)).toBe(MAP.colours.red);
     expect(hotspotFill("D2", set)).toBe(MAP.colours.notAnalysed);
     expect(hotspotFill(null, set)).toBe(MAP.colours.notAnalysed);
-  });
-});
-
-describe("Overview headline (ADR-083)", () => {
-  const cr = 1e7;
-  const rows = [
-    row({
-      entity: "GI",
-      segment: "GI_PROPERTY",
-      district_code: "D1",
-      exposure: 60 * cr,
-      crs: 90,
-    }),
-    row({
-      entity: "HFC",
-      segment: "HFC_HOME",
-      district_code: "D1",
-      exposure: 30 * cr,
-      crs: 80,
-    }),
-    row({
-      entity: "NBFC",
-      segment: "NBFC_MSME",
-      district_code: "D2",
-      exposure: 10 * cr,
-      crs: 75,
-    }),
-    row({
-      entity: "NBFC",
-      segment: "NBFC_MSME",
-      district_code: "D3",
-      exposure: 100 * cr,
-      crs: 20,
-    }),
-  ];
-
-  it("totals Red exposure and ranks the entities that carry it", () => {
-    const insight = redExposureInsight(output(rows));
-    expect(insight.red).toBe(100 * cr);
-    expect(insight.share).toBeCloseTo(0.5);
-    expect(insight.entities.map((e) => e.entity)).toEqual([
-      "GI",
-      "HFC",
-      "NBFC",
-    ]);
-    expect(insight.entities[0]!.shareOfRed).toBeCloseTo(0.6);
-  });
-
-  it("says where the Red exposure sits, who carries it, and the largest hotspot", () => {
-    const { headline, detail } = overviewHeadline(
-      redExposureInsight(output(rows)),
-      "Chennai",
-    );
-    expect(headline).toBe(
-      "₹100.00 cr, 50.0% of group exposure, sits in Red districts.",
-    );
-    expect(detail).toBe(
-      "General insurance and housing finance carry 90% of it. Chennai is the largest group hotspot, where losses in more than one entity are likely to coincide.",
-    );
-  });
-
-  it("handles one or two carriers, no hotspot, and no Red at all", () => {
-    const two = overviewHeadline(
-      redExposureInsight(output(rows.slice(0, 2))),
-      null,
-    );
-    expect(two.detail).toBe(
-      "General insurance and housing finance carry all of it. No district is a group hotspot.",
-    );
-    const one = overviewHeadline(
-      redExposureInsight(output(rows.slice(2, 4))),
-      null,
-    );
-    expect(one.detail).toMatch(/^NBFC lending carries all of it\./);
-    const none = redExposureInsight(output(rows.slice(3)));
-    expect(none).toEqual({ red: 0, share: 0, entities: [] });
-    expect(overviewHeadline(none, null)).toEqual({
-      headline: "No group exposure sits in Red districts.",
-      detail: "No district is a group hotspot.",
-    });
-    expect(overviewHeadline(none, "Pune").detail).toBe(
-      "Pune is the largest group hotspot.",
-    );
-    expect(redExposureInsight(output([])).share).toBe(0);
-  });
-
-  it("lists the highest group scores with names, ties by code", () => {
-    const hazard = [
-      {
-        district_code: "D1",
-        district_name: "Chennai",
-        state_name: "Tamil Nadu",
-      },
-      { district_code: "D2", district_name: "Puri", state_name: "Odisha" },
-    ] as unknown as DistrictHazard[];
-    const top = topDistrictsByScore(output(rows), hazard, 2);
-    expect(top.map((d) => d.name)).toEqual(["Chennai", "Puri"]);
-    expect(top[0]).toMatchObject({ state: "Tamil Nadu", band: "red" });
-    const tied = topDistrictsByScore(
-      output([
-        row({ district_code: "B", crs: 50 }),
-        row({ district_code: "A", crs: 50 }),
-      ]),
-      null,
-      5,
-    );
-    expect(tied.map((d) => [d.code, d.name, d.state])).toEqual([
-      ["A", "A", ""],
-      ["B", "B", ""],
-    ]);
-    expect(topDistrictsByScore(output(rows), null, 0)).toEqual([]);
   });
 });

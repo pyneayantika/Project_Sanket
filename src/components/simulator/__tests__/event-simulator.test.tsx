@@ -1,14 +1,7 @@
 /** M5 Event Simulator, event definition (ROADMAP 4.1): presets, labels, pickers, run, header chip. */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
-
-// The header's Ask box navigates with the app router (ADR-083).
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/simulator",
-  useRouter: () => ({ push: vi.fn() }),
-}));
-
+import { describe, expect, it } from "vitest";
 import { Header } from "@/components/layout/header";
 import { EventSimulator } from "@/components/simulator";
 import { RUPEES_PER_CRORE } from "@/config";
