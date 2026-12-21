@@ -192,7 +192,7 @@ export function BusinessCaseView({
         <button
           type="button"
           onClick={resetBusinessCase}
-          className="h-9 rounded-md border border-border px-3 text-sm"
+          className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm"
         >
           Reset all inputs
         </button>
@@ -253,7 +253,7 @@ export function BusinessCaseView({
                 <section
                   key={row.lever}
                   aria-labelledby={`bc-${row.lever}`}
-                  className="flex flex-col gap-3 rounded-md border border-border p-4"
+                  className="flex flex-col gap-3 rounded-xl border border-border p-4 bg-card"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <label className="flex items-center gap-2">
@@ -319,13 +319,13 @@ export function BusinessCaseView({
               Costs
             </h2>
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+              <div className="flex flex-col gap-3 rounded-xl border border-border p-4 bg-card">
                 <h3 className="text-base font-semibold">
                   One-time: {formatCrore(result.oneTimeCostInr)}
                 </h3>
                 <Fields group="oneTime" />
               </div>
-              <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+              <div className="flex flex-col gap-3 rounded-xl border border-border p-4 bg-card">
                 <h3 className="text-base font-semibold">
                   Run, per year: {formatCrore(result.annualRunCostInr)}
                 </h3>

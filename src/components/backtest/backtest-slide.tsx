@@ -74,7 +74,7 @@ export function BacktestSlide({
         </Link>
         <button
           type="button"
-          className="rounded-md border border-border px-3 py-1 text-sm font-medium disabled:opacity-50"
+          className="rounded-md border border-border bg-card hover:bg-muted px-3 py-1 text-sm font-medium disabled:opacity-50"
           disabled={runs.status !== "ready" || !stamp}
           onClick={() => window.print()}
         >
@@ -94,7 +94,7 @@ export function BacktestSlide({
       {runs.status === "ready" && stamp && (
         <section
           aria-labelledby="slide-title"
-          className="print-slide flex flex-col gap-3 rounded-md border border-border p-6 print:h-[188mm] print:rounded-none print:border-0 print:p-0"
+          className="print-slide flex flex-col gap-3 rounded-xl border border-border p-6 print:h-[188mm] print:rounded-none print:border-0 print:p-0 bg-card"
         >
           <header className="flex flex-col gap-0.5 border-b border-border pb-2">
             <p className="text-xs text-muted-foreground">
@@ -118,7 +118,7 @@ export function BacktestSlide({
                 <section
                   key={m}
                   aria-label={BACKTEST_METHOD_LABELS[m]}
-                  className="flex flex-col gap-2 rounded-md border border-border p-3"
+                  className="flex flex-col gap-2 rounded-xl border border-border p-3 bg-card"
                 >
                   <h2 className="text-base font-semibold">
                     {BACKTEST_METHOD_LABELS[m]}

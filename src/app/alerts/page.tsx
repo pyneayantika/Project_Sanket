@@ -1,3 +1,5 @@
+import { EarlyWarningPlanned } from "@/components/alerts";
+
 export default function AlertsPage() {
-  return <h1>Alerts</h1>;
+  return <EarlyWarningPlanned />;
 }

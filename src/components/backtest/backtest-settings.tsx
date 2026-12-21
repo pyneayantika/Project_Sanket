@@ -45,7 +45,7 @@ export function BacktestSettingsForm() {
   return (
     <form
       aria-label="Backtest settings"
-      className="flex flex-wrap items-end gap-4 rounded-md border border-border p-4"
+      className="flex flex-wrap items-end gap-4 rounded-xl border border-border p-4 bg-card"
       onSubmit={(e) => e.preventDefault()}
     >
       <label className={field}>
@@ -147,7 +147,7 @@ export function BacktestSettingsForm() {
 
       <button
         type="button"
-        className="rounded-md border border-border px-3 py-1 text-sm disabled:opacity-50"
+        className="rounded-md border border-border bg-card hover:bg-muted px-3 py-1 text-sm disabled:opacity-50"
         disabled={isDefault}
         onClick={() => {
           setTauText(String(DEFAULT_STRESS_SETTINGS.thresholdPp));

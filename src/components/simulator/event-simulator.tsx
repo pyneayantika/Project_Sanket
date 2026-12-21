@@ -297,7 +297,7 @@ export function EventSimulator({
                   footprint: addToFootprint(d.footprint, stateCodes),
                 }))
               }
-              className="h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+              className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm disabled:opacity-50"
             >
               Add all districts of {state || "the state"}
             </button>
@@ -331,7 +331,7 @@ export function EventSimulator({
                   footprint: addToFootprint(d.footprint, [district]),
                 }))
               }
-              className="h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+              className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm disabled:opacity-50"
             >
               Add district
             </button>
@@ -386,7 +386,7 @@ export function EventSimulator({
             type="button"
             onClick={() => setDraft((d) => ({ ...d, footprint: [] }))}
             disabled={draft.footprint.length === 0}
-            className="h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+            className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm disabled:opacity-50"
           >
             Clear footprint
           </button>
@@ -399,7 +399,7 @@ export function EventSimulator({
                 )
               }
               disabled={savedEvents.some((e) => sameEvent(e, active))}
-              className="h-9 rounded-md border border-border px-3 text-sm disabled:opacity-50"
+              className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm disabled:opacity-50"
             >
               Save for comparison
             </button>
@@ -408,7 +408,7 @@ export function EventSimulator({
             <button
               type="button"
               onClick={() => setEvent(null)}
-              className="h-9 rounded-md border border-border px-3 text-sm"
+              className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm"
             >
               Back to chronic
             </button>

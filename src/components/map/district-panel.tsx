@@ -28,7 +28,7 @@ export function DistrictPanel({
   return (
     <section
       aria-labelledby="district-panel-title"
-      className="flex flex-col gap-4 rounded-md border border-border p-4 text-sm"
+      className="flex flex-col gap-4 rounded-xl border border-border p-4 text-sm bg-card"
     >
       <div className="flex items-start justify-between gap-2">
         <div>

@@ -93,7 +93,10 @@ function Kpis({
   return (
     <dl className="grid grid-cols-3 gap-2">
       {items.map((k) => (
-        <div key={k.label} className="rounded-md border border-border p-2">
+        <div
+          key={k.label}
+          className="rounded-xl border border-border p-2 bg-card"
+        >
           <dt className="text-xs text-muted-foreground">{k.label}</dt>
           <dd className="text-lg font-semibold tabular-nums">{k.value}</dd>
           {k.note && (
