@@ -9,7 +9,12 @@ import L from "leaflet";
 import { useEffect, useRef } from "react";
 import { MAP } from "@/config";
 import type { DistrictShape, DistrictShapes } from "@/data/loaders";
-import { fillColour, tooltipHtml, type DistrictView } from "@/lib/hazard-map";
+import {
+  bandFillOpacity,
+  fillColour,
+  tooltipHtml,
+  type DistrictView,
+} from "@/lib/hazard-map";
 
 /** A circle at a district centre (GI sum insured, ADR-052). Tooltip is escaped HTML. */
 export type MapBubble = {
@@ -34,21 +39,29 @@ export type LeafletMapProps = {
   label?: string;
   /** Optional circles drawn over the fills; empty or absent draws none. */
   bubbles?: readonly MapBubble[];
+  /** "dark" for tabs in the dashboard look (ADR-083); read once, when the map is made. */
+  tone?: "light" | "dark";
 };
 
-type Paint = Pick<LeafletMapProps, "views" | "selected" | "colourOf">;
+type Paint = Pick<LeafletMapProps, "views" | "selected" | "colourOf" | "tone">;
 
 function styleFor(
   feature: DistrictShape | undefined,
-  { views, selected, colourOf }: Paint,
+  { views, selected, colourOf, tone }: Paint,
 ): L.PathOptions {
   const code = feature?.properties.district_code ?? null;
   const view = code ? views.get(code) : undefined;
   const isSelected = code !== null && code === selected;
+  const dark = tone === "dark";
+  const lines = dark ? MAP.darkColours : MAP.colours;
   return {
-    fillColor: colourOf ? colourOf(code) : fillColour(view),
-    fillOpacity: MAP.fillOpacity,
-    color: isSelected ? MAP.colours.selected : MAP.colours.outline,
+    fillColor: colourOf
+      ? colourOf(code)
+      : view
+        ? fillColour(view)
+        : lines.notAnalysed,
+    fillOpacity: dark && !colourOf ? bandFillOpacity(view) : MAP.fillOpacity,
+    color: isSelected ? lines.selected : lines.outline,
     weight: isSelected ? 2.5 : 0.4,
   };
 }
@@ -66,15 +79,30 @@ export function LeafletMap({
   heightClass = "h-[560px]",
   label = DEFAULT_LABEL,
   bubbles,
+  tone = "light",
 }: LeafletMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const layer = useRef<L.GeoJSON | null>(null);
   const bubbleLayer = useRef<L.LayerGroup | null>(null);
   // Latest props for the handlers bound once at creation.
-  const latest = useRef({ views, selected, onSelect, colourOf, tooltipOf });
+  const latest = useRef({
+    views,
+    selected,
+    onSelect,
+    colourOf,
+    tooltipOf,
+    tone,
+  });
   useEffect(() => {
-    latest.current = { views, selected, onSelect, colourOf, tooltipOf };
-  }, [views, selected, onSelect, colourOf, tooltipOf]);
+    latest.current = {
+      views,
+      selected,
+      onSelect,
+      colourOf,
+      tooltipOf,
+      tone,
+    };
+  }, [views, selected, onSelect, colourOf, tooltipOf, tone]);
 
   useEffect(() => {
     if (!container.current) return;
@@ -86,6 +114,8 @@ export function LeafletMap({
       maxBounds: L.latLngBounds(MAP.initialBounds).pad(0.5),
       preferCanvas: false,
     });
+    if (latest.current.tone === "dark")
+      map.zoomControl.setPosition("bottomleft");
     map.fitBounds(MAP.initialBounds);
     const geo = L.geoJSON(shapes as unknown as GeoJSON.FeatureCollection, {
       style: (f) => styleFor(f as unknown as DistrictShape, latest.current),
@@ -109,7 +139,11 @@ export function LeafletMap({
     const bounds = geo.getBounds();
     // No animation: an animated zoom still running when the page is left makes Leaflet
     // read a removed map ("_leaflet_pos" of undefined); seen once during the V-09 e2e run.
-    if (bounds.isValid()) map.fitBounds(bounds, { animate: false });
+    // The dark map has controls along its top edge when wide: start the country below them.
+    const top =
+      latest.current.tone === "dark" && map.getSize().x >= 640 ? 72 : 0;
+    if (bounds.isValid())
+      map.fitBounds(bounds, { animate: false, paddingTopLeft: [0, top] });
     return () => {
       layer.current = null;
       bubbleLayer.current = null;
@@ -119,20 +153,27 @@ export function LeafletMap({
 
   useEffect(() => {
     layer.current?.setStyle((f) =>
-      styleFor(f as unknown as DistrictShape, { views, selected, colourOf }),
+      styleFor(f as unknown as DistrictShape, {
+        views,
+        selected,
+        colourOf,
+        tone,
+      }),
     );
-  }, [views, selected, colourOf]);
+  }, [views, selected, colourOf, tone]);
 
   useEffect(() => {
     const group = bubbleLayer.current;
     if (!group) return;
     group.clearLayers();
+    const colour =
+      tone === "dark" ? MAP.darkColours.bubble : MAP.colours.bubble;
     for (const b of bubbles ?? []) {
       L.circleMarker(b.latLng, {
         radius: b.radius,
-        color: MAP.colours.bubble,
+        color: colour,
         weight: 1,
-        fillColor: MAP.colours.bubble,
+        fillColor: colour,
         fillOpacity: MAP.bubbleFillOpacity,
         className: "sanket-bubble",
       })
@@ -140,13 +181,16 @@ export function LeafletMap({
         .on("click", () => latest.current.onSelect(b.code))
         .addTo(group);
     }
-  }, [bubbles, shapes]);
+  }, [bubbles, shapes, tone]);
 
   return (
     <div
       ref={container}
-      className={`${heightClass} w-full rounded-md border border-border`}
-      style={{ background: MAP.colours.background }}
+      className={`${heightClass} isolate w-full rounded-md border border-border`}
+      style={{
+        background: (tone === "dark" ? MAP.darkColours : MAP.colours)
+          .background,
+      }}
       role="region"
       aria-label={label}
     />

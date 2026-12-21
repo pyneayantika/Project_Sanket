@@ -13,7 +13,14 @@ function Swatch({ colour }: { colour: string }) {
 }
 
 /** RAG legend for the 0–100 score, plus grey for each peril without reliable data in view. */
-export function MapLegend({ missing }: { missing: readonly Peril[] }) {
+export function MapLegend({
+  missing,
+  stacked = false,
+}: {
+  missing: readonly Peril[];
+  /** One band per line, for the card over the map. */
+  stacked?: boolean;
+}) {
   const items = [
     { colour: MAP.colours.green, label: `Green: below ${RAG.greenBelow}` },
     {
@@ -29,7 +36,10 @@ export function MapLegend({ missing }: { missing: readonly Peril[] }) {
   return (
     <div className="flex flex-col gap-1 text-xs">
       <p className="font-medium">Hazard score (0–100)</p>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Map legend">
+      <ul
+        className={`flex gap-x-4 gap-y-1 ${stacked ? "flex-col" : "flex-wrap"}`}
+        aria-label="Map legend"
+      >
         {items.map((i) => (
           <li key={i.label} className="flex items-center gap-1.5">
             <Swatch colour={i.colour} />
@@ -37,6 +47,9 @@ export function MapLegend({ missing }: { missing: readonly Peril[] }) {
           </li>
         ))}
       </ul>
+      {stacked && (
+        <p className="text-muted-foreground">Stronger fill: higher score</p>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MAP } from "@/config";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import {
+  bandFillOpacity,
   districtView,
   districtViews,
   exposureByDistrict,
@@ -167,5 +168,32 @@ describe("exposureByDistrict", () => {
     });
     expect(out.get("202")!.total).toBe(5);
     expect(out.has("303")).toBe(false);
+  });
+});
+
+describe("bandFillOpacity (ADR-083)", () => {
+  const at = (heat: number | null) =>
+    bandFillOpacity(
+      districtView(
+        districtHazard("1", { heat, rain: 0, cyclone: 0 }),
+        "baseline",
+        "delayed",
+        "heat",
+      ),
+    );
+  const { min, max } = MAP.bandOpacity;
+
+  it("runs from min to max inside each band and starts again in the next", () => {
+    expect(at(0)).toBeCloseTo(min);
+    expect(at(40)).toBeCloseTo(min);
+    expect(at(55)).toBeCloseTo((min + max) / 2);
+    expect(at(70)).toBeCloseTo(max);
+    expect(at(100)).toBeCloseTo(max);
+    expect(at(85)).toBeCloseTo((min + max) / 2);
+  });
+
+  it("uses the lowest opacity when there is no score", () => {
+    expect(at(null)).toBe(min);
+    expect(bandFillOpacity(undefined)).toBe(min);
   });
 });

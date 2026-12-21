@@ -79,6 +79,29 @@ describe("LeafletMap", () => {
     unmount();
   });
 
+  it("dark tone: same band colours, stronger fill for a higher score, dark lines", () => {
+    const views = districtViews(HAZARD, "baseline", "delayed", "heat");
+    const { container } = render(
+      <LeafletMap
+        shapes={SHAPES}
+        views={views}
+        selected="101"
+        onSelect={() => {}}
+        tone="dark"
+      />,
+    );
+    expect(fills(container)).toEqual([
+      MAP.colours.red,
+      MAP.colours.green,
+      MAP.darkColours.notAnalysed,
+    ]);
+    const paths = [...container.querySelectorAll("path.leaflet-interactive")];
+    expect(paths[0]!.getAttribute("stroke")).toBe(MAP.darkColours.selected);
+    expect(paths[1]!.getAttribute("stroke")).toBe(MAP.darkColours.outline);
+    expect(Number(paths[0]!.getAttribute("fill-opacity"))).toBeCloseTo(0.8);
+    expect(Number(paths[1]!.getAttribute("fill-opacity"))).toBeCloseTo(0.85);
+  });
+
   it("reports the clicked district, ignoring outline-only shapes", async () => {
     const onSelect = vi.fn();
     const views = districtViews(HAZARD, "baseline", "delayed", "all");

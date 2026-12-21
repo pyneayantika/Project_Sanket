@@ -30,6 +30,7 @@ import { HazardMapView } from "@/components/map/hazard-map-view";
 import { HazardTable } from "@/components/map/hazard-table";
 import { MapLegend } from "@/components/map/map-legend";
 import { PerilToggle } from "@/components/map/peril-toggle";
+import { runEngine } from "@/engine";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import { districtView, districtViews } from "@/lib/hazard-map";
 import { createAppStore } from "@/store/app-store";
@@ -322,5 +323,62 @@ describe("HazardMapView", () => {
     );
     expect(loadBoundaries).toHaveBeenCalled();
     expect(screen.getAllByText("Loading the map…").length).toBeGreaterThan(0);
+  });
+
+  it("switches the horizon over the map, in step with the header", () => {
+    const store = setup();
+    const group = screen.getByRole("group", { name: "Time view" });
+    const step = (name: RegExp) => within(group).getByRole("button", { name });
+    expect(step(/Baseline/)).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(step(/2050/));
+    expect(store.getState().horizon).toBe("2050");
+    expect(step(/2050/)).toHaveAttribute("aria-pressed", "true");
+    expect(step(/2050/)).toHaveTextContent("delayed");
+  });
+
+  it("goes to a district by name, and says when there is none", () => {
+    setup();
+    const input = screen.getByLabelText("Go to a district");
+    const go = screen.getByRole("button", { name: "Go" });
+    fireEvent.change(input, { target: { value: "nowhere" } });
+    fireEvent.click(go);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No district starts with that name.",
+    );
+    fireEvent.change(input, { target: { value: "mild, other state" } });
+    fireEvent.click(go);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("heading", { name: "Mild" })).toBeInTheDocument();
+  });
+
+  it("lists the books from the engine output and draws the chosen one's circles", async () => {
+    const store = setup();
+    expect(screen.getByText("Scoring the portfolio…")).toBeInTheDocument();
+    await act(async () =>
+      store.getState().runEngine({ run: runEngine }, "2026-12-22T00:00:00Z"),
+    );
+    const output = store.getState().results;
+    if (output.status !== "ready") throw new Error("engine did not run");
+    const books = screen.getByRole("region", { name: "Books" });
+    expect(within(books).getAllByRole("button")).toHaveLength(
+      output.output.bySegment.length,
+    );
+    const bubbles = () =>
+      within(screen.getByRole("list", { name: "Bubbles" })).queryAllByRole(
+        "listitem",
+      );
+    const msme = within(books).getByRole("button", { name: /MSME/ });
+    expect(msme).toHaveTextContent("₹5.00 cr");
+    fireEvent.click(msme);
+    expect(msme).toHaveAttribute("aria-pressed", "true");
+    expect(bubbles().map((b) => b.textContent)).toEqual([
+      "101 r18 District 101<br>MSME / small business loans ₹5.00 cr",
+    ]);
+    // One set of circles at a time: the GI box replaces the book.
+    fireEvent.click(screen.getByRole("checkbox", { name: /GI sum insured/ }));
+    expect(msme).toHaveAttribute("aria-pressed", "false");
+    expect(bubbles().map((b) => b.textContent)).toEqual([
+      "101 r18 District 101<br>GI sum insured ₹1.00 cr",
+    ]);
   });
 });

@@ -92,7 +92,9 @@ test("E-06 Scenario: switch to 2050 · Hothouse → Overview KPIs and Hazard Map
     const counts: Record<string, number> = {};
     for (const f of boundaries.features) {
       const code = f.properties.district_code;
-      const fill = fillColour(code === null ? undefined : views.get(code));
+      const view = code === null ? undefined : views.get(code);
+      // Outline-only areas take the dark map's own grey (ADR-083); bands are unchanged.
+      const fill = view ? fillColour(view) : MAP.darkColours.notAnalysed;
       counts[fill] = (counts[fill] ?? 0) + 1;
     }
     return counts;

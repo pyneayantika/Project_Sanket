@@ -765,6 +765,14 @@
 
 ---
 
+### ADR-083 · 2026-12-22 · Dashboard look, tab by tab: Hazard Map first
+- **Decision (PO request):** the analysis tabs move to a dark dashboard look, each with its own layout, one tab per branch. The shell adds the class `dash` on the routes in `DASH_THEMES` (`src/components/layout/nav.ts`); `.dash` in `globals.css` only redefines the existing colour tokens, for screen and not for print, so shared components follow. `--brand` and `--brand-foreground` become tokens so the accent can change per theme. First tab: `/map`. The time view, peril choice, legend and district search sit over the map; the group's books (score, exposure, RAG split per segment, all from the engine output) sit beside it, and choosing one draws its 40 largest districts as circles. `LeafletMap` gets `tone="dark"`; band colours are unchanged and the fill gets stronger with the score inside its band (`MAP.bandOpacity`).
+- **Why:** the first build was plain; the PO wants a denser, map-first portal. Redefining tokens keeps one set of components and lets the remaining tabs move one at a time without breaking the others.
+- **Alternatives:** the whole app dark at once (large change, hard to review); a dark mode switch (two looks to test for every page, not asked for); a smooth heat surface (scores are per district, so it would suggest detail the data does not have).
+- **Consequences:** until the pass is finished, moving between tabs switches between light and dark. Exposure-weighted scores per peril, shown on the design study's book cards, are left out: METHODOLOGY defines no such figure (RULES §1.5). The table view, attributions, disclaimer and header states stay. E-06 expects the dark map's grey for the two outline-only areas. The README screenshot of the map shows the old look until the pass is done.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

@@ -21,6 +21,16 @@
 
 ## Session log
 
+### 2026-12-22 · Claude · branch `p6/dark-hazard-map` · UI design pass: Hazard Map (ADR-083)
+**Did:** dark dashboard theme as a token scope (`.dash`, routes in `DASH_THEMES`); Hazard Map rebuilt with controls over the map, books beside it and a district search. Other tabs keep the light look. No change to the engine, data or methodology; display settings added in `src/config/map.ts`.
+**Tests:** lint, typecheck, 1,001 unit tests, coverage gates and build pass (Google Fonts mocked locally: the sandbox cannot reach it). E2E: axe clean on every page; E-06 updated for the dark map's outline grey. E-01's 3 s limit was missed in the sandbox at 3.0 to 3.3 s, on this branch and on `main` alike; check it on CI.
+**Stopped at:** branch pushed for PO review; not merged.
+**Next:**
+1. PO reviews the Vercel preview, then merge.
+2. Event Simulator in the same look, on its own branch.
+**Open questions / decisions needed:**
+- None blocking. README screenshots to be retaken after the last tab.
+
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket answer quality (ADR-082)
 **Did:** new system prompt (glossary of data terms, rank with `getTopDistricts`, names, units, bands from config, answer every part, one in-app screen link, refusals kept); seed summary adds the top 5 districts by score with names, hotspots get names and a "not a ranking" definition; `getDistrictDetail` takes a district name (candidates when ambiguous); answers render a safe Markdown subset (tables, lists, bold, italics, in-app links only; no new dependency); one log line per failed provider attempt (status, code, short message; never prompt, data or key); optional tool arguments accept `null`; `tool_use_failed` retried once, then next provider.
 **Found on the way:** questions needing a tool failed as "busy" about half the time. Once logged: groq `400 tool_use_failed` because the model sent `band: null` and our schema did not allow it; a 400 was final.
