@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-/** E-14 UI when the server used a fallback provider (response mocked at /api/ask). */
+/**
+ * E-14 UI when the server used a fallback provider (response mocked at /api/ask).
+ * Project "chromium-llm-key": production server with a fake key (playwright.config.ts).
+ */
 test("E-14 shows provider used after fallback response", async ({ page }) => {
   test.setTimeout(180_000);
 
@@ -32,15 +35,8 @@ test("E-14 shows provider used after fallback response", async ({ page }) => {
   });
 
   await page.goto("/ask");
+  // Runs on the keyed production server (ADR-079): the form must be there.
   const field = page.getByLabel(/Your question/i);
-  if ((await field.count()) === 0) {
-    test.info().annotations.push({
-      type: "note",
-      description:
-        "E-14 skipped: no LLM key in this dev server (expected on CI).",
-    });
-    return;
-  }
   await expect(field).toBeEnabled({ timeout: 60_000 });
 
   await page.getByLabel(/Your question/i).fill("What is group EWCRS?");
