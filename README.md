@@ -96,6 +96,7 @@ Before the meeting: open each page once so the data is loaded, and keep the head
 | [PROGRESS](docs/PROGRESS.md) | Session log and current state |
 | [SECURITY](docs/SECURITY.md) | PR and release security / privacy checklist |
 | [RELEASE-PLAN](docs/RELEASE-PLAN.md) | MVP, V1, V2, V3 scope and gates |
+| [CASE-STUDY](docs/CASE-STUDY.md) | Portfolio case study: problem, users, decisions, trade-offs, results, what's next |
 | [BRIEF](docs/BRIEF.md) | Problem statement, UVP, goals, metrics |
 | [PRD](docs/PRD.md) | Modules, user stories, acceptance criteria |
 | [METHODOLOGY](docs/METHODOLOGY.md) | Every formula and assumption |
