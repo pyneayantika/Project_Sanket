@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | Production build fixed after `v0.2.0` (the tag points at a commit whose build fails; re-tag needed). Next: **6.5** demo video / case study, **0.8** Vercel, MVP gate review per RELEASE-PLAN. |
+| Current phase / task | **`v0.2.1` released** at `f7ae886` (build fix after `v0.2.0`; CI green incl. e2e, axe, Lighthouse). Next: **6.5** demo video / case study, **0.8** Vercel, MVP gate review per RELEASE-PLAN. Open: E-14 checks nothing on CI; README Ask Sanket row; tags `v0.1.0` and `v0.1.5` (`a261c8b`) still missing. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `3af7177` on `main` (CI run 50743564636, success: audit, Performance budgets, build, e2e, axe and Lighthouse). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -29,7 +29,8 @@
 **Evidence:** build passes (`/api/ask` dynamic, `/ask` partial prerender). Production probe: with a key, Ask button shown, no "add a key" banner, axe clean, no console errors; without a key, the banner shows. Lint, typecheck, 947 unit tests, coverage lines 94.71% (engine thresholds pass), `pnpm test:perf` 4 of 4. E2E locally 20 passed, 1 skipped (E-09, fake key); in CI mode (no key) E-09, E-10, E-14 pass.
 **Then:** CI run 50742403709 on `1f3a251` built and ran Playwright for the first time since `9b7ae33`: axe found colour contrast 4.39:1 on the no-key banner of `/ask` (muted text on the amber tint; only shown without a key, as on CI). Fixed in `3af7177` (banner text uses the foreground colour).
 **Merged:** 2026-12-21, `main` at `3af7177`. CI run 50743564636 green on every step: audit, lint, typecheck, 947 unit tests, Performance budgets, build, Playwright and axe, Lighthouse.
-**Open:** E-14 returns early and passes without asserting anything when there is no key, which is always the case on CI, so it checks nothing there. It needs its own server with a fake key (decision for the PO). `v0.2.0` points at a commit whose build fails: move the tag or tag `v0.2.1` once CI is green (the PO; this session cannot push tags). README still calls Ask Sanket a placeholder. Tags `v0.1.0` and `v0.1.5` still missing.
+**Released:** 2026-12-21, the PO published release `v0.2.1` on GitHub at `f7ae886` (`main`: the fix in `3af7177` plus a PROGRESS note), after CI run 50743564636 passed. `v0.2.0` stays at `5c4bf71` (its build fails); use `v0.2.1`.
+**Open:** E-14 returns early and passes without asserting anything when there is no key, which is always the case on CI, so it checks nothing there. It needs its own server with a fake key (decision for the PO). README still calls Ask Sanket a placeholder. Tags `v0.1.0` and `v0.1.5` still missing.
 
 ### 2026-12-21 · Cursor · branch `main` · ROADMAP 6.6 · release **v0.2.0**
 **Did:** SECURITY.md §2 full check logged (§4). Ask guard tests; fixed `route.test.ts` Response.status. Tag **`v0.2.0`** on `main`.
