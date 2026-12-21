@@ -12,7 +12,7 @@ export function PerilToggle({
   onChange: (peril: MapPeril) => void;
 }) {
   return (
-    <fieldset className="flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1 lg:w-24 lg:flex-col">
+    <fieldset className="flex flex-wrap gap-1 glass-panel rounded-xl p-1.5 lg:w-24 lg:flex-col">
       <legend className="sr-only">Peril</legend>
       {MAP_PERILS.map((p) => (
         <label
@@ -31,7 +31,7 @@ export function PerilToggle({
             onChange={() => onChange(p)}
             className="sr-only"
           />
-          <PerilIcon peril={p} />
+          <PerilIcon peril={p} live={value === p} />
           <span>{MAP.perilLabels[p]}</span>
         </label>
       ))}

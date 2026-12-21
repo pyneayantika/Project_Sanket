@@ -72,7 +72,7 @@ export function ExportView({
         <h1 className="text-2xl font-semibold tracking-tight">Export</h1>
         <p className="text-sm text-muted-foreground">
           Files are made in your browser from the results on screen; nothing is
-          uploaded. Every export carries the methodology version, data mode,
+          uploaded. Every export carries the method version, data mode,
           assumptions state, date and the disclaimer.
         </p>
       </div>

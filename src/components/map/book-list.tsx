@@ -1,6 +1,6 @@
 "use client";
 /**
- * The group's books beside the map (ADR-083): exposure, score and RAG split per segment, all
+ * The group's books beside the map (ADR-084): exposure, score and RAG split per segment, all
  * from the engine output (METHODOLOGY §6.5, §6.6). Choosing one draws its exposure circles.
  */
 import { InfoRef } from "@/components/kpi/info-ref";
@@ -73,8 +73,8 @@ export function BookList({
                 type="button"
                 aria-pressed={on}
                 onClick={() => onSelect(on ? null : s.segment)}
-                className={`flex w-full flex-col gap-2 rounded-lg border p-3 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-foreground ${
-                  on ? "border-brand bg-muted" : "border-border bg-card"
+                className={`flex w-full flex-col gap-2 rounded-lg border p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-foreground ${
+                  on ? "bg-card ring-2 ring-brand" : "bg-card"
                 }`}
               >
                 <span className="flex w-full items-start justify-between gap-2">
@@ -91,7 +91,7 @@ export function BookList({
                 </span>
                 <span
                   aria-hidden
-                  className="flex h-2 w-full gap-px overflow-hidden rounded-sm"
+                  className="pour flex h-2 w-full gap-px overflow-hidden rounded-sm"
                 >
                   {shown.map((p) => (
                     <span

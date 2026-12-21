@@ -82,6 +82,11 @@ export function districtViews(
   );
 }
 
+/** The colour to draw in the current mode; band colours are the same in both. */
+export function modeColour(colour: string, dark: boolean): string {
+  return dark ? (MAP.darkSwap[colour] ?? colour) : colour;
+}
+
 /** Fill colour: band colour, or grey when there is no reliable data (never green for 0). */
 export function fillColour(view: DistrictView | undefined): string {
   if (!view) return MAP.colours.notAnalysed;
@@ -89,7 +94,7 @@ export function fillColour(view: DistrictView | undefined): string {
 }
 
 /**
- * Fill opacity on the dark map (ADR-083): rises with the score inside its band, so the band
+ * Fill opacity on the hazard map (ADR-084): rises with the score inside its band, so the band
  * still gives the colour and a stronger fill means a higher score.
  */
 export function bandFillOpacity(view: DistrictView | undefined): number {

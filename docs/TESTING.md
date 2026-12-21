@@ -139,7 +139,7 @@ Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: 
 
 | ID | Journey | Pass condition |
 |---|---|---|
-| E-01 | Open app → Overview shows demo KPIs, DEMO banner, methodology version | All visible within 3 s |
+| E-01 | Open app → Overview shows demo KPIs and DEMO banner | All visible within 3 s |
 | E-02 | Hazard Map → toggle perils → click a district → side panel | Values match `hazard_scores` file |
 | E-03 | **Event Simulator demo:** preset "Odisha coast cyclone" → group loss + waterfall + actions | Numbers match engine; actions listed |
 | E-04 | Assumptions: change MSME β heat → badge appears → ΔECL changes → reset restores | Consistent |
@@ -154,6 +154,7 @@ Outside the engine, `src/lib/scenario-explorer.test.ts` also checks a property: 
 | E-14 | Ask Sanket with first provider mocked to return 429 → answer comes from next provider; UI shows provider used | Fallback works; own production server with a fake key, project `chromium-llm-key` (ADR-079) |
 | E-15 | Enterprise flag set + external provider configured → adapter refuses external call | Only `selfhosted` allowed; `src/app/api/ask/route.test.ts` |
 | E-16 | Ask Sanket with the real demo context, not mocked, on the keyed server | Request is gzip and under 1 MB; guards pass; the fake key gives 503 "busy" shown on the page (ADR-081) |
+| E-17 | Phone tab bar, and the header Ask box (keyed server) | On a 390 px screen the desktop menu is hidden and a section tab opens its pages; the Ask box opens Ask Sanket with the question filled in, not in the URL and not sent (ADR-083) |
 | E-13 | Upload DPD history template → YOUR DATA banner → backtest runs → zero network requests with data | Passes V-09 rule |
 
 E-06 (5.3): `e2e/scenario-switch.spec.ts` switches the header from Baseline to 2050 · Hothouse on the Overview. The KPIs must equal `runEngine` run in the test process on the served files, at both points. The served data must move in the expected direction (exposure unchanged; group score, climate loss and Red districts up), so the test checks a real change. On the Hazard Map, reached through the sidebar, the header choice stays, and the count of district shapes per fill colour must equal the hazard file's bands for the boundaries, before and after switching back and forth. Barmer's panel shows its higher 2050 heat score. A mutation that pins the map to baseline makes it fail.
@@ -166,10 +167,10 @@ E-11 to E-13 (4.5.9, ADR-071):
 README contract (4.7, ADR-074): `src/config/readme.contract.test.ts` checks that the README has the exact disclaimer and every data credit, that its images exist, and that it never says "compliant" or "validated".
 
 E-01 to E-03, axe and Lighthouse (4.6, ADR-073):
-- `e2e/overview.spec.ts` (E-01): the KPIs must equal `overviewKpis(runEngine(…))` on the served files with the store's defaults. After one warm-up visit, the DEMO label, methodology version and group exposure must be visible within 3 s. A second test measures layout shift on `/`, `/backtest` and `/business-case` in a 1350 × 940 window and fails at 0.1 or more.
+- `e2e/overview.spec.ts` (E-01): the KPIs must equal `overviewKpis(runEngine(…))` on the served files with the store's defaults. After one warm-up visit, the DEMO label and group exposure must be visible within 3 s. A second test measures layout shift on `/`, `/backtest` and `/business-case` in a 1350 × 940 window and fails at 0.1 or more.
 - `e2e/hazard-map.spec.ts` (E-02): toggles every peril, then clicks a district shape on the Leaflet map and a named district (Puri) in the table. The panel's scores must equal the `hazard_scores` file, or show "No reliable … data" where ADR-023 excludes a peril.
 - `e2e/event-simulator.spec.ts` (E-03): runs the "Odisha coast cyclone" preset. The four KPIs, the four waterfall values and the suggested actions (id and text, in order) must equal `eventResults` and `suggestedActions` on the engine output.
-- `e2e/axe-smoke.spec.ts`: axe on every page in the navigation once data has loaded, plus the map with a district panel open and the simulator with event results.
+- `e2e/axe-smoke.spec.ts`: axe on every page in the navigation once data has loaded, in light and dark mode, plus the map with a district panel open and the simulator with event results.
 - `scripts/lighthouse-gate.mjs` (CI, push to main): Lighthouse 12 on five main pages. The desktop median of 3 runs must reach Performance 80 and Accessibility 90; mobile scores are printed only. Run it locally on a production build with `node scripts/lighthouse-gate.mjs http://127.0.0.1:3210`.
 
 ---

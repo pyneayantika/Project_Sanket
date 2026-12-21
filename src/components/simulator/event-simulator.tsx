@@ -11,6 +11,7 @@ import {
   EventComparison,
   type CreateEngine,
 } from "@/components/simulator/event-comparison";
+import { useLook } from "@/components/layout/look";
 import { EventResultsPanel } from "@/components/simulator/event-results-panel";
 import { FootprintMap } from "@/components/simulator/footprint-map";
 import {
@@ -32,6 +33,7 @@ import {
   type DistrictInfo,
 } from "@/lib/event";
 import { formatCrore } from "@/lib/format";
+import { modeColour } from "@/lib/hazard-map";
 import type { SaveEventResult, SavedEvent } from "@/store/app-store";
 import { useAppStore } from "@/store/provider";
 
@@ -57,6 +59,7 @@ export function EventSimulator({
   /** Engine for comparison runs; defaults to a Web Worker (tests pass the engine API). */
   createEngine?: CreateEngine;
 } = {}) {
+  const { dark } = useLook();
   const hazard = useAppStore((s) => s.hazard);
   const portfolio = useAppStore((s) => s.upload ?? s.demo);
   const active = useAppStore((s) => (s.mode === "event" ? s.event : null));
@@ -162,7 +165,7 @@ export function EventSimulator({
         <p className="text-sm text-muted-foreground">
           Define an event (peril, intensity and the districts it hits) and run
           it through the whole group. Losses use the event; scores stay those of
-          the horizon and scenario in the header (METHODOLOGY §6.5).
+          the horizon and scenario in the header.
         </p>
       </div>
 
@@ -209,7 +212,7 @@ export function EventSimulator({
               <span
                 aria-hidden
                 className="inline-block h-3 w-3 rounded-sm"
-                style={{ background: MAP.colours.footprint }}
+                style={{ background: modeColour(MAP.colours.footprint, dark) }}
               />
               In the footprint
             </span>
@@ -217,7 +220,9 @@ export function EventSimulator({
               <span
                 aria-hidden
                 className="inline-block h-3 w-3 rounded-sm border border-border"
-                style={{ background: MAP.colours.outsideFootprint }}
+                style={{
+                  background: modeColour(MAP.colours.outsideFootprint, dark),
+                }}
               />
               Not hit
             </span>

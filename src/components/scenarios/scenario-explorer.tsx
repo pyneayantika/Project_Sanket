@@ -163,8 +163,8 @@ export function ScenarioExplorer({
       <strong>A-20:</strong> each scenario&apos;s median uses a different set of
       climate models (orderly 28, hothouse 24, reference 29). So in{" "}
       {inversion.count} districts the 2050 heat score is lower under hothouse
-      than orderly, by up to {inversion.maxPoints.toFixed(1)} score points
-      (METHODOLOGY A-20: up to about 6 hot days a year), mainly in{" "}
+      than orderly, by up to {inversion.maxPoints.toFixed(1)} score points (up
+      to about 6 hot days a year), mainly in{" "}
       {inversion.states
         .slice(0, 4)
         .map((s) => `${s.state} (${s.count})`)

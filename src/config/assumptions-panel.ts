@@ -25,5 +25,5 @@ export const SENSITIVITY = { betaLow: 0.5, betaHigh: 1.5 } as const;
 export const READ_ONLY_THRESHOLD_NOTES = {
   hazard:
     "Set in the data pipeline when the hazard scores are computed. Changing one means re-running the pipeline, so it cannot be changed in the browser.",
-  rag: "Band cut-offs drive every colour, badge, SI in Red, hotspot and damage-ratio band, so they change only through a methodology version (METHODOLOGY §14).",
+  rag: "Band cut-offs drive every colour, badge, SI in Red, hotspot and damage-ratio band, so they change only through a reviewed release.",
 } as const;

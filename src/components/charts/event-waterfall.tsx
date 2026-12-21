@@ -55,7 +55,8 @@ export function EventWaterfall({ steps }: { steps: readonly WaterfallStep[] }) {
                 width={barW}
                 height={height}
                 fill={EVENT_WATERFALL_COLOURS[s.key]}
-                rx={2}
+                rx={8}
+                className="fill-up"
               />
               {next && next.key !== "total" && (
                 <line

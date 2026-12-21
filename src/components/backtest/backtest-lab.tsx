@@ -42,7 +42,7 @@ export function MethodDemoNotice() {
     <div
       role="note"
       aria-label="Method demo"
-      className="rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 print:border-amber-700"
+      className="rounded-md border border-rag-amber bg-rag-amber/10 p-3 text-sm text-foreground"
     >
       <p className="font-semibold">{BACKTEST_TEXT.methodDemoBanner}</p>
       <p>{BACKTEST_TEXT.syntheticNote}</p>
@@ -429,8 +429,7 @@ export function BacktestLab({
 
           <p className="text-xs text-muted-foreground">
             {BACKTEST_OUTCOME_STYLE.none.label}: districts without a lending
-            book in the DPD history are left out of every count (METHODOLOGY
-            §12.4).
+            book in the DPD history are left out of every count.
           </p>
         </>
       )}

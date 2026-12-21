@@ -20,7 +20,7 @@ export function TimeView() {
     <div
       role="group"
       aria-label="Time view"
-      className="inline-flex rounded-lg border border-border bg-card p-1"
+      className="inline-flex glass-panel rounded-full p-1.5"
     >
       {STEPS.map((step) => {
         const on = step.value === horizon;
@@ -30,7 +30,7 @@ export function TimeView() {
             type="button"
             aria-pressed={on}
             onClick={() => setHorizon(step.value)}
-            className={`flex min-w-20 flex-col items-center rounded-md px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-foreground ${
+            className={`flex min-w-20 flex-col items-center rounded-full px-3 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-foreground ${
               on
                 ? "bg-brand font-medium text-brand-foreground"
                 : "text-foreground hover:bg-muted"

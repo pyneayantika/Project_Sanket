@@ -119,7 +119,7 @@ export function EventResultsPanel({
         </h2>
         <p className="text-sm text-muted-foreground">
           Losses use the event footprint; outside it the event adds nothing.
-          Scores elsewhere in the app stay chronic (METHODOLOGY §6.5).
+          Scores elsewhere in the app stay chronic.
         </p>
       </div>
 

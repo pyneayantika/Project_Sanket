@@ -36,7 +36,7 @@
 **Data and attribution**
 - [ ] `manifest.json` lists every source, URL, date, licence and attribution
 - [ ] Map boundaries source recorded and consistent with the official depiction of India
-- [ ] Footer and exports carry the disclaimer, methodology version and data mode
+- [ ] Footer and exports carry the disclaimer; every page and export the data mode; exports the methodology version (ADR-084)
 
 **AI behaviour**
 - [ ] LLM evaluation set run on the default provider; refusal cases pass

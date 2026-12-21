@@ -14,6 +14,24 @@ function renderAsk(configured: boolean) {
 }
 
 describe("AskView", () => {
+  it("prefills a question from the header's Ask box once, without sending it", () => {
+    const store = createAppStore({
+      ...INITIAL_STATE,
+      load: { status: "ready" },
+      askDraft: "How exposed is Pune?",
+    });
+    render(
+      <AppStoreProvider store={store}>
+        <AskView llmConfigured />
+      </AppStoreProvider>,
+    );
+    expect(screen.getByLabelText(/Your question/i)).toHaveValue(
+      "How exposed is Pune?",
+    );
+    expect(store.getState().askDraft).toBe("");
+    expect(screen.queryByText(/Thinking/)).toBeNull();
+  });
+
   it("shows API key message and labelled examples when not configured", () => {
     renderAsk(false);
     expect(

@@ -9,12 +9,19 @@ const PATHS: Record<MapPeril, string> = {
 };
 
 /** Line icon for a peril; always shown with its name, so it is hidden from screen readers. */
-export function PerilIcon({ peril }: { peril: MapPeril }) {
+export function PerilIcon({
+  peril,
+  live = false,
+}: {
+  peril: MapPeril;
+  /** The chosen peril moves in its own way (globals.css). */
+  live?: boolean;
+}) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      className="size-5 shrink-0 fill-none stroke-current stroke-[1.6]"
+      className={`size-5 shrink-0 fill-none stroke-current stroke-[1.6] ${live ? `icon-${peril}` : ""}`}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

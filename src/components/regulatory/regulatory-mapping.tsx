@@ -50,7 +50,7 @@ const checkedOn = formatIsoDate(REGULATORY_CHECKED_ON);
 
 function ToVerify() {
   return (
-    <span className="ml-1 inline-block rounded border border-amber-700 px-1.5 py-0.5 align-middle text-[11px] font-medium text-amber-900">
+    <span className="ml-1 inline-block rounded border border-rag-amber px-1.5 py-0.5 align-middle text-[11px] font-medium text-foreground">
       To verify
     </span>
   );

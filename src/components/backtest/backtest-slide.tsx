@@ -170,7 +170,7 @@ export function BacktestSlide({
               {stress.windowEndMonth} after the flag month (unflagged districts:
               after {formatIsoDate(preset.seasonStart)}).{" "}
               {BACKTEST_TEXT.definitions.lift}{" "}
-              {BACKTEST_TEXT.definitions.universe} Method: METHODOLOGY §12.
+              {BACKTEST_TEXT.definitions.universe}
             </p>
           </section>
 

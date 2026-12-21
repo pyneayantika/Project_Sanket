@@ -87,7 +87,7 @@ export const EVENT_PRESETS: readonly EventPreset[] = [
     id: "odisha_coast_cyclone",
     title: "Odisha coast cyclone",
     description:
-      "Very severe cyclonic storm over the 7 coastal districts of Odisha (intensity as in the worked example, METHODOLOGY §10).",
+      "Very severe cyclonic storm over the 7 coastal districts of Odisha.",
     peril: "cyclone",
     intensity: 85,
     // Baleshwar, Bhadrak, Ganjam, Jagatsinghapur, Kendrapada, Khordha, Puri (as SYNTHETIC_PORTFOLIO's odisha_coast)

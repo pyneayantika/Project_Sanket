@@ -12,6 +12,7 @@ import { DEFAULT_ENGINE_ASSUMPTIONS, runEngine } from "../src/engine";
 import { districtViews, fillColour } from "../src/lib/hazard-map";
 import { formatCrore, formatPercent } from "../src/lib/format";
 import { overviewKpis } from "../src/lib/overview";
+import { choose, expectChosen } from "./header-controls";
 
 /**
  * E-06 (TESTING.md §3, ROADMAP 5.3): switch the header to 2050 · Hothouse → the Overview KPIs
@@ -93,7 +94,7 @@ test("E-06 Scenario: switch to 2050 · Hothouse → Overview KPIs and Hazard Map
     for (const f of boundaries.features) {
       const code = f.properties.district_code;
       const view = code === null ? undefined : views.get(code);
-      // Outline-only areas take the dark map's own grey (ADR-083); bands are unchanged.
+      // Outline-only areas take the dark map's own grey (ADR-084); bands are unchanged.
       const fill = view ? fillColour(view) : MAP.darkColours.notAnalysed;
       counts[fill] = (counts[fill] ?? 0) + 1;
     }
@@ -106,13 +107,11 @@ test("E-06 Scenario: switch to 2050 · Hothouse → Overview KPIs and Hazard Map
 
   // 1. Overview on baseline, then switch the header.
   await page.goto("/");
-  await expect(page.getByLabel("Horizon")).toHaveValue("baseline", {
-    timeout: 60_000,
-  });
+  await expectChosen(page, "Horizon", "Baseline", { timeout: 60_000 });
   await expectKpis(page, before);
 
-  await page.getByLabel("Horizon").selectOption("2050");
-  await page.getByLabel("Scenario").selectOption("hothouse");
+  await choose(page, "Horizon", "2050");
+  await choose(page, "Scenario", "Hothouse");
   await expectKpis(page, after);
 
   // 2. The Hazard Map, reached through the sidebar, keeps the header's choice.
@@ -123,20 +122,20 @@ test("E-06 Scenario: switch to 2050 · Hothouse → Overview KPIs and Hazard Map
   await expect(
     page.getByRole("heading", { level: 1, name: "Hazard map" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Horizon")).toHaveValue("2050");
-  await expect(page.getByLabel("Scenario")).toHaveValue("hothouse");
+  await expectChosen(page, "Horizon", "2050");
+  await expectChosen(page, "Scenario", "Hothouse");
   await expect(page.locator("path.leaflet-interactive").first()).toBeAttached({
     timeout: 60_000,
   });
   await expect.poll(() => mapFills(page)).toEqual(fillsAfter);
 
   // Back to baseline on the same page: the map recolours to the baseline counts.
-  await page.getByLabel("Horizon").selectOption("baseline");
+  await choose(page, "Horizon", "Baseline");
   await expect.poll(() => mapFills(page)).toEqual(fillsBefore);
 
   // And forward again: a district's panel shows its 2050 · Hothouse scores, higher for heat.
-  await page.getByLabel("Horizon").selectOption("2050");
-  await page.getByLabel("Scenario").selectOption("hothouse");
+  await choose(page, "Horizon", "2050");
+  await choose(page, "Scenario", "Hothouse");
   await expect.poll(() => mapFills(page)).toEqual(fillsAfter);
   const views = {
     base: districtViews(hazard, "baseline", "delayed", "all"),

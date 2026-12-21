@@ -105,9 +105,9 @@ export const BACKTEST_RECALL_LINK = {
 export const BUSINESS_CASE_LINK_TEXT = {
   noBacktest: "No backtest has run yet. Open the Backtest Lab first.",
   demoData:
-    "The backtest ran on the demo DPD history. Only a hit rate measured on your own DPD history can adjust the preventable share (METHODOLOGY 13.1, A-30).",
+    "The backtest ran on the demo DPD history. Only a hit rate measured on your own DPD history can adjust the preventable share.",
   chronicMethod:
-    "Only the early-warning hit rate can adjust the preventable share; the chronic score is not designed to catch short-term stress (METHODOLOGY 13.1, A-30).",
+    "Only the early-warning hit rate can adjust the preventable share; the chronic score is not designed to catch short-term stress.",
   noRecall:
     "No district saw DPD stress in the backtest, so there is no hit rate to use.",
 } as const;

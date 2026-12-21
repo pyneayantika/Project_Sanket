@@ -64,7 +64,7 @@ pnpm build            # production build
 4. Units: rupees as numbers, rates as decimals [0, 1]; format with `formatCrore()` at display.
 5. Never say "compliant" or "validated"; say "mapped to" / "supports". Disclaimer on every export.
 6. Every engine function has tests; golden tests (TESTING.md §2) must always pass and never be skipped.
-7. Methodology version, data mode and custom-assumptions state visible on every page and export.
+7. Data mode and custom-assumptions state visible on every page and export. Methodology version on every export, never on screen (ADR-084).
 
 ## How to work
 

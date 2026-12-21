@@ -26,7 +26,7 @@ Sanket
 
 Global header, always visible:
 - **Data mode banner:** `DEMO · synthetic data` or `YOUR DATA · processed in your browser only`
-- **Methodology version** (e.g., `Methodology v0.1`) and `custom assumptions` badge if any coefficient is changed
+- `custom assumptions` badge if any coefficient is changed
 - **Scenario / horizon selector** (baseline · 2030 · 2050; orderly · delayed · hothouse)
 
 ---
@@ -215,7 +215,7 @@ Acceptance criteria:
 | Privacy | No PII fields in templates; portfolio never sent over network; no analytics on uploaded data |
 | Reliability | Graceful degradation: forecast API down → cached snapshot; AI down → hidden; corrupt upload → validation report |
 | Accessibility | WCAG 2.1 AA: keyboard navigation, contrast, colour-blind-safe palette, table alternative for every chart and map |
-| Transparency | Methodology version, data mode, assumptions state visible on every screen and export |
+| Transparency | Data mode and assumptions state visible on every screen and export; methodology version on every export (ADR-084) |
 | Responsiveness | Desktop-first (1280px+); usable on tablet; read-only summary on mobile |
 | Browser support | Latest Chrome, Edge, Safari, Firefox |
 | Cost | ₹0 running cost on free tiers within stated limits |

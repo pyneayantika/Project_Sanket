@@ -253,7 +253,7 @@ function ChronicPage({ data }: { data: BoardData }) {
         )}
         <p className="mt-1 text-[11px] text-muted-foreground">
           Hotspot: Red on the group district score and in the top 10% of
-          exposure for at least two entities (METHODOLOGY §6.5).
+          exposure for at least two entities.
         </p>
       </div>
     </>

@@ -12,15 +12,15 @@ export const MAP = {
     outline: "#ffffff",
     selected: "#1f4b6e",
     notAnalysed: "#eeeeee",
-    /** Plain background (no basemap); white so the no-data grey stands out. */
-    background: "#ffffff",
+    /** Plain background (no basemap); near-white so the no-data grey stands out. */
+    background: "rgb(255 255 255 / 0.7)",
     /** GI sum-insured bubbles (3.4b): dark outline, see-through fill over the bands. */
     bubble: "#1f4b6e",
     /** Event Simulator (4.1): districts in the footprint, and the rest. */
     footprint: "#0072b2",
     outsideFootprint: "#e6e6e6",
   },
-  /** Dashboard look (ADR-083): lines and grounds for the dark map. Band colours are unchanged. */
+  /** Dark mode (ADR-084): lines and grounds for the dark map. Band colours are unchanged. */
   darkColours: {
     outline: "#04151a",
     selected: "#fbfefb",
@@ -28,7 +28,13 @@ export const MAP = {
     background: "transparent",
     bubble: "#fbfefb",
   },
-  /** Dark map only: fill opacity rises with the score inside its band. */
+  /** Dark mode: light-ground neutrals and the footprint blue, swapped to read on deep water. */
+  darkSwap: {
+    "#eeeeee": "#1f3d49",
+    "#e6e6e6": "#1f3d49",
+    "#0072b2": "#56b4e9",
+  } as Readonly<Record<string, string>>,
+  /** Hazard map: fill opacity rises with the score inside its band. */
   bandOpacity: { min: 0.7, max: 1 },
   /** Exposure circles drawn for the book chosen beside the map. */
   bookBubbleCount: 40,

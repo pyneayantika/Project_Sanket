@@ -14,22 +14,34 @@ async function violations(page: Page, where: string) {
   );
 }
 
-test("no axe violations on any page", async ({ page }) => {
-  test.setTimeout(300_000);
-  const found: string[] = [];
-  for (const item of NAV_ITEMS) {
-    await page.goto(item.href);
-    await expect(page.locator("main h1").first()).toBeVisible({
-      timeout: 60_000,
-    });
-    // Data loaded and any engine or backtest run finished (no "Loading…"/"Running…" left).
-    await expect(page.getByText(/^(Loading|Running)\b/)).toHaveCount(0, {
-      timeout: 60_000,
-    });
-    found.push(...(await violations(page, item.href)));
-  }
-  expect(found).toEqual([]);
-});
+/** Both modes of ADR-084. The choice is held in memory, so it is set again on every load. */
+async function setMode(page: Page, mode: "light" | "dark") {
+  const toggle = page.locator("header").getByRole("button", {
+    name: `Switch to ${mode} mode`,
+  });
+  if (await toggle.isVisible()) await toggle.click();
+  await expect(toggle).toHaveCount(0);
+}
+
+for (const mode of ["light", "dark"] as const) {
+  test(`no axe violations on any page, ${mode} mode`, async ({ page }) => {
+    test.setTimeout(300_000);
+    const found: string[] = [];
+    for (const item of NAV_ITEMS) {
+      await page.goto(item.href);
+      await expect(page.locator("main h1").first()).toBeVisible({
+        timeout: 60_000,
+      });
+      // Data loaded and any engine or backtest run finished (no "Loading…"/"Running…" left).
+      await expect(page.getByText(/^(Loading|Running)\b/)).toHaveCount(0, {
+        timeout: 60_000,
+      });
+      await setMode(page, mode);
+      found.push(...(await violations(page, `${item.href} (${mode})`)));
+    }
+    expect(found).toEqual([]);
+  });
+}
 
 test("no axe violations in the map panel and event results", async ({
   page,

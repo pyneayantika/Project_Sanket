@@ -23,7 +23,7 @@ export function FindDistrict({
   return (
     <form
       role="search"
-      className="flex flex-col gap-1 rounded-lg border border-border bg-card p-1"
+      className="flex flex-col gap-1 glass-panel rounded-[1.75rem] p-1.5"
       onSubmit={(e) => {
         e.preventDefault();
         const q = text.trim().toLowerCase();
@@ -47,7 +47,7 @@ export function FindDistrict({
             setText(e.target.value);
             setMissed(false);
           }}
-          className="h-8 w-52 min-w-0 rounded-md bg-card px-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground"
+          className="h-8 w-52 min-w-0 rounded-full bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground"
         />
         <datalist id={listId}>
           {options.map((o) => (
@@ -56,7 +56,7 @@ export function FindDistrict({
         </datalist>
         <button
           type="submit"
-          className="h-8 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+          className="h-8 rounded-full bg-brand px-4 text-sm font-medium text-brand-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground"
         >
           Go
         </button>

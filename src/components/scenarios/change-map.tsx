@@ -6,9 +6,10 @@
  */
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo } from "react";
+import { useLook } from "@/components/layout/look";
 import { SCENARIO_EXPLORER } from "@/config";
 import type { DistrictView } from "@/lib/hazard-map";
-import { escapeHtml } from "@/lib/hazard-map";
+import { escapeHtml, modeColour } from "@/lib/hazard-map";
 import {
   changeBin,
   changeColour,
@@ -48,6 +49,7 @@ export function ChangeMap({
   /** "2050 · Hothouse" */
   label: string;
 }) {
+  const { dark } = useLook();
   const boundaries = useAppStore((s) => s.boundaries);
   const boundariesLoad = useAppStore((s) => s.boundariesLoad);
   const loadBoundaries = useAppStore((s) => s.loadBoundaries);
@@ -93,7 +95,7 @@ export function ChangeMap({
             <span
               aria-hidden
               className="inline-block size-3 rounded-sm border border-border"
-              style={{ background: b.colour }}
+              style={{ background: modeColour(b.colour, dark) }}
             />
             {b.label} ({counts.get(b.key)})
           </li>

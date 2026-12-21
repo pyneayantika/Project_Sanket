@@ -210,7 +210,7 @@ export const BUSINESS_CASE_COLOURS = {
 
 export const BUSINESS_CASE_TEXT = {
   illustrative:
-    "Illustrative: the inputs that are not from the engine start on the METHODOLOGY 13.4 worked example. Replace them with your own figures.",
+    "Illustrative: the inputs that are not from the engine start on a worked example. Replace them with your own figures.",
   recallSwitch: "Use the Backtest Lab's measured hit rate",
   recallFrom:
     "Early-warning hit rate {recall} from the Lab's last run ({event}, {mode}).",

@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **Ask Sanket answer quality done** (ADR-082): live check 12 of 12. 0.8 Vercel done. 6.5: case study done; demo video after the UI design pass. Next: UI design pass → demo video; MVP gate interviews. |
+| Current phase / task | **UI design pass done** (ADR-083): direction A (ink sidebar, grouped menu, insight headline) with B's segmented controls and Ask box; phone tab bar. 0.8 Vercel done. 6.5: case study done; demo video next (PO records). Next: demo video; MVP gate interviews; optional follow-up pass on inner page controls. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -21,15 +21,21 @@
 
 ## Session log
 
-### 2026-12-22 · Claude · branch `p6/dark-hazard-map` · UI design pass: Hazard Map (ADR-083)
-**Did:** dark dashboard theme as a token scope (`.dash`, routes in `DASH_THEMES`); Hazard Map rebuilt with controls over the map, books beside it and a district search. Other tabs keep the light look. No change to the engine, data or methodology; display settings added in `src/config/map.ts`.
-**Tests:** lint, typecheck, 1,001 unit tests, coverage gates and build pass (Google Fonts mocked locally: the sandbox cannot reach it). E2E: axe clean on every page; E-06 updated for the dark map's outline grey. E-01's 3 s limit was missed in the sandbox at 3.0 to 3.3 s, on this branch and on `main` alike; check it on CI.
-**Stopped at:** branch pushed for PO review; not merged.
+### 2026-12-22 · Claude · branch `p6/dark-hazard-map` (PR #1) · Light and dark mode, water glass, map-first Hazard Map (ADR-084)
+**Did:** merged `main` (ADR-083 design pass) into the branch and kept its frame. Added light and dark mode with a header switch, a see-through glass surface over moving water, CSS motion with a pause button, and the map-first Hazard Map with the books beside it. Removed the methodology version, section numbers and links from every screen; exports keep the version line. RULES §1.6, CLAUDE.md, PRD, SECURITY and TESTING changed to match (PO request).
+**Tests:** lint, typecheck, unit tests and coverage gates, build. E2E: axe clean on every page in light and dark; all other specs pass. E-01's 3 s limit fails in the sandbox on this branch and on `main` alike; CI decides.
+**Performance:** blurring every card tripled the E2E run time, so only panels over the map blur. Without a GPU: 38 to 50 frames per second (`main` 51 to 54); figures on screen in 2.1 to 2.7 s (`main` about 2.1 s).
 **Next:**
-1. PO reviews the Vercel preview, then merge.
-2. Event Simulator in the same look, on its own branch.
+1. PO reviews the preview, then merge.
+2. Event Simulator layout, on its own branch.
 **Open questions / decisions needed:**
-- None blocking. README screenshots to be retaken after the last tab.
+- Remembering the chosen mode after a reload needs browser storage, which the app does not use today. PO to decide.
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass (ADR-083)
+**Did (PO chose direction A with B's extras, from the design canvas):** ink-navy sidebar with the 13 pages grouped Analyse / Act / Prove / Set up; phone layout with a compact top bar and a bottom tab bar whose tabs open each group's pages; header chips (data mode, methodology, assumptions, calculation mode), Horizon and Scenario as segmented controls (native radios), an "Ask about your portfolio" box (question handed to Ask Sanket in memory, never the URL, never sent until Ask is pressed) and Export. Overview leads with an insight headline from engine output ("₹1,207.30 cr, 16.5% of group exposure, sits in Red districts." + carriers + largest hotspot), the climate loss as an ink lead card, the other KPIs, entity bands, the five highest group scores and the hotspots in cards. Warm paper ground, Source Serif 4 titles and figures via `next/font` (no new package); prints white.
+**Tests:** shell (radios, Ask box draft and route, hidden on /ask, groups, sidebar current page, phone tab bar), overview helpers (Red insight, headline cases, top scores and ties), Overview headline and top-scores list, Ask prefill. e2e: `header-controls.ts` helper replaces `selectOption`; E-01 matches the KPI label exactly (the headline also says "group exposure"); new E-17 (phone tab bar; header Ask box on the keyed server). Fixed on the way: logo link name vs visible text (axe `label-content-name-mismatch`).
+**Evidence:** lint, typecheck, 1007 unit tests (coverage gates pass), perf 4 of 4, build, e2e 24 of 24 locally. Screenshots in `.screens/after-*.png` (not committed).
+**Open:** inner page controls (some native selects, plain tables) keep the old look under the new frame; a follow-up pass can bring them in line. Demo video next.
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket answer quality (ADR-082)
 **Did:** new system prompt (glossary of data terms, rank with `getTopDistricts`, names, units, bands from config, answer every part, one in-app screen link, refusals kept); seed summary adds the top 5 districts by score with names, hotspots get names and a "not a ranking" definition; `getDistrictDetail` takes a district name (candidates when ambiguous); answers render a safe Markdown subset (tables, lists, bold, italics, in-app links only; no new dependency); one log line per failed provider attempt (status, code, short message; never prompt, data or key); optional tool arguments accept `null`; `tool_use_failed` retried once, then next provider.

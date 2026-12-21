@@ -2,7 +2,7 @@
 /**
  * M1 Hazard Map (PRD M1, ROADMAP 3.2): choropleth with peril toggle, legend, tooltip,
  * side panel for a clicked district, table alternative and source attribution. In the
- * dashboard look (ADR-083) the controls sit over the map and the books beside it.
+ * dashboard look (ADR-084) the controls sit over the map and the books beside it.
  * Follows the horizon and scenario in the header.
  */
 import dynamic from "next/dynamic";
@@ -151,7 +151,7 @@ export function HazardMapView() {
               <TimeView />
               <PerilToggle value={peril} onChange={setPeril} />
             </div>
-            <div className="z-10 rounded-lg border border-border bg-card p-3 lg:absolute lg:top-3 lg:right-3 lg:max-w-52">
+            <div className="z-10 glass-panel rounded-xl p-3 lg:absolute lg:top-3 lg:right-3 lg:max-w-52">
               <MapLegend missing={missing} stacked />
             </div>
             <div className="z-10 lg:absolute lg:right-3 lg:bottom-3">
@@ -169,7 +169,7 @@ export function HazardMapView() {
                 onSelect={setSelected}
                 bubbles={bubbles}
                 heightClass="h-[560px] lg:h-[720px]"
-                tone="dark"
+                overlay
               />
             ) : (
               <MapPlaceholder text="Loading the map…" />

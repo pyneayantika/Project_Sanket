@@ -5,7 +5,7 @@ import { InfoRef } from "@/components/kpi/info-ref";
 import { EntityScorecards } from "@/components/scorecard/entity-scorecards";
 import { SegmentTable } from "@/components/scorecard/segment-table";
 import { TopDistrictsTable } from "@/components/scorecard/top-districts-table";
-import { METHODOLOGY_DOC_URL, RUPEES_PER_CRORE } from "@/config";
+import { RUPEES_PER_CRORE } from "@/config";
 import { runEngine, type EngineOutput } from "@/engine";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import { segmentRows, topDistrictsByDeltaEcl } from "@/lib/scorecard";
@@ -82,19 +82,14 @@ function renderPage(state: Partial<AppState>) {
 }
 
 describe("InfoRef", () => {
-  it("names the section, shows the formula and links to it on GitHub", () => {
-    render(<InfoRef refKey="ecl" />);
-    const summary = screen.getByLabelText(
-      "How this is calculated: METHODOLOGY §6.3",
-    );
-    fireEvent.click(summary);
+  it("names the calculation and shows the formula, without the document or a link (ADR-084)", () => {
+    const { container } = render(<InfoRef refKey="ecl" />);
     expect(
-      screen.getByText(/ECL_base = PD_base × LGD_base × EAD/),
+      screen.getByLabelText("How this is calculated: Expected credit loss"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link")).toHaveAttribute(
-      "href",
-      `${METHODOLOGY_DOC_URL}#63-expected-credit-loss`,
-    );
+    expect(screen.getByText(/ECL_base = PD_base/)).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/methodology|§/i);
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });
 

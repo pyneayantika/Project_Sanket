@@ -73,16 +73,15 @@ export function AssumptionsPanel({
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Assumptions</h1>
         <p className="text-sm text-muted-foreground">
-          Every coefficient here is an illustrative assumption (METHODOLOGY §9).
-          Change a value and press Enter or leave the box: every page
-          recalculates. Changes stay in this browser tab only and are lost on
-          reload.
+          Every coefficient here is an illustrative assumption. Change a value
+          and press Enter or leave the box: every page recalculates. Changes
+          stay in this browser tab only and are lost on reload.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm" role="status">
             {custom
-              ? `Custom assumptions: ${changed} ${changed === 1 ? "value" : "values"} changed from METHODOLOGY.md.`
-              : "Default assumptions: every value matches METHODOLOGY.md."}
+              ? `Custom assumptions: ${changed} ${changed === 1 ? "value" : "values"} changed from the defaults.`
+              : "Default assumptions: no value has been changed."}
           </p>
           <button
             type="button"
@@ -305,7 +304,7 @@ export function AssumptionsPanel({
           <tbody>
             <tr className="border-b border-border">
               <th scope="row" className={`${td} font-normal`}>
-                RAG bands (METHODOLOGY §3.4)
+                RAG bands
               </th>
               <td className={`${td} whitespace-nowrap`}>
                 Green &lt; {RAG.greenBelow} · Amber {RAG.amberMin}–
@@ -342,8 +341,7 @@ export function AssumptionsPanel({
         info={<InfoRef refKey="register" />}
       >
         <p className="text-sm text-muted-foreground">
-          As in METHODOLOGY.md §9. Business-case assumptions A-12 to A-16 are on
-          the Business Case page.
+          Business-case assumptions A-12 to A-16 are on the Business Case page.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">

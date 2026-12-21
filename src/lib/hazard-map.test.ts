@@ -171,7 +171,7 @@ describe("exposureByDistrict", () => {
   });
 });
 
-describe("bandFillOpacity (ADR-083)", () => {
+describe("bandFillOpacity (ADR-084)", () => {
   const at = (heat: number | null) =>
     bandFillOpacity(
       districtView(

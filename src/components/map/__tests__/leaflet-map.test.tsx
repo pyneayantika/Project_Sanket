@@ -1,6 +1,7 @@
 /** LeafletMap with the real Leaflet in jsdom: styling, selection, tooltip text, clicks. */
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { LookContext } from "@/components/layout/look";
 import { MAP } from "@/config";
 import { LeafletMap } from "@/components/map/leaflet-map";
 import type { DistrictShapes } from "@/data/loaders";
@@ -79,16 +80,25 @@ describe("LeafletMap", () => {
     unmount();
   });
 
-  it("dark tone: same band colours, stronger fill for a higher score, dark lines", () => {
+  it("dark mode with controls over the map: same band colours, stronger fill for a higher score, dark lines", () => {
     const views = districtViews(HAZARD, "baseline", "delayed", "heat");
     const { container } = render(
-      <LeafletMap
-        shapes={SHAPES}
-        views={views}
-        selected="101"
-        onSelect={() => {}}
-        tone="dark"
-      />,
+      <LookContext.Provider
+        value={{
+          dark: true,
+          moving: true,
+          toggleDark: () => {},
+          toggleMoving: () => {},
+        }}
+      >
+        <LeafletMap
+          shapes={SHAPES}
+          views={views}
+          selected="101"
+          onSelect={() => {}}
+          overlay
+        />
+      </LookContext.Provider>,
     );
     expect(fills(container)).toEqual([
       MAP.colours.red,

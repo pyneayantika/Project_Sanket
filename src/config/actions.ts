@@ -73,4 +73,4 @@ export const SUGGESTED_ACTIONS: readonly ActionRule[] = [
 
 /** Shown with every list of suggested actions (METHODOLOGY §8 title). */
 export const SUGGESTED_ACTIONS_NOTE =
-  "Rule-based suggestions from METHODOLOGY §8, not advice. Decisions stay with your teams.";
+  "Rule-based suggestions, not advice. Decisions stay with your teams.";

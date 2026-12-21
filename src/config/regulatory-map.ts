@@ -177,7 +177,7 @@ export const SANKET_OUTPUTS: readonly SanketOutput[] = [
   },
   {
     id: "assumptions",
-    label: "Methodology version and assumptions register",
+    label: "Versioned assumptions register",
     href: "/assumptions",
     page: "Assumptions",
   },
@@ -395,7 +395,7 @@ export const REGULATORY_NOT_COVERED: readonly {
   },
   {
     title: "Ind AS 109 staging and lifetime ECL",
-    text: "v0.1 uses a 12-month PD (METHODOLOGY §6.3); staging is V2.",
+    text: "v0.1 uses a 12-month PD; staging is V2.",
     views: ["lenders"],
   },
 ];

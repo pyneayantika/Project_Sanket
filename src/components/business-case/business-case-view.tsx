@@ -148,7 +148,7 @@ export function BusinessCaseView({
         <h1 className="text-2xl font-semibold tracking-tight">Business Case</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
           The annual value and payback of acting on Sanket&apos;s signals. ₹
-          crore per year unless stated (METHODOLOGY 13).
+          crore per year unless stated.
         </p>
       </header>
 

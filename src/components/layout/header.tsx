@@ -1,8 +1,14 @@
 "use client";
-
+/**
+ * The context bar on every page (RULES §1.6, ADR-083, ADR-084): data mode, assumptions and calculation mode as chips; Horizon and Scenario as segmented controls;
+ * the Ask box and Export.
+ */
 import Link from "next/link";
+import { AskBox } from "@/components/layout/ask-box";
+import { LookSwitches } from "@/components/layout/look";
+import { Segmented } from "@/components/layout/segmented";
 import { DATA_MODE_LABELS } from "@/config/exports";
-import { METHODOLOGY_VERSION } from "@/config/version";
+import { cn } from "@/lib/utils";
 import { useShell, type Horizon, type Scenario } from "@/store/shell";
 
 const HORIZONS: { value: Horizon; label: string }[] = [
@@ -17,110 +23,103 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
   { value: "hothouse", label: "Hothouse" },
 ];
 
+const chip =
+  "inline-flex items-center gap-1.5 glass rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground";
+
 export function Header() {
   const shell = useShell();
   const scenarioApplies = shell.horizon !== "baseline";
   const modeLabel = DATA_MODE_LABELS[shell.dataMode];
+  const demo = shell.dataMode === "demo";
 
   return (
-    <header className="print:hidden sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-6 py-4 lg:px-10">
-        <Link
-          href="/"
-          className="text-sm font-semibold tracking-tight text-brand"
-        >
-          Sanket
-        </Link>
-        <p
-          className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium tracking-wide text-foreground"
-          data-testid="data-mode"
-        >
-          {modeLabel}
-        </p>
-        <p className="text-xs tabular-nums text-muted-foreground">
-          Methodology {METHODOLOGY_VERSION}
-        </p>
-        <p
-          className={
-            shell.customAssumptions
-              ? "rounded-full border border-rag-amber px-3 py-1 text-xs font-medium text-foreground"
-              : "text-xs text-muted-foreground"
-          }
-          data-testid="assumptions-state"
-        >
-          {shell.customAssumptions
-            ? "Custom assumptions"
-            : "Default assumptions"}
-        </p>
-        <p
-          className={
-            shell.eventName
-              ? "flex items-center gap-2 rounded-full border border-brand px-3 py-1 text-xs font-medium text-foreground"
-              : "text-xs text-muted-foreground"
-          }
-          data-testid="calc-mode"
-        >
-          {shell.eventName ? (
-            <>
-              <span>
-                Event: {shell.eventName} · {shell.eventDistricts}{" "}
-                {shell.eventDistricts === 1 ? "district" : "districts"}
-              </span>
-              <button
-                type="button"
-                onClick={() => shell.setEvent(null)}
-                className="underline underline-offset-2"
-              >
-                Back to chronic
-              </button>
-            </>
-          ) : (
-            "Chronic risk"
-          )}
-        </p>
-        <div className="ml-auto flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Horizon
-            <select
-              aria-label="Horizon"
-              className="h-9 min-w-28 rounded-md border border-border bg-background px-2 text-sm text-foreground"
-              value={shell.horizon}
-              onChange={(event) =>
-                shell.setHorizon(event.target.value as Horizon)
-              }
-            >
-              {HORIZONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Scenario
-            <select
-              aria-label="Scenario"
-              className="h-9 min-w-32 rounded-md border border-border bg-background px-2 text-sm text-foreground disabled:text-muted-foreground"
-              value={shell.scenario}
-              disabled={!scenarioApplies}
-              aria-describedby="scenario-hint"
-              onChange={(event) =>
-                shell.setScenario(event.target.value as Scenario)
-              }
-            >
-              {SCENARIOS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+    <header className="print:hidden z-20 border-b border-border/60 bg-background/90 backdrop-blur-sm md:sticky md:top-0">
+      <div className="flex flex-col gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        <div className="hidden items-center gap-3 md:flex">
+          <AskBox className="max-w-xl flex-1" />
+          <div className="ml-auto">
+            <LookSwitches />
+          </div>
           <Link
             href="/export"
-            className="inline-flex h-9 items-center rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground"
+            className="inline-flex h-9 items-center rounded-full bg-ink px-5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] transition-transform hover:-translate-y-0.5"
           >
             Export
           </Link>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <p
+            className={cn(
+              chip,
+              demo
+                ? "border-rag-amber/50 bg-rag-amber/10 text-foreground"
+                : "border-brand/50 bg-brand/10 text-foreground",
+            )}
+            data-testid="data-mode"
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "live-dot size-1.5 rounded-full",
+                demo ? "bg-rag-amber text-rag-amber" : "bg-brand text-brand",
+              )}
+            />
+            {modeLabel}
+          </p>
+          <p
+            className={cn(
+              chip,
+              shell.customAssumptions && "border-rag-amber text-foreground",
+            )}
+            data-testid="assumptions-state"
+          >
+            {shell.customAssumptions
+              ? "Custom assumptions"
+              : "Default assumptions"}
+          </p>
+          <p
+            className={cn(
+              chip,
+              shell.eventName && "border-brand text-foreground",
+            )}
+            data-testid="calc-mode"
+          >
+            {shell.eventName ? (
+              <>
+                <span>
+                  Event: {shell.eventName} · {shell.eventDistricts}{" "}
+                  {shell.eventDistricts === 1 ? "district" : "districts"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => shell.setEvent(null)}
+                  className="underline underline-offset-2"
+                >
+                  Back to chronic
+                </button>
+              </>
+            ) : (
+              "Chronic risk"
+            )}
+          </p>
+          <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 xl:ml-auto xl:w-auto">
+            <Segmented
+              name="horizon"
+              legend="Horizon"
+              options={HORIZONS}
+              value={shell.horizon}
+              onChange={shell.setHorizon}
+            />
+            <Segmented
+              name="scenario"
+              legend="Scenario"
+              options={SCENARIOS}
+              value={shell.scenario}
+              onChange={shell.setScenario}
+              disabled={!scenarioApplies}
+              describedBy="scenario-hint"
+            />
+          </div>
         </div>
       </div>
       <p id="scenario-hint" className="sr-only">

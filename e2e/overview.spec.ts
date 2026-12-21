@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DATA_FILES, METHODOLOGY_VERSION } from "../src/config";
+import { DATA_FILES } from "../src/config";
 import {
   loadDemoPortfolio,
   loadHazardScores,
@@ -13,12 +13,12 @@ import { overviewKpis } from "../src/lib/overview";
 const VISIBLE_WITHIN_MS = 3_000;
 
 /**
- * E-01 (TESTING.md §3): open the app → the Overview shows the demo KPIs, the DEMO banner and
- * the methodology version, all within 3 s. The KPIs must equal the engine run in Node on the
+ * E-01 (TESTING.md §3): open the app → the Overview shows the demo KPIs and the DEMO banner,
+ * all within 3 s. The KPIs must equal the engine run in Node on the
  * files the server serves, with the store's defaults (baseline, demo portfolio, METHODOLOGY
  * coefficients).
  */
-test("E-01 Overview: demo KPIs, DEMO banner and methodology version within 3 s", async ({
+test("E-01 Overview: demo KPIs and DEMO banner within 3 s", async ({
   page,
   baseURL,
 }) => {
@@ -41,7 +41,7 @@ test("E-01 Overview: demo KPIs, DEMO banner and methodology version within 3 s",
 
   // Warm the server (first compile in dev), then time a fresh visit.
   await page.goto("/");
-  await expect(page.getByText("Group exposure")).toBeVisible({
+  await expect(page.getByText("Group exposure", { exact: true })).toBeVisible({
     timeout: 60_000,
   });
 
@@ -53,9 +53,8 @@ test("E-01 Overview: demo KPIs, DEMO banner and methodology version within 3 s",
     "DEMO · synthetic data",
     within,
   );
-  await expect(
-    fresh.getByText(`Methodology ${METHODOLOGY_VERSION}`),
-  ).toBeVisible(within);
+  // The methodology stays in the repo and on exported files, not on screen (ADR-084).
+  await expect(fresh.getByText(/methodology/i)).toHaveCount(0);
   const kpi = (label: string) =>
     fresh
       .getByRole("term")

@@ -67,9 +67,7 @@ describe("AssumptionsPanel", () => {
     const { store } = setup();
     expect(msmeHeat()).toHaveValue(BETA.NBFC_MSME.heat);
     expect(
-      screen.getByText(
-        "Default assumptions: every value matches METHODOLOGY.md.",
-      ),
+      screen.getByText("Default assumptions: no value has been changed."),
     ).toBeInTheDocument();
     const resetButton = screen.getByRole("button", {
       name: "Reset to defaults",
@@ -83,7 +81,7 @@ describe("AssumptionsPanel", () => {
     expect(screen.getByText("Changed · default 0.8")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Custom assumptions: 1 value changed from METHODOLOGY.md.",
+        "Custom assumptions: 1 value changed from the defaults.",
       ),
     ).toBeInTheDocument();
 
@@ -133,7 +131,7 @@ describe("AssumptionsPanel", () => {
     expect(store.getState().assumptions.credit.caps.upliftMax).toBe(2.5);
     expect(
       screen.getByText(
-        "Custom assumptions: 2 values changed from METHODOLOGY.md.",
+        "Custom assumptions: 2 values changed from the defaults.",
       ),
     ).toBeInTheDocument();
   });

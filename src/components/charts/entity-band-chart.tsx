@@ -53,6 +53,7 @@ export function EntityBandChart({ bars }: { bars: readonly EntityBar[] }) {
                 <rect
                   key={s.part}
                   data-part={s.part}
+                  className="pour"
                   x={s.x}
                   y={0}
                   width={s.width}

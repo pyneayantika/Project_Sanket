@@ -12,7 +12,7 @@
 3. **Portfolio data never leaves the browser** in public mode. No `fetch` / API call may include loan- or policy-level data.
 4. **Never claim compliance.** Use "supports", "mapped to", "aligned with". Never "RBI-compliant", "IFRS S2-compliant", "validated", "certified".
 5. **Every number shown must be traceable** to a formula in `METHODOLOGY.md` and a function in `src/engine/`.
-6. **Assumptions are always visible.** Methodology version, data mode and `custom assumptions` state appear on every page and every export.
+6. **Assumptions are always visible.** Data mode and `custom assumptions` state appear on every page and every export. The methodology version appears on every export, not on screen (PO, ADR-084).
 7. **Disclaimer on every export and the footer:** "Illustrative prototype. Coefficients not validated. Not regulatory, credit or investment advice."
 8. **No references to any real institution's data, logo or branding** in the public build. Entities are generic: NBFC, HFC, GI.
 9. **Map of India** must use boundaries consistent with the official depiction of India; record the source in `manifest.json`.
