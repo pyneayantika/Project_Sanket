@@ -1,4 +1,6 @@
+import { gunzipSync } from "node:zlib";
 import { z } from "zod";
+import { ASK_ENCODING_GZIP, ASK_ENCODING_HEADER } from "@/lib/ask/compress";
 import type { AggregatesQueryContext } from "@/lib/aggregates-query";
 
 /** Personal-data and row-level fields that must never reach the LLM (ARCHITECTURE.md §9.3). */
@@ -15,7 +17,15 @@ const REFUSAL_PATTERNS = [
   /\bdeny (this|the) loan\b/i,
 ];
 
-export const MAX_ASK_BODY_BYTES = 512_000;
+/**
+ * Size limits (ADR-081). The real demo context is ~3.7 MB of JSON (~0.5 MB gzipped):
+ * size grows with districts × segments, not with portfolio rows. Vercel refuses
+ * function bodies over 4.5 MB, so the browser sends gzip and the server caps both sides.
+ */
+/** Largest request body accepted on the wire (compressed or plain). */
+export const MAX_ASK_WIRE_BYTES = 1_500_000;
+/** Largest JSON accepted after unzipping (also stops zip bombs). */
+export const MAX_ASK_BODY_BYTES = 8_000_000;
 export const MAX_QUESTION_LENGTH = 2_000;
 
 export const askRequestSchema = z.object({
@@ -46,6 +56,30 @@ export function assertSafePayload(json: string): void {
   }
   if (FORBIDDEN_FIELD.test(json) || FORBIDDEN_CONTENT.test(json)) {
     throw new AskGuardError("Request contains disallowed row-level fields.");
+  }
+}
+
+/**
+ * Read a `/api/ask` body: plain JSON, or gzip when the encoding header says so.
+ * Throws AskGuardError when the body is too large on the wire or after unzipping.
+ */
+export async function readAskBody(req: Request): Promise<string> {
+  const wire = Buffer.from(await req.arrayBuffer());
+  if (wire.byteLength > MAX_ASK_WIRE_BYTES) {
+    throw new AskGuardError("Request too large.");
+  }
+  if (
+    req.headers.get(ASK_ENCODING_HEADER)?.toLowerCase() !== ASK_ENCODING_GZIP
+  ) {
+    return wire.toString("utf8");
+  }
+  try {
+    return gunzipSync(wire, { maxOutputLength: MAX_ASK_BODY_BYTES }).toString(
+      "utf8",
+    );
+  } catch (e) {
+    if (e instanceof RangeError) throw new AskGuardError("Request too large.");
+    throw new AskGuardError("Invalid request.");
   }
 }
 

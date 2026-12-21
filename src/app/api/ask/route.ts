@@ -1,5 +1,6 @@
 import {
   AskGuardError,
+  readAskBody,
   validateAskRequest,
   toQueryContext,
 } from "@/lib/llm/guard";
@@ -25,9 +26,8 @@ export async function POST(req: Request) {
     return Response.json({ error }, { status: 503 });
   }
 
-  let raw = "";
   try {
-    raw = await req.text();
+    const raw = await readAskBody(req);
     const body = JSON.parse(raw) as unknown;
     const ask = validateAskRequest(body, raw);
     const result = await runAskSanket(ask.question, toQueryContext(ask));

@@ -3,7 +3,15 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ASK_ILLUSTRATIVE_EXAMPLES } from "@/lib/ask/examples";
-import { aggregatesContextFromStore } from "@/lib/ask/client-context";
+import {
+  aggregatesContextFromStore,
+  slimAskContext,
+} from "@/lib/ask/client-context";
+import {
+  ASK_ENCODING_GZIP,
+  ASK_ENCODING_HEADER,
+  gzipJson,
+} from "@/lib/ask/compress";
 import { selectDataMode, selectOutput, type AppState } from "@/store/app-store";
 import { useAppStore, useAppStoreApi } from "@/store/provider";
 
@@ -48,19 +56,29 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
     setError(null);
     setReply(null);
     try {
+      // Aggregates only, slimmed and gzipped so it fits the hosting limit (ADR-081).
+      const body = await gzipJson({
+        question: question.trim(),
+        context: slimAskContext(context),
+        dataMode,
+        shareConfirmed: dataMode === "your-data" ? shareConfirmed : true,
+      });
       const res = await fetch("/api/ask", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question: question.trim(),
-          context,
-          dataMode,
-          shareConfirmed: dataMode === "your-data" ? shareConfirmed : true,
-        }),
+        headers: {
+          "Content-Type": "application/octet-stream",
+          [ASK_ENCODING_HEADER]: ASK_ENCODING_GZIP,
+        },
+        body: body as BodyInit,
       });
-      const data = (await res.json()) as AskResponse & { error?: string };
-      if (!res.ok) {
-        setError(data.error ?? "AI assistant busy. Try again shortly.");
+      let data: (AskResponse & { error?: string }) | null = null;
+      try {
+        data = (await res.json()) as AskResponse & { error?: string };
+      } catch {
+        data = null; // e.g. a hosting error page that is not JSON
+      }
+      if (!res.ok || !data) {
+        setError(data?.error ?? "AI assistant busy. Try again shortly.");
         return;
       }
       setReply(data);

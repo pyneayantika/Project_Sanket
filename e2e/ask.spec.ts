@@ -48,3 +48,38 @@ test("E-14 shows provider used after fallback response", async ({ page }) => {
   await expect(page.getByText(/Provider: openrouter/i)).toBeVisible();
   await expect(page.getByText(/may be wrong/i)).toBeVisible();
 });
+
+/**
+ * E-16 real-size Ask request, not mocked (ADR-081). The demo context must pass every
+ * guard and reach the provider step; the fake key then fails, so the server answers
+ * 503 "busy" and the page shows that instead of hanging on "Thinking…".
+ */
+test("E-16 real demo context reaches the provider step", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/");
+  await expect(page.getByText(/^(Loading|Running)\b/)).toHaveCount(0, {
+    timeout: 60_000,
+  });
+  await page.goto("/ask");
+  const field = page.getByLabel(/Your question/i);
+  await expect(field).toBeEnabled({ timeout: 60_000 });
+  await field.fill("Which districts carry the most group climate risk?");
+
+  const posted = page.waitForRequest(
+    (r) => r.url().endsWith("/api/ask") && r.method() === "POST",
+  );
+  const answered = page.waitForResponse(
+    (r) => r.url().endsWith("/api/ask") && r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: /^Ask$/i }).click();
+
+  const req = await posted;
+  expect(req.headers()["x-sanket-encoding"]).toBe("gzip");
+  // Well under Vercel's 4.5 MB function body limit and our 1.5 MB wire cap.
+  expect(req.postDataBuffer()!.byteLength).toBeLessThan(1_000_000);
+
+  const res = await answered;
+  expect(res.status()).toBe(503);
+  expect(((await res.json()) as { error: string }).error).toMatch(/busy/i);
+  await expect(page.getByText(/AI assistant busy/i)).toBeVisible();
+});
