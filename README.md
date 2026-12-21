@@ -1,6 +1,6 @@
 # Sanket
 
-**Climate risk signals for Indian finance.** MVP prototype · methodology v0.12 · demo data only
+**Climate risk signals for Indian finance.** MVP prototype · release v0.2.1 · methodology v0.12 · demo data only
 
 Sanket is a district-level climate risk engine for retail-heavy financial groups. It turns heat, extreme rain and cyclone hazard into climate-adjusted credit losses, a forward-looking view of insurance exposure, and group-level correlated risk across lending and insurance, with an event simulator, backtest and business case.
 
@@ -29,7 +29,7 @@ Status as of methodology v0.12. The plan is in [`docs/RELEASE-PLAN.md`](docs/REL
 | Exports: Excel workbook and a 2-page board summary PDF | Built |
 | Scenario Explorer: scenario × horizon matrix, change map, biggest movers | Built |
 | Regulatory mapping: RBI, IRDAI, IFRS S2, BRSR and Ind AS 109, with what Sanket does not cover | Built |
-| Ask Sanket: plain-language Q&A on aggregated results via a swappable open model | v0.2 (the page and `/api/ask` are placeholders) |
+| Ask Sanket: plain-language Q&A on aggregated results via a swappable open model; shows the provider, the model and the exact data sent | Built (v0.2; needs an LLM API key on the server, see Quick start) |
 | 7-day early warning, NatCat output import, crop insurance exposure | V1 |
 
 ## Screenshots
@@ -51,21 +51,25 @@ pnpm install
 pnpm dev              # http://localhost:3000
 ```
 
-No keys or downloads are needed: the hazard scores, boundaries and synthetic portfolio are precomputed in `public/data/` (see [`docs/DATA.md`](docs/DATA.md)). `.env.example` lists the LLM settings for Ask Sanket (v0.2); leave them empty for now. The Python scripts that rebuild the data live in `pipeline/` ([`pipeline/README.md`](pipeline/README.md)).
+No keys or downloads are needed: the hazard scores, boundaries and synthetic portfolio are precomputed in `public/data/` (see [`docs/DATA.md`](docs/DATA.md)). Every page works without keys; only Ask Sanket needs one, and without it the page shows example answers and how to enable it. The Python scripts that rebuild the data live in `pipeline/` ([`pipeline/README.md`](pipeline/README.md)).
+
+**Optional: turn on Ask Sanket.** Copy `.env.example` to `.env.local`, set `GROQ_API_KEY` (Groq is the default; OpenRouter and Gemini are fallbacks, in the order of `LLM_FALLBACK_ORDER`), and restart the server. Keys stay on the server and are never exposed to the browser. Set `NEXT_PUBLIC_DEPLOYMENT=enterprise` to allow only a self-hosted model (`SELFHOSTED_*`).
 
 | Command | What it does |
 |---|---|
 | `pnpm lint` · `pnpm typecheck` | ESLint and TypeScript |
 | `pnpm test` · `pnpm test:coverage` | Unit, golden, property and data-contract tests (coverage gate: engine ≥ 95%, overall ≥ 70%) |
-| `pnpm test:e2e` | Playwright journeys E-01 to E-05, E-08, E-11 to E-13, leak check, security headers, axe on every page |
+| `pnpm test:perf` | Timing budgets: 100k rows read, checked and scored in < 3 s (median of 3, no coverage) |
+| `pnpm test:e2e` | Playwright journeys E-01 to E-06 and E-08 to E-14, leak check, security headers, axe on every page. Builds a production server first for E-14 |
 | `pnpm bench` | Engine timings at 10k, 70k and 100k rows |
 | `pnpm build` · `pnpm start` | Production build and server |
 | `node scripts/lighthouse-gate.mjs <url>` | Lighthouse gate on a running production build (desktop median of 3: Performance ≥ 80, Accessibility ≥ 90) |
 
 ## Privacy and security
 
-- **Your data stays in your browser.** Uploaded portfolios and DPD histories are read, checked and scored in Web Workers on the page. Nothing is sent to a server or written to browser storage, and reloading the page returns to the demo. A Playwright test plants marker values in an upload and fails if any request, storage or log carries them ([`docs/SECURITY.md`](docs/SECURITY.md)).
+- **Your data stays in your browser.** Uploaded portfolios and DPD histories are read, checked and scored in Web Workers on the page. Nothing is sent to a server or written to browser storage (unless you choose to share totals with Ask Sanket, below), and reloading the page returns to the demo. A Playwright test plants marker values in an upload and fails if any request, storage or log carries them ([`docs/SECURITY.md`](docs/SECURITY.md)).
 - **The browser enforces it.** The Content Security Policy allows connections only to the app's own origin (`connect-src 'self'`).
+- **Ask Sanket sends aggregates only.** A question goes to the app's own `/api/ask`, which forwards it to the configured LLM provider with group, entity and district totals, never loan or policy rows. Every answer shows the provider, the model and the exact data sent. With your own uploaded data, nothing is sent until you tick the box to share those aggregates, and the server refuses the request without it.
 - **No personal data.** Uploads with personal-data columns (names, mobile numbers, email, PAN, Aadhaar, account numbers, dates of birth, addresses) are refused, and the templates carry no identities.
 - The repository and the public deployment hold synthetic data only, with generic entity labels (NBFC, HFC, GI) and no real institution's name or data.
 
@@ -111,7 +115,8 @@ Before the meeting: open each page once so the data is loaded, and keep the head
 - **Insurance figures are illustrative.** AAL and event claims use simple damage ratios, not a catastrophe model: no PML, EP curves or reinsurance. Replace them with your NatCat outputs (V1).
 - **The Backtest Lab is a method demo** on synthetic DPD history with a planted climate effect, not evidence of real-world performance. The banner says so whenever the demo history is used.
 - **Business Case defaults** come from the METHODOLOGY §13.4 worked example; replace them with your own figures.
-- **Regulatory references** (when the Regulatory page lands) show what Sanket's outputs are *mapped to* or *support*. They are references, not a regulatory opinion.
+- **Regulatory references** on the Regulatory page show what Sanket's outputs are *mapped to* or *support*. They are references, not a regulatory opinion.
+- **Ask Sanket answers can be wrong.** The model explains engine results through tool calls; it does not calculate risk. Check its numbers on the Map, Overview and scorecards.
 
 ## Data attribution
 

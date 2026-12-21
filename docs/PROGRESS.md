@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **`v0.2.1` released** at `f7ae886`; E-14 fixed to run on CI (ADR-079). Next: **6.5** demo video / case study, **0.8** Vercel, MVP gate review per RELEASE-PLAN. Open: README Ask Sanket row; tags `v0.1.0` and `v0.1.5` (`a261c8b`) still missing. |
+| Current phase / task | **`v0.2.1` released** at `f7ae886`; E-14 runs on CI (ADR-079); README up to date. Next: **6.5** demo video / case study, **0.8** Vercel, MVP gate review per RELEASE-PLAN. Open: tags `v0.1.0` and `v0.1.5` (`a261c8b`) still missing (optional). |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `fbb0387` on `main` (CI run 50756287616: audit, Performance budgets, build, e2e 21 of 21 incl. E-09 and E-14, axe, Lighthouse). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,10 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · README brought up to date
+**Did:** README now says release v0.2.1; Ask Sanket row → Built (needs a server-side LLM key); Quick start explains the optional key (Groq default, fallbacks, enterprise = self-hosted only); commands add `pnpm test:perf` and list E2E E-01 to E-06 and E-08 to E-14; privacy section says Ask Sanket sends aggregates only, shows the data sent, and needs the share box for uploaded data (checked against `guard.ts` and `ask-view.tsx`); Disclaimers drop "when the Regulatory page lands" and add "Ask Sanket answers can be wrong".
+**Evidence:** `readme.contract.test.ts` passes (it caught "validated" in a first draft); 947 unit tests; lint clean.
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · E-14 now checks something on CI
 **Found:** E-14 (Ask Sanket fallback UI) returned early and passed when the server had no LLM key, which is always so on CI; E-09 was skipped locally for the opposite reason.
