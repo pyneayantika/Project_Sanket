@@ -773,6 +773,14 @@
 
 ---
 
+### ADR-084 · 2026-12-21 · Inner pages polished to direction A; Early Warning placeholder
+- **Decision:** (1) Padded bordered panels across the pages become white rounded cards (`rounded-xl bg-card`); secondary buttons get a white fill and hover. (2) Native controls are finished once in `globals.css`, scoped to `main`: selects get a chevron and white fill, file inputs a styled "Choose file" button, checkboxes, radios and sliders the ink accent; fields are white on the paper ground. Colours sit in the base layer so a component's own `bg-*` (e.g. a changed-assumption highlight) still wins; only the select's chevron room is unlayered, to beat a component's `px-*`. (3) Section headings (`main h2`) use the serif, like page titles. (4) `/alerts` explains Early Warning (PRD M7: what it will do) and links to the Event Simulator and the Backtest Lab's method demo; it fetches nothing and shows no alerts, so V1 scope is not started. (5) Ask Sanket is left-aligned like every other page; a tab icon (`src/app/icon.svg`) replaces the missing favicon.
+- **Why:** after ADR-083 the frame was new but the pages inside still had see-through panels, browser-default dropdowns and file buttons, and an Early Warning page with only a title; the PO asked for these to match before recording the demo video.
+- **Alternatives:** replace every native control with a component library (new dependency, wider change, more test churn); restyle each component by hand (60+ places, easy to miss one).
+- **Consequences:** no behaviour change; unit and e2e tests unchanged except a new Early Warning test. Global form styles apply to any new page under `main`.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

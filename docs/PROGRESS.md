@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass done** (ADR-083): direction A (ink sidebar, grouped menu, insight headline) with B's segmented controls and Ask box; phone tab bar. 0.8 Vercel done. 6.5: case study done; demo video next (PO records). Next: demo video; MVP gate interviews; optional follow-up pass on inner page controls. |
+| Current phase / task | **UI design pass done** (ADR-083, inner pages ADR-084): ink sidebar, grouped menu, insight headline, segmented controls, Ask box, phone tab bar; inner pages polished to match. 0.8 Vercel done. 6.5: case study done; demo video next (PO records). Next: demo video; MVP gate interviews. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,11 @@
 ---
 
 ## Session log
+
+### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Inner pages polish (ADR-084)
+**Did (PO asked to polish inner pages before the video):** padded bordered panels → white rounded cards; secondary buttons white with hover; native selects (chevron, white), file pickers, checkboxes, radios and sliders styled once in `globals.css` under `main`; section headings in the serif; `/alerts` now explains Early Warning (V1, PRD M7) and links to Event Simulator and Backtest Lab, fetching nothing; Ask Sanket left-aligned; tab icon added (the live site had a favicon 404).
+**Evidence:** lint, typecheck, 1009 unit tests (coverage gates pass), perf 4 of 4, build, e2e 24 of 24 locally (axe on every page). Before/after screenshots in `.screens/pre-*.png` and `post-*.png` (not committed).
+**Open:** none for the UI pass. Demo video next.
 
 ### 2026-12-21 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass (ADR-083)
 **Did (PO chose direction A with B's extras, from the design canvas):** ink-navy sidebar with the 13 pages grouped Analyse / Act / Prove / Set up; phone layout with a compact top bar and a bottom tab bar whose tabs open each group's pages; header chips (data mode, methodology, assumptions, calculation mode), Horizon and Scenario as segmented controls (native radios), an "Ask about your portfolio" box (question handed to Ask Sanket in memory, never the URL, never sent until Ask is pressed) and Export. Overview leads with an insight headline from engine output ("₹1,207.30 cr, 16.5% of group exposure, sits in Red districts." + carriers + largest hotspot), the climate loss as an ink lead card, the other KPIs, entity bands, the five highest group scores and the hotspots in cards. Warm paper ground, Source Serif 4 titles and figures via `next/font` (no new package); prints white.
