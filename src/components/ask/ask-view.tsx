@@ -95,7 +95,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
   }, [api, canSubmit, dataMode, question, shareConfirmed]);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Ask Sanket</h1>
         <p className="text-sm text-muted-foreground">
@@ -120,7 +120,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
       )}
 
       {llmConfigured && (
-        <section className="space-y-3 rounded-xl border border-border p-4 bg-card">
+        <section className="space-y-3 rounded-md border border-border p-4">
           <label className="block text-sm font-medium" htmlFor="ask-question">
             Your question
           </label>
@@ -165,7 +165,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
       )}
 
       {reply && (
-        <section className="space-y-2 rounded-xl border border-border p-4 bg-card">
+        <section className="space-y-2 rounded-md border border-border p-4">
           <h2 className="text-sm font-medium">Answer</h2>
           <AnswerMarkdown text={reply.answer} />
           <p className="text-xs text-muted-foreground">

@@ -149,7 +149,7 @@ function MethodCard({
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-3 rounded-xl border border-border p-4 bg-card"
+      className="flex flex-col gap-3 rounded-md border border-border p-4"
     >
       <header className="flex flex-col gap-1">
         <h3 id={id} className="text-lg font-semibold">

@@ -38,7 +38,7 @@ export function DataView({
 
       <section
         aria-labelledby="data-in-use"
-        className="flex flex-col gap-3 rounded-xl border border-border p-4 bg-card"
+        className="flex flex-col gap-3 rounded-md border border-border p-4"
       >
         <h2 id="data-in-use" className="text-lg font-semibold">
           Data in use

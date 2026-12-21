@@ -79,7 +79,7 @@ export function ExportView({
 
       <section
         aria-labelledby="board"
-        className="flex flex-col gap-2 rounded-xl border border-border p-4 bg-card"
+        className="flex flex-col gap-2 rounded-md border border-border p-4"
       >
         <h2 id="board" className="text-lg font-semibold">
           Board summary (PDF, 2 pages)
@@ -101,7 +101,7 @@ export function ExportView({
 
       <section
         aria-labelledby="excel"
-        className="flex flex-col gap-2 rounded-xl border border-border p-4 bg-card"
+        className="flex flex-col gap-2 rounded-md border border-border p-4"
       >
         <h2 id="excel" className="text-lg font-semibold">
           Excel workbook

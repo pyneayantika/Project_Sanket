@@ -358,7 +358,7 @@ export function UploadWizard({
             <button
               type="button"
               onClick={discard}
-              className="h-9 rounded-md border border-border bg-card hover:bg-muted px-3 text-sm"
+              className="h-9 rounded-md border border-border px-3 text-sm"
             >
               Discard
             </button>

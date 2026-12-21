@@ -137,7 +137,7 @@ export function DpdUpload({
   return (
     <section
       aria-labelledby="dpd-upload-title"
-      className="flex flex-col gap-3 rounded-xl border border-border p-4 print:hidden bg-card"
+      className="flex flex-col gap-3 rounded-md border border-border p-4 print:hidden"
     >
       <h2 id="dpd-upload-title" className="text-base font-semibold">
         Your DPD history

@@ -39,7 +39,7 @@ export function SuggestedActions({
       </h3>
       <p className="text-sm text-muted-foreground">{SUGGESTED_ACTIONS_NOTE}</p>
       {actions.length === 0 ? (
-        <p className="rounded-xl border border-border p-3 text-sm bg-card">
+        <p className="rounded-md border border-border p-3 text-sm">
           No rule fires for this event. Peril rules need the event intensity
           above {RAG.redAbove} (Red) and group exposure in a matching segment;
           the hotspot rule needs a group hotspot in the footprint.
@@ -53,7 +53,7 @@ export function SuggestedActions({
               <li
                 key={a.id}
                 data-action={a.id}
-                className="rounded-xl border border-border p-3 bg-card"
+                className="rounded-md border border-border p-3"
               >
                 <p className="font-medium">{a.action}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
