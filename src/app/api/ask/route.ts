@@ -6,8 +6,6 @@ import {
 import { isEnterpriseDeployment, isLlmConfigured } from "@/lib/llm/env";
 import { runAskSanket } from "@/lib/llm/ask";
 
-export const runtime = "nodejs";
-
 const DISCLAIMER =
   "Illustrative prototype. Answers may be wrong; check the numbers on the Map, Overview and scorecards.";
 

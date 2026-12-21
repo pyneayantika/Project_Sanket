@@ -9,7 +9,8 @@ test("E-10 keyboard navigation reaches each main page", async ({ page }) => {
   const modules = page.getByRole("navigation", { name: "Modules" });
 
   for (const item of NAV_ITEMS) {
-    const link = modules.getByRole("link", { name: item.label, exact: true });
+    // By href: a link's accessible name can carry a badge (Early Warning reads "Early Warning V1").
+    const link = modules.locator(`a[href="${item.href}"]`);
     await link.focus();
     await expect(link).toBeFocused();
     await page.keyboard.press("Enter");
