@@ -73,9 +73,7 @@ export async function chatCompletion(
       signal,
     });
     if (!res.ok) {
-      const err = new Error(`LLM HTTP ${res.status}`);
-      (err as Error & { status?: number }).status = res.status;
-      throw err;
+      throw await providerError(res);
     }
     const data = (await res.json()) as {
       choices?: {
@@ -93,6 +91,36 @@ export async function chatCompletion(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/** Longest provider error message kept for logs (no request content is ever logged). */
+const MAX_ERROR_MESSAGE = 200;
+
+export type ProviderError = Error & {
+  status?: number;
+  code?: string;
+  providerMessage?: string;
+};
+
+/** Build an error from a failed provider response: HTTP status plus the provider's code. */
+async function providerError(res: Response): Promise<ProviderError> {
+  const err: ProviderError = new Error(`LLM HTTP ${res.status}`);
+  err.status = res.status;
+  try {
+    const body = (await res.json()) as {
+      error?: { code?: unknown; type?: unknown; message?: unknown };
+    };
+    const code = body.error?.code ?? body.error?.type;
+    if (typeof code === "string" || typeof code === "number") {
+      err.code = String(code);
+    }
+    if (typeof body.error?.message === "string") {
+      err.providerMessage = body.error.message.slice(0, MAX_ERROR_MESSAGE);
+    }
+  } catch {
+    // Body was not JSON; the status is enough.
+  }
+  return err;
 }
 
 export function isRetryableError(e: unknown): boolean {
