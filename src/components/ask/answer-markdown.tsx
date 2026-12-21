@@ -12,6 +12,7 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
         <Fragment key={i}>
           {n.t === "text" && n.v}
           {n.t === "strong" && <strong className="font-semibold">{n.v}</strong>}
+          {n.t === "em" && <em>{n.v}</em>}
           {n.t === "code" && (
             <code className="rounded bg-muted px-1 font-mono text-xs">
               {n.v}

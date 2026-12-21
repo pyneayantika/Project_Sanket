@@ -19,6 +19,17 @@ describe("Ask Sanket system prompt (ADR-082)", () => {
     expect(ASK_SYSTEM_PROMPT).toMatch(/Markdown link/);
   });
 
+  it("explains data field names the user will not use (ewcrs, delta_ecl)", () => {
+    expect(ASK_SYSTEM_PROMPT).toMatch(
+      /"ewcrs" and "group_score" are the group climate risk score/,
+    );
+    expect(ASK_SYSTEM_PROMPT).toMatch(/"delta_ecl"/);
+  });
+
+  it("says which screen fits which kind of question", () => {
+    expect(ASK_SYSTEM_PROMPT).toMatch(/districts and perils → Hazard Map/);
+  });
+
   it("takes band thresholds from config", () => {
     expect(ASK_SYSTEM_PROMPT).toContain(`Green below ${RAG.greenBelow}`);
     expect(ASK_SYSTEM_PROMPT).toContain(`Red above ${RAG.redAbove}`);

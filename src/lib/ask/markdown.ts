@@ -1,5 +1,5 @@
 /**
- * Minimal Markdown for Ask Sanket answers (ADR-082): paragraphs, bold, inline code,
+ * Minimal Markdown for Ask Sanket answers (ADR-082): paragraphs, bold, italics, inline code,
  * bullet and numbered lists, tables and links to allowed in-app screens. No raw HTML:
  * the output is data that React renders as escaped text.
  */
@@ -7,6 +7,7 @@
 export type Inline =
   | { t: "text"; v: string }
   | { t: "strong"; v: string }
+  | { t: "em"; v: string }
   | { t: "code"; v: string }
   | { t: "link"; label: string; href: string };
 
@@ -16,7 +17,8 @@ export type Block =
   | { t: "ol"; items: Inline[][] }
   | { t: "table"; head: Inline[][]; rows: Inline[][][] };
 
-const INLINE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const INLINE =
+  /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s](?:[^*]*[^*\s])?)\*/g;
 
 /** Parse inline marks. Links survive only when `href` is in `allowedHrefs`. */
 export function parseInline(
@@ -34,6 +36,7 @@ export function parseInline(
     push({ t: "text", v: text.slice(at, m.index) });
     if (m[1] !== undefined) push({ t: "strong", v: m[1] });
     else if (m[2] !== undefined) push({ t: "code", v: m[2] });
+    else if (m[5] !== undefined) push({ t: "em", v: m[5] });
     else if (allowedHrefs.has(m[4]!)) {
       push({ t: "link", label: m[3]!, href: m[4]! });
     } else push({ t: "text", v: m[3]! });

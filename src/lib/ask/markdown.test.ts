@@ -46,6 +46,21 @@ describe("Ask answer Markdown (ADR-082)", () => {
     ]);
   });
 
+  it("parses italics but leaves a lone asterisk or a list marker alone", () => {
+    expect(parseInline("*Baseline · Delayed* view", ALLOWED)).toEqual([
+      { t: "em", v: "Baseline · Delayed" },
+      { t: "text", v: " view" },
+    ]);
+    expect(parseInline("5 * 3 = 15", ALLOWED)).toEqual([
+      { t: "text", v: "5 * 3 = 15" },
+    ]);
+    expect(parseInline("**bold** and *it*", ALLOWED).map((n) => n.t)).toEqual([
+      "strong",
+      "text",
+      "em",
+    ]);
+  });
+
   it("drops links that are not allowed in-app screens, keeping the label", () => {
     for (const href of [
       "https://example.com",
