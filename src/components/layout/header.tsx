@@ -117,7 +117,7 @@ export function Header() {
           </label>
           <Link
             href="/export"
-            className="inline-flex h-9 items-center rounded-md bg-brand px-3 text-sm font-medium text-white"
+            className="inline-flex h-9 items-center rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground"
           >
             Export
           </Link>

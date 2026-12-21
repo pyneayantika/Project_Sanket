@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { isDashPath } from "@/components/layout/nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DataStatus } from "@/components/layout/data-status";
 import { EngineHost } from "@/store/engine-host";
@@ -13,13 +15,16 @@ import {
 } from "@/workers/engine-client";
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const dash = isDashPath(usePathname());
   return (
     <AppStoreProvider>
       <EngineHost
         createEngine={createEngineWorker}
         loadStartup={loadStartupDataInWorker}
       />
-      <div className="min-h-screen bg-background text-foreground">
+      <div
+        className={`${dash ? "dash " : ""}min-h-screen bg-background text-foreground`}
+      >
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"

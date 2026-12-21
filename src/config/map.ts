@@ -20,6 +20,18 @@ export const MAP = {
     footprint: "#0072b2",
     outsideFootprint: "#e6e6e6",
   },
+  /** Dashboard look (ADR-083): lines and grounds for the dark map. Band colours are unchanged. */
+  darkColours: {
+    outline: "#04151a",
+    selected: "#fbfefb",
+    notAnalysed: "#1f3d49",
+    background: "transparent",
+    bubble: "#fbfefb",
+  },
+  /** Dark map only: fill opacity rises with the score inside its band. */
+  bandOpacity: { min: 0.7, max: 1 },
+  /** Exposure circles drawn for the book chosen beside the map. */
+  bookBubbleCount: 40,
   /** Largest bubble radius in pixels; area is proportional to sum insured. */
   bubbleMaxRadius: 18,
   bubbleFillOpacity: 0.25,

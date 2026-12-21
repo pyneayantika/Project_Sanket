@@ -3,7 +3,7 @@
  * district gets for a peril view, what the tooltip and table say, and how much the group
  * holds there. No DOM, no Leaflet, so all of it is unit-tested.
  */
-import { MAP, PERILS, SEGMENTS } from "@/config";
+import { MAP, PERILS, RAG, SEGMENTS } from "@/config";
 import type { Horizon, Peril, Scenario } from "@/config";
 import type { EntityCode } from "@/config/segments";
 import type { DistrictHazard, Loan, Policy } from "@/data/schemas";
@@ -86,6 +86,21 @@ export function districtViews(
 export function fillColour(view: DistrictView | undefined): string {
   if (!view) return MAP.colours.notAnalysed;
   return view.band === null ? MAP.colours.noData : MAP.colours[view.band];
+}
+
+/**
+ * Fill opacity on the dark map (ADR-083): rises with the score inside its band, so the band
+ * still gives the colour and a stronger fill means a higher score.
+ */
+export function bandFillOpacity(view: DistrictView | undefined): number {
+  const { min, max } = MAP.bandOpacity;
+  if (!view || view.score === null || view.band === null) return min;
+  const [from, to] = {
+    green: [0, RAG.amberMin],
+    amber: [RAG.amberMin, RAG.amberMax],
+    red: [RAG.redAbove, 100],
+  }[view.band] as [number, number];
+  return min + (max - min) * ((view.score - from) / (to - from));
 }
 
 /**

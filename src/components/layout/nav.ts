@@ -14,6 +14,13 @@ export const NAV_ITEMS = [
   { href: "/export", label: "Export" },
 ] as const;
 
+/** Tabs already in the dashboard look (ADR-083); the others keep the light palette. */
+export const DASH_THEMES: readonly string[] = ["/map"];
+
+export function isDashPath(pathname: string): boolean {
+  return DASH_THEMES.some((href) => isActivePath(pathname, href));
+}
+
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") {
     return pathname === "/";

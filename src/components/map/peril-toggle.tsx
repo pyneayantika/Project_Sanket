@@ -1,8 +1,9 @@
 "use client";
 import { MAP } from "@/config";
+import { PerilIcon } from "@/components/map/peril-icon";
 import { MAP_PERILS, type MapPeril } from "@/lib/hazard-map";
 
-/** Heat · Rain · Cyclone · All perils (max), as a radio group. */
+/** Heat · Rain · Cyclone · All perils (max), as a radio group; a column over wide maps. */
 export function PerilToggle({
   value,
   onChange,
@@ -11,15 +12,15 @@ export function PerilToggle({
   onChange: (peril: MapPeril) => void;
 }) {
   return (
-    <fieldset className="flex flex-wrap items-center gap-2">
+    <fieldset className="flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1 lg:w-24 lg:flex-col">
       <legend className="sr-only">Peril</legend>
       {MAP_PERILS.map((p) => (
         <label
           key={p}
-          className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
+          className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-xs has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-foreground lg:flex-col lg:px-1 lg:text-center ${
             value === p
-              ? "border-brand bg-brand text-white"
-              : "border-border bg-background text-foreground"
+              ? "bg-brand font-medium text-brand-foreground"
+              : "text-foreground hover:bg-muted"
           }`}
         >
           <input
@@ -30,7 +31,8 @@ export function PerilToggle({
             onChange={() => onChange(p)}
             className="sr-only"
           />
-          {MAP.perilLabels[p]}
+          <PerilIcon peril={p} />
+          <span>{MAP.perilLabels[p]}</span>
         </label>
       ))}
     </fieldset>
