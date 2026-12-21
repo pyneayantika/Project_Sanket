@@ -1,4 +1,5 @@
 import type { ResolvedProvider } from "@/lib/llm/env";
+import { ASK_SYSTEM_PROMPT } from "@/lib/llm/prompt";
 import { llmTimeoutMs } from "@/lib/llm/env";
 
 export type ToolCall = {
@@ -32,10 +33,7 @@ export type ChatCompletionResult = {
 
 export type ChatFetcher = typeof fetch;
 
-const SYSTEM_PROMPT = `You are Ask Sanket, an analyst for Indian climate portfolio risk (demo prototype).
-Use the provided tools to read aggregated engine outputs. Never invent numbers.
-Refuse compliance verdicts, individual credit decisions, and investment advice.
-Answer in plain language; cite figures from tool results only.`;
+const SYSTEM_PROMPT = ASK_SYSTEM_PROMPT;
 
 export function systemPrompt(): string {
   return SYSTEM_PROMPT;

@@ -89,13 +89,13 @@ export const AGGREGATE_TOOL_DEFINITIONS = [
     function: {
       name: "getDistrictDetail",
       description:
-        "One district: totals, entity and segment splits, hazard scores and top score drivers.",
+        "One district: totals, entity and segment splits, hazard scores and top score drivers. Give district_code, or district_name when the user names a district; if several match, the result lists candidates.",
       parameters: {
         type: "object",
         properties: {
           district_code: { type: "string" },
+          district_name: { type: "string" },
         },
-        required: ["district_code"],
         additionalProperties: false,
       },
     },

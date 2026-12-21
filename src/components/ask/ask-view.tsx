@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AnswerMarkdown } from "./answer-markdown";
 import { ASK_ILLUSTRATIVE_EXAMPLES } from "@/lib/ask/examples";
 import {
   aggregatesContextFromStore,
@@ -162,7 +163,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
       {reply && (
         <section className="space-y-2 rounded-md border border-border p-4">
           <h2 className="text-sm font-medium">Answer</h2>
-          <p className="whitespace-pre-wrap text-sm">{reply.answer}</p>
+          <AnswerMarkdown text={reply.answer} />
           <p className="text-xs text-muted-foreground">
             Provider: {reply.provider} · Model: {reply.model}
           </p>

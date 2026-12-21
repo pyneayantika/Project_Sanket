@@ -70,8 +70,15 @@ function contextLine(ctx: AggregatesQueryContext) {
   };
 }
 
+/** Districts by score included in the seed summary (ADR-082). */
+const SEED_TOP_DISTRICTS = 5;
+
+const HOTSPOT_DEFINITION =
+  "Concentration flag (METHODOLOGY §6.5): Red on the group score and in the top decile of exposure for at least two entities; sorted by exposure. Not a ranking of highest risk: use top_districts_by_score or getTopDistricts for that.";
+
 export function getGroupSummary(ctx: AggregatesQueryContext) {
   const g = ctx.engine.group;
+  const idx = hazardIndex(ctx.hazard);
   return {
     context: contextLine(ctx),
     exposure_crore: crore(g.exposure),
@@ -89,13 +96,30 @@ export function getGroupSummary(ctx: AggregatesQueryContext) {
     avg_pd_base: g.avgPdBase,
     avg_pd_climate: g.avgPdClimate,
     ci10: g.concentration.ci10,
-    hotspot_count: g.hotspots.length,
-    hotspots: g.hotspots.slice(0, 10).map((h) => ({
-      district_code: h.district_code,
-      group_score: h.score,
-      exposure_crore: crore(h.exposure),
-      entities: h.entities,
+    /** Highest group climate risk scores, for ranking questions (ADR-082). */
+    top_districts_by_score: getTopDistricts(ctx, {
+      limit: SEED_TOP_DISTRICTS,
+    }).districts.map((d) => ({
+      district_code: d.district_code,
+      district_name: d.district_name,
+      state_name: d.state_name,
+      group_score: d.group_score,
+      band: d.group_score === null ? null : ragBand(d.group_score),
+      exposure_crore: d.exposure_crore,
     })),
+    hotspot_definition: HOTSPOT_DEFINITION,
+    hotspot_count: g.hotspots.length,
+    hotspots: g.hotspots.slice(0, 10).map((h) => {
+      const hz = idx.get(h.district_code);
+      return {
+        district_code: h.district_code,
+        district_name: hz?.district_name ?? null,
+        state_name: hz?.state_name ?? null,
+        group_score: h.score,
+        exposure_crore: crore(h.exposure),
+        entities: h.entities,
+      };
+    }),
     excluded_rows: ctx.engine.excluded.rows,
     excluded_districts: ctx.engine.excluded.districts,
   };
@@ -225,11 +249,26 @@ export function getTopDistricts(
   };
 }
 
-export function getDistrictDetail(
-  ctx: AggregatesQueryContext,
-  args: { district_code: string },
-) {
-  const code = args.district_code;
+/** Most candidates returned when a district name matches several districts. */
+const MAX_NAME_CANDIDATES = 10;
+
+/** Find district codes by name: exact (case-insensitive) first, then partial (ADR-082). */
+export function findDistrictsByName(
+  hazard: readonly DistrictHazard[] | undefined,
+  name: string,
+): DistrictHazard[] {
+  const want = name.trim().toLowerCase();
+  if (!want) return [];
+  const rows = hazard ?? [];
+  const exact = rows.filter((h) => h.district_name.toLowerCase() === want);
+  if (exact.length > 0) return exact;
+  return rows.filter((h) => h.district_name.toLowerCase().includes(want));
+}
+
+type DistrictDetailArgs = { district_code?: string; district_name?: string };
+
+/** Detail for one district code (the tool's main result). */
+function districtDetailByCode(ctx: AggregatesQueryContext, code: string) {
   const dist = ctx.engine.byDistrict.find((d) => d.district_code === code);
   const hazardRow = hazardIndex(ctx.hazard).get(code);
   const entities = ctx.engine.byEntityDistrict
@@ -271,6 +310,55 @@ export function getDistrictDetail(
     segments,
     drivers: drivers.slice(0, 5),
   };
+}
+
+/** Result when a district name gives zero or several districts. */
+type DistrictNameMiss = {
+  context: ReturnType<typeof contextLine>;
+  found: false;
+  district_name_query: string;
+  candidates: Array<{
+    district_code: string;
+    district_name: string;
+    state_name: string;
+  }>;
+  note: string;
+};
+
+export function getDistrictDetail(
+  ctx: AggregatesQueryContext,
+  args: { district_code: string },
+): ReturnType<typeof districtDetailByCode>;
+export function getDistrictDetail(
+  ctx: AggregatesQueryContext,
+  args: DistrictDetailArgs,
+): ReturnType<typeof districtDetailByCode> | DistrictNameMiss;
+export function getDistrictDetail(
+  ctx: AggregatesQueryContext,
+  args: DistrictDetailArgs,
+): ReturnType<typeof districtDetailByCode> | DistrictNameMiss {
+  let code = args.district_code?.trim() ?? "";
+  if (!code && args.district_name) {
+    const matches = findDistrictsByName(ctx.hazard, args.district_name);
+    if (matches.length !== 1) {
+      return {
+        context: contextLine(ctx),
+        found: false as const,
+        district_name_query: args.district_name,
+        candidates: matches.slice(0, MAX_NAME_CANDIDATES).map((h) => ({
+          district_code: h.district_code,
+          district_name: h.district_name,
+          state_name: h.state_name,
+        })),
+        note:
+          matches.length === 0
+            ? "No district with that name. Ask the user to check the spelling."
+            : "Several districts match. Ask the user which one, or call again with district_code.",
+      };
+    }
+    code = matches[0]!.district_code;
+  }
+  return districtDetailByCode(ctx, code);
 }
 
 export function getEventResult(ctx: AggregatesQueryContext) {
@@ -383,7 +471,7 @@ export function runAggregateTool(
     case "getTopDistricts":
       return getTopDistricts(ctx, args as TopDistrictsArgs);
     case "getDistrictDetail":
-      return getDistrictDetail(ctx, args as { district_code: string });
+      return getDistrictDetail(ctx, args as DistrictDetailArgs);
     case "getEventResult":
       return getEventResult(ctx);
     case "getBacktestSummary":
