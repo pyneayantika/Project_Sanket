@@ -24,6 +24,9 @@ describe("Ask Sanket system prompt (ADR-082)", () => {
       /"ewcrs" and "group_score" are the group climate risk score/,
     );
     expect(ASK_SYSTEM_PROMPT).toMatch(/"delta_ecl"/);
+    expect(ASK_SYSTEM_PROMPT).toMatch(
+      /top-level "ewcrs" is the one portfolio-wide score/,
+    );
   });
 
   it("says which screen fits which kind of question", () => {
