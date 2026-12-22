@@ -818,6 +818,25 @@
 
 ---
 
+### ADR-088 · 2026-12-22 · Scenarios in the HazardMapScreen layout
+- **Decision (PO request):** the Scenario Explorer moves to the design system's HazardMapScreen layout, whose notes name Hazard Map and Scenarios. It uses the map accent (`/scenarios` → `map` in `DASH_THEMES`).
+  - **Left rail:** the title and the chosen comparison's group loss and score with their change from baseline, then the baseline line (the same for every scenario), then the scenario × year matrix as compact buttons.
+  - **Map:** the change map fills the page height on the dark map. The comparison picker (year, scenario) floats top left and the change legend top right.
+  - **Below:** the biggest movers and the caveats.
+  - The picker and the matrix cells set the same comparison. The header still drives the other pages.
+  - On the dark map, "little change" and "no exposure" take darker colours (`SCENARIO_EXPLORER.dark`); the other bins keep theirs.
+- **Why:** the PO's design system puts the "where" views on this layout. All figures are the engine's own; no formula or run changes.
+- **Alternatives:**
+  - The rail on the right, as on the live Hazard Map: the design study puts it on the left.
+  - Baseline as a matrix column: it doesn't fit the rail, and it is the same for every scenario, so it is one line above the matrix.
+- **Consequences:**
+  - The matrix table keeps its caption and buttons for screen readers.
+  - The A-20 note is small in the rail and normal size under the movers.
+  - The unit test for "baseline once" now reads the line beside the matrix.
+  - Locally, E-01 misses 3 s whenever another test runs beside it, on the previous commit as well (3.29 s beside E-10). It is a machine-load effect, not this change.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

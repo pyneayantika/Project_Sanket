@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086) and Overview (ADR-087) done. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087) and Scenarios (ADR-088) done. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,28 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Scenarios (ADR-088)
+**Did (PO request):** the Scenario Explorer in the HazardMapScreen layout.
+- **Left rail:** the comparison summary (loss and score with their change vs baseline), the baseline line and the compact scenario × year matrix.
+- **Map:** the full-height dark change map, with the comparison picker floating top left and the legend top right.
+- **Below:** the biggest movers and the caveats.
+- On the dark map, "little change" and "no exposure" take darker colours.
+- Fixed a hydration error from a popover inside a paragraph.
+- No engine, run or methodology change.
+
+**Tests:**
+- Passing: lint, typecheck, 1,044 unit tests and coverage gates; perf 4 of 4; the build.
+- New tests: dark change colours, the picker and matrix setting the same comparison, and the comparison summary.
+- E2E: 21 of 22 locally, axe clean.
+- E-01 (3 s) misses here whenever a test runs beside it, on the previous commit too (3.29 s beside E-10), so it is machine load. CI decides.
+
+**Next:**
+1. PO reviews the live Scenarios tab.
+2. Backtest Lab or Business Case in the design system, on request.
+
+**Open questions / decisions needed:**
+- Should E-01 run on its own (a separate Playwright project) so other tests can't slow its timing? This changes test setup only, not the 3 s limit.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Overview (ADR-087)
 **Did (PO request):** the Overview in the design system's GroupOverviewScreen layout ("Group risk command view").
