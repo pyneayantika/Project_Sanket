@@ -102,7 +102,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
 
       {!llmConfigured && (
         <div
-          className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+          className="rounded-lg border border-border bg-card p-5 text-sm"
           role="status"
         >
           <p className="font-medium">Add an API key to enable Ask Sanket</p>
@@ -116,7 +116,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
       )}
 
       {llmConfigured && (
-        <section className="space-y-3 rounded-md border border-border p-4">
+        <section className="space-y-3 rounded-lg border border-border bg-card p-5">
           <label className="block text-sm font-medium" htmlFor="ask-question">
             Your question
           </label>
@@ -161,7 +161,7 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
       )}
 
       {reply && (
-        <section className="space-y-2 rounded-md border border-border p-4">
+        <section className="space-y-2 rounded-lg border border-border bg-card p-5">
           <h2 className="text-sm font-medium">Answer</h2>
           <AnswerMarkdown text={reply.answer} />
           <p className="text-xs text-muted-foreground">

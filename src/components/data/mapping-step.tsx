@@ -151,7 +151,7 @@ export function MappingStep({
           type="button"
           onClick={onContinue}
           disabled={!check.ok || busy}
-          className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="h-9 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground disabled:opacity-50"
         >
           {busy ? "Checking…" : "Check the rows"}
         </button>

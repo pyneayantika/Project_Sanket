@@ -38,7 +38,7 @@ export function DataView({
 
       <section
         aria-labelledby="data-in-use"
-        className="flex flex-col gap-3 rounded-md border border-border p-4"
+        className="flex flex-col gap-3 rounded-lg border border-border bg-card p-5"
       >
         <h2 id="data-in-use" className="text-lg font-semibold">
           Data in use
@@ -83,7 +83,10 @@ export function DataView({
         )}
       </section>
 
-      <section aria-labelledby="templates" className="flex flex-col gap-3">
+      <section
+        aria-labelledby="templates"
+        className="flex flex-col gap-3 rounded-lg border border-border bg-card p-5"
+      >
         <h2 id="templates" className="text-lg font-semibold">
           Templates
         </h2>
@@ -150,7 +153,10 @@ export function DataView({
         </ul>
       </section>
 
-      <section aria-labelledby="upload" className="flex flex-col gap-3">
+      <section
+        aria-labelledby="upload"
+        className="flex flex-col gap-3 rounded-lg border border-border bg-card p-5"
+      >
         <h2 id="upload" className="text-lg font-semibold">
           Upload your data
         </h2>

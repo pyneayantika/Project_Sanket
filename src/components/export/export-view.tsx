@@ -79,7 +79,7 @@ export function ExportView({
 
       <section
         aria-labelledby="board"
-        className="flex flex-col gap-2 rounded-md border border-border p-4"
+        className="flex flex-col gap-2 rounded-lg border border-border bg-card p-5"
       >
         <h2 id="board" className="text-lg font-semibold">
           Board summary (PDF, 2 pages)
@@ -92,7 +92,7 @@ export function ExportView({
         <div>
           <Link
             href="/export/board"
-            className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+            className="inline-flex h-9 items-center rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground"
           >
             Open the board summary
           </Link>
@@ -101,7 +101,7 @@ export function ExportView({
 
       <section
         aria-labelledby="excel"
-        className="flex flex-col gap-2 rounded-md border border-border p-4"
+        className="flex flex-col gap-2 rounded-lg border border-border bg-card p-5"
       >
         <h2 id="excel" className="text-lg font-semibold">
           Excel workbook
@@ -117,7 +117,7 @@ export function ExportView({
             type="button"
             onClick={() => void downloadExcel()}
             disabled={!ready || status.kind === "busy"}
-            className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            className="h-9 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground disabled:opacity-50"
           >
             Download Excel
           </button>

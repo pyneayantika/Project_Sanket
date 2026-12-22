@@ -194,7 +194,7 @@ export function ReportStep({
           type="button"
           onClick={onAdd}
           disabled={usable === 0 || busy}
-          className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="h-9 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground disabled:opacity-50"
         >
           Add {n(usable)} rows to my data
         </button>

@@ -351,7 +351,7 @@ export function UploadWizard({
               type="button"
               onClick={useMyData}
               disabled={stagedRows === 0 || state.step !== "choose"}
-              className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
+              className="h-9 rounded-md bg-brand px-3 text-sm font-medium text-brand-foreground disabled:opacity-50"
             >
               Use my data ({n(stagedRows)} rows)
             </button>

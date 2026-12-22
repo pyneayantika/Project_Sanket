@@ -50,7 +50,7 @@ const checkedOn = formatIsoDate(REGULATORY_CHECKED_ON);
 
 function ToVerify() {
   return (
-    <span className="ml-1 inline-block rounded border border-amber-700 px-1.5 py-0.5 align-middle text-[11px] font-medium text-amber-900">
+    <span className="ml-1 inline-block rounded border border-dashed border-muted-foreground px-1.5 py-0.5 align-middle text-[11px] font-medium text-foreground">
       To verify
     </span>
   );
@@ -93,7 +93,8 @@ function MatrixView() {
         mapped to. The tabs for lenders and insurers give the full wording and
         links.
       </p>
-      <div className="overflow-x-auto">
+      {/* relative: keeps the cells' sr-only labels inside the scroll box on a phone. */}
+      <div className="relative overflow-x-auto rounded-lg border border-border bg-card p-4">
         <table className="w-full min-w-[56rem] border-collapse text-sm">
           <caption className="sr-only">
             Sanket outputs against each regulatory framework
@@ -167,7 +168,7 @@ function RegulatorView({ view }: { view: RegulatoryView }) {
         <section
           key={source.id}
           aria-labelledby={`reg-${view}-${source.id}`}
-          className="flex flex-col gap-2"
+          className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-5"
         >
           <div className="flex flex-col gap-0.5">
             <h2
@@ -182,52 +183,54 @@ function RegulatorView({ view }: { view: RegulatoryView }) {
               {source.appliesTo} · <SourceLink source={source} />
             </p>
           </div>
-          <table className="w-full border-collapse text-sm">
-            <caption className="sr-only">
-              Sanket outputs mapped to {source.short}
-            </caption>
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th scope="col" className="w-1/3 py-2 pr-3 font-medium">
-                  Sanket output
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  Requirement
-                </th>
-                <th scope="col" className="w-28 py-2 font-medium">
-                  Relation
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ mapping, output }) => (
-                <tr
-                  key={mapping.id}
-                  className="border-b border-border align-top"
-                >
-                  <td className="py-2 pr-3">
-                    <span className="block">{output.label}</span>
-                    <Link
-                      href={output.href}
-                      className="text-xs text-brand underline underline-offset-2"
-                    >
-                      {output.page}
-                    </Link>
-                  </td>
-                  <td className="py-2 pr-3">{mapping.reference}</td>
-                  <td className="py-2">
-                    <Relation mapping={mapping} />
-                    {!mapping.checked && <ToVerify />}
-                  </td>
+          <div className="relative overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <caption className="sr-only">
+                Sanket outputs mapped to {source.short}
+              </caption>
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                  <th scope="col" className="w-1/3 py-2 pr-3 font-medium">
+                    Sanket output
+                  </th>
+                  <th scope="col" className="py-2 pr-3 font-medium">
+                    Requirement
+                  </th>
+                  <th scope="col" className="w-28 py-2 font-medium">
+                    Relation
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map(({ mapping, output }) => (
+                  <tr
+                    key={mapping.id}
+                    className="border-b border-border align-top"
+                  >
+                    <td className="py-2 pr-3">
+                      <span className="block">{output.label}</span>
+                      <Link
+                        href={output.href}
+                        className="text-xs text-brand underline underline-offset-2"
+                      >
+                        {output.page}
+                      </Link>
+                    </td>
+                    <td className="py-2 pr-3">{mapping.reference}</td>
+                    <td className="py-2">
+                      <Relation mapping={mapping} />
+                      {!mapping.checked && <ToVerify />}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       ))}
       <section
         aria-labelledby={`reg-${view}-gaps`}
-        className="flex flex-col gap-2 rounded-md border border-border bg-muted/40 p-4"
+        className="flex flex-col gap-2 rounded-lg border border-border bg-card p-5"
       >
         <h2 id={`reg-${view}-gaps`} className="text-base font-semibold">
           Not covered by Sanket

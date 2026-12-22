@@ -17,7 +17,7 @@ export const NAV_ITEMS = [
 /** Accent of a dashboard tab (Sanket design system: one accent per tab). */
 export type DashAccent = "map" | "event" | "lending" | "overview";
 
-/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086, ADR-087, ADR-088, ADR-089, ADR-090, ADR-091); the others keep the light palette. */
+/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086, ADR-087, ADR-088, ADR-089, ADR-090, ADR-091, ADR-092); the others keep the light palette. */
 export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
   "/": "overview",
   "/map": "map",
@@ -27,10 +27,15 @@ export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
   "/backtest": "overview",
   "/business-case": "lending",
   "/assumptions": "lending",
+  // Simple pages: panels on the dark ground, the base accent (ADR-092).
+  "/data": "map",
+  "/regulatory": "map",
+  "/ask": "map",
+  "/export": "map",
 };
 
-/** Pages under a dark tab that stay light: the printable slide (ADR-089). */
-const LIGHT_PATHS = ["/backtest/slide"];
+/** Pages under a dark tab that stay light: the printable slide and board summary (ADR-089, ADR-092). */
+const LIGHT_PATHS = ["/backtest/slide", "/export/board"];
 
 export function dashAccent(pathname: string): DashAccent | null {
   if (LIGHT_PATHS.some((p) => isActivePath(pathname, p))) return null;
