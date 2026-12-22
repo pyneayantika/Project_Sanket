@@ -110,7 +110,7 @@ describe("app shell", () => {
     expect(sources).not.toHaveTextContent(/NEX-GDDP|Open-Meteo/);
   });
 
-  it("uses the dashboard look on Overview, Hazard Map, Entities, Event Simulator, Scenarios and Backtest Lab, each with its accent (ADR-083, ADR-085 to ADR-089)", () => {
+  it("uses the dashboard look on Overview, Hazard Map, Entities, Event Simulator, Scenarios, Backtest Lab and Business Case, each with its accent (ADR-083, ADR-085 to ADR-090)", () => {
     expect(NAV_ITEMS.map((n) => n.href).filter(isDashPath)).toEqual([
       "/",
       "/map",
@@ -118,6 +118,7 @@ describe("app shell", () => {
       "/simulator",
       "/scenarios",
       "/backtest",
+      "/business-case",
     ]);
     expect(isDashPath("/mapping")).toBe(false);
     expect(dashAccent("/map")).toBe("map");
@@ -127,6 +128,7 @@ describe("app shell", () => {
     expect(dashAccent("/scenarios")).toBe("map");
     expect(dashAccent("/backtest")).toBe("overview");
     expect(dashAccent("/backtest/slide")).toBeNull();
-    expect(dashAccent("/business-case")).toBeNull();
+    expect(dashAccent("/business-case")).toBe("lending");
+    expect(dashAccent("/assumptions")).toBeNull();
   });
 });

@@ -29,7 +29,7 @@ import {
 import { buildBusinessCaseWorkbook } from "@/lib/export/business-case-workbook";
 import { contextLabel, exportFileName } from "@/lib/export/workbook";
 import { workbookBlob } from "@/lib/export/xlsx";
-import { formatCrore } from "@/lib/format";
+import { formatCrore, formatPercent } from "@/lib/format";
 import {
   selectDataMode,
   selectOutput,
@@ -142,36 +142,40 @@ export function BusinessCaseView({
   const setCase = (c: BusinessCaseCase) =>
     setBusinessCase({ ...settings, case: c });
 
+  const panel = "rounded-lg border border-border bg-card";
+  const rows = result ? leverRows(result) : [];
+  const ranked = [...rows].sort((a, b) => b.inr - a.inr);
+  const top = Math.max(0, ...rows.map((r) => r.inr));
+
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Business Case</h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          The annual value and payback of acting on Sanket&apos;s signals. ₹
-          crore per year unless stated (METHODOLOGY 13).
-        </p>
-      </header>
-
-      <div
-        role="note"
-        aria-label="Illustrative inputs"
-        className="rounded-md border border-border bg-muted p-3 text-sm"
-      >
-        {BUSINESS_CASE_TEXT.illustrative}
-      </div>
-
-      <div className="flex flex-wrap items-end gap-6">
-        <fieldset className="flex flex-col gap-1">
-          <legend className="text-xs text-muted-foreground">Case</legend>
-          <div className="flex gap-1" role="radiogroup" aria-label="Case">
-            {(Object.keys(BUSINESS_CASE_CASE_LABELS) as BusinessCaseCase[]).map(
-              (c) => (
+    <div className="flex flex-col gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Business Case
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            The annual value and payback of acting on Sanket&apos;s signals. ₹
+            crore per year unless stated (METHODOLOGY 13).
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <fieldset>
+            <legend className="sr-only">Case</legend>
+            <div
+              className="flex gap-1 rounded-lg border border-border bg-card p-1"
+              role="radiogroup"
+              aria-label="Case"
+            >
+              {(
+                Object.keys(BUSINESS_CASE_CASE_LABELS) as BusinessCaseCase[]
+              ).map((c) => (
                 <label
                   key={c}
-                  className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 ${
+                  className={`cursor-pointer rounded-md px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
                     settings.case === c
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border"
+                      ? "bg-brand font-medium text-brand-foreground"
+                      : "hover:bg-muted"
                   }`}
                 >
                   <input
@@ -185,44 +189,58 @@ export function BusinessCaseView({
                   {BUSINESS_CASE_CASE_LABELS[c]} (
                   {BUSINESS_CASE_DEFAULTS.caseMultipliers[c]}×)
                 </label>
-              ),
-            )}
-          </div>
-        </fieldset>
-        <button
-          type="button"
-          onClick={resetBusinessCase}
-          className="h-9 rounded-md border border-border px-3 text-sm"
-        >
-          Reset all inputs
-        </button>
-        <button
-          type="button"
-          onClick={() => void downloadExcel()}
-          disabled={!result || exportStatus.kind === "busy"}
-          aria-describedby="bc-export-note"
-          className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-50"
-        >
-          {exportStatus.kind === "busy" ? "Writing…" : "Export Excel"}
-        </button>
-      </div>
-      <p id="bc-export-note" className="-mt-4 text-xs text-muted-foreground">
-        Sheets: Summary, Inputs and Calculations, with live formulas: change an
-        input in Excel and the results follow. Made in your browser; nothing is
-        uploaded.
-      </p>
-      {exportStatus.text && (
+              ))}
+            </div>
+          </fieldset>
+          <button
+            type="button"
+            onClick={resetBusinessCase}
+            className="h-10 rounded-lg border border-border bg-card px-3 text-sm hover:bg-muted"
+          >
+            Reset all inputs
+          </button>
+          <button
+            type="button"
+            onClick={() => void downloadExcel()}
+            disabled={!result || exportStatus.kind === "busy"}
+            aria-describedby="bc-export-note"
+            className="h-10 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground disabled:opacity-50"
+          >
+            {exportStatus.kind === "busy" ? "Writing…" : "Export Excel"}
+          </button>
+        </div>
+      </header>
+
+      <div className="flex flex-col gap-1">
         <p
-          role={exportStatus.kind === "error" ? "alert" : "status"}
-          className="text-sm"
+          role="note"
+          aria-label="Illustrative inputs"
+          className="text-sm text-muted-foreground"
         >
-          {exportStatus.text}
+          {BUSINESS_CASE_TEXT.illustrative}
         </p>
-      )}
+        <p id="bc-export-note" className="text-xs text-muted-foreground">
+          Export Excel writes Summary, Inputs and Calculations sheets with live
+          formulas: change an input in Excel and the results follow. Made in
+          your browser; nothing is uploaded.
+        </p>
+        {exportStatus.text && (
+          <p
+            role={exportStatus.kind === "error" ? "alert" : "status"}
+            className="text-sm"
+          >
+            {exportStatus.text}
+          </p>
+        )}
+      </div>
 
       <p
         role="status"
-        className={result ? "sr-only" : "text-sm text-muted-foreground"}
+        className={
+          result
+            ? "sr-only"
+            : "rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground"
+        }
       >
         {result
           ? "Business case ready."
@@ -233,32 +251,163 @@ export function BusinessCaseView({
 
       {result && chronic && (
         <>
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {kpis(result).map((k) => (
-              <KpiCard
-                key={k.label}
-                label={k.label}
-                value={k.value}
-                note={k.note}
-              />
-            ))}
-          </dl>
+          <section aria-labelledby="bc-figures">
+            <h2 id="bc-figures" className="sr-only">
+              Headline figures
+            </h2>
+            <dl className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4 [&>div]:bg-card">
+              {kpis(result).map((k) => (
+                <KpiCard
+                  key={k.label}
+                  label={k.label}
+                  value={k.value}
+                  note={k.note}
+                  strip
+                />
+              ))}
+            </dl>
+          </section>
+
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <section
+              aria-labelledby="bc-chart-levers"
+              className={`${panel} flex flex-col gap-3 p-5`}
+            >
+              <div>
+                <h2 id="bc-chart-levers" className="text-base font-semibold">
+                  Annual benefit by lever
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  ₹ crore a year,{" "}
+                  {BUSINESS_CASE_CASE_LABELS[settings.case].toLowerCase()} case;
+                  a lever that is off is grey
+                </p>
+              </div>
+              <BenefitChart rows={rows} />
+            </section>
+            <section
+              aria-labelledby="bc-chart-cumulative"
+              className={`${panel} flex flex-col gap-3 p-5`}
+            >
+              <div>
+                <h2
+                  id="bc-chart-cumulative"
+                  className="text-base font-semibold"
+                >
+                  3-year cumulative net position
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  One-time cost at build (grey), then net benefit added each
+                  year
+                </p>
+              </div>
+              <CumulativeChart result={result} />
+            </section>
+          </div>
+
+          <section
+            aria-labelledby="bc-ranked"
+            className={`${panel} flex flex-col gap-3 p-5`}
+          >
+            <h2 id="bc-ranked" className="text-base font-semibold">
+              Levers ranked by annual benefit
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm tabular-nums">
+                <caption className="sr-only">
+                  Annual benefit by lever, ₹ crore and share of the total,
+                  largest first
+                </caption>
+                <thead>
+                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Lever
+                    </th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      How it is worked out
+                    </th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      On
+                    </th>
+                    <th
+                      scope="col"
+                      className="py-2 pr-3 text-right font-medium"
+                    >
+                      Annual benefit
+                    </th>
+                    <th
+                      scope="col"
+                      className="py-2 pr-3 text-right font-medium"
+                    >
+                      Share
+                    </th>
+                    <th scope="col" className="w-40 py-2 font-medium">
+                      <span className="sr-only">Relative size</span>
+                      <span aria-hidden>Relative size</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ranked.map((r) => (
+                    <tr
+                      key={r.lever}
+                      className="border-b border-border/60 align-top"
+                    >
+                      <th
+                        scope="row"
+                        className="py-2.5 pr-3 text-left font-semibold"
+                      >
+                        {r.code} {r.label}
+                      </th>
+                      <td className="max-w-md py-2.5 pr-3 text-xs text-muted-foreground">
+                        {r.formula}
+                      </td>
+                      <td className="py-2.5 pr-3">
+                        {r.enabled ? "Yes" : "No"}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right font-semibold">
+                        {formatCrore(r.inr)}
+                      </td>
+                      <td className="py-2.5 pr-3 text-right">
+                        {formatPercent(r.share)}
+                      </td>
+                      <td className="py-3.5" aria-hidden>
+                        <span
+                          className={`block h-2 rounded-full ${r.enabled ? "bg-brand" : "bg-muted"}`}
+                          style={{
+                            width: `${top > 0 ? (100 * r.inr) / top : 0}%`,
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
           <section aria-labelledby="bc-levers" className="flex flex-col gap-3">
-            <h2 id="bc-levers" className="text-lg font-semibold">
-              Benefit levers
-            </h2>
-            <div className="flex flex-col gap-3">
-              {leverRows(result).map((row) => (
+            <div>
+              <h2 id="bc-levers" className="text-lg font-semibold">
+                Benefit levers
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Turn a lever on or off and edit its inputs; every figure above
+                follows.
+              </p>
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+              {rows.map((row) => (
                 <section
                   key={row.lever}
                   aria-labelledby={`bc-${row.lever}`}
-                  className="flex flex-col gap-3 rounded-md border border-border p-4"
+                  className={`${panel} flex flex-col gap-3 p-5`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <label className="flex items-center gap-2">
                       <input
                         type="checkbox"
+                        className="size-4 accent-[var(--brand)]"
                         checked={row.enabled}
                         onChange={(e) =>
                           setBusinessCase({
@@ -277,7 +426,7 @@ export function BusinessCaseView({
                         {row.code} {row.label}
                       </h3>
                     </label>
-                    <span className="text-sm tabular-nums">
+                    <span className="text-sm font-semibold tabular-nums">
                       {row.enabled ? `${formatCrore(row.inr)} a year` : "Off"}
                     </span>
                   </div>
@@ -318,14 +467,14 @@ export function BusinessCaseView({
             <h2 id="bc-costs" className="text-lg font-semibold">
               Costs
             </h2>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+              <div className={`${panel} flex flex-col gap-3 p-5`}>
                 <h3 className="text-base font-semibold">
                   One-time: {formatCrore(result.oneTimeCostInr)}
                 </h3>
                 <Fields group="oneTime" />
               </div>
-              <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+              <div className={`${panel} flex flex-col gap-3 p-5`}>
                 <h3 className="text-base font-semibold">
                   Run, per year: {formatCrore(result.annualRunCostInr)}
                 </h3>
@@ -336,26 +485,6 @@ export function BusinessCaseView({
               Team time is priced at the loaded cost per team-month. Costs are
               not scaled by the case.
             </p>
-          </section>
-
-          <section
-            aria-labelledby="bc-chart-levers"
-            className="flex flex-col gap-2"
-          >
-            <h2 id="bc-chart-levers" className="text-lg font-semibold">
-              Annual benefit by lever
-            </h2>
-            <BenefitChart rows={leverRows(result)} />
-          </section>
-
-          <section
-            aria-labelledby="bc-chart-cumulative"
-            className="flex flex-col gap-2"
-          >
-            <h2 id="bc-chart-cumulative" className="text-lg font-semibold">
-              3-year cumulative net position
-            </h2>
-            <CumulativeChart result={result} />
           </section>
         </>
       )}
@@ -371,7 +500,7 @@ function RecallSwitch({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md bg-muted p-3 text-sm">
+    <div className="flex flex-col gap-1 rounded-md border border-border p-3 text-sm">
       <label className="flex items-center gap-2">
         <input
           type="checkbox"

@@ -197,17 +197,6 @@ export const BUSINESS_CASE_SOURCE_LABELS = {
   user: "user input",
 } as const;
 
-/** Okabe–Ito colours, one per lever; cumulative bars below / above zero. */
-export const BUSINESS_CASE_COLOURS = {
-  creditLossAvoided: "#0072B2",
-  lossRatioImprovement: "#CC79A7",
-  provisioningPrecision: "#009E73",
-  reportingEfficiency: "#E69F00",
-  greenGrowth: "#56B4E9",
-  negative: "#D55E00",
-  positive: "#0072B2",
-} as const;
-
 export const BUSINESS_CASE_TEXT = {
   illustrative:
     "Illustrative: the inputs that are not from the engine start on the METHODOLOGY 13.4 worked example. Replace them with your own figures.",

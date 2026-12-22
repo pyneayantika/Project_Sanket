@@ -112,6 +112,26 @@ describe("BusinessCaseView", () => {
     expect(cumulative).toHaveTextContent("Build (year 0)−₹0.50 cr");
   });
 
+  it("LendingScreen layout (ADR-090): the lever table under the charts is ranked, largest first", () => {
+    setup();
+    const table = screen.getByRole("table", { name: /largest first/ });
+    const values = within(table)
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => {
+        const cell = within(r).getAllByRole("cell")[2]!.textContent!;
+        return Number(cell.replace(/[^0-9.]/g, ""));
+      });
+    expect(values).toHaveLength(5);
+    expect([...values].sort((x, y) => y - x)).toEqual(values);
+    const b2 = within(
+      screen.getByRole("region", { name: "B2 Loss ratio improvement" }),
+    );
+    fireEvent.click(b2.getByRole("checkbox"));
+    const row = within(table).getByRole("row", { name: /B2 Loss ratio/ });
+    expect(within(row).getAllByRole("cell")[1]).toHaveTextContent("No");
+  });
+
   it("keeps the hit-rate switch off and says why without an own-data Lab run (A-30)", () => {
     setup();
     const sw = screen.getByRole("switch");
