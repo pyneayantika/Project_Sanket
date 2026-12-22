@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { isDashPath } from "@/components/layout/nav";
+import { dashAccent } from "@/components/layout/nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DataStatus } from "@/components/layout/data-status";
 import { EngineHost } from "@/store/engine-host";
@@ -15,7 +15,7 @@ import {
 } from "@/workers/engine-client";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const dash = isDashPath(usePathname());
+  const accent = dashAccent(usePathname());
   return (
     <AppStoreProvider>
       <EngineHost
@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         loadStartup={loadStartupDataInWorker}
       />
       <div
-        className={`${dash ? "dash " : ""}min-h-screen bg-background text-foreground`}
+        className={`${accent ? `dash dash-${accent} ` : ""}min-h-screen bg-background text-foreground`}
       >
         <a
           href="#content"

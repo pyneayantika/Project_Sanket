@@ -22,7 +22,7 @@ vi.mock("next/link", () => ({
 }));
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { isDashPath, NAV_ITEMS } from "@/components/layout/nav";
+import { dashAccent, isDashPath, NAV_ITEMS } from "@/components/layout/nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { DEFAULT_ENGINE_ASSUMPTIONS } from "@/engine/index";
 import { AppStoreProvider } from "@/store/provider";
@@ -110,8 +110,14 @@ describe("app shell", () => {
     expect(sources).not.toHaveTextContent(/NEX-GDDP|Open-Meteo/);
   });
 
-  it("uses the dashboard look on the Hazard Map only (ADR-083)", () => {
-    expect(NAV_ITEMS.map((n) => n.href).filter(isDashPath)).toEqual(["/map"]);
+  it("uses the dashboard look on the Hazard Map and Event Simulator, each with its accent (ADR-083, ADR-085)", () => {
+    expect(NAV_ITEMS.map((n) => n.href).filter(isDashPath)).toEqual([
+      "/map",
+      "/simulator",
+    ]);
     expect(isDashPath("/mapping")).toBe(false);
+    expect(dashAccent("/map")).toBe("map");
+    expect(dashAccent("/simulator")).toBe("event");
+    expect(dashAccent("/entities")).toBeNull();
   });
 });

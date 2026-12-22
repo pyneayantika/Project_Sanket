@@ -153,6 +153,27 @@
     --brand-foreground: #04151a;
   }
 
+  /* One accent per tab: the Event Simulator's replaces the map's teal (ADR-085). */
+  .dash.dash-event {
+    --ring: #dd9bc4;
+    --brand: #dd9bc4;
+  }
+
+  /* District names beside the event's loss circles. */
+  .dash .leaflet-tooltip.sanket-node-label {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0 0 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+    text-shadow:
+      0 0 4px var(--background),
+      0 0 4px var(--background),
+      0 0 4px var(--background);
+  }
+
   .dash .leaflet-tooltip {
     border-color: var(--border);
     background: var(--popover);

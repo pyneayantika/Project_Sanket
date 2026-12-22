@@ -18,10 +18,13 @@ export function SuggestedActions({
   output,
   event,
   names,
+  inPanel = false,
 }: {
   output: AggregateResult;
   event: EventSpec;
   names: ReadonlyMap<string, DistrictName>;
+  /** In the Event Simulator side panel (ADR-085): the panel's tab names the list. */
+  inPanel?: boolean;
 }) {
   const actions = useMemo(
     () => suggestedActions(output, event),
@@ -34,7 +37,10 @@ export function SuggestedActions({
       aria-labelledby="suggested-actions"
       className="flex flex-col gap-2"
     >
-      <h3 id="suggested-actions" className="text-base font-semibold">
+      <h3
+        id="suggested-actions"
+        className={inPanel ? "sr-only" : "text-base font-semibold"}
+      >
         Suggested actions
       </h3>
       <p className="text-sm text-muted-foreground">{SUGGESTED_ACTIONS_NOTE}</p>
@@ -53,9 +59,13 @@ export function SuggestedActions({
               <li
                 key={a.id}
                 data-action={a.id}
-                className="rounded-md border border-border p-3"
+                className="rounded-lg border border-border p-3"
               >
-                <p className="font-medium">{a.action}</p>
+                <p
+                  className={inPanel ? "text-sm font-semibold" : "font-medium"}
+                >
+                  {a.action}
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Trigger: {a.trigger}
                 </p>

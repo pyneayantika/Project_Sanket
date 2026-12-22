@@ -2,8 +2,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EventResultsPanel } from "@/components/simulator/event-results-panel";
+import { EventWaterfall } from "@/components/charts";
 import { SuggestedActions } from "@/components/simulator/suggested-actions";
-import { RUPEES_PER_CRORE } from "@/config";
+import { EVENT_WATERFALL_DARK_TOTAL, RUPEES_PER_CRORE } from "@/config";
+import { eventResults } from "@/lib/event-results";
 import { runEngine } from "@/engine";
 import { aggregate } from "@/engine/aggregate";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
@@ -61,7 +63,13 @@ function setup(footprint = codes, intensity = 85) {
       names={names}
     />,
   );
-  return { output };
+  return { output, event };
+}
+
+/** The suggested actions for the same run, as the side panel shows them (ADR-085). */
+function setupActions(footprint = codes, intensity = 85) {
+  const { output, event } = setup(footprint, intensity);
+  render(<SuggestedActions output={output} event={event} names={names} />);
 }
 
 describe("EventResultsPanel", () => {
@@ -90,9 +98,25 @@ describe("EventResultsPanel", () => {
     expect(rows[3]).toContain(
       `₹${((base + output.group.loss) / cr).toFixed(2)} cr`,
     );
+    // The bars float over the map (ADR-085); here only the table.
+    expect(screen.queryByTestId("event-waterfall")).toBeNull();
+  });
+
+  it("the waterfall chart draws four steps, the dark total in dash-ink-soft", () => {
+    const { output, event } = setup();
+    const steps = eventResults(output, event.footprint, names).waterfall;
+    const { unmount } = render(
+      <EventWaterfall steps={steps} table={false} tone="dark" />,
+    );
+    const chart = screen.getByTestId("event-waterfall");
+    expect(chart.querySelectorAll("[data-step]")).toHaveLength(4);
     expect(
-      screen.getByTestId("event-waterfall").querySelectorAll("[data-step]"),
-    ).toHaveLength(4);
+      chart.querySelector('[data-step="total"] rect')!.getAttribute("fill"),
+    ).toBe(EVENT_WATERFALL_DARK_TOTAL);
+    expect(
+      screen.queryAllByRole("table", { name: "Waterfall values" }),
+    ).toHaveLength(1);
+    unmount();
   });
 
   it("entity and segment tables, largest loss first", () => {
@@ -126,7 +150,7 @@ describe("EventResultsPanel", () => {
   });
 
   it("suggests the §8 actions the event triggers", () => {
-    setup();
+    setupActions();
     const region = screen.getByRole("region", { name: "Suggested actions" });
     expect(region).toHaveTextContent(/not advice/);
     const items = within(region).getAllByRole("listitem");
@@ -171,7 +195,7 @@ describe("EventResultsPanel", () => {
   });
 
   it("says no rule fires below Red", () => {
-    setup(codes, 70);
+    setupActions(codes, 70);
     const region = screen.getByRole("region", { name: "Suggested actions" });
     expect(within(region).queryAllByRole("listitem")).toHaveLength(0);
     expect(region).toHaveTextContent(/No rule fires for this event/);

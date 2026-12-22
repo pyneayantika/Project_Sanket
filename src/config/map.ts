@@ -28,6 +28,33 @@ export const MAP = {
     background: "transparent",
     bubble: "#fbfefb",
   },
+  /**
+   * Event Simulator in the dashboard look (ADR-085, EventSimulatorScreen): footprint in the
+   * tab accent, the rest as land; arcs join the selected district to the others hit by the
+   * same event (not a money flow); circles sized by event loss for the largest losses.
+   */
+  eventDark: {
+    accent: "#dd9bc4",
+    footprintOpacity: 0.42,
+    land: "#1f3d49",
+    landOpacity: 0.9,
+    nodeOutline: "#04151a",
+    nodeSelected: "#fbfefb",
+    arcOpacity: 0.75,
+    /** Circles for the largest losses; the selected district is added if it is not among them. */
+    nodeCount: 10,
+    /** Circle diameter in pixels: min + span × √(loss / largest loss). */
+    nodeMinDiameter: 12,
+    nodeDiameterSpan: 20,
+    /** Bow of an arc, as a share of the distance between its ends. */
+    arcBend: 0.28,
+    /** Points along each arc. */
+    arcSteps: 24,
+    /** Zoom to the footprint; a jump when the reader prefers reduced motion. */
+    zoomSeconds: 0.6,
+    /** Rows in the "Largest losses" list. */
+    listRows: 12,
+  },
   /** Dark map only: fill opacity rises with the score inside its band. */
   bandOpacity: { min: 0.7, max: 1 },
   /** Exposure circles drawn for the book chosen beside the map. */

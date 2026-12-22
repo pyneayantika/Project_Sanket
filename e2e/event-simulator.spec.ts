@@ -72,8 +72,9 @@ test("E-03 Event Simulator: Odisha coast cyclone matches the engine; actions lis
     formatCrore(expected.footprintExposure),
   );
 
-  // Waterfall: the chart is drawn and its value table matches step by step.
-  await expect(results.getByTestId("event-waterfall")).toBeVisible();
+  // Waterfall: the chart floats over the map (ADR-085) and its value table, with the
+  // detail tables, matches step by step.
+  await expect(page.getByTestId("event-waterfall")).toBeVisible();
   const waterfall = results.getByRole("table", { name: "Waterfall values" });
   for (const step of expected.waterfall) {
     await expect(
@@ -84,8 +85,15 @@ test("E-03 Event Simulator: Odisha coast cyclone matches the engine; actions lis
     ).toHaveText(formatCrore(step.value));
   }
 
-  // Suggested actions: the same rules, in the same order.
-  const listed = results
+  // Side panel: the largest loss is selected, and the suggested actions are the same rules,
+  // in the same order.
+  const panel = page.getByRole("complementary", { name: "Event panel" });
+  const top = expected.byDistrict[0]!;
+  await expect(
+    panel.getByRole("heading", { name: top.label.split(", ")[0] }),
+  ).toBeVisible();
+  await panel.getByRole("button", { name: "Suggested actions" }).click();
+  const listed = panel
     .getByRole("region", { name: "Suggested actions" })
     .locator("li[data-action]");
   await expect(listed).toHaveCount(actions.length);

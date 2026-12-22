@@ -1,12 +1,13 @@
 "use client";
 /**
  * Event results (PRD M5, ROADMAP 4.2, ADR-057): group event loss, the footprint waterfall and
- * the split by entity, segment and district; suggested actions (4.3, METHODOLOGY §8). Claims are illustrative (METHODOLOGY §6.6).
+ * the split by entity, segment and district. Claims are illustrative (METHODOLOGY §6.6). In the
+ * dashboard look (ADR-085) this is the table view under the map; the waterfall bars and the
+ * suggested actions sit on the map and in the side panel.
  */
 import { useMemo, useState } from "react";
 import { EventWaterfall } from "@/components/charts";
 import { KpiCard } from "@/components/kpi";
-import { SuggestedActions } from "@/components/simulator/suggested-actions";
 import { ILLUSTRATIVE_CLAIMS_LABEL } from "@/config";
 import type { EngineOutput } from "@/engine";
 import type { EventSpec } from "@/engine/hazard";
@@ -142,20 +143,19 @@ export function EventResultsPanel({
         />
       </dl>
 
-      <SuggestedActions output={output} event={event} names={names} />
-
       <section
         aria-labelledby="waterfall-title"
         className="flex flex-col gap-2"
       >
         <h3 id="waterfall-title" className="text-base font-semibold">
-          From today&apos;s expected loss to the event
+          Waterfall in figures
         </h3>
         <p className="text-sm text-muted-foreground">
           Base ECL is the expected credit loss already on the loans in the
-          footprint; the event adds ΔECL and illustrative claims.
+          footprint; the event adds ΔECL and illustrative claims. The bars are
+          over the map.
         </p>
-        <EventWaterfall steps={r.waterfall} />
+        <EventWaterfall steps={r.waterfall} chart={false} />
       </section>
 
       <section aria-labelledby="by-entity" className="flex flex-col gap-2">

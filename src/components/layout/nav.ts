@@ -14,11 +14,24 @@ export const NAV_ITEMS = [
   { href: "/export", label: "Export" },
 ] as const;
 
-/** Tabs already in the dashboard look (ADR-083); the others keep the light palette. */
-export const DASH_THEMES: readonly string[] = ["/map"];
+/** Accent of a dashboard tab (Sanket design system: one accent per tab). */
+export type DashAccent = "map" | "event";
+
+/** Tabs already in the dashboard look (ADR-083, ADR-085); the others keep the light palette. */
+export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
+  "/map": "map",
+  "/simulator": "event",
+};
+
+export function dashAccent(pathname: string): DashAccent | null {
+  const hit = Object.keys(DASH_THEMES).find((href) =>
+    isActivePath(pathname, href),
+  );
+  return hit ? DASH_THEMES[hit]! : null;
+}
 
 export function isDashPath(pathname: string): boolean {
-  return DASH_THEMES.some((href) => isActivePath(pathname, href));
+  return dashAccent(pathname) !== null;
 }
 
 export function isActivePath(pathname: string, href: string): boolean {

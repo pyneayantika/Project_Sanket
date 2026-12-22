@@ -11,6 +11,7 @@ import { MAP } from "@/config";
 import type { DistrictShape, DistrictShapes } from "@/data/loaders";
 import {
   bandFillOpacity,
+  escapeHtml,
   fillColour,
   tooltipHtml,
   type DistrictView,
@@ -22,6 +23,29 @@ export type MapBubble = {
   latLng: [number, number];
   radius: number;
   tooltip: string;
+  /** Overrides for the Event Simulator's loss circles (ADR-085); default: the bubble look. */
+  fill?: string;
+  stroke?: string;
+  weight?: number;
+  fillOpacity?: number;
+  /** Plain text shown beside the circle at all times (escaped here). */
+  label?: string;
+};
+
+/** A line over the fills that takes no clicks (Event Simulator arcs, ADR-085). */
+export type MapLine = {
+  points: readonly (readonly [number, number])[];
+  colour: string;
+  opacity: number;
+};
+
+/** Districts to zoom to, and how long the zoom takes; `seconds: 0` jumps. */
+export type MapFocus = {
+  codes: readonly string[];
+  seconds: number;
+  /** Pixels kept clear at the top-left and bottom-right (floating cards). */
+  padTopLeft?: [number, number];
+  padBottomRight?: [number, number];
 };
 
 export type LeafletMapProps = {
@@ -31,6 +55,8 @@ export type LeafletMapProps = {
   onSelect: (code: string) => void;
   /** Fill per district code; defaults to the view's hazard band colour. */
   colourOf?: (code: string | null) => string;
+  /** Fill opacity per district code, with `colourOf`; defaults to MAP.fillOpacity. */
+  opacityOf?: (code: string | null) => number;
   /** Tooltip HTML (already escaped); defaults to the hazard tooltip. Empty string: none. */
   tooltipOf?: (code: string) => string;
   /** Tailwind height class; defaults to the full map height. */
@@ -41,13 +67,22 @@ export type LeafletMapProps = {
   bubbles?: readonly MapBubble[];
   /** "dark" for tabs in the dashboard look (ADR-083); read once, when the map is made. */
   tone?: "light" | "dark";
+  /** Lines drawn between the fills and the circles. */
+  lines?: readonly MapLine[];
+  /** Where the dark map's zoom buttons sit; default bottom left. */
+  zoomPosition?: L.ControlPosition;
+  /** Zoom to these districts each time a new focus object is passed. */
+  focus?: MapFocus | null;
 };
 
-type Paint = Pick<LeafletMapProps, "views" | "selected" | "colourOf" | "tone">;
+type Paint = Pick<
+  LeafletMapProps,
+  "views" | "selected" | "colourOf" | "opacityOf" | "tone"
+>;
 
 function styleFor(
   feature: DistrictShape | undefined,
-  { views, selected, colourOf, tone }: Paint,
+  { views, selected, colourOf, opacityOf, tone }: Paint,
 ): L.PathOptions {
   const code = feature?.properties.district_code ?? null;
   const view = code ? views.get(code) : undefined;
@@ -60,7 +95,12 @@ function styleFor(
       : view
         ? fillColour(view)
         : lines.notAnalysed,
-    fillOpacity: dark && !colourOf ? bandFillOpacity(view) : MAP.fillOpacity,
+    fillOpacity:
+      colourOf && opacityOf
+        ? opacityOf(code)
+        : dark && !colourOf
+          ? bandFillOpacity(view)
+          : MAP.fillOpacity,
     color: isSelected ? lines.selected : lines.outline,
     weight: isSelected ? 2.5 : 0.4,
   };
@@ -75,14 +115,20 @@ export function LeafletMap({
   selected,
   onSelect,
   colourOf,
+  opacityOf,
   tooltipOf,
   heightClass = "h-[560px]",
   label = DEFAULT_LABEL,
   bubbles,
   tone = "light",
+  lines,
+  focus,
+  zoomPosition = "bottomleft",
 }: LeafletMapProps) {
   const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
   const layer = useRef<L.GeoJSON | null>(null);
+  const lineLayer = useRef<L.LayerGroup | null>(null);
   const bubbleLayer = useRef<L.LayerGroup | null>(null);
   // Latest props for the handlers bound once at creation.
   const latest = useRef({
@@ -92,6 +138,7 @@ export function LeafletMap({
     colourOf,
     tooltipOf,
     tone,
+    zoomPosition,
   });
   useEffect(() => {
     latest.current = {
@@ -101,8 +148,9 @@ export function LeafletMap({
       colourOf,
       tooltipOf,
       tone,
+      zoomPosition,
     };
-  }, [views, selected, onSelect, colourOf, tooltipOf, tone]);
+  }, [views, selected, onSelect, colourOf, tooltipOf, tone, zoomPosition]);
 
   useEffect(() => {
     if (!container.current) return;
@@ -115,7 +163,7 @@ export function LeafletMap({
       preferCanvas: false,
     });
     if (latest.current.tone === "dark")
-      map.zoomControl.setPosition("bottomleft");
+      map.zoomControl.setPosition(latest.current.zoomPosition);
     map.fitBounds(MAP.initialBounds);
     const geo = L.geoJSON(shapes as unknown as GeoJSON.FeatureCollection, {
       style: (f) => styleFor(f as unknown as DistrictShape, latest.current),
@@ -135,6 +183,8 @@ export function LeafletMap({
       },
     }).addTo(map);
     layer.current = geo;
+    mapRef.current = map;
+    lineLayer.current = L.layerGroup().addTo(map);
     bubbleLayer.current = L.layerGroup().addTo(map);
     const bounds = geo.getBounds();
     // No animation: an animated zoom still running when the page is left makes Leaflet
@@ -146,7 +196,11 @@ export function LeafletMap({
       map.fitBounds(bounds, { animate: false, paddingTopLeft: [0, top] });
     return () => {
       layer.current = null;
+      lineLayer.current = null;
       bubbleLayer.current = null;
+      mapRef.current = null;
+      // Stop a running zoom first: Leaflet would read the removed map (see above).
+      map.stop();
       map.remove();
     };
   }, [shapes]);
@@ -157,10 +211,53 @@ export function LeafletMap({
         views,
         selected,
         colourOf,
+        opacityOf,
         tone,
       }),
     );
-  }, [views, selected, colourOf, tone]);
+  }, [views, selected, colourOf, opacityOf, tone]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const geo = layer.current;
+    if (!map || !geo || !focus) return;
+    const wanted = new Set(focus.codes);
+    let bounds: L.LatLngBounds | null = null;
+    geo.eachLayer((lyr) => {
+      const f = (lyr as L.Polygon).feature as unknown as
+        DistrictShape | undefined;
+      const code = f?.properties.district_code;
+      if (!code || (wanted.size > 0 && !wanted.has(code))) return;
+      const b = (lyr as L.Polygon).getBounds();
+      bounds = bounds
+        ? bounds.extend(b)
+        : L.latLngBounds(b.getSouthWest(), b.getNorthEast());
+    });
+    const target = bounds as L.LatLngBounds | null;
+    if (!target?.isValid()) return;
+    const options = {
+      paddingTopLeft: focus.padTopLeft ?? [0, 0],
+      paddingBottomRight: focus.padBottomRight ?? [0, 0],
+    } satisfies L.FitBoundsOptions;
+    map.stop();
+    if (focus.seconds > 0)
+      map.flyToBounds(target, { ...options, duration: focus.seconds });
+    else map.fitBounds(target, { ...options, animate: false });
+  }, [focus, shapes]);
+
+  useEffect(() => {
+    const group = lineLayer.current;
+    if (!group) return;
+    group.clearLayers();
+    for (const line of lines ?? [])
+      L.polyline(line.points as unknown as L.LatLngExpression[], {
+        color: line.colour,
+        opacity: line.opacity,
+        weight: 2,
+        interactive: false,
+        className: "sanket-arc",
+      }).addTo(group);
+  }, [lines, shapes]);
 
   useEffect(() => {
     const group = bubbleLayer.current;
@@ -169,17 +266,23 @@ export function LeafletMap({
     const colour =
       tone === "dark" ? MAP.darkColours.bubble : MAP.colours.bubble;
     for (const b of bubbles ?? []) {
-      L.circleMarker(b.latLng, {
+      const marker = L.circleMarker(b.latLng, {
         radius: b.radius,
-        color: colour,
-        weight: 1,
-        fillColor: colour,
-        fillOpacity: MAP.bubbleFillOpacity,
+        color: b.stroke ?? colour,
+        weight: b.weight ?? 1,
+        opacity: 1,
+        fillColor: b.fill ?? colour,
+        fillOpacity: b.fillOpacity ?? MAP.bubbleFillOpacity,
         className: "sanket-bubble",
       })
-        .bindTooltip(b.tooltip)
-        .on("click", () => latest.current.onSelect(b.code))
-        .addTo(group);
+        .bindTooltip(b.label ? escapeHtml(b.label) : b.tooltip, {
+          permanent: Boolean(b.label),
+          direction: b.label ? "right" : "auto",
+          offset: b.label ? [b.radius, 0] : [0, 0],
+          className: b.label ? "sanket-node-label" : "",
+        })
+        .on("click", () => latest.current.onSelect(b.code));
+      marker.addTo(group);
     }
   }, [bubbles, shapes, tone]);
 

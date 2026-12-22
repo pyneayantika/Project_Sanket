@@ -8,3 +8,6 @@ export const EVENT_WATERFALL_COLOURS = {
   claims: "#cc79a7",
   total: "#1f4b6e",
 } as const;
+
+/** The waterfall on the dark Event Simulator (ADR-085): the total bar in dash-ink-soft. */
+export const EVENT_WATERFALL_DARK_TOTAL = "#bfd5d9";

@@ -189,3 +189,77 @@ describe("Event simulator: defining the event", () => {
     ).toHaveTextContent("₹1.60 cr");
   });
 });
+
+describe("Event simulator: side panel in the dashboard look (ADR-085)", () => {
+  function runOdisha() {
+    const { store } = setup();
+    const before = within(
+      screen.getByRole("complementary", { name: "Event panel" }),
+    );
+    expect(before.getByRole("button", { name: "Event setup" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      before.getByRole("button", { name: "Largest losses" }),
+    ).toBeDisabled();
+    expect(screen.queryByTestId("event-waterfall")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Odisha coast cyclone" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Odisha coast cyclone" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Run event" }));
+    const input = store.getState().engineInput("2026-12-18T00:00:00Z")!;
+    act(() =>
+      store.setState({
+        results: { status: "ready", output: runEngine(input) },
+      }),
+    );
+    return within(screen.getByRole("complementary", { name: "Event panel" }));
+  }
+
+  it("opens on the setup, then shows the largest losses once the event has run", () => {
+    const after = runOdisha();
+    expect(after.getByText("Cyclone 85/100 · 7 districts")).toBeInTheDocument();
+    expect(
+      after.getByRole("button", { name: "Largest losses" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    // The only district with exposure is selected: its loss is the whole group loss.
+    expect(
+      after.getByRole("heading", { name: "Odisha 7" }),
+    ).toBeInTheDocument();
+    expect(
+      after.getByText("Share of group loss").nextSibling,
+    ).toHaveTextContent("100.0%");
+    const list = after.getByRole("list", { name: "Largest event losses" });
+    expect(within(list).getAllByRole("button")).toHaveLength(1);
+    expect(within(list).getByRole("button")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("switches to the suggested actions and back to the setup", () => {
+    const panel = runOdisha();
+    fireEvent.click(panel.getByRole("button", { name: "Suggested actions" }));
+    expect(
+      panel.getByRole("region", { name: "Suggested actions" }),
+    ).toHaveTextContent(/not advice/);
+    fireEvent.click(panel.getByRole("button", { name: "Event setup" }));
+    expect(
+      panel.getByRole("button", { name: "This event is running" }),
+    ).toBeDisabled();
+    expect(
+      panel.getByText(/Illustrative, not a catastrophe model/),
+    ).toBeInTheDocument();
+  });
+
+  it("draws the waterfall bars over the map once the event has run", () => {
+    runOdisha();
+    expect(
+      screen.getByTestId("event-waterfall").querySelectorAll("[data-step]"),
+    ).toHaveLength(4);
+  });
+});
