@@ -797,6 +797,25 @@
 
 ---
 
+### ADR-087 · 2026-12-22 · Overview in the GroupOverviewScreen layout
+- **Decision (PO request):** the Overview (`/`) moves to the design system's GroupOverviewScreen layout, titled "Group risk command view": dark ground, indigo tiles (`#1c2747`) and the overview accent (`#a9b6f7`), set by `DASH_THEMES` (`/` → `overview`) and `.dash.dash-overview`. Three columns:
+  - **Left:** the four headline tiles (same labels and figures as before); Red, Amber and Green exposure tiles with the hotspot count; compact bands by entity; and "Climate loss by horizon".
+  - **Middle:** India shaded by group exposure in the accent (opacity rises with √exposure; not hazard), with only group hotspots in Red. Hotspots are grouped by state; choosing a group, a pin or a register card zooms to numbered pins that match the register (0.6 s, or a jump with reduced motion), and "Show all India" zooms back out.
+  - **Right:** the numbered hotspot register.
+  The full "Exposure by entity and RAG band" chart and the hotspot table stay below as the readable alternative. "Climate loss by horizon" is ΔECL + AAL from three chronic side runs on the header's scenario. They start only once the page has its own figures, so the first paint is not slowed. Settings are in `MAP.overviewDark` and helpers in `src/lib/overview.ts`. Map circles with a number are keyboard-focusable markers.
+- **Why:** the PO's design system sets this layout for the group status summary. All figures are the engine's own; no formula changes.
+- **Alternatives:**
+  - A horizon switch on the page, as in the design study: the header already sets it, as in ADR-086.
+  - Dropping the full chart and table: rejected, because every map and chart keeps a table.
+  - The design's SVG map: Leaflet is kept, for the same boundaries and tooltips as the other tabs.
+- **Consequences:**
+  - The h1 is now "Group risk command view" (smoke test updated).
+  - Text on the Red tile is light, because dark text on `#d55e00` is under 4.5:1 at 12 px; Amber and Green keep dark text.
+  - The AAL caveat moved from the loss tile to a line under the tiles.
+  - Fixed along the way: hidden "how this is calculated" popovers and screen-reader-only chart tables no longer widen the page on phones (Entities overflowed by 29 px).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
