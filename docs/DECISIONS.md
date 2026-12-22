@@ -837,6 +837,23 @@
 
 ---
 
+### ADR-089 · 2026-12-22 · Backtest Lab in the GroupOverviewScreen layout
+- **Decision (PO request):** the Backtest Lab moves to the design system's GroupOverviewScreen layout, which its notes name for "the Backtest Lab with hits and misses in the four band tiles". It uses the Overview accent (`/backtest` → `overview`). The printable slide (`/backtest/slide`) stays light, so it prints on white.
+  - **Left column:** the settings (event, stress definition), then four outcome tiles for the chosen method (hits, misses, false alarms, all clear, each with its share of the districts counted), its headline and four key metrics (hit rate, precision, lift, median lead time).
+  - **Centre:** the outcome map fills the column height on the dark map. The method switch (Chronic score / Early warning) floats top left and the legend with counts top right. One switch drives the tiles, map and register.
+  - **Right:** the register of every district flagged or stressed, the map's table alternative. It is scrollable and keyboard-focusable.
+  - **Below:** the two method cards with confusion tables and the slide link, the metrics table with definitions, the segment table, then the DPD upload.
+  - On the dark map, "all clear" and "not evaluated" take darker colours (`BACKTEST_OUTCOME_DARK`); hits, misses and false alarms keep their Okabe–Ito colours. Tile text passes 4.5:1 on each tile.
+- **Why:** the PO's design system puts status summaries on this layout. All numbers are the engine's own; no formula, metric or run change. The method-demo banner stays above the results.
+- **Alternatives:**
+  - Settings below the tiles: the tiles then pushed the form down when the run finished (CLS 0.13 > 0.1).
+  - The DPD upload at the top, as before: it is used rarely and sat between the banner and the results.
+- **Consequences:**
+  - The wide metrics and segment tables scroll sideways on a phone instead of widening the page.
+  - The register replaced the collapsed "Districts flagged or stressed" list under the map; tests read the same table.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

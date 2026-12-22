@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087) and Scenarios (ADR-088) done. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088) and Backtest Lab (ADR-089) done. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,26 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Backtest Lab (ADR-089)
+**Did (PO request):** the Backtest Lab in the GroupOverviewScreen layout, with the Overview accent.
+- **Left:** the settings, then four outcome tiles (hits, misses, false alarms, all clear), the headline and four key metrics for the chosen method.
+- **Centre:** the full-height dark outcome map, with the method switch and the legend floating over it.
+- **Right:** the register of flagged or stressed districts.
+- **Below:** the method cards, metrics, segments and the DPD upload.
+- The printable slide stays light. No engine, metric or methodology change; the method-demo banner is unchanged.
+
+**Tests:**
+- Passing: lint, typecheck, 1,047 unit tests and coverage gates; perf 4 of 4; the build; e2e 22 of 22 locally, axe clean, CLS under 0.1.
+- New tests: outcome tiles and dark colours; the tiles and key metrics follow the method switch and match the engine; the slide stays light.
+- Fixed on the way: the register's keyboard access (axe) and a layout shift from the tiles.
+
+**Next:**
+1. PO reviews the live Backtest Lab.
+2. Business Case in the design system (LendingScreen), on request; it is the last tab in the pass.
+
+**Open questions / decisions needed:**
+- Should E-01 run on its own (a separate Playwright project)? Still open from ADR-088.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Scenarios (ADR-088)
 **Did (PO request):** the Scenario Explorer in the HazardMapScreen layout.
