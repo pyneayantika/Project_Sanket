@@ -870,6 +870,20 @@
 
 ---
 
+### ADR-091 · 2026-12-22 · Assumptions in the LendingScreen layout
+- **Decision (PO request):** the Assumptions page moves to the design system's LendingScreen layout, which its notes name for Entities, Business Case and Assumptions. It uses the lending accent (`/assumptions` → `lending`).
+  - **Header:** the title, with the default/custom status line and "Reset to defaults" beside it.
+  - **Figures strip:** editable values (28), values changed from METHODOLOGY.md, group ΔECL with the current values and context, and the PD uplift cap U_MAX.
+  - **Input panels**, in a two-column grid: β; γ and caps; damage ratios and frequency.
+  - **Sensitivity panel:** gains a range chart above its table. The accent bar spans ΔECL from β × 0.5 to β × 1.5 for the group and each lending entity, a light tick marks the current β, and the values are printed beside each bar.
+  - **Full width below:** the read-only thresholds and the register.
+  - The wide tables scroll sideways on a phone.
+- **Why:** the PO's design system: figures, a chart and the table under it, one accent. No coefficient, limit, formula or engine change; edits still live in memory only.
+- **Alternatives:** a chart of β by segment. It would only restate the editable grid, whereas the sensitivity range is the one result on this page.
+- **Consequences:** Data, Regulatory, Ask Sanket and Export still use the light palette.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
