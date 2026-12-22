@@ -15,12 +15,13 @@ export const NAV_ITEMS = [
 ] as const;
 
 /** Accent of a dashboard tab (Sanket design system: one accent per tab). */
-export type DashAccent = "map" | "event";
+export type DashAccent = "map" | "event" | "lending";
 
-/** Tabs already in the dashboard look (ADR-083, ADR-085); the others keep the light palette. */
+/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086); the others keep the light palette. */
 export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
   "/map": "map",
   "/simulator": "event",
+  "/entities": "lending",
 };
 
 export function dashAccent(pathname: string): DashAccent | null {

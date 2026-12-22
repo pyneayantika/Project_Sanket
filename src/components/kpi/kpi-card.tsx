@@ -5,6 +5,7 @@ export function KpiCard({
   note,
   badge,
   info,
+  strip = false,
 }: {
   label: string;
   /** Usually an <InfoRef>, shown after the label. */
@@ -13,9 +14,17 @@ export function KpiCard({
   note?: React.ReactNode;
   /** Short text next to the value, e.g. the RAG band (never colour alone). */
   badge?: React.ReactNode;
+  /** One cell of a figures strip (LendingScreen, ADR-086): no own border, the strip divides. */
+  strip?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-border p-4">
+    <div
+      className={
+        strip
+          ? "flex flex-col gap-1 px-5 py-4"
+          : "flex flex-col gap-1 rounded-md border border-border p-4"
+      }
+    >
       <dt className="flex items-center gap-1.5 text-xs tracking-wide text-muted-foreground">
         {label}
         {info}

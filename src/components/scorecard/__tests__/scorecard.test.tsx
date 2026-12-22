@@ -1,12 +1,12 @@
 /** Lending scorecards (PRD M3, ROADMAP 3.4). */
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { InfoRef } from "@/components/kpi/info-ref";
 import { EntityScorecards } from "@/components/scorecard/entity-scorecards";
 import { SegmentTable } from "@/components/scorecard/segment-table";
 import { TopDistrictsTable } from "@/components/scorecard/top-districts-table";
 import { METHODOLOGY_DOC_URL, RUPEES_PER_CRORE } from "@/config";
-import { runEngine, type EngineOutput } from "@/engine";
+import { runEngine, type EngineInput, type EngineOutput } from "@/engine";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import { segmentRows, topDistrictsByDeltaEcl } from "@/lib/scorecard";
 import { createAppStore, type AppState } from "@/store/app-store";
@@ -235,5 +235,93 @@ describe("TopDistrictsTable", () => {
     expect(
       screen.getByText("No scored loans for this entity."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Entities in the LendingScreen layout (ADR-086)", () => {
+  const LOANS = [
+    loan({ ead_inr: 10 * cr, pd_base: 0.04 }),
+    loan({ loan_id: "L2", district_code: "102", ead_inr: 30 * cr }),
+    loan({
+      loan_id: "H1",
+      entity: "HFC",
+      segment: "HFC_HOME",
+      ead_inr: 50 * cr,
+      pd_base: 0.01,
+      lgd_base: 0.25,
+      secured: true,
+    }),
+  ];
+  const engine = () => ({
+    engine: { run: async (input: EngineInput) => runEngine(input) },
+    terminate: vi.fn(),
+  });
+
+  function renderWithBook(horizon: "baseline" | "2050" = "baseline") {
+    const store = createAppStore({
+      load: { status: "ready" },
+      hazard: HAZARD,
+      demo: { loans: LOANS, policies: [] },
+    });
+    act(() => store.getState().setHorizon(horizon));
+    const input = store.getState().engineInput("2026-12-22T00:00:00Z")!;
+    act(() =>
+      store.setState({
+        results: { status: "ready", output: runEngine(input) },
+      }),
+    );
+    render(
+      <AppStoreProvider store={store}>
+        <EntityScorecards createEngine={engine} />
+      </AppStoreProvider>,
+    );
+    return store;
+  }
+
+  it("shows exposure by band and districts by average PD, each with a table", () => {
+    renderWithBook();
+    const bands = screen.getByRole("table", { name: "Exposure by risk band" });
+    expect(within(bands).getAllByRole("row")).toHaveLength(4);
+    const pd = screen.getByRole("table", { name: "Districts by average PD" });
+    // Two NBFC districts, counted once on base PD and once with climate.
+    const counts = within(pd)
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) =>
+        within(r)
+          .getAllByRole("cell")
+          .map((c) => Number(c.textContent)),
+      );
+    expect(counts.reduce((a, [b]) => a + b!, 0)).toBe(2);
+    expect(counts.reduce((a, [, c]) => a + c!, 0)).toBe(2);
+  });
+
+  it("runs the three horizons beside the page and marks the header's horizon", async () => {
+    renderWithBook("2050");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Running the three horizons",
+    );
+    const bars = await screen.findByTestId("horizon-bars");
+    expect(bars.querySelectorAll("[data-horizon]")).toHaveLength(3);
+    expect(bars.querySelector("[data-current]")).toHaveAttribute(
+      "data-horizon",
+      "2050",
+    );
+    const table = screen.getByRole("table", { name: "ΔECL by horizon" });
+    expect(
+      within(table)
+        .getAllByRole("row")
+        .map((r) => r.firstChild!.textContent),
+    ).toEqual(["Baseline", "2030 delayed", "2050 delayed"]);
+  });
+
+  it("the entity switch keeps the horizon runs and shows Housing finance's own", async () => {
+    renderWithBook();
+    await screen.findByTestId("horizon-bars");
+    fireEvent.click(screen.getByRole("tab", { name: "Housing finance" }));
+    expect(screen.getByTestId("horizon-bars")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Housing finance" })).toHaveClass(
+      "bg-brand",
+    );
   });
 });

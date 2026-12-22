@@ -6,6 +6,7 @@ export type { ChangeBinKey } from "@/config/scenario-explorer";
 export {
   EVENT_WATERFALL_COLOURS,
   EVENT_WATERFALL_DARK_TOTAL,
+  LENDING_CHARTS,
 } from "@/config/charts";
 export { SUGGESTED_ACTIONS, SUGGESTED_ACTIONS_NOTE } from "@/config/actions";
 export type {

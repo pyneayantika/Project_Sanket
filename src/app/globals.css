@@ -159,6 +159,14 @@
     --brand: #dd9bc4;
   }
 
+  /* LendingScreen (ADR-086): slate ground, panels on the dark ground, lending accent. */
+  .dash.dash-lending {
+    --background: #1a313c;
+    --card: #04151a;
+    --ring: #6fbdec;
+    --brand: #6fbdec;
+  }
+
   /* District names beside the event's loss circles. */
   .dash .leaflet-tooltip.sanket-node-label {
     border: 0;
