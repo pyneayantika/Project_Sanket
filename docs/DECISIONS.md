@@ -854,6 +854,22 @@
 
 ---
 
+### ADR-090 · 2026-12-22 · Business Case in the LendingScreen layout
+- **Decision (PO request):** the Business Case moves to the design system's LendingScreen layout, which its notes name for Entities, Business Case and Assumptions ("how much" or "which"). It uses the lending accent (`/business-case` → `lending`).
+  - **Header:** the title, with the case switch (Conservative / Base / Optimistic), "Reset all inputs" and "Export Excel" beside it. The illustrative note and the export note sit under it.
+  - **Figures strip:** annual benefit, net annual benefit, payback and 3-year ROI.
+  - **Charts:** two panels, annual benefit by lever and the 3-year cumulative net position.
+  - **Ranked table:** the levers ranked by annual benefit, with formula, on/off, benefit, share and a relative-size bar ("keep the table under the charts").
+  - **Inputs:** the lever panels (on/off, inputs, source tags, the hit-rate switch) in two columns, then the costs.
+  - The charts use the tab's one accent instead of five lever colours: an enabled lever is in the accent, one that is off is grey. In the cumulative chart, the build year's cost is grey below zero and later years are in the accent. `BUSINESS_CASE_COLOURS` is removed.
+- **Why:** the PO's design system: one accent per tab, the table under the charts. All figures are the engine's and the business-case function's own; no formula, default or export change.
+- **Alternatives:** keeping the five Okabe–Ito lever colours. They added nothing that the labels and values beside the bars did not already say, and the design allows one accent per tab.
+- **Consequences:**
+  - The chart's "Table view" disclosures are replaced by the ranked table (benefit) and a screen-reader table (cumulative).
+  - With this, every main tab is in the design system: Hazard Map, Event Simulator, Entities, Overview, Scenarios, Backtest Lab and Business Case. Data, Assumptions, Regulatory, Ask and Export keep the light palette.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

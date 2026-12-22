@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088) and Backtest Lab (ADR-089) done. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088), Backtest Lab (ADR-089) and Business Case (ADR-090) done; all main tabs are in the design system. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,28 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Business Case (ADR-090)
+**Did (PO request):** the Business Case in the LendingScreen layout, with the lending accent.
+- The header with the case switch, reset and Export Excel.
+- A figures strip (annual benefit, net, payback, 3-year ROI).
+- Two chart panels in the tab's one accent, with off levers and the build cost in grey.
+- The levers ranked under the charts, then the lever inputs in two columns and the costs.
+- No formula, default or export change. With this, all seven main tabs are in the design system.
+
+**Tests:**
+- Passing: lint, typecheck, unit tests and coverage gates; perf 4 of 4; the build.
+- E2E: 22 of 22 locally, including E-01 and axe.
+- New tests: the ranked lever table follows the levers; Business Case uses the lending accent.
+
+**Next:**
+1. PO reviews the live Business Case.
+2. 6.5: the demo video (PO records it) now that the UI pass is done.
+3. MVP gate interviews.
+
+**Open questions / decisions needed:**
+- Should the remaining light pages (Data, Assumptions, Regulatory, Ask, Export) also move to the dark look? The design system names Assumptions for LendingScreen.
+- Should E-01 run on its own? Still open from ADR-088.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Backtest Lab (ADR-089)
 **Did (PO request):** the Backtest Lab in the GroupOverviewScreen layout, with the Overview accent.
