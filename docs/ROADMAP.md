@@ -97,6 +97,7 @@
 - [x] 6.3 M10 UI with "data sent" disclosure; opt-in in YOUR DATA mode
 - [x] 6.4 E2E E-09, E-10, E-14, E-15
 - [ ] 6.4b UI design pass: dark dashboard look, one tab per branch (ADR-083). Done: Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088), Backtest Lab (ADR-089), Business Case (ADR-090), Assumptions (ADR-091), Data, Regulatory, Ask Sanket and Export on the dark ground (ADR-092). UI pass complete; printable pages stay light
+- [x] 6.4c Trial setup (PO request): pilot label, methodology page in the app, version-freeze note for trial participants (ADR-094)
 - [ ] 6.5 Demo video (2 minutes) + case study write-up for portfolio (case study done: `docs/CASE-STUDY.md`; video after the UI design pass, PO decision 2026-12-21)
 - [x] 6.6 SECURITY.md §2, then **release `v0.2.0`**
 

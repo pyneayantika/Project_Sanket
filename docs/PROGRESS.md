@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088), Backtest Lab (ADR-089) and Business Case (ADR-090), Assumptions (ADR-091) and the simple pages (ADR-092) done; the UI pass is complete. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088), Backtest Lab (ADR-089) and Business Case (ADR-090), Assumptions (ADR-091) and the simple pages (ADR-092) done; the UI pass is complete. Trial setup added (ADR-094). Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,27 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Trial setup (ADR-094)
+**Did (PO request, before real-data trials):**
+- **Pilot label:** a "Pilot" chip next to "Methodology v0.12" in the header.
+- **Methodology page:** a read-only page at `/methodology`, built from METHODOLOGY.md. The header link and every ⓘ reference go there instead of GitHub; the ⓘ links land on their section.
+- **Trial notes:** a "For trial participants" panel. It says this is a pilot model, that the version stays fixed during a trial (any change comes with a new version, a dated note and notice), and that users should quote the version in feedback.
+
+**Tests:**
+- Passing: lint, typecheck, unit tests (1056) and coverage gates; perf 4 of 4; the build.
+- New tests:
+  - parser and page tests, including that every ⓘ section has an anchor and that no links or HTML get through;
+  - an e2e test that clicks the header link, follows a section link and runs axe.
+- E2E: 22 of 23 in a full local run. E-01 (Overview within 3 s) missed under parallel load and passed twice on its own; this is the open E-01 question.
+
+**Next:**
+1. PO: before inviting trial participants, agree each trial window and don't change the methodology version during it without notice.
+2. 6.5: the demo video (PO records it).
+3. MVP gate interviews.
+
+**Open questions / decisions needed:**
+- Should E-01 run on its own? Still open from ADR-088; it missed again under load today.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Methodology label links to METHODOLOGY.md (ADR-093)
 **Did (PO request):** the header's "Methodology v0.12" is now a link to `docs/METHODOLOGY.md` (new tab, same target as the ⓘ references). The label text is unchanged, as golden rule 7 requires.

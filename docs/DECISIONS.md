@@ -912,6 +912,31 @@
 
 ---
 
+### ADR-094 · 2026-12-22 · Trial setup: a pilot label, the methodology in the app and a version freeze
+- **Decision (PO request, before real-data trials):**
+  - **Pilot label:** the header shows "Methodology v0.12" with a "Pilot" chip. Its tooltip says the coefficients are illustrative assumptions, not validated parameters. The stage lives in `METHODOLOGY_STAGE` (`src/config/version.ts`); change it when the methodology leaves the pilot.
+  - **The methodology in the app:** a read-only page at `/methodology`, built from `docs/METHODOLOGY.md` when the site is built, so it always matches the deployed version.
+    - The header link and the ⓘ references now go there, in the same tab, instead of to GitHub (this replaces ADR-093's link target). The page keeps GitHub's heading anchors, so each ⓘ lands on its section.
+    - It has a contents list of the 15 sections and the version history at the top.
+    - Trial users no longer need the repository, so they don't see the decision log, progress notes or roadmap, and the links keep working if the repository goes private.
+  - **Version freeze:** the page opens with a "For trial participants" panel (text in `METHODOLOGY_TRIAL_TEXT`). It says three things:
+    - this is a pilot methodology, not advice;
+    - during a trial the version stays fixed; any change gets a new version, a dated note in the version history and notice to participants before it goes live;
+    - quote the version when sharing a figure or giving feedback.
+- **How it renders:** a small parser (`src/lib/methodology-doc.ts`) reuses Ask Sanket's inline Markdown (ADR-082). It handles headings, paragraphs, block quotes, lists, tables and code blocks. It allows no links (links to other repository files show as plain text) and no raw HTML. React renders everything as escaped text. No new dependency.
+- **Why:** a risk or audit team in a trial needs every figure tied to a model version, a rulebook it can read, and assurance that the model will not change mid-trial without notice.
+- **Alternatives:**
+  - Shortening the label to "v0.12": rejected.
+  - Linking to GitHub (ADR-093): this exposes internal documents and breaks if the repository goes private.
+  - A Markdown library: it would be a new dependency, and the document uses a small subset.
+- **Consequences:**
+  - A methodology change shows on the page after the next deploy, with no separate copy to update.
+  - `/methodology` is not in the side menu. It is reached from the header and the ⓘ references.
+  - The theme map gives it the dark ground with the base accent (ADR-092).
+  - The PO's trial process: before inviting participants, agree the trial window and do not bump `METHODOLOGY_VERSION` during it without notice (METHODOLOGY.md §14).
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
