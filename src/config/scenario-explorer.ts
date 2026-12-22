@@ -31,6 +31,11 @@ export const SCENARIO_EXPLORER = {
   ],
   /** Districts where the group has no exposure (no group district score). */
   noExposureColour: "#f2f2f2",
+  /**
+   * The dark map (ADR-088, HazardMapScreen): "little change" and "no exposure" become darker so
+   * they sit back on the dark ground; the other bins keep their colours.
+   */
+  dark: { flat: "#7f969e", noExposure: "#1f3d49" },
 } as const;
 
 export type ChangeBinKey = (typeof SCENARIO_EXPLORER.changeBins)[number]["key"];

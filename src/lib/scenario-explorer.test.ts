@@ -16,6 +16,7 @@ import {
   BASELINE_POINT,
   biggestMovers,
   changeBin,
+  binColour,
   changeColour,
   districtChanges,
   findSummary,
@@ -215,6 +216,22 @@ describe("district changes and the change layer", () => {
     expect(changeColour(changes, null)).toBe(
       SCENARIO_EXPLORER.noExposureColour,
     );
+  });
+
+  it("on the dark map, darkens only little change and no exposure (ADR-088)", () => {
+    const changes = new Map([
+      ["1", { code: "1", baseline: 50, selected: 62, change: 12, exposure: 1 }],
+      [
+        "3",
+        { code: "3", baseline: 50, selected: 50.5, change: 0.5, exposure: 1 },
+      ],
+    ]);
+    expect(changeColour(changes, "1", true)).toBe("#d55e00");
+    expect(changeColour(changes, "3", true)).toBe(SCENARIO_EXPLORER.dark.flat);
+    expect(changeColour(changes, "2", true)).toBe(
+      SCENARIO_EXPLORER.dark.noExposure,
+    );
+    expect(binColour("flat")).toBe("#d9d9d9");
   });
 });
 

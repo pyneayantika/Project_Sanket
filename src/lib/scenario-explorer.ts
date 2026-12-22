@@ -179,14 +179,23 @@ export function changeBin(change: number): ChangeBinKey {
   throw new Error("unreachable: the last change bin has no bound");
 }
 
+/** The colour of a change bin; on the dark map "little change" is darker (ADR-088). */
+export function binColour(key: ChangeBinKey, dark = false): string {
+  if (dark && key === "flat") return SCENARIO_EXPLORER.dark.flat;
+  return SCENARIO_EXPLORER.changeBins.find((b) => b.key === key)!.colour;
+}
+
 export function changeColour(
   changes: ReadonlyMap<string, DistrictChange>,
   code: string | null,
+  dark = false,
 ): string {
   const c = code ? changes.get(code) : undefined;
-  if (!c) return SCENARIO_EXPLORER.noExposureColour;
-  const key = changeBin(c.change);
-  return SCENARIO_EXPLORER.changeBins.find((b) => b.key === key)!.colour;
+  if (!c)
+    return dark
+      ? SCENARIO_EXPLORER.dark.noExposure
+      : SCENARIO_EXPLORER.noExposureColour;
+  return binColour(changeBin(c.change), dark);
 }
 
 export type PerilChange = { peril: Peril; change: number };

@@ -82,7 +82,7 @@ function renderPage(store = makeStore()) {
 }
 
 describe("Scenario Explorer", () => {
-  it("shows the 3 × 3 matrix from the engine, baseline once", async () => {
+  it("shows the scenario × year matrix from the engine, baseline once beside it", async () => {
     renderPage();
     expect(
       screen.getByRole("heading", { level: 1, name: "Scenario Explorer" }),
@@ -97,7 +97,10 @@ describe("Scenario Explorer", () => {
       "OrderlyNet Zero 2050 · SSP1-2.6",
     );
     const base = groupLoss("baseline", "delayed");
-    expect(within(table).getByText(formatCrore(base.loss))).toBeInTheDocument();
+    // Baseline is shown once, beside the matrix (the same for every scenario).
+    expect(screen.getByTestId("baseline-line")).toHaveTextContent(
+      formatCrore(base.loss),
+    );
     // Every future cell is a button with the engine's group loss.
     const buttons = within(table).getAllByRole("button");
     expect(buttons).toHaveLength(6);
@@ -192,6 +195,46 @@ describe("Scenario Explorer", () => {
       expect(screen.getByRole("alert")).toHaveTextContent(
         "The scenario runs failed: worker down",
       ),
+    );
+  });
+});
+
+describe("Scenarios in the HazardMapScreen layout (ADR-088)", () => {
+  it("the picker over the map and the matrix cells set the same comparison", async () => {
+    renderPage();
+    await screen.findByRole("heading", {
+      name: "Biggest movers: 2050 · Hothouse",
+    });
+    const years = screen.getByRole("group", { name: "Year to compare" });
+    const scenarios = screen.getByRole("group", {
+      name: "Scenario to compare",
+    });
+    expect(within(years).getByRole("button", { name: "2050" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(within(years).getByRole("button", { name: "2030" }));
+    fireEvent.click(within(scenarios).getByRole("button", { name: "Orderly" }));
+    expect(
+      screen.getByRole("heading", { name: "Biggest movers: 2030 · Orderly" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /^2030 · Orderly: group loss/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("sums up the chosen comparison beside the matrix", async () => {
+    renderPage();
+    await screen.findByRole("heading", { name: /^Biggest movers/ });
+    const hot = groupLoss("2050", "hothouse");
+    const base = groupLoss("baseline", "delayed");
+    const stat = screen.getByText(
+      "Climate loss, 2050 · Hothouse",
+    ).parentElement!;
+    expect(stat).toHaveTextContent(formatCrore(hot.loss));
+    const diff = hot.loss - base.loss;
+    expect(stat).toHaveTextContent(
+      `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${formatCrore(Math.abs(diff))} vs baseline`,
     );
   });
 });
