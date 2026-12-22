@@ -21,6 +21,22 @@
 
 ## Session log
 
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Business case document
+**Did (PO request):** wrote `docs/BUSINESS.md`, the business case in plain words, built from BRIEF, CASE-STUDY, RELEASE-PLAN and METHODOLOGY §13. It covers:
+- the problem, the product and how it works (with a flow diagram);
+- why it is built this way;
+- value by user and the five rupee levers, with the worked example;
+- market models and where the MVP stands, including what is not proven;
+- lessons and the V1 and V2 plans;
+- the end goal;
+- three ways to try it, risks and a plain-words glossary.
+
+Linked from the README docs table. No code change.
+
+**Tests:** unit tests pass, including the README contract test.
+
+**Next:** unchanged; 6.5 demo video and the MVP gate interviews.
+
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Trial setup (ADR-094)
 **Did (PO request, before real-data trials):**
 - **Pilot label:** a "Pilot" chip next to "Methodology v0.12" in the header.
