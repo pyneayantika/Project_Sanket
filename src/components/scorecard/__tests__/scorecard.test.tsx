@@ -272,7 +272,7 @@ describe("Entities in the LendingScreen layout (ADR-086)", () => {
     );
     render(
       <AppStoreProvider store={store}>
-        <EntityScorecards createEngine={engine} />
+        <EntityScorecards createEngine={engine} horizonDeferMs={0} />
       </AppStoreProvider>,
     );
     return store;

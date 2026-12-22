@@ -34,12 +34,14 @@ const same = (a: readonly unknown[], b: readonly unknown[]) =>
  * @param depsOf  the state the runs depend on
  * @param build   the inputs to run, or null for nothing to run (idle)
  * @param finish  turns the outputs (same order as the inputs) into the value shown
+ * @param deferMs wait this long before starting (a newer state restarts the wait)
  */
 export function useSideRuns<T>(
   depsOf: (s: AppStore) => readonly unknown[],
   build: (s: AppStore, computedAt: string) => EngineInput[] | null,
   finish: (outputs: EngineOutput[], s: AppStore) => T,
   createEngine: CreateEngine = createEngineWorker,
+  deferMs = 0,
 ): SideRuns<T> {
   const api = useAppStoreApi();
   const deps = useAppStore(useShallow(depsOf));
@@ -52,34 +54,45 @@ export function useSideRuns<T>(
     if (!inputs) return;
     const runDeps = depsOf(state);
     let cancelled = false;
-    const { engine, terminate } = createEngine();
-    void (async () => {
-      try {
-        const outputs: EngineOutput[] = [];
-        for (const input of inputs) {
-          const out = await engine.run(input);
-          if (cancelled) return;
-          outputs.push(out);
-        }
-        setDone({ inputs: runDeps, ok: true, value: finish(outputs, state) });
-      } catch (e) {
-        if (!cancelled)
+    let stop: (() => void) | null = null;
+    const start = () => {
+      const { engine, terminate } = createEngine();
+      stop = terminate;
+      void (async () => {
+        try {
+          const outputs: EngineOutput[] = [];
+          for (const input of inputs) {
+            const out = await engine.run(input);
+            if (cancelled) return;
+            outputs.push(out);
+          }
           setDone({
             inputs: runDeps,
-            ok: false,
-            message: e instanceof Error ? e.message : String(e),
+            ok: true,
+            value: finish(outputs, state),
           });
-      } finally {
-        terminate();
-      }
-    })();
+        } catch (e) {
+          if (!cancelled)
+            setDone({
+              inputs: runDeps,
+              ok: false,
+              message: e instanceof Error ? e.message : String(e),
+            });
+        } finally {
+          terminate();
+        }
+      })();
+    };
+    const timer = deferMs > 0 ? setTimeout(start, deferMs) : null;
+    if (!timer) start();
     return () => {
       cancelled = true;
-      terminate();
+      if (timer) clearTimeout(timer);
+      stop?.();
     };
     // `deps` holds every dependency of the run; build/finish/depsOf are fixed per caller.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, createEngine, ...deps]);
+  }, [api, createEngine, deferMs, ...deps]);
 
   if (!jobs) return { status: "idle" };
   if (!done || !same(done.inputs, deps)) return { status: "running" };

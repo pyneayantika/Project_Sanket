@@ -17,6 +17,13 @@ export const EVENT_WATERFALL_DARK_TOTAL = "#bfd5d9";
  * districts into bins of `pdBinWidth`; the last bin holds every district at or above
  * `pdBinWidth × (pdBins − 1)`. Grey is the base case, the tab accent the climate case.
  */
+/**
+ * Background horizon runs on Overview and Entities (ADR-086, ADR-087): they start this long
+ * after the page shows its own figures, so landing on a page stays light and a quick visit
+ * costs nothing.
+ */
+export const HORIZON_RUNS = { deferMs: 1500 } as const;
+
 export const LENDING_CHARTS = {
   pdBinWidth: 0.01,
   pdBins: 12,

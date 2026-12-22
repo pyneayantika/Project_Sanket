@@ -44,6 +44,9 @@ test("E-01 Overview: demo KPIs, DEMO banner and methodology version within 3 s",
   await expect(page.getByText("Group exposure")).toBeVisible({
     timeout: 60_000,
   });
+  // Leave the warm-up page so its background work (the Overview's horizon runs, ADR-087)
+  // does not share the CPU with the timed visit: a visitor has one Overview open, not two.
+  await page.goto("about:blank");
 
   const fresh = await page.context().newPage();
   const started = Date.now();

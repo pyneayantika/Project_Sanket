@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import {
   CONCENTRATION,
+  HORIZON_RUNS,
   HORIZONS,
   ILLUSTRATIVE_CLAIMS_LABEL,
   MAP,
@@ -56,7 +57,7 @@ const COLUMN_HEIGHT = "xl:h-[calc(100vh-12rem)] xl:min-h-[640px]";
 const DARK = MAP.overviewDark;
 
 // Three chronic runs for "Climate loss by horizon", started once the page has its own figures
-// so they never slow the first paint.
+// and HORIZON_RUNS.deferMs later, so they never slow the first paint.
 const depsOf = (s: AppStore) => [
   s.hazard,
   s.demo,
@@ -89,9 +90,12 @@ const horizonName = (h: Horizon, scenario: Scenario) =>
 
 export function GroupOverview({
   createEngine,
+  horizonDeferMs = HORIZON_RUNS.deferMs,
 }: {
   /** Tests pass a fake engine; the page uses a short-lived worker. */
   createEngine?: CreateEngine;
+  /** Wait before the horizon runs (tests pass 0). */
+  horizonDeferMs?: number;
 } = {}) {
   const output = useAppStore(selectOutput);
   const running = useAppStore((s) => s.results.status === "running");
@@ -104,7 +108,13 @@ export function GroupOverview({
     moved: false,
   });
 
-  const horizons = useSideRuns(depsOf, build, finish, createEngine);
+  const horizons = useSideRuns(
+    depsOf,
+    build,
+    finish,
+    createEngine,
+    horizonDeferMs,
+  );
 
   const kpis = useMemo(() => (output ? overviewKpis(output) : null), [output]);
   const bars = useMemo(() => (output ? entityBandBars(output) : []), [output]);

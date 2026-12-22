@@ -292,7 +292,7 @@ describe("Overview command view (ADR-087)", () => {
     );
     render(
       <AppStoreProvider store={store}>
-        <GroupOverview createEngine={engine} />
+        <GroupOverview createEngine={engine} horizonDeferMs={0} />
       </AppStoreProvider>,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -325,7 +325,7 @@ describe("Overview command view (ADR-087)", () => {
     });
     render(
       <AppStoreProvider store={store}>
-        <GroupOverview createEngine={createEngine} />
+        <GroupOverview createEngine={createEngine} horizonDeferMs={0} />
       </AppStoreProvider>,
     );
     expect(createEngine).not.toHaveBeenCalled();

@@ -9,7 +9,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { InsuranceScorecard } from "@/components/scorecard/insurance-scorecard";
 import { LendingScorecard } from "@/components/scorecard/lending-scorecard";
-import { ENTITIES, ENTITY_LABELS } from "@/config";
+import { ENTITIES, ENTITY_LABELS, HORIZON_RUNS } from "@/config";
 import type { EntityCode } from "@/config";
 import { deltaEclByHorizon, horizonInputs } from "@/lib/lending-charts";
 import { LENDING_ENTITIES } from "@/lib/scorecard";
@@ -17,15 +17,20 @@ import { selectOutput, type AppState, type AppStore } from "@/store/app-store";
 import { useAppStore } from "@/store/provider";
 import { useSideRuns, type CreateEngine } from "@/store/use-side-runs";
 
-/** The horizon runs depend on the book, the coefficients and the header's scenario only. */
+/**
+ * The horizon runs depend on the book, the coefficients and the header's scenario only. They
+ * start once the page has its own figures (and HORIZON_RUNS.deferMs later), never alongside them.
+ */
 const depsOf = (s: AppState) => [
   s.hazard,
   s.demo,
   s.upload,
   s.assumptions,
   s.scenario,
+  selectOutput(s) !== null,
 ];
 const build = (s: AppStore, at: string) => {
+  if (!selectOutput(s)) return null;
   const base = s.engineInput(at);
   return base ? horizonInputs(base, s.scenario) : null;
 };
@@ -33,16 +38,20 @@ const build = (s: AppStore, at: string) => {
 export function EntityScorecards({
   initial = "NBFC",
   createEngine,
+  horizonDeferMs = HORIZON_RUNS.deferMs,
 }: {
   initial?: EntityCode;
   /** Engine for the horizon runs; defaults to a Web Worker (tests pass the engine API). */
   createEngine?: CreateEngine;
+  /** Wait before the horizon runs (tests pass 0). */
+  horizonDeferMs?: number;
 }) {
   const horizons = useSideRuns(
     depsOf,
     build,
     (outputs) => deltaEclByHorizon(outputs, LENDING_ENTITIES),
     createEngine,
+    horizonDeferMs,
   );
   const output = useAppStore(selectOutput);
   const running = useAppStore((s) => s.results.status === "running");
