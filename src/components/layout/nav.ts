@@ -17,16 +17,21 @@ export const NAV_ITEMS = [
 /** Accent of a dashboard tab (Sanket design system: one accent per tab). */
 export type DashAccent = "map" | "event" | "lending" | "overview";
 
-/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086, ADR-087, ADR-088); the others keep the light palette. */
+/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086, ADR-087, ADR-088, ADR-089); the others keep the light palette. */
 export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
   "/": "overview",
   "/map": "map",
   "/simulator": "event",
   "/entities": "lending",
   "/scenarios": "map",
+  "/backtest": "overview",
 };
 
+/** Pages under a dark tab that stay light: the printable slide (ADR-089). */
+const LIGHT_PATHS = ["/backtest/slide"];
+
 export function dashAccent(pathname: string): DashAccent | null {
+  if (LIGHT_PATHS.some((p) => isActivePath(pathname, p))) return null;
   const hit = Object.keys(DASH_THEMES).find((href) =>
     isActivePath(pathname, href),
   );

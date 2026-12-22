@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BacktestLab, BacktestSlide } from "@/components/backtest";
 import { BACKTEST_TEXT, DISCLAIMER, METHODOLOGY_VERSION } from "@/config";
 import { eventSeries, runBacktest } from "@/engine/backtest";
+import { backtestInputs, metricRows } from "@/lib/backtest-lab";
 import { backtestFixture } from "@/lib/__tests__/backtest-fixture";
 import { createAppStore } from "@/store/app-store";
 import { AppStoreProvider } from "@/store/provider";
@@ -107,6 +108,47 @@ describe("BacktestLab", () => {
       within(list()).getByRole("row", { name: /Alpha, North/ }),
     ).toHaveTextContent("flagged 1 Apr 2024");
     expect(within(list()).queryByRole("row", { name: /Beta/ })).toBeNull();
+  });
+
+  it("command view (ADR-089): the tiles and key metrics follow the method switch and match the engine", async () => {
+    const store = storeWithData();
+    wrap(store, <BacktestLab createEngine={engine} />);
+    const tiles = await screen.findByTestId("outcome-tiles");
+    const { data, hazard } = backtestFixture();
+    const inputs = backtestInputs(
+      data,
+      hazard,
+      store.getState().assumptions,
+      store.getState().backtestSettings,
+    );
+    const expected = {
+      chronic: runBacktest(inputs.chronic),
+      acute: runBacktest(inputs.acute),
+    };
+    const counts = () =>
+      within(tiles)
+        .getAllByRole("definition")
+        .filter((_, i) => i % 2 === 0)
+        .map((d) => Number(d.textContent));
+    const m = expected.acute.metrics;
+    expect(counts()).toEqual([m.tp, m.fn, m.fp, m.tn]);
+    expect(within(tiles).getByText("Hits")).toBeInTheDocument();
+    const metrics = screen.getByLabelText("Key metrics");
+    const recall = metricRows(expected).find(
+      (r) => r.label === "Hit rate (recall)",
+    )!;
+    expect(metrics).toHaveTextContent(`Hit rate (recall)${recall.acute}`);
+    expect(
+      screen.getByRole("heading", { name: "Outcomes: early warning" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Chronic score" }));
+    const c = expected.chronic.metrics;
+    expect(counts()).toEqual([c.tp, c.fn, c.fp, c.tn]);
+    expect(metrics).toHaveTextContent(`Hit rate (recall)${recall.chronic}`);
+    expect(
+      screen.getByRole("heading", { name: "Outcomes: chronic score" }),
+    ).toBeInTheDocument();
   });
 
   it("editing the stress definition reruns; an out-of-range value is flagged and not used", async () => {

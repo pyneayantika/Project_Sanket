@@ -136,6 +136,18 @@ export const BACKTEST_OUTCOME_STYLE: Readonly<
   none: { label: "Not evaluated (no lending book)", colour: "#FFFFFF" },
 };
 
+/**
+ * The dark command view (ADR-089, GroupOverviewScreen): "all clear" and "not evaluated" become
+ * darker so hits, misses and false alarms stand out; text on each outcome tile passes 4.5:1.
+ */
+export const BACKTEST_OUTCOME_DARK: Readonly<{
+  colour: Partial<Record<BacktestOutcomeCode | "none", string>>;
+  tileText: Record<BacktestOutcomeCode, string>;
+}> = {
+  colour: { TN: "#5d7680", none: "#1f3d49" },
+  tileText: { TP: "#fbfefb", FN: "#04151a", FP: "#04151a", TN: "#fbfefb" },
+};
+
 /** Method names shown in the Lab (§12.2, §12.6). */
 export const BACKTEST_METHOD_LABELS: Readonly<
   Record<BacktestFlagMethod, string>

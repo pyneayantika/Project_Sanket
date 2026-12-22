@@ -7,6 +7,7 @@ import {
   BACKTEST,
   BACKTEST_ACUTE_THRESHOLDS,
   BACKTEST_FLAG_METHODS,
+  BACKTEST_OUTCOME_DARK,
   BACKTEST_OUTCOME_STYLE,
   BACKTEST_PRESETS,
   BACKTEST_TEXT,
@@ -263,12 +264,53 @@ export function outcomeByDistrict(
   return new Map(result.outcomes.map((o) => [o.district_code, o.outcome]));
 }
 
+/** Outcome fill; on the dark map "all clear" and "not evaluated" are darker (ADR-089). */
+export function outcomeFill(key: BacktestOutcomeCode | "none", dark = false) {
+  return (
+    (dark ? BACKTEST_OUTCOME_DARK.colour[key] : undefined) ??
+    BACKTEST_OUTCOME_STYLE[key].colour
+  );
+}
+
 export function outcomeColour(
   outcomes: ReadonlyMap<string, BacktestOutcomeCode>,
   code: string | null,
+  dark = false,
 ): string {
   const o = code === null ? undefined : outcomes.get(code);
-  return BACKTEST_OUTCOME_STYLE[o ?? "none"].colour;
+  return outcomeFill(o ?? "none", dark);
+}
+
+export type OutcomeTile = {
+  key: BacktestOutcomeCode;
+  /** "Hits", "Misses", "False alarms", "All clear". */
+  label: string;
+  count: number;
+  /** Share of the districts evaluated, 0–1 (0 when none). */
+  share: number;
+};
+
+const TILE_LABELS: Record<BacktestOutcomeCode, string> = {
+  TP: "Hits",
+  FN: "Misses",
+  FP: "False alarms",
+  TN: "All clear",
+};
+
+/** The four outcome tiles of the command view, hits and misses first (ADR-089). */
+export function outcomeTiles(m: BacktestMetrics): OutcomeTile[] {
+  const counts: Record<BacktestOutcomeCode, number> = {
+    TP: m.tp,
+    FN: m.fn,
+    FP: m.fp,
+    TN: m.tn,
+  };
+  return (["TP", "FN", "FP", "TN"] as const).map((key) => ({
+    key,
+    label: TILE_LABELS[key],
+    count: counts[key],
+    share: m.districts > 0 ? counts[key] / m.districts : 0,
+  }));
 }
 
 /** One line for a district's tooltip / table cell: outcome, flag date and first stressed month. */

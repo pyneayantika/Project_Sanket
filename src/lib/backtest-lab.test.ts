@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BACKTEST,
+  BACKTEST_OUTCOME_DARK,
   BACKTEST_OUTCOME_STYLE,
   BACKTEST_PRESETS,
   BACKTEST_TEXT,
@@ -21,6 +22,8 @@ import {
   outcomeByDistrict,
   outcomeColour,
   outcomeDetail,
+  outcomeFill,
+  outcomeTiles,
   presetById,
   ruleText,
   segmentRows,
@@ -243,5 +246,54 @@ describe("map", () => {
       backtestFixture();
     const codes = new Set(hazard.map((h) => h.district_code));
     expect(data.dpd.every((r) => codes.has(r.district_code))).toBe(true);
+  });
+});
+
+describe("command view helpers (ADR-089)", () => {
+  const metrics = {
+    tp: 3,
+    fp: 1,
+    fn: 2,
+    tn: 4,
+    districts: 10,
+    recall: 0.6,
+    precision: 0.75,
+    lift: 2,
+    medianLeadWeeks: 3,
+    exposureWeightedRecall: 0.5,
+  };
+
+  it("gives hits, misses, false alarms and all clear with their shares", () => {
+    expect(
+      outcomeTiles(metrics).map((t) => [t.key, t.label, t.count, t.share]),
+    ).toEqual([
+      ["TP", "Hits", 3, 0.3],
+      ["FN", "Misses", 2, 0.2],
+      ["FP", "False alarms", 1, 0.1],
+      ["TN", "All clear", 4, 0.4],
+    ]);
+    expect(
+      outcomeTiles({
+        ...metrics,
+        tp: 0,
+        fp: 0,
+        fn: 0,
+        tn: 0,
+        districts: 0,
+      }).map((t) => t.share),
+    ).toEqual([0, 0, 0, 0]);
+  });
+
+  it("darkens only all clear and not evaluated on the dark map", () => {
+    expect(outcomeFill("TP", true)).toBe(BACKTEST_OUTCOME_STYLE.TP.colour);
+    expect(outcomeFill("TN", true)).toBe(BACKTEST_OUTCOME_DARK.colour.TN);
+    expect(outcomeFill("TN")).toBe(BACKTEST_OUTCOME_STYLE.TN.colour);
+    const outcomes = new Map([["1", "FN" as const]]);
+    expect(outcomeColour(outcomes, "2", true)).toBe(
+      BACKTEST_OUTCOME_DARK.colour.none,
+    );
+    expect(outcomeColour(outcomes, "1", true)).toBe(
+      BACKTEST_OUTCOME_STYLE.FN.colour,
+    );
   });
 });

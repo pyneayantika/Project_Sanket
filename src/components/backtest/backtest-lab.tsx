@@ -13,6 +13,7 @@ import type { CreateUploadWorker } from "@/components/data/upload-wizard";
 import { useEffect, useId, useMemo, useState } from "react";
 import {
   BACKTEST_FLAG_METHODS,
+  BACKTEST_OUTCOME_DARK,
   BACKTEST_METHOD_LABELS,
   BACKTEST_OUTCOME_STYLE,
   BACKTEST_TEXT,
@@ -24,6 +25,8 @@ import {
   confusionCells,
   cutoffText,
   metricRows,
+  outcomeFill,
+  outcomeTiles,
   presetById,
   ruleText,
   segmentRows,
@@ -34,7 +37,8 @@ import { useAppStore } from "@/store/provider";
 import { useBacktest, type CreateBacktestEngine } from "@/store/use-backtest";
 import { BacktestSettingsForm } from "./backtest-settings";
 import { DpdUpload } from "./dpd-upload";
-import { OutcomeMap } from "./outcome-map";
+import { formatPercent } from "@/lib/format";
+import { OUTCOME_MAP_HEIGHT, OutcomeMap, OutcomeRegister } from "./outcome-map";
 
 /** Method-demo banner and the synthetic-data line (RULES, PRD M12, §12.6). */
 export function MethodDemoNotice() {
@@ -326,6 +330,36 @@ export function BacktestLab({
     status = `The backtest could not run (${runs.message}).`;
   else if (runs.status !== "ready") status = "Running the backtest…";
 
+  const shown = runs.status === "ready" ? runs.value[mapMethod] : null;
+  const methodLabel = BACKTEST_METHOD_LABELS[mapMethod];
+  const methodSwitch = (
+    <fieldset className="flex items-center gap-1 rounded-md border border-border bg-card p-1 text-sm">
+      <legend className="sr-only">
+        Method shown on the tiles, map and register
+      </legend>
+      {BACKTEST_FLAG_METHODS.map((m) => (
+        <label
+          key={m}
+          className={`cursor-pointer rounded px-3 py-1.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+            mapMethod === m
+              ? "bg-brand font-medium text-brand-foreground"
+              : "hover:bg-muted"
+          }`}
+        >
+          <input
+            type="radio"
+            name="bt-map-method"
+            value={m}
+            checked={mapMethod === m}
+            onChange={() => setMapMethod(m)}
+            className="sr-only"
+          />
+          {BACKTEST_METHOD_LABELS[m]}
+        </label>
+      ))}
+    </fieldset>
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -338,8 +372,6 @@ export function BacktestLab({
       </header>
 
       <BacktestDataNotice />
-      <DpdUpload createWorker={createUploadWorker} />
-      <BacktestSettingsForm />
 
       <p
         role="status"
@@ -347,6 +379,73 @@ export function BacktestLab({
       >
         {status ?? `Backtest ready: ${preset.label}.`}
       </p>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[21rem_minmax(0,1fr)_19rem]">
+        <div className="flex flex-col gap-4">
+          <BacktestSettingsForm />
+          {shown && (
+            <>
+              <section
+                aria-labelledby="bt-tiles-title"
+                className="flex flex-col gap-2"
+              >
+                <h2 id="bt-tiles-title" className="text-sm font-semibold">
+                  Outcomes: {methodLabel.toLowerCase()}
+                </h2>
+                <OutcomeTiles result={shown} />
+                <p className="text-sm">{shown.headline}</p>
+              </section>
+              <KeyMetrics
+                results={runs.status === "ready" ? runs.value : null}
+                method={mapMethod}
+              />
+            </>
+          )}
+        </div>
+
+        <section aria-labelledby="bt-map" className="flex flex-col gap-2">
+          <h2 id="bt-map" className="sr-only">
+            Hits, misses and false alarms
+          </h2>
+          {shown ? (
+            <OutcomeMap
+              result={shown}
+              methodLabel={methodLabel}
+              names={names}
+              controls={methodSwitch}
+            />
+          ) : (
+            <div
+              className={`flex ${OUTCOME_MAP_HEIGHT} w-full items-center justify-center rounded-md border border-dashed border-border text-sm text-muted-foreground`}
+            >
+              The map draws when the backtest has run.
+            </div>
+          )}
+        </section>
+
+        <section aria-labelledby="bt-register" className="flex flex-col gap-2">
+          <h2 id="bt-register" className="text-sm font-semibold">
+            Districts flagged or stressed
+            {shown && (
+              <span className="font-normal text-muted-foreground">
+                {" "}
+                ({shown.outcomes.filter((o) => o.outcome !== "TN").length})
+              </span>
+            )}
+          </h2>
+          {shown ? (
+            <OutcomeRegister
+              result={shown}
+              methodLabel={methodLabel}
+              names={names}
+            />
+          ) : (
+            <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
+              The register fills when the backtest has run.
+            </p>
+          )}
+        </section>
+      </div>
 
       {runs.status === "ready" && (
         <>
@@ -378,43 +477,9 @@ export function BacktestLab({
             <h2 id="bt-metrics" className="text-lg font-semibold">
               Metrics and what they mean
             </h2>
-            <MetricsTable results={runs.value} />
-          </section>
-
-          <section aria-labelledby="bt-map" className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="bt-map" className="text-lg font-semibold">
-                Hits, misses and false alarms
-              </h2>
-              <fieldset className="flex gap-1 text-sm">
-                <legend className="sr-only">Method shown on the map</legend>
-                {BACKTEST_FLAG_METHODS.map((m) => (
-                  <label
-                    key={m}
-                    className={`cursor-pointer rounded-md border px-3 py-1 ${
-                      mapMethod === m
-                        ? "border-foreground bg-muted font-medium"
-                        : "border-border"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="bt-map-method"
-                      value={m}
-                      checked={mapMethod === m}
-                      onChange={() => setMapMethod(m)}
-                      className="sr-only"
-                    />
-                    {BACKTEST_METHOD_LABELS[m]}
-                  </label>
-                ))}
-              </fieldset>
+            <div className="overflow-x-auto">
+              <MetricsTable results={runs.value} />
             </div>
-            <OutcomeMap
-              result={runs.value[mapMethod]}
-              methodLabel={BACKTEST_METHOD_LABELS[mapMethod]}
-              names={names}
-            />
           </section>
 
           <section
@@ -424,7 +489,9 @@ export function BacktestLab({
             <h2 id="bt-segments" className="text-lg font-semibold">
               By segment
             </h2>
-            <SegmentTable results={runs.value} />
+            <div className="overflow-x-auto">
+              <SegmentTable results={runs.value} />
+            </div>
           </section>
 
           <p className="text-xs text-muted-foreground">
@@ -434,6 +501,70 @@ export function BacktestLab({
           </p>
         </>
       )}
+
+      <DpdUpload createWorker={createUploadWorker} />
     </div>
+  );
+}
+
+/** Hits, misses, false alarms and all clear as the four command-view tiles (ADR-089). */
+function OutcomeTiles({ result }: { result: BacktestResult }) {
+  return (
+    <dl className="grid grid-cols-2 gap-2" data-testid="outcome-tiles">
+      {outcomeTiles(result.metrics).map((t) => (
+        <div
+          key={t.key}
+          className="flex flex-col rounded-md px-3 py-2.5"
+          style={{
+            background: outcomeFill(t.key, true),
+            color: BACKTEST_OUTCOME_DARK.tileText[t.key],
+          }}
+        >
+          <dt className="text-xs font-semibold">{t.label}</dt>
+          <dd className="text-[22px] leading-7 font-bold tabular-nums">
+            {t.count}
+          </dd>
+          <dd className="text-xs font-semibold tabular-nums">
+            {formatPercent(t.share)} of districts
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const KEY_METRICS = [
+  "Hit rate (recall)",
+  "Precision",
+  "Lift",
+  "Median lead time",
+] as const;
+
+/** The chosen method's four headline metrics; the full table with definitions is below. */
+function KeyMetrics({
+  results,
+  method,
+}: {
+  results: MethodResults | null;
+  method: BacktestFlagMethod;
+}) {
+  if (!results) return null;
+  const rows = metricRows(results).filter((r) =>
+    (KEY_METRICS as readonly string[]).includes(r.label),
+  );
+  return (
+    <dl
+      aria-label="Key metrics"
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border"
+    >
+      {rows.map((r) => (
+        <div key={r.label} className="flex flex-col bg-card px-3 py-2">
+          <dt className="text-xs text-muted-foreground">{r.label}</dt>
+          <dd className="text-lg font-semibold tabular-nums">
+            {method === "acute" ? r.acute : r.chronic}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
