@@ -884,6 +884,19 @@
 
 ---
 
+### ADR-092 · 2026-12-22 · Data, Regulatory, Ask Sanket and Export on the dark ground
+- **Decision (PO request):** the last four light pages follow the design system's rule "Keep Data, Regulatory, Ask Sanket and Export simple: panels on `dash-ground`, no map". Each maps to the base dark theme with its teal accent (`map` in `DASH_THEMES`).
+  - **Panels:** each block sits in a card panel (`rounded-lg border bg-card p-5`): data in use, templates, upload; the regulatory matrix and each regulator; the Ask key note and form; the two exports.
+  - **Primary buttons** use the accent (`bg-brand`).
+  - **Neutral notes:** the Ask "add a key" note, which was amber, and the regulatory "To verify" tag are neutral (dashed outline). The design keeps RAG colours for bands only.
+  - **Printing:** the printable board summary (`/export/board`) stays light, like the Backtest slide (`LIGHT_PATHS`).
+  - **Early Warning** (`/alerts`, a V1 placeholder) is unchanged.
+- **Why:** the PO's design system; no new layout, no content or behaviour change.
+- **Fixed on the way:** on a phone, the regulatory matrix's screen-reader labels (absolutely positioned) escaped its scroll box and widened the page to 857 px. The scroll box is now `relative`.
+- **Consequences:** every page in the module rail except Early Warning (V1) is now in the dark look. Print still uses the light palette everywhere.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

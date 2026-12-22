@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088), Backtest Lab (ADR-089) and Business Case (ADR-090) and Assumptions (ADR-091) done; all main tabs are in the design system. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085), Entities (ADR-086), Overview (ADR-087), Scenarios (ADR-088), Backtest Lab (ADR-089) and Business Case (ADR-090), Assumptions (ADR-091) and the simple pages (ADR-092) done; the UI pass is complete. Next: then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,27 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: the simple pages (ADR-092)
+**Did (PO request):** Data, Regulatory, Ask Sanket and Export on the dark ground, as the design system asks ("panels on dash-ground, no map").
+- Content sits in card panels and primary buttons use the accent.
+- The amber Ask note and the "To verify" tag are now neutral.
+- The board summary stays light for print.
+- Fixed a phone overflow on Regulatory (screen-reader labels escaping the table's scroll box).
+- No content or behaviour change.
+
+**Tests:**
+- Passing: lint, typecheck, unit tests and coverage gates; perf 4 of 4; the build.
+- E2E: 22 of 22 locally, axe included.
+- The theme test covers the four pages, and the board summary and Early Warning staying light.
+
+**Next:**
+1. PO reviews the live pages; the UI pass is complete.
+2. 6.5: the demo video (PO records it).
+3. MVP gate interviews.
+
+**Open questions / decisions needed:**
+- Should E-01 run on its own? Still open from ADR-088.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Assumptions (ADR-091)
 **Did (PO request):** the Assumptions page in the LendingScreen layout, with the lending accent.
