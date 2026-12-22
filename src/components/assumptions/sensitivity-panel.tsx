@@ -115,7 +115,7 @@ export function SensitivityPanel({
           type="button"
           onClick={() => void start()}
           disabled={!ready || run.status === "running"}
-          className="h-9 rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-muted disabled:opacity-50"
+          className="h-10 rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground disabled:opacity-50"
         >
           {run.status === "running" ? "Running…" : "Run ±50% on all β"}
         </button>
@@ -139,7 +139,8 @@ export function SensitivityPanel({
               ⚠ The inputs changed since this run. Run it again to update.
             </p>
           )}
-          <table className="w-full max-w-2xl text-left text-sm tabular-nums">
+          <RangeChart rows={run.rows} />
+          <table className="w-full text-left text-sm tabular-nums">
             <caption className="text-left text-xs text-muted-foreground">
               ΔECL (climate overlay) for the {run.context}
             </caption>
@@ -179,5 +180,52 @@ export function SensitivityPanel({
         </>
       )}
     </div>
+  );
+}
+
+const rowLabel = (r: SensitivityRow) =>
+  r.key === "group" ? "Group" : ENTITY_LABELS[r.key];
+
+/**
+ * ΔECL from β × low to β × high per row (LendingScreen, ADR-091): the accent bar spans the
+ * range, the light tick marks the current β. Values are printed beside each bar and repeated
+ * in the table under it, so the chart is never the only way to read them.
+ */
+export function RangeChart({ rows }: { rows: readonly SensitivityRow[] }) {
+  const max = Math.max(0, ...rows.map((r) => r.high));
+  const x = (v: number) => (max > 0 ? (100 * v) / max : 0);
+  return (
+    <figure className="flex flex-col gap-2" data-testid="sensitivity-chart">
+      <div className="flex flex-col gap-2.5" aria-hidden>
+        {rows.map((r) => (
+          <div
+            key={r.key}
+            className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,9.5rem)] items-center gap-3 text-sm"
+          >
+            <span className="truncate">{rowLabel(r)}</span>
+            <span className="relative block h-3 rounded-full bg-muted/40">
+              <span
+                className="absolute inset-y-0 rounded-full bg-brand"
+                style={{
+                  left: `${x(r.low)}%`,
+                  width: `${x(r.high) - x(r.low)}%`,
+                }}
+              />
+              <span
+                className="absolute -inset-y-1 w-0.5 rounded bg-foreground"
+                style={{ left: `calc(${x(r.current)}% - 1px)` }}
+              />
+            </span>
+            <span className="text-right text-xs tabular-nums text-muted-foreground">
+              {formatCrore(r.low)} to {formatCrore(r.high)}
+            </span>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-muted-foreground">
+        Bar: ΔECL from β × {SENSITIVITY.betaLow} to β × {SENSITIVITY.betaHigh};
+        tick: current β. The table repeats the values.
+      </figcaption>
+    </figure>
   );
 }

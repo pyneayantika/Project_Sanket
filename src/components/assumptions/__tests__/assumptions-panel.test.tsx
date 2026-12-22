@@ -63,6 +63,21 @@ const msmeHeat = () =>
   });
 
 describe("AssumptionsPanel", () => {
+  it("LendingScreen layout (ADR-091): the figures strip counts the changed values", () => {
+    const { store } = setup();
+    const figure = (label: string) =>
+      screen.getByText(label, { selector: "dt" }).parentElement!;
+    expect(figure("Changed from METHODOLOGY.md")).toHaveTextContent("0");
+    expect(figure("PD uplift cap U_MAX")).toHaveTextContent(
+      `${store.getState().assumptions.credit.caps.upliftMax}×`,
+    );
+    fireEvent.change(msmeHeat(), { target: { value: "1.2" } });
+    fireEvent.keyDown(msmeHeat(), { key: "Enter" });
+    expect(figure("Changed from METHODOLOGY.md")).toHaveTextContent(
+      "1a custom set is in use",
+    );
+  });
+
   it("shows every default, applies a valid edit on Enter, marks it and resets", async () => {
     const { store } = setup();
     expect(msmeHeat()).toHaveValue(BETA.NBFC_MSME.heat);
@@ -176,6 +191,8 @@ describe("AssumptionsPanel", () => {
     expect(lo).toBeLessThan(mid!);
     expect(mid).toBeLessThan(hi!);
     expect(screen.getByText(/Group ΔECL range:/)).toBeInTheDocument();
+    const chart = screen.getByTestId("sensitivity-chart");
+    expect(chart).toHaveTextContent("Group");
     expect(screen.queryByText(/inputs changed since this run/)).toBeNull();
 
     await act(async () => store.getState().setHorizon("2050"));
