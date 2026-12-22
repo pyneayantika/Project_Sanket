@@ -62,3 +62,27 @@ test("no axe violations in the map panel and event results", async ({
 
   expect(found).toEqual([]);
 });
+
+test("the header's methodology link opens the in-app methodology (ADR-094)", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto("/regulatory");
+  await page.getByTestId("methodology-link").click();
+  await expect(page).toHaveURL(/\/methodology$/);
+  // A role locator: Next keeps the page left behind mounted but hidden.
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^Methodology v/ }),
+  ).toContainText("Pilot");
+  // A section link lands on its heading, as the ⓘ references do.
+  await page
+    .getByRole("navigation", { name: "Methodology sections" })
+    .getByRole("link", {
+      name: "6. Layer 3 and 4: Vulnerability and financial translation",
+    })
+    .click();
+  await expect(page).toHaveURL(
+    /#6-layer-3-and-4-vulnerability-and-financial-translation$/,
+  );
+  expect(await violations(page, "/methodology")).toEqual([]);
+});

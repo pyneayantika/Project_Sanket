@@ -2,8 +2,10 @@
  * Where each displayed number is defined (PRD M3: "every number traceable", info icon links to
  * the section). `heading` must match a heading in docs/METHODOLOGY.md exactly; a test checks it.
  */
-export const METHODOLOGY_DOC_URL =
-  "https://github.com/pyneayantika/Project_Sanket/blob/main/docs/METHODOLOGY.md";
+import { METHODOLOGY_PAGE } from "@/config/version";
+
+/** The in-app methodology page (ADR-094), not the repository: it works for trial users too. */
+export const METHODOLOGY_DOC_URL = METHODOLOGY_PAGE;
 
 export type MethodologyRef = {
   section: string;
@@ -102,7 +104,7 @@ export const METHODOLOGY_REFS = {
 
 export type MethodologyRefKey = keyof typeof METHODOLOGY_REFS;
 
-/** GitHub's anchor for a Markdown heading: lower case, punctuation dropped, spaces to "-". */
+/** The heading's anchor, as GitHub makes it, so section links read the same in both places: lower case, punctuation dropped, spaces to "-". */
 export function headingAnchor(heading: string): string {
   return heading
     .trim()

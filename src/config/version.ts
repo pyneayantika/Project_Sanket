@@ -2,6 +2,24 @@
 export const METHODOLOGY_VERSION = "v0.12" as const;
 
 /**
+ * Trial setup (ADR-094): the stage shown beside the version, the in-app methodology page and
+ * the notes trial users read there. Change the stage when the methodology leaves the pilot.
+ */
+export const METHODOLOGY_STAGE = "Pilot" as const;
+export const METHODOLOGY_PAGE = "/methodology" as const;
+export const METHODOLOGY_TRIAL_TEXT = {
+  stageTitle:
+    "A pilot model: the coefficients are illustrative assumptions, not validated parameters.",
+  pageIntro:
+    "Every formula, coefficient and threshold behind Sanket's figures. If the engine and this document disagree, this document wins until it is changed through a recorded decision.",
+  pilot:
+    "This is a pilot methodology. The coefficients are illustrative assumptions, not validated parameters, and the results are not regulatory, credit or investment advice.",
+  freeze:
+    "During a trial, this version stays fixed so that results can be compared over the trial. Any change gets a new version number, a dated note in the version history at the top of this page, and notice to trial participants before it goes live.",
+  cite: "When you share a figure or give feedback, quote the methodology version shown in the header and on every export.",
+} as const;
+
+/**
  * Assumption ids defined in METHODOLOGY.md §9 and §13.
  * A-17 is not in the methodology and is intentionally absent.
  */

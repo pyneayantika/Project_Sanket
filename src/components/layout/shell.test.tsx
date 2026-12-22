@@ -45,9 +45,10 @@ describe("app shell", () => {
     );
     expect(screen.getByText("DEMO · synthetic data")).toBeInTheDocument();
     const methodology = screen.getByRole("link", { name: "Methodology v0.12" });
+    // ADR-094: the in-app methodology page, same tab, with the pilot stage beside it.
     expect(methodology).toHaveAttribute("href", METHODOLOGY_DOC_URL);
-    expect(methodology).toHaveAttribute("target", "_blank");
-    expect(methodology).toHaveAttribute("rel", "noreferrer noopener");
+    expect(methodology).not.toHaveAttribute("target");
+    expect(screen.getByTestId("methodology-stage")).toHaveTextContent("Pilot");
     expect(screen.getByText("Custom assumptions")).toBeInTheDocument();
     expect(screen.getByLabelText("Horizon")).toHaveValue("2030");
     expect(screen.getByLabelText("Scenario")).toBeEnabled();

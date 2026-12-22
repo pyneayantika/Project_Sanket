@@ -1,4 +1,10 @@
-export { ASSUMPTION_IDS, METHODOLOGY_VERSION } from "@/config/version";
+export {
+  ASSUMPTION_IDS,
+  METHODOLOGY_PAGE,
+  METHODOLOGY_STAGE,
+  METHODOLOGY_TRIAL_TEXT,
+  METHODOLOGY_VERSION,
+} from "@/config/version";
 export { DATA_FILES } from "@/config/data-files";
 export { MAP } from "@/config/map";
 export { SCENARIO_EXPLORER } from "@/config/scenario-explorer";

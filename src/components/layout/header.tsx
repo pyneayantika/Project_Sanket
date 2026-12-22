@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { DATA_MODE_LABELS } from "@/config/exports";
-import { METHODOLOGY_DOC_URL } from "@/config/methodology-refs";
-import { METHODOLOGY_VERSION } from "@/config/version";
+import {
+  METHODOLOGY_PAGE,
+  METHODOLOGY_STAGE,
+  METHODOLOGY_TRIAL_TEXT,
+  METHODOLOGY_VERSION,
+} from "@/config/version";
 import { useShell, type Horizon, type Scenario } from "@/store/shell";
 
 const HORIZONS: { value: Horizon; label: string }[] = [
@@ -38,16 +42,23 @@ export function Header() {
         >
           {modeLabel}
         </p>
-        <a
-          href={METHODOLOGY_DOC_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-          title="Open METHODOLOGY.md: every formula, coefficient and threshold behind the figures (new tab)"
-          className="rounded-sm text-xs tabular-nums text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground hover:decoration-solid focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          data-testid="methodology-link"
-        >
-          Methodology {METHODOLOGY_VERSION}
-        </a>
+        <span className="flex items-center gap-2">
+          <Link
+            href={METHODOLOGY_PAGE}
+            title="Read the methodology: every formula, coefficient and threshold behind the figures"
+            className="rounded-sm text-xs tabular-nums text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground hover:decoration-solid focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            data-testid="methodology-link"
+          >
+            Methodology {METHODOLOGY_VERSION}
+          </Link>
+          <span
+            className="rounded-full border border-dashed border-muted-foreground px-2 py-0.5 text-[11px] font-medium text-foreground"
+            title={METHODOLOGY_TRIAL_TEXT.stageTitle}
+            data-testid="methodology-stage"
+          >
+            {METHODOLOGY_STAGE}
+          </span>
+        </span>
         <p
           className={
             shell.customAssumptions
