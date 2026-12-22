@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DATA_MODE_LABELS } from "@/config/exports";
+import { METHODOLOGY_DOC_URL } from "@/config/methodology-refs";
 import { METHODOLOGY_VERSION } from "@/config/version";
 import { useShell, type Horizon, type Scenario } from "@/store/shell";
 
@@ -37,9 +38,16 @@ export function Header() {
         >
           {modeLabel}
         </p>
-        <p className="text-xs tabular-nums text-muted-foreground">
+        <a
+          href={METHODOLOGY_DOC_URL}
+          target="_blank"
+          rel="noreferrer noopener"
+          title="Open METHODOLOGY.md: every formula, coefficient and threshold behind the figures (new tab)"
+          className="rounded-sm text-xs tabular-nums text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground hover:decoration-solid focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          data-testid="methodology-link"
+        >
           Methodology {METHODOLOGY_VERSION}
-        </p>
+        </a>
         <p
           className={
             shell.customAssumptions

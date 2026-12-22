@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { METHODOLOGY_DOC_URL } from "@/config/methodology-refs";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -43,7 +44,10 @@ describe("app shell", () => {
       </AppStoreProvider>,
     );
     expect(screen.getByText("DEMO · synthetic data")).toBeInTheDocument();
-    expect(screen.getByText("Methodology v0.12")).toBeInTheDocument();
+    const methodology = screen.getByRole("link", { name: "Methodology v0.12" });
+    expect(methodology).toHaveAttribute("href", METHODOLOGY_DOC_URL);
+    expect(methodology).toHaveAttribute("target", "_blank");
+    expect(methodology).toHaveAttribute("rel", "noreferrer noopener");
     expect(screen.getByText("Custom assumptions")).toBeInTheDocument();
     expect(screen.getByLabelText("Horizon")).toHaveValue("2030");
     expect(screen.getByLabelText("Scenario")).toBeEnabled();
