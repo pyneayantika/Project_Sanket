@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map done (dark dashboard). Next: Event Simulator, Entities, Overview, then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map and Event Simulator done (ADR-085). Next: Entities, Overview, then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,15 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Event Simulator (ADR-085)
+**Did (PO request):** `/simulator` rebuilt in the design system's EventSimulatorScreen layout, with the event accent. The map zooms to the footprint; presets, waterfall bars and key float over it; loss circles for the ten largest losses and arcs from the selected district. A side panel holds the selected district, Save and Back to chronic, and three views (Largest losses, Suggested actions, Event setup). Tables and comparison sit under the map. No engine, data or methodology change; display values in `MAP.eventDark`.
+**Tests:** lint, typecheck, 1,016 unit tests and coverage gates pass, plus perf 4 of 4 and the build. New: `event-stage` helpers (with a property test), the side panel views, the per-tab accent. E2E: 21 of 22 locally; E-03 and axe passed 3 of 3 with no retries. E-01 (Overview within 3 s) ran at 3.0 to 3.3 s here on this change and on the code before it alike, as on the PR #1 branch. CI decides.
+**Next:**
+1. PO reviews the live Event Simulator.
+2. Entities in the LendingScreen layout, on request.
+**Open questions / decisions needed:**
+- On phones every page still opens with the full sidebar list (the phone tab bar went with direction A). It could come back with the module rail of the design system.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · PR #1 conflict fixed; design system adopted (ADR-084)
 **Did (PO request):** reverted the "direction A" UI pass (4 commits, code and docs) so `main` returned exactly to `8979be2`, PR #1's base; merged `p6/dark-hazard-map` with no conflicts; the result equals PR #1's tree. ADR-084 records that the Claude Design "Sanket" design system is the UI reference.

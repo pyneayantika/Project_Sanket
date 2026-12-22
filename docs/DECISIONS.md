@@ -781,6 +781,14 @@
 
 ---
 
+### ADR-085 · 2026-12-22 · Event Simulator in the EventSimulatorScreen layout
+- **Decision (PO request):** `/simulator` moves to the dark dashboard look in the design system's EventSimulatorScreen layout. `DASH_THEMES` maps each dark route to its accent (`/map` → map teal, `/simulator` → event `#dd9bc4`); the shell adds `dash dash-<accent>`, and `.dash.dash-event` redefines `--brand` and `--ring` only. Layout: the map fills the stage and zooms to the footprint (0.6 s; a jump with reduced motion); the title and presets float top left, the waterfall bars bottom left, the key bottom right. Districts in the footprint take the accent, the rest are land (`#1f3d49`). Once the event has run, the ten largest district losses get circles sized by √loss, and arcs join the selected district to the others hit by the same event. A fixed side panel shows the event pill, the selected district (event loss, share of group loss), "Save for comparison" and "Back to chronic", then three views: Largest losses, Suggested actions and Event setup (peril, intensity, state and district pickers, footprint list, Run and Clear). It opens on the setup and switches to the losses when results arrive. The KPIs, waterfall table and entity, segment and district tables stay under the map as the table view, followed by the comparison. All display values are in `MAP.eventDark` and `EVENT_WATERFALL_DARK_TOTAL`; the circles and arcs come from `src/lib/event-stage.ts` (pure, tested). `LeafletMap` gains `opacityOf`, `focus`, `lines`, labelled circles and `zoomPosition`.
+- **Why:** the PO's design system sets this layout for single events. The figures are the engine's own (`eventResults`, `suggestedActions`), so no formula changes.
+- **Alternatives:** keep the setup form beside the map and the results below (the old page, not the design); run a preset on click (a preset would then skip the Run step, and E-03 and the unit tests would no longer cover it); draw the stage as a fixed SVG map, as the design study does (a second map engine next to Leaflet).
+- **Consequences:** the arcs show only that districts share the event, never a flow of money or a causal path (said in the key and the map label). Suggested actions now show in the side panel, and their unit tests render that component. E-03 finds the waterfall bars on the page and the actions in the panel; its figures are unchanged. Early Warning is V1 and keeps its placeholder; it will use the same layout when it is built. On phones the stage, panel and tables stack.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
