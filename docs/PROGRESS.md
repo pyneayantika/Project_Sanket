@@ -11,7 +11,7 @@
 | Field | Value |
 |---|---|
 | Release | MVP (v0.x) |
-| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map and Event Simulator done (ADR-085). Next: Entities, Overview, then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
+| Current phase / task | **UI design pass, tab by tab, per the Sanket design system** (ADR-083, ADR-084): Hazard Map, Event Simulator (ADR-085) and Entities (ADR-086) done. Next: Overview, then Scenarios, Backtest Lab, Business Case. 6.5 video after the pass. |
 | Active branch | `main` (Cursor) and `claude/dreamy-gates-v8bhw0` (Claude Code), fast-forwarded into `main` |
 | Last green CI commit | `2c0e011` on `main` (CI run 50833459205). |
 | Data status | IMD rain and Tmax, 1991–2024, cached and gitignored. LGD master list committed. District crosswalk committed (provisional, ADR-025). `districts.topo.json`: 775 features (773 analysed, 2 outline only). CCKP 64 files cropped and cached. `hazard_raw` / `hazard_scores` v0.1: 792 records (790 master districts + Mahe, Yanam), heat, rain and cyclone. IBTrACS NI v04r01 cached (gitignored); `cyclone_index.v0.1.json` 792 records. |
@@ -20,6 +20,15 @@
 ---
 
 ## Session log
+
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Entities (ADR-086)
+**Did (PO request):** `/entities` in the design system's LendingScreen layout: slate ground, lending accent, segmented entity switch, one KPI strip, then exposure by band, districts by average PD (base vs climate) and ΔECL by horizon (three chronic side runs in a worker), then the ranked districts and segments tables. No engine, data or methodology change; settings in `LENDING_CHARTS`.
+**Tests:** lint, typecheck, 1,025 unit tests and coverage gates pass, plus perf 4 of 4 and the build. New: `lending-charts` helpers (with a property test), chart tables, the horizon runs and the switch. E2E 21 of 22 locally, axe clean. E-01 again missed 3 s on this machine (it is unchanged by this work; CI decides).
+**Next:**
+1. PO reviews the live Entities tab.
+2. Overview in the GroupOverviewScreen layout, on request.
+**Open questions / decisions needed:**
+- General insurance keeps its existing scorecard on the new ground; the design system has no insurance screen yet.
 
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: Event Simulator (ADR-085)
 **Did (PO request):** `/simulator` rebuilt in the design system's EventSimulatorScreen layout, with the event accent. The map zooms to the footprint; presets, waterfall bars and key float over it; loss circles for the ten largest losses and arcs from the selected district. A side panel holds the selected district, Save and Back to chronic, and three views (Largest losses, Suggested actions, Event setup). Tables and comparison sit under the map. No engine, data or methodology change; display values in `MAP.eventDark`.

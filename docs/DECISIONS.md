@@ -789,6 +789,14 @@
 
 ---
 
+### ADR-086 · 2026-12-22 · Entities in the LendingScreen layout
+- **Decision (PO request):** `/entities` moves to the design system's LendingScreen layout: slate ground (`#1a313c`), panels on the dark ground and the lending accent (`#6fbdec`), set by `DASH_THEMES` (`/entities` → `lending`) and `.dash.dash-lending`. The entity switch (still ARIA tabs with arrow keys) sits beside the title as a segmented control. The six KPIs (EAD, EWCRS, average PD, average LGD, ECL, ΔECL) form one strip, with the climate value large and the base beneath. Three charts follow: exposure by risk band (donut, from `exposureByBand`), districts by average PD (base in grey, climate in the accent; 1 % bins, last bin open) and ΔECL by horizon. The ranked districts and the segments stay as tables under the charts. "ΔECL by horizon" comes from three chronic side runs (baseline, 2030, 2050 on the header's scenario) through `useSideRuns`, in a short-lived worker; the header's horizon takes the accent. Helpers are in `src/lib/lending-charts.ts`; settings in `LENDING_CHARTS`. General insurance keeps its scorecard on the new ground.
+- **Why:** the PO's design system sets this layout for "how much" and "which" questions. All figures are the engine's own; no formula changes.
+- **Alternatives:** a horizon switch on the page as in the design study (a second control for what the header already sets; the study's "2030 delayed / 2050 hothouse" mixes scenarios, so the chart uses one scenario for all three bars); drop the ECL card to fit five cells (it is a PRD M3 figure); a chart library (ADR-057 keeps plain SVG).
+- **Consequences:** the page runs the engine three more times in the background when the book, assumptions or scenario change. In event mode the horizon chart stays chronic (said under its title) and the baseline bar is the one marked. Each chart has a table for screen readers. The design study's "relative size" bars in the district table are left out; the table keeps "why this score".
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
