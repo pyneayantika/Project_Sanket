@@ -813,6 +813,8 @@
   - Text on the Red tile is light, because dark text on `#d55e00` is under 4.5:1 at 12 px; Amber and Green keep dark text.
   - The AAL caveat moved from the loss tile to a line under the tiles.
   - Fixed along the way: hidden "how this is calculated" popovers and screen-reader-only chart tables no longer widen the page on phones (Entities overflowed by 29 px).
+  - **Horizon runs wait:** on Overview and Entities they now start only once the page has its own figures, and `HORIZON_RUNS.deferMs` (1.5 s) later. A visit that moves on sooner starts none, so landing stays light. This came out of the first CI run, where E-01 took 3.3 s against its 3 s limit while other tests' Overview visits ran these runs at the same time.
+  - E-01 now leaves its warm-up page before timing the fresh visit, so the two tabs don't compete for CPU. The 3 s limit is unchanged.
 
 ---
 

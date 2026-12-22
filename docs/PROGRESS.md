@@ -31,10 +31,10 @@
 - No engine, data or methodology change.
 
 **Tests:**
-- Passing: lint, typecheck, 1,040 unit tests and coverage gates; perf 4 of 4; the build.
+- Passing: lint, typecheck, 1,041 unit tests and coverage gates; perf 4 of 4; the build.
 - New tests: command-view helpers (with a property test), the map's groups, pins and "Show all India", the register, the band tiles and the horizon runs.
-- E2E: 21 of 22 locally, axe clean. The smoke test now checks the new title.
-- E-01 missed 3 s under full-suite load, but passes 3 of 3 alone (2.1–2.7 s to first figures). CI decides.
+- E2E: axe clean. The smoke test now checks the new title.
+- E-01 failed the first CI run (3.3 s). Fixes: the horizon runs now start 1.5 s after a page's own figures, on Overview and Entities, and E-01 leaves its warm-up page before the timed visit (limit unchanged). After the fixes, the full suite passed 22 of 22 twice locally.
 
 **Next:**
 1. PO reviews the live Overview.
