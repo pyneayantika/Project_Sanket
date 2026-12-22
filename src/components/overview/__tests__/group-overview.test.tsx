@@ -20,7 +20,7 @@ import { EntityBandChart } from "@/components/charts/entity-band-chart";
 import { GroupOverview } from "@/components/overview/group-overview";
 import { HotspotTable } from "@/components/tables/hotspot-table";
 import { ILLUSTRATIVE_CLAIMS_LABEL, RUPEES_PER_CRORE } from "@/config";
-import { runEngine } from "@/engine";
+import { runEngine, type EngineInput } from "@/engine";
 import { districtHazard, loan, policy } from "@/engine/__tests__/fixtures";
 import type { EngineOutput } from "@/engine";
 import { entityBandBars, hotspotRows } from "@/lib/overview";
@@ -221,5 +221,113 @@ describe("HotspotTable", () => {
     expect(within(row).getByText("₹15.00 cr")).toBeInTheDocument();
     fireEvent.click(within(row).getByRole("button"));
     expect(onSelect).toHaveBeenCalledWith("101");
+  });
+});
+
+describe("Overview command view (ADR-087)", () => {
+  const engine = () => ({
+    engine: { run: async (input: EngineInput) => runEngine(input) },
+    terminate: vi.fn(),
+  });
+
+  it("shows band tiles that add up to group exposure, and the hotspot count", () => {
+    const output = run();
+    renderOverview({ results: { status: "ready", output } });
+    const tiles = screen.getByTestId("band-tiles");
+    const g = output.group;
+    for (const [label, v] of [
+      ["Red", g.exposureByBand.red],
+      ["Amber", g.exposureByBand.amber],
+      ["Green", g.exposureByBand.green],
+    ] as const)
+      expect(
+        within(tiles).getByText(label).parentElement!.textContent,
+      ).toContain(`${((v / g.exposure) * 100).toFixed(1)}%`);
+    expect(
+      within(tiles).getByText("Group hotspots").parentElement,
+    ).toHaveTextContent("Group hotspots1districts");
+  });
+
+  it("lists the register with score, state, band and the entities that make it a hotspot", () => {
+    renderOverview({ results: { status: "ready", output: run() } });
+    const register = screen.getByRole("list", { name: "Hotspot register" });
+    const card = within(register).getByRole("button", { name: /Hotland/ });
+    expect(card).toHaveTextContent("1. Hotland");
+    expect(card).toHaveTextContent("Coast State · Red");
+    expect(card).toHaveTextContent("NBFC + GI");
+    expect(card).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("a register card selects the hotspot in the table; a second press clears it", () => {
+    renderOverview({ results: { status: "ready", output: run() } });
+    const card = within(
+      screen.getByRole("list", { name: "Hotspot register" }),
+    ).getByRole("button", { name: /Hotland/ });
+    const row = within(
+      screen.getByRole("table", { name: /Group hotspots/ }),
+    ).getByRole("row", { name: /Hotland/ });
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "true");
+    expect(row).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(card);
+    expect(card).toHaveAttribute("aria-pressed", "false");
+    expect(row).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("runs the three horizons once its own figures are in, and marks the header's horizon", async () => {
+    const store = createAppStore({
+      load: { status: "ready" },
+      hazard: HAZARD,
+      demo: {
+        loans: [loan({ ead_inr: 10 * cr })],
+        policies: [policy({ sum_insured_inr: 5 * cr })],
+      },
+    });
+    act(() => store.getState().setHorizon("2030"));
+    const input = store.getState().engineInput("2026-12-22T00:00:00Z")!;
+    act(() =>
+      store.setState({
+        results: { status: "ready", output: runEngine(input) },
+      }),
+    );
+    render(
+      <AppStoreProvider store={store}>
+        <GroupOverview createEngine={engine} />
+      </AppStoreProvider>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Running the three horizons",
+    );
+    const table = await screen.findByRole("table", {
+      name: /Group climate loss \(ΔECL \+ AAL\) by horizon/,
+    });
+    await screen.findAllByText(
+      (_, el) => el?.tagName === "TD" && /₹/.test(el.textContent ?? ""),
+    );
+    expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((c) => c.textContent),
+    ).toEqual(["Baseline", "2030 delayed", "2050 delayed"]);
+    expect(table.querySelector("[data-current]")).toHaveAttribute(
+      "data-horizon",
+      "2030",
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("starts no horizon runs while the page has no figures", () => {
+    const createEngine = vi.fn(engine);
+    const store = createAppStore({
+      load: { status: "ready" },
+      hazard: HAZARD,
+      demo: { loans: [loan({ ead_inr: 10 * cr })], policies: [] },
+    });
+    render(
+      <AppStoreProvider store={store}>
+        <GroupOverview createEngine={createEngine} />
+      </AppStoreProvider>,
+    );
+    expect(createEngine).not.toHaveBeenCalled();
   });
 });

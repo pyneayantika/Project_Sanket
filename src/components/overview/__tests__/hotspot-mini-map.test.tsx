@@ -1,4 +1,4 @@
-/** Hotspot mini-map wiring: colours, tooltips, selection and load states (Leaflet faked). */
+/** Overview command map wiring: shading, tooltips, groups, pins and load states (Leaflet faked, ADR-087). */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,7 +6,9 @@ vi.mock("next/dynamic", () => ({
   default: () =>
     function FakeMap(props: {
       colourOf: (c: string | null) => string;
+      opacityOf: (c: string | null) => number;
       tooltipOf: (c: string) => string;
+      bubbles: { code: string; text: string; label?: string }[];
       onSelect: (c: string) => void;
       label: string;
     }) {
@@ -18,6 +20,18 @@ vi.mock("next/dynamic", () => ({
           </p>
           <p data-testid="tip-hot">{props.tooltipOf("101")}</p>
           <p data-testid="tip-other">{props.tooltipOf("202")}</p>
+          <p data-testid="opacity">
+            {[props.opacityOf("202"), props.opacityOf("303")].join(" ")}
+          </p>
+          {props.bubbles.map((b) => (
+            <button
+              key={b.code}
+              type="button"
+              onClick={() => props.onSelect(b.code)}
+            >
+              {`bubble ${b.code} ${b.text} ${b.label ?? ""}`.trim()}
+            </button>
+          ))}
           <button type="button" onClick={() => props.onSelect("101")}>
             click hotspot
           </button>
@@ -30,7 +44,8 @@ vi.mock("next/dynamic", () => ({
 }));
 
 import { HotspotMiniMap } from "@/components/overview/hotspot-mini-map";
-import { MAP } from "@/config";
+import { MAP, RUPEES_PER_CRORE } from "@/config";
+import { exposureOpacity } from "@/lib/overview";
 import type { DistrictShapes } from "@/data/loaders";
 import type { HotspotRow } from "@/lib/overview";
 import { createAppStore, type AppState } from "@/store/app-store";
@@ -65,16 +80,40 @@ const ROWS: HotspotRow[] = [
   },
 ];
 
-function renderMap(state: Partial<AppState>, onSelect = vi.fn()) {
-  const store = createAppStore(state);
+const EXPOSURE = {
+  byCode: new Map([
+    ["101", 4 * RUPEES_PER_CRORE],
+    ["202", RUPEES_PER_CRORE],
+  ]),
+  largest: 4 * RUPEES_PER_CRORE,
+};
+const HAZARD = [
+  { district_code: "101", centroid: [85, 20] },
+] as unknown as AppState["hazard"];
+
+function renderMap(
+  state: Partial<AppState>,
+  props: { openState?: string | null } = {},
+) {
+  const onSelect = vi.fn();
+  const onOpen = vi.fn();
+  const store = createAppStore({ hazard: HAZARD, ...state });
   const loadBoundaries = vi.fn(async () => {});
   store.setState({ loadBoundaries });
   render(
     <AppStoreProvider store={store}>
-      <HotspotMiniMap rows={ROWS} selected={null} onSelect={onSelect} />
+      <HotspotMiniMap
+        rows={ROWS}
+        selected={null}
+        onSelect={onSelect}
+        onOpen={onOpen}
+        openState={props.openState ?? null}
+        moved={props.openState !== undefined}
+        exposure={EXPOSURE}
+      />
     </AppStoreProvider>,
   );
-  return { loadBoundaries, onSelect };
+  return { loadBoundaries, onSelect, onOpen };
 }
 
 describe("HotspotMiniMap", () => {
@@ -96,19 +135,23 @@ describe("HotspotMiniMap", () => {
     ).toBeInTheDocument();
   });
 
-  it("colours hotspots Red, names every district (escaped) and only selects hotspots", async () => {
+  it("shades by group exposure, colours only hotspots Red, names every district (escaped) and only selects hotspots", async () => {
     const { onSelect } = renderMap({
       boundaries: SHAPES,
       boundariesLoad: { status: "ready" },
     });
+    const D = MAP.overviewDark;
     expect(screen.getByTestId("fills").textContent).toBe(
-      `${MAP.colours.red} ${MAP.colours.notAnalysed}`,
+      `${D.hotspot} ${D.accent}`,
+    );
+    expect(screen.getByTestId("opacity").textContent).toBe(
+      `${exposureOpacity(RUPEES_PER_CRORE, EXPOSURE.largest)} ${D.exposureOpacityMin}`,
     );
     expect(screen.getByTestId("tip-hot").textContent).toBe(
       "<strong>Hot &lt;one&gt;</strong><br>Group hotspot · score 81.4",
     );
     expect(screen.getByTestId("tip-other").textContent).toBe(
-      "<strong>Calm</strong><br>Not a group hotspot",
+      "<strong>Calm</strong><br>₹1.00 cr group exposure",
     );
     expect(
       screen.getByText(/with the 1 group hotspot districts in red/),
@@ -118,6 +161,35 @@ describe("HotspotMiniMap", () => {
       fireEvent.click(screen.getByText("click hotspot"));
     });
     expect(onSelect.mock.calls).toEqual([["101"]]);
-    expect(screen.getByText(MAP.attribution[0])).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Shading shows lending and insurance exposure together, not hazard/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("groups hotspots by state; choosing a group opens it", async () => {
+    const { onOpen } = renderMap({
+      boundaries: SHAPES,
+      boundariesLoad: { status: "ready" },
+    });
+    expect(screen.queryByText("Show all India")).not.toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByText("bubble state:S 1 S"));
+    });
+    expect(onOpen).toHaveBeenCalledWith("S");
+  });
+
+  it("shows numbered pins in an open state and a way back to all India", async () => {
+    const { onOpen, onSelect } = renderMap(
+      { boundaries: SHAPES, boundariesLoad: { status: "ready" } },
+      { openState: "S" },
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("bubble 101 1"));
+    });
+    expect(onSelect).toHaveBeenCalledWith("101");
+    fireEvent.click(screen.getByRole("button", { name: "Show all India" }));
+    expect(onOpen).toHaveBeenCalledWith(null);
   });
 });

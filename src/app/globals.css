@@ -167,6 +167,36 @@
     --brand: #6fbdec;
   }
 
+  /* GroupOverviewScreen (ADR-087): dark ground, indigo tiles, overview accent. */
+  .dash.dash-overview {
+    --card: #1c2747;
+    --muted: #2b3a66;
+    --accent: #2b3a66;
+    --ring: #a9b6f7;
+    --brand: #a9b6f7;
+  }
+
+  /* Overview groups and pins: a number inside a Red circle (only hotspots are Red). */
+  .dash .sanket-pin {
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--foreground);
+    border-radius: 9999px;
+    background: #d55e00;
+    color: #04151a;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .dash .sanket-pin.sanket-pin-on {
+    background: var(--foreground);
+  }
+  .dash .sanket-pin:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   /* District names beside the event's loss circles. */
   .dash .leaflet-tooltip.sanket-node-label {
     border: 0;

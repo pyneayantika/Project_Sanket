@@ -89,18 +89,20 @@ export function BandDonut({ slices }: { slices: readonly BandSlice[] }) {
             </li>
           ))}
       </ul>
-      <table className="sr-only">
-        <caption>Exposure by risk band</caption>
-        <tbody>
-          {slices.map((s) => (
-            <tr key={s.key}>
-              <th scope="row">{sliceLabel(s.key)}</th>
-              <td>{formatCrore(s.exposure)}</td>
-              <td>{formatPercent(s.share)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>Exposure by risk band</caption>
+          <tbody>
+            {slices.map((s) => (
+              <tr key={s.key}>
+                <th scope="row">{sliceLabel(s.key)}</th>
+                <td>{formatCrore(s.exposure)}</td>
+                <td>{formatPercent(s.share)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
@@ -203,25 +205,27 @@ export function PdHistogram({ bins }: { bins: readonly PdBin[] }) {
           Average PD of the district&apos;s loans
         </text>
       </svg>
-      <table className="sr-only">
-        <caption>Districts by average PD</caption>
-        <thead>
-          <tr>
-            <th scope="col">Average PD</th>
-            <th scope="col">Districts, base</th>
-            <th scope="col">Districts, with climate</th>
-          </tr>
-        </thead>
-        <tbody>
-          {bins.map((b, i) => (
-            <tr key={i}>
-              <th scope="row">{binLabel(b)}</th>
-              <td>{b.base}</td>
-              <td>{b.climate}</td>
+      <div className="sr-only">
+        <table>
+          <caption>Districts by average PD</caption>
+          <thead>
+            <tr>
+              <th scope="col">Average PD</th>
+              <th scope="col">Districts, base</th>
+              <th scope="col">Districts, with climate</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {bins.map((b, i) => (
+              <tr key={i}>
+                <th scope="row">{binLabel(b)}</th>
+                <td>{b.base}</td>
+                <td>{b.climate}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
@@ -301,17 +305,19 @@ export function HorizonBars({
           );
         })}
       </svg>
-      <table className="sr-only">
-        <caption>ΔECL by horizon</caption>
-        <tbody>
-          {values.map((v) => (
-            <tr key={v.horizon}>
-              <th scope="row">{horizonLabel(v.horizon, scenario)}</th>
-              <td>{formatCrore(v.deltaEcl)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>ΔECL by horizon</caption>
+          <tbody>
+            {values.map((v) => (
+              <tr key={v.horizon}>
+                <th scope="row">{horizonLabel(v.horizon, scenario)}</th>
+                <td>{formatCrore(v.deltaEcl)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

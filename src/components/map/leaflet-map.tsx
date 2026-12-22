@@ -30,6 +30,13 @@ export type MapBubble = {
   fillOpacity?: number;
   /** Plain text shown beside the circle at all times (escaped here). */
   label?: string;
+  /**
+   * Short text inside the circle (Overview groups and pins, ADR-087). The circle is then a
+   * keyboard-focusable marker named by `tooltip` (plain text, escaped here).
+   */
+  text?: string;
+  /** With `text`: drawn as the selected one. */
+  selected?: boolean;
 };
 
 /** A line over the fills that takes no clicks (Event Simulator arcs, ADR-085). */
@@ -266,6 +273,38 @@ export function LeafletMap({
     const colour =
       tone === "dark" ? MAP.darkColours.bubble : MAP.colours.bubble;
     for (const b of bubbles ?? []) {
+      if (b.text !== undefined) {
+        const d = b.radius * 2;
+        const pin = L.marker(b.latLng, {
+          icon: L.divIcon({
+            className: `sanket-pin${b.selected ? " sanket-pin-on" : ""}`,
+            html: `<span aria-hidden="true">${escapeHtml(b.text)}</span>`,
+            iconSize: [d, d],
+            iconAnchor: [d / 2, d / 2],
+          }),
+          keyboard: true,
+          title: b.tooltip,
+          alt: b.tooltip,
+          riseOnHover: true,
+        }).on("click keypress", (e) => {
+          const key = (e as L.LeafletKeyboardEvent).originalEvent?.key;
+          if (e.type === "keypress" && key !== "Enter" && key !== " ") return;
+          latest.current.onSelect(b.code);
+        });
+        if (b.label)
+          pin.bindTooltip(escapeHtml(b.label), {
+            permanent: true,
+            direction: "right",
+            offset: [b.radius, 0],
+            className: "sanket-node-label",
+          });
+        pin.addTo(group);
+        const el = pin.getElement();
+        el?.setAttribute("role", "button");
+        el?.setAttribute("aria-label", b.tooltip);
+        if (b.selected) el?.setAttribute("aria-pressed", "true");
+        continue;
+      }
       const marker = L.circleMarker(b.latLng, {
         radius: b.radius,
         color: b.stroke ?? colour,

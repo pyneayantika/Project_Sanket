@@ -9,8 +9,8 @@ test("home page shows the shell", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Correlated climate exposure across the group",
+      name: "Group risk command view",
     }),
   ).toBeVisible();
-  await expect(page.getByText("V1")).toBeVisible();
+  await expect(page.getByText("V1", { exact: true })).toBeVisible();
 });

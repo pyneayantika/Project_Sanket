@@ -3,8 +3,8 @@
  * bars, the hotspot list and the mini-map colours. Every number comes from the engine output
  * (METHODOLOGY §6.5, §6.6); this module only picks, labels and orders it.
  */
-import { ENTITIES, ENTITY_LABELS, MAP, SEGMENTS } from "@/config";
-import type { EntityCode } from "@/config";
+import { ENTITIES, ENTITY_LABELS, HORIZONS, MAP, SEGMENTS } from "@/config";
+import type { EntityCode, Horizon } from "@/config";
 import type { DistrictHazard } from "@/data/schemas";
 import type { EngineOutput } from "@/engine";
 import type { Hotspot } from "@/engine/aggregate";
@@ -152,4 +152,137 @@ export function hotspotFill(
   return code !== null && hotspots.has(code)
     ? MAP.colours.red
     : MAP.colours.notAnalysed;
+}
+
+// ── Command view (ADR-087, GroupOverviewScreen) ──────────────────────────────────────────────
+
+const DARK = MAP.overviewDark;
+
+/** Fill opacity for a district's group exposure: more exposure, stronger accent. */
+export function exposureOpacity(exposure: number, largest: number): number {
+  if (exposure <= 0 || largest <= 0) return DARK.exposureOpacityMin;
+  const k = Math.min(
+    1,
+    (DARK.exposureOpacityGain * Math.sqrt(exposure)) / Math.sqrt(largest),
+  );
+  return DARK.exposureOpacityMin + DARK.exposureOpacitySpan * k;
+}
+
+/** Group exposure (EAD + SI) per district code, and the largest. */
+export function districtExposure(output: EngineOutput): {
+  byCode: Map<string, number>;
+  largest: number;
+} {
+  const byCode = new Map<string, number>();
+  let largest = 0;
+  for (const d of output.byDistrict) {
+    byCode.set(d.district_code, d.exposure);
+    if (d.exposure > largest) largest = d.exposure;
+  }
+  return { byCode, largest };
+}
+
+export type HotspotGroup = {
+  state: string;
+  /** Register positions (0-based) of the group's hotspots. */
+  indices: number[];
+  codes: string[];
+};
+
+/** Hotspots grouped by state, in register order of each state's first hotspot. */
+export function hotspotGroups(rows: readonly HotspotRow[]): HotspotGroup[] {
+  const groups = new Map<string, HotspotGroup>();
+  rows.forEach((r, i) => {
+    const state = r.state || "Unknown state";
+    const g = groups.get(state) ?? { state, indices: [], codes: [] };
+    g.indices.push(i);
+    g.codes.push(r.code);
+    groups.set(state, g);
+  });
+  return [...groups.values()];
+}
+
+/** Entities whose top 10% by exposure the hotspot is in, e.g. "NBFC + HFC + GI". */
+export function hotspotEntities(row: HotspotRow): string {
+  return row.byEntity
+    .filter((e) => e.topDecile)
+    .map((e) => e.entity)
+    .join(" + ");
+}
+
+export type LatLng = [number, number];
+
+export type OverviewNode = {
+  /** `state:<name>` for a group, the district code for a pin. */
+  code: string;
+  latLng: LatLng;
+  /** Text inside the circle: the group's count or the pin's register number. */
+  text: string;
+  /** Text beside the circle (groups only). */
+  label?: string;
+  tooltip: string;
+  diameter: number;
+  selected: boolean;
+};
+
+export const GROUP_PREFIX = "state:";
+
+/**
+ * The map's circles: one per state group (at the mean centroid of its hotspots) while no
+ * group is open; once one is, a numbered pin per hotspot. Hotspots without a centroid get none.
+ */
+export function overviewNodes(
+  rows: readonly HotspotRow[],
+  centroids: ReadonlyMap<string, LatLng>,
+  openState: string | null,
+  selected: string | null,
+): OverviewNode[] {
+  if (openState === null)
+    return hotspotGroups(rows).flatMap((g) => {
+      const at = g.codes.flatMap((c) => {
+        const p = centroids.get(c);
+        return p ? [p] : [];
+      });
+      if (at.length === 0) return [];
+      const lat = at.reduce((a, p) => a + p[0], 0) / at.length;
+      const lng = at.reduce((a, p) => a + p[1], 0) / at.length;
+      const n = g.codes.length;
+      return [
+        {
+          code: GROUP_PREFIX + g.state,
+          latLng: [lat, lng] as LatLng,
+          text: String(n),
+          label: g.state,
+          tooltip: `${g.state}: ${n} ${n === 1 ? "hotspot" : "hotspots"}`,
+          diameter: DARK.clusterDiameter,
+          selected: false,
+        },
+      ];
+    });
+  return rows.flatMap((r, i) => {
+    const p = centroids.get(r.code);
+    if (!p) return [];
+    return [
+      {
+        code: r.code,
+        latLng: p,
+        text: String(i + 1),
+        tooltip: `${i + 1}. ${r.name}, ${r.state}`,
+        diameter: DARK.pinDiameter,
+        selected: r.code === selected,
+      },
+    ];
+  });
+}
+
+export type HorizonLoss = { horizon: Horizon; loss: number };
+
+/** Group climate loss (ΔECL + AAL) at each horizon, from the outputs of `horizonInputs`. */
+export function groupLossByHorizon(
+  outputs: readonly EngineOutput[],
+): HorizonLoss[] {
+  return outputs.map((o, i) => ({
+    horizon: HORIZONS[i]!,
+    loss: o.group.loss,
+  }));
 }

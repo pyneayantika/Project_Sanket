@@ -55,6 +55,23 @@ export const MAP = {
     /** Rows in the "Largest losses" list. */
     listRows: 12,
   },
+  /**
+   * Overview command map (ADR-087, GroupOverviewScreen): districts shaded by group exposure in
+   * the tab accent (not hazard); only group hotspots are Red. Hotspots are grouped by state until
+   * a group is chosen, then shown as numbered pins that match the register.
+   */
+  overviewDark: {
+    accent: "#a9b6f7",
+    hotspot: "#d55e00",
+    hotspotOpacity: 0.85,
+    /** Fill opacity = min + span × min(1, gain × √exposure / √largest). */
+    exposureOpacityMin: 0.13,
+    exposureOpacitySpan: 0.6,
+    exposureOpacityGain: 2.4,
+    clusterDiameter: 40,
+    pinDiameter: 26,
+    zoomSeconds: 0.6,
+  },
   /** Dark map only: fill opacity rises with the score inside its band. */
   bandOpacity: { min: 0.7, max: 1 },
   /** Exposure circles drawn for the book chosen beside the map. */

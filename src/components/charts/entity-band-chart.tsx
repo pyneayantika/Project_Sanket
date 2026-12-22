@@ -140,3 +140,48 @@ function segments(bar: EntityBar, max: number) {
   }
   return out;
 }
+
+/**
+ * Bands by entity, compact (Overview command view, ADR-087): one bar per entity across its
+ * own exposure, with the Red share in text. The full chart below has every value in a table.
+ */
+export function EntityBandRows({ bars }: { bars: readonly EntityBar[] }) {
+  return (
+    <ul className="flex flex-col gap-2 text-xs">
+      {bars.map((b) => {
+        const name = BAR_PARTS.filter((p) => b.parts[p] > 0)
+          .map((p) => `${BAR_PART_LABELS[p]} ${formatPercent(b.shares[p])}`)
+          .join(", ");
+        return (
+          <li
+            key={b.entity}
+            className="grid grid-cols-[6.5rem_minmax(0,1fr)_5.5rem] items-center gap-2"
+          >
+            <span>{b.label}</span>
+            <span
+              role="img"
+              aria-label={`${b.label}: ${name || "no exposure"}`}
+              className="flex h-2 overflow-hidden rounded-sm bg-muted"
+            >
+              {BAR_PARTS.map((p) =>
+                b.shares[p] > 0 ? (
+                  <i
+                    key={p}
+                    className="block h-full"
+                    style={{
+                      width: `${b.shares[p] * 100}%`,
+                      background: BAR_PART_COLOURS[p],
+                    }}
+                  />
+                ) : null,
+              )}
+            </span>
+            <span className="text-right text-muted-foreground tabular-nums">
+              {b.exposure > 0 ? `${formatPercent(b.shares.red)} Red` : "None"}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
