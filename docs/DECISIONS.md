@@ -897,6 +897,21 @@
 
 ---
 
+### ADR-093 · 2026-12-22 · The header's methodology version links to METHODOLOGY.md
+- **Decision (PO request):** the "Methodology v0.12" label in the header is now a link to `docs/METHODOLOGY.md` on GitHub (`METHODOLOGY_DOC_URL`, the same target the ⓘ references use). It opens in a new tab with `rel="noreferrer noopener"`.
+  - Its tooltip says what the reader will find there: every formula, coefficient and threshold behind the figures.
+  - It is dotted-underlined, solid on hover, with a focus ring.
+- **Why:** the PO asked whether the label matters. It does: golden rule 7 requires the methodology version on every page and export. As a link, it also gives the reader the rulebook behind each number.
+- **Alternatives:**
+  - Removing the label: it would break rule 7 and the tests that check it.
+  - Shortening it to "v0.12": "Methodology" says what the version is of.
+- **Consequences:**
+  - It is a plain link the user clicks; nothing is fetched and no data is sent.
+  - The label text is unchanged, so every page and export check still matches.
+  - The repository is public, so the link opens for anyone.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

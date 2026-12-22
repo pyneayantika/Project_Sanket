@@ -21,6 +21,20 @@
 
 ## Session log
 
+### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Methodology label links to METHODOLOGY.md (ADR-093)
+**Did (PO request):** the header's "Methodology v0.12" is now a link to `docs/METHODOLOGY.md` (new tab, same target as the ⓘ references). The label text is unchanged, as golden rule 7 requires.
+
+**Tests:**
+- Passing: lint, typecheck, unit tests and coverage gates; the build; e2e 22 of 22 locally.
+- The shell test checks the link's target, new tab and `rel`.
+
+**Next:**
+1. 6.5: the demo video (PO records it), when the PO is ready.
+2. MVP gate interviews.
+
+**Open questions / decisions needed:**
+- Should E-01 run on its own? Still open from ADR-088.
+
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · UI design pass: the simple pages (ADR-092)
 **Did (PO request):** Data, Regulatory, Ask Sanket and Export on the dark ground, as the design system asks ("panels on dash-ground, no map").
 - Content sits in card panels and primary buttons use the accent.
