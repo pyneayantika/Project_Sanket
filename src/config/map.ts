@@ -79,6 +79,11 @@ export const MAP = {
   /** Largest bubble radius in pixels; area is proportional to sum insured. */
   bubbleMaxRadius: 18,
   bubbleFillOpacity: 0.25,
+  /**
+   * The circular ripple where a district is clicked (ADR-095): two rings, the second
+   * starting `delayMs` after the first, each growing to `sizePx` across over `durationMs`.
+   */
+  ripple: { durationMs: 900, delayMs: 220, sizePx: 140 },
   fillOpacity: 0.85,
   /** India, roughly; the map fits the district outline on load. */
   initialBounds: [

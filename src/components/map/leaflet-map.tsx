@@ -113,6 +113,26 @@ function styleFor(
   };
 }
 
+/**
+ * A circular ripple at the clicked point (ADR-095), in place of the browser's focus box
+ * around the district. Decoration only: hidden from screen readers, takes no clicks, and
+ * not drawn when the user asks for reduced motion.
+ */
+export function showRipple(map: L.Map, at: L.Point): HTMLElement | null {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+    return null;
+  const { durationMs, delayMs, sizePx } = MAP.ripple;
+  const el = L.DomUtil.create("div", "sanket-ripple", map.getContainer());
+  el.setAttribute("aria-hidden", "true");
+  el.style.left = `${at.x}px`;
+  el.style.top = `${at.y}px`;
+  el.style.setProperty("--ripple-ms", `${durationMs}ms`);
+  el.style.setProperty("--ripple-delay", `${delayMs}ms`);
+  el.style.setProperty("--ripple-size", `${sizePx}px`);
+  window.setTimeout(() => el.remove(), durationMs + delayMs + 100);
+  return el;
+}
+
 const DEFAULT_LABEL =
   "Map of India's districts coloured by climate hazard score. The table below lists the same values.";
 
@@ -186,7 +206,10 @@ export function LeafletMap({
           },
           { sticky: true },
         );
-        lyr.on("click", () => latest.current.onSelect(code));
+        lyr.on("click", (e) => {
+          latest.current.onSelect(code);
+          showRipple(map, (e as L.LeafletMouseEvent).containerPoint);
+        });
       },
     }).addTo(map);
     layer.current = geo;

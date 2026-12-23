@@ -192,6 +192,61 @@
   .dash .sanket-pin.sanket-pin-on {
     background: var(--foreground);
   }
+  /*
+   * Clicking a district gave its shape focus, and the focus ring drew a box around it. The
+   * shapes are not in the tab order (the table under each map is the keyboard route), so
+   * the ring helps no one there; a circular ripple marks the click instead (ADR-095).
+   */
+  .leaflet-container path.leaflet-interactive:focus {
+    outline: none;
+  }
+  .sanket-ripple {
+    position: absolute;
+    z-index: 450;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .sanket-ripple::before,
+  .sanket-ripple::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--ripple-size) / -2);
+    top: calc(var(--ripple-size) / -2);
+    width: var(--ripple-size);
+    height: var(--ripple-size);
+    border: 3px solid var(--brand);
+    border-radius: 9999px;
+    /* A thin dark edge so the ring reads on light and amber fills alike. */
+    box-shadow:
+      0 0 0 1px rgb(4 21 26 / 0.55),
+      inset 0 0 0 1px rgb(4 21 26 / 0.55);
+    background: color-mix(in oklab, var(--brand) 30%, transparent);
+    opacity: 0.9;
+    transform: scale(0.05);
+    animation: sanket-ripple var(--ripple-ms) cubic-bezier(0.2, 0.6, 0.3, 1)
+      forwards;
+  }
+  .sanket-ripple::after {
+    background: transparent;
+    opacity: 0;
+    animation-delay: var(--ripple-delay);
+  }
+  @keyframes sanket-ripple {
+    0% {
+      transform: scale(0.05);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sanket-ripple {
+      display: none;
+    }
+  }
   .dash .sanket-pin:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

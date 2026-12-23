@@ -119,6 +119,65 @@ describe("LeafletMap", () => {
     expect(onSelect.mock.calls).toEqual([["202"]]);
   });
 
+  it("draws a ripple where a district is clicked, then removes it (ADR-095)", async () => {
+    vi.useFakeTimers();
+    try {
+      const views = districtViews(HAZARD, "baseline", "delayed", "all");
+      const { container } = render(
+        <LeafletMap
+          shapes={SHAPES}
+          views={views}
+          selected={null}
+          onSelect={() => {}}
+        />,
+      );
+      const path = container.querySelector("path.leaflet-interactive")!;
+      path.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, clientX: 40, clientY: 30 }),
+      );
+      const ripple = container.querySelector<HTMLElement>(".sanket-ripple");
+      expect(ripple).not.toBeNull();
+      expect(ripple!.getAttribute("aria-hidden")).toBe("true");
+      expect(ripple!.style.getPropertyValue("--ripple-size")).toBe(
+        `${MAP.ripple.sizePx}px`,
+      );
+      act(() => {
+        vi.advanceTimersByTime(
+          MAP.ripple.durationMs + MAP.ripple.delayMs + 100,
+        );
+      });
+      expect(container.querySelector(".sanket-ripple")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("draws no ripple when the user asks for reduced motion", async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("reduce"),
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const onSelect = vi.fn();
+      const views = districtViews(HAZARD, "baseline", "delayed", "all");
+      const { container } = render(
+        <LeafletMap
+          shapes={SHAPES}
+          views={views}
+          selected={null}
+          onSelect={onSelect}
+        />,
+      );
+      container
+        .querySelector("path.leaflet-interactive")!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      expect(onSelect).toHaveBeenCalledWith("101");
+      expect(container.querySelector(".sanket-ripple")).toBeNull();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("shows the escaped tooltip on hover", async () => {
     const views = districtViews(HAZARD, "baseline", "delayed", "all");
     const { container } = render(
