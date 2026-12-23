@@ -937,6 +937,25 @@
 
 ---
 
+### ADR-095 · 2026-12-23 · A circular ripple where a district is clicked, instead of a focus box
+- **Decision (PO request):** clicking a district on any map no longer draws a rectangle. Instead a circular ripple spreads from the click point: two teal rings in the tab's accent, the second following the first.
+  - Where: every map built on the shared `LeafletMap` (Hazard Map, Scenarios, Event Simulator, Backtest outcome map, Overview).
+  - Timing and size live in `MAP.ripple` (900 ms, 220 ms apart, 140 px).
+- **Why the rectangle appeared:** the click gave the district's SVG shape focus, and the global focus style (`outline-ring/50`, 5 px) drew a ring around its bounding box.
+  - District shapes are not in the tab order; the table under each map is the keyboard route.
+  - So that ring marked nothing a keyboard user could reach. It is removed for map shapes only (`.leaflet-container path.leaflet-interactive:focus`).
+  - Every other focus ring is unchanged, including the Overview pins and the zoom buttons.
+- **Accessibility:**
+  - The ripple is decoration: `aria-hidden`, takes no clicks, and is removed after the animation.
+  - With "reduce motion" set in the operating system it is not drawn at all (script and CSS).
+  - The selected district keeps its thick outline, so the selection never depends on the animation.
+- **Look:** a 3 px accent ring with a thin dark edge, so it reads on light, amber and dark fills.
+- **Consequences:**
+  - No new dependency; one small DOM element per click.
+  - Tests check the ripple appears, is hidden from screen readers, is removed on time, and is skipped with reduced motion.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

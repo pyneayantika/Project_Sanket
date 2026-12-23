@@ -21,6 +21,14 @@
 
 ## Session log
 
+### 2026-12-23 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Map click ripple (ADR-095)
+**Did (PO request):** clicking a district now shows a circular ripple from the click point instead of a rectangular focus box, on every map. The box was the focus ring around the clicked shape's bounding box; it is removed for map shapes only, which aren't in the tab order. The ripple is skipped with reduced motion.
+
+**Tests:**
+- Passing: lint, typecheck, unit tests (1058) and coverage gates; the build.
+- E2E: 23 of 23 locally, axe and E-01 included.
+- Two new map tests cover the ripple and reduced motion.
+
 ### 2026-12-23 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Horizon windows corrected in the docs
 **Did (PO approval):** METHODOLOGY.md §2 and `pipeline/README.md` gave the future windows as 2021–2040 and 2041–2060. The pipeline, the data and METHODOLOGY §3.3 and §4 use the CCKP periods 2020–2039 and 2040–2059. Both documents now say so. This is a wording fix only: no score, formula or data change, and the methodology version stays v0.12, so the trial version freeze (ADR-094) is unaffected.
 
