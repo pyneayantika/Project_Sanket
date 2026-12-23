@@ -42,7 +42,7 @@ Aligned with: BCBS *Principles for the effective management and supervision of c
 
 - **Perils:** `heat`, `rain` (extreme rainfall / flood proxy), `cyclone`
 - **Geography:** Indian districts (≈780), identified by `district_code` (LGD code where available)
-- **Horizons:** `baseline` (1991–2020 climatology), `2030` (2021–2040), `2050` (2041–2060)
+- **Horizons:** `baseline` (1991–2020 climatology), `2030` (2020–2039 climatology), `2050` (2040–2059 climatology)
 - **Scenarios (NGFS proxies):** see Section 4
 - **Modes:** `chronic` (annual, scenario-based) and `event` (single event footprint); `acute` early warning uses forecast thresholds (Section 7)
 - **Segments:**

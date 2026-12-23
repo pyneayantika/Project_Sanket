@@ -21,6 +21,9 @@
 
 ## Session log
 
+### 2026-12-23 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Horizon windows corrected in the docs
+**Did (PO approval):** METHODOLOGY.md §2 and `pipeline/README.md` gave the future windows as 2021–2040 and 2041–2060. The pipeline, the data and METHODOLOGY §3.3 and §4 use the CCKP periods 2020–2039 and 2040–2059. Both documents now say so. This is a wording fix only: no score, formula or data change, and the methodology version stays v0.12, so the trial version freeze (ADR-094) is unaffected.
+
 ### 2026-12-22 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Business case document
 **Did (PO request):** wrote `docs/BUSINESS.md`, the business case in plain words, built from BRIEF, CASE-STUDY, RELEASE-PLAN and METHODOLOGY §13. It covers:
 - the problem, the product and how it works (with a flow diagram);

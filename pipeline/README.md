@@ -80,7 +80,7 @@ The district value is the area-weighted mean of intersecting grid cells. A distr
 
 Also keep monthly hot-day counts for 1991–2020 and for 2023–2024, and daily Tmax and rain for March–July 2024 and November–December 2023. Those series feed the synthetic DPD panel and the point-in-time backtest (METHODOLOGY.md §12.5 and DATA.md §3.6). Downloading the continuous years 1991–2024 covers them.
 
-**Future hazard (METHODOLOGY.md §3.3–§4).** Horizons are 2030 = 2021–2040 and 2050 = 2041–2060. Scenarios are SSP1-2.6 (orderly), SSP2-4.5 (delayed), and SSP3-7.0 (hothouse). For each district, peril, horizon, and scenario:
+**Future hazard (METHODOLOGY.md §3.3–§4).** Horizons are 2030 = 2020–2039 and 2050 = 2040–2059 (the CCKP climatology periods, `HORIZONS` in `hazard_math.py`). Scenarios are SSP1-2.6 (orderly), SSP2-4.5 (delayed), and SSP3-7.0 (hothouse). For each district, peril, horizon, and scenario:
 
 ```text
 raw_future = raw_baseline_observed + (raw_model_future − raw_model_historical)
