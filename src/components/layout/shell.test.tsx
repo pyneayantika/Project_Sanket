@@ -115,13 +115,14 @@ describe("app shell", () => {
     expect(sources).not.toHaveTextContent(/NEX-GDDP|Open-Meteo/);
   });
 
-  it("uses the dashboard look on Overview, Hazard Map, Entities, Event Simulator, Scenarios, Backtest Lab, Business Case, Assumptions and the simple pages, each with its accent; printable pages stay light (ADR-083, ADR-085 to ADR-092)", () => {
+  it("uses the dashboard look on Overview, Hazard Map, Entities, Event Simulator, Scenarios, Backtest Lab, Business Case, Assumptions, the Early Warning preview and the simple pages, each with its accent; printable pages stay light (ADR-083, ADR-085 to ADR-092, ADR-097)", () => {
     expect(NAV_ITEMS.map((n) => n.href).filter(isDashPath)).toEqual([
       "/",
       "/map",
       "/entities",
       "/simulator",
       "/scenarios",
+      "/alerts",
       "/data",
       "/assumptions",
       "/backtest",
@@ -143,6 +144,6 @@ describe("app shell", () => {
     expect(dashAccent("/data")).toBe("map");
     expect(dashAccent("/export")).toBe("map");
     expect(dashAccent("/export/board")).toBeNull();
-    expect(dashAccent("/alerts")).toBeNull();
+    expect(dashAccent("/alerts")).toBe("map");
   });
 });

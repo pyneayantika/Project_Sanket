@@ -17,7 +17,7 @@ export const NAV_ITEMS = [
 /** Accent of a dashboard tab (Sanket design system: one accent per tab). */
 export type DashAccent = "map" | "event" | "lending" | "overview";
 
-/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086, ADR-087, ADR-088, ADR-089, ADR-090, ADR-091, ADR-092, ADR-094); the others keep the light palette. */
+/** Tabs already in the dashboard look (ADR-083, ADR-085, ADR-086, ADR-087, ADR-088, ADR-089, ADR-090, ADR-091, ADR-092, ADR-094, ADR-097); the others keep the light palette. */
 export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
   "/": "overview",
   "/map": "map",
@@ -31,6 +31,7 @@ export const DASH_THEMES: Readonly<Record<string, DashAccent>> = {
   "/data": "map",
   "/regulatory": "map",
   "/ask": "map",
+  "/alerts": "map",
   "/export": "map",
   "/methodology": "map",
 };
