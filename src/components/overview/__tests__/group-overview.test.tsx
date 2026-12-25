@@ -274,6 +274,30 @@ describe("Overview command view (ADR-087)", () => {
     expect(row).toHaveAttribute("aria-selected", "false");
   });
 
+  it("a register card brings the map back into view when it has scrolled away (ADR-096)", () => {
+    renderOverview({ results: { status: "ready", output: run() } });
+    const map = screen.getByRole("region", {
+      name: "Map of group exposure and hotspots",
+    });
+    const scroll = vi.fn();
+    map.scrollIntoView = scroll;
+    const card = within(
+      screen.getByRole("list", { name: "Hotspot register" }),
+    ).getByRole("button", { name: /Hotland/ });
+
+    // Map near the top of the window: no scroll.
+    map.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
+    fireEvent.click(card);
+    expect(scroll).not.toHaveBeenCalled();
+
+    // Map scrolled above the window: scroll it back to the top.
+    map.getBoundingClientRect = () => ({ top: -600 }) as DOMRect;
+    fireEvent.click(card);
+    expect(scroll).toHaveBeenCalledWith(
+      expect.objectContaining({ block: "start" }),
+    );
+  });
+
   it("runs the three horizons once its own figures are in, and marks the header's horizon", async () => {
     const store = createAppStore({
       load: { status: "ready" },

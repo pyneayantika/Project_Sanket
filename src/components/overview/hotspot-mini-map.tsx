@@ -22,13 +22,17 @@ import {
   type LatLng,
 } from "@/lib/overview";
 import { useAppStore } from "@/store/provider";
+import {
+  HOTSPOT_MAP_HEIGHT,
+  HotspotMapCaption,
+} from "@/components/overview/hotspot-map-frame";
 
 const LeafletMap = dynamic(
   () => import("@/components/map/leaflet-map").then((m) => m.LeafletMap),
   { ssr: false, loading: () => <Placeholder text="Loading the map…" /> },
 );
 
-const HEIGHT = "h-[520px] xl:h-[calc(100vh-12rem)] xl:min-h-[640px]";
+const HEIGHT = HOTSPOT_MAP_HEIGHT;
 const NO_VIEWS = new Map<string, DistrictView>();
 const DARK = MAP.overviewDark;
 
@@ -201,10 +205,7 @@ export function HotspotMiniMap({
           Show all India
         </button>
       )}
-      <p className="mt-2 text-xs text-muted-foreground">
-        Shading shows lending and insurance exposure together, not hazard; only
-        hotspots are Red. {MAP.attribution[0]}
-      </p>
+      <HotspotMapCaption />
     </div>
   );
 }

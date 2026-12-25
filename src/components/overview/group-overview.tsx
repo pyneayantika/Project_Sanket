@@ -1,14 +1,16 @@
 "use client";
 /**
  * M4 Group Overview (PRD M4, ROADMAP 3.3), the landing page, in the design system's
- * GroupOverviewScreen layout (ADR-087): a command view with solid tiles on the left, India shaded
- * by group exposure in the middle and a numbered hotspot register on the right. Below it, the
+ * GroupOverviewScreen look (ADR-087): a command view with solid tiles on the left, and India
+ * shaded by group exposure on the right with the numbered hotspot register as cards under it, so
+ * the map gets the width (ADR-096). Below it, the
  * entity × band chart and the hotspot table carry every value as text. Every figure is read
  * from the engine output (METHODOLOGY §6.5, §6.6).
  */
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { HotspotMapLoading } from "@/components/overview/hotspot-map-frame";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   CONCENTRATION,
   HORIZON_RUNS,
@@ -50,10 +52,10 @@ const HotspotMiniMap = dynamic(
     import("@/components/overview/hotspot-mini-map").then(
       (m) => m.HotspotMiniMap,
     ),
-  { ssr: false },
+  // The same frame as the map, so the register under it does not move (ADR-096).
+  { ssr: false, loading: () => <HotspotMapLoading /> },
 );
 
-const COLUMN_HEIGHT = "xl:h-[calc(100vh-12rem)] xl:min-h-[640px]";
 const DARK = MAP.overviewDark;
 
 // Three chronic runs for "Climate loss by horizon", started once the page has its own figures
@@ -131,6 +133,18 @@ export function GroupOverview({
     if (state === null) setSelected(null);
     setView({ open: state, moved: true });
   }, []);
+  // The map sits above the register (ADR-096): a pick from the register brings the map back
+  // into view when it has scrolled away, so the zoom is seen.
+  const mapBox = useRef<HTMLElement>(null);
+  const showMap = useCallback(() => {
+    const el = mapBox.current;
+    if (!el || typeof el.scrollIntoView !== "function") return;
+    const r = el.getBoundingClientRect();
+    if (r.top >= 0 && r.top < window.innerHeight / 2) return;
+    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)")
+      ?.matches;
+    el.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+  }, []);
   const pick = useCallback(
     (code: string) => {
       if (code === selected) {
@@ -179,7 +193,7 @@ export function GroupOverview({
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[21rem_minmax(0,1fr)_19rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[21rem_minmax(0,1fr)]">
             <div
               className={`flex flex-col gap-3 ${running ? "opacity-60" : ""}`}
             >
@@ -269,76 +283,88 @@ export function GroupOverview({
               />
             </div>
 
-            <section aria-label="Map of group exposure and hotspots">
-              <HotspotMiniMap
-                rows={hotspots}
-                selected={selected}
-                onSelect={pick}
-                openState={view.open}
-                onOpen={open}
-                moved={view.moved}
-                exposure={exposure}
-              />
-            </section>
+            <div className="flex min-w-0 flex-col gap-4">
+              <section
+                ref={mapBox}
+                aria-label="Map of group exposure and hotspots"
+                className="scroll-mt-28"
+              >
+                <HotspotMiniMap
+                  rows={hotspots}
+                  selected={selected}
+                  onSelect={pick}
+                  openState={view.open}
+                  onOpen={open}
+                  moved={view.moved}
+                  exposure={exposure}
+                />
+              </section>
 
-            <section
-              aria-labelledby="hotspots-title"
-              className={`flex min-h-0 flex-col gap-2 ${COLUMN_HEIGHT}`}
-            >
-              <PanelTitle id="hotspots-title">
-                {`Group hotspots (${hotspots.length})`}
-              </PanelTitle>
-              <p className="text-xs text-muted-foreground">
-                Red districts in the top 10% by exposure for at least{" "}
-                {CONCENTRATION.hotspotMinEntities} entities: where losses in one
-                entity are likely to coincide with losses in another.
-              </p>
-              {hotspots.length === 0 ? (
-                <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
-                  No group hotspots for this book and horizon.
+              <section
+                aria-labelledby="hotspots-title"
+                className="flex flex-col gap-2"
+              >
+                <PanelTitle id="hotspots-title">
+                  {`Group hotspots (${hotspots.length})`}
+                </PanelTitle>
+                <p className="text-xs text-muted-foreground">
+                  Red districts in the top 10% by exposure for at least{" "}
+                  {CONCENTRATION.hotspotMinEntities} entities: where losses in
+                  one entity are likely to coincide with losses in another.
                 </p>
-              ) : (
-                <ol
-                  aria-label="Hotspot register"
-                  className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-0.5"
-                >
-                  {hotspots.map((r, i) => (
-                    <li key={r.code}>
-                      <button
-                        type="button"
-                        aria-pressed={r.code === selected}
-                        onClick={() => pick(r.code)}
-                        className="grid w-full grid-cols-[3rem_minmax(0,1fr)] gap-3 rounded-md bg-card p-2.5 text-left hover:bg-muted aria-pressed:bg-muted aria-pressed:outline-2 aria-pressed:outline-brand"
-                      >
-                        <span
-                          aria-label={`Score ${r.score.toFixed(1)}`}
-                          className="grid h-11 place-items-center rounded-md text-base font-bold tabular-nums"
-                          style={{ background: DARK.hotspot, color: "#fbfefb" }}
+                {hotspots.length === 0 ? (
+                  <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
+                    No group hotspots for this book and horizon.
+                  </p>
+                ) : (
+                  <ol
+                    aria-label="Hotspot register"
+                    className="grid grid-cols-[minmax(0,1fr)] gap-2 p-0.5 sm:grid-cols-2 2xl:grid-cols-3"
+                  >
+                    {hotspots.map((r, i) => (
+                      <li key={r.code}>
+                        <button
+                          type="button"
+                          aria-pressed={r.code === selected}
+                          onClick={() => {
+                            pick(r.code);
+                            showMap();
+                          }}
+                          className="grid h-full w-full grid-cols-[3rem_minmax(0,1fr)] gap-3 rounded-md bg-card p-2.5 text-left hover:bg-muted aria-pressed:bg-muted aria-pressed:outline-2 aria-pressed:outline-brand"
                         >
-                          {r.score.toFixed(0)}
-                        </span>
-                        <span className="flex min-w-0 flex-col text-xs">
-                          <span className="truncate text-sm font-semibold">
-                            {i + 1}. {r.name}
+                          <span
+                            aria-label={`Score ${r.score.toFixed(1)}`}
+                            className="grid h-11 place-items-center rounded-md text-base font-bold tabular-nums"
+                            style={{
+                              background: DARK.hotspot,
+                              color: "#fbfefb",
+                            }}
+                          >
+                            {r.score.toFixed(0)}
                           </span>
-                          <span className="text-muted-foreground">
-                            {r.state} · Red
-                          </span>
-                          <span>
-                            <span className="tabular-nums">
-                              {formatCrore(r.exposure)}
-                            </span>{" "}
+                          <span className="flex min-w-0 flex-col text-xs">
+                            <span className="truncate text-sm font-semibold">
+                              {i + 1}. {r.name}
+                            </span>
                             <span className="text-muted-foreground">
-                              {hotspotEntities(r)}
+                              {r.state} · Red
+                            </span>
+                            <span>
+                              <span className="tabular-nums">
+                                {formatCrore(r.exposure)}
+                              </span>{" "}
+                              <span className="text-muted-foreground">
+                                {hotspotEntities(r)}
+                              </span>
                             </span>
                           </span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </section>
+            </div>
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
