@@ -956,6 +956,23 @@
 
 ---
 
+### ADR-096 · 2026-12-25 · Overview: the map takes the width, the hotspot register goes under it
+- **Decision (PO request):** the Overview's three columns (figures, map, register) become two.
+  - Left: the figures, unchanged.
+  - Right: the map, now the whole remaining width (about 380 px → 912 px at a 1600 px window, 678 px at 1366 px), with the hotspot register under it as a grid of cards: 1 column on a phone, 2 from 640 px, 3 from 1536 px.
+  - The register no longer scrolls inside a fixed-height column, so all hotspots show at once.
+- **Why:** the map was squeezed between two fixed columns, and India was too small to read or to navigate by district. The map is the page's main exhibit and the register is its key, so the key sits directly under the picture.
+- **Picking from the register:** when the map has scrolled more than half a window away, picking a card scrolls the map back to the top, so the zoom to that hotspot is seen. It scrolls smoothly, or jumps with reduced motion.
+- **Layout stability:**
+  - The map loads after the figures (ADR-049), and with the register under it, its empty slot would have made the cards jump when it arrived (CLS 0.22 in the e2e test).
+  - The page now holds the map's exact height and caption while it loads (`hotspot-map-frame.tsx`, no Leaflet), and CLS is back under 0.1.
+- **Consequences:**
+  - This refines ADR-087's layout: the design system's look stays, and the register moves.
+  - The table below ("Hotspots by entity") is unchanged.
+  - Tests check that the register card scrolls back to the map only when needed.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

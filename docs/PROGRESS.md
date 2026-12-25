@@ -21,6 +21,17 @@
 
 ## Session log
 
+### 2026-12-25 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Overview map takes the width (ADR-096)
+**Did (PO request):**
+- The Overview map now uses the full right side (912 px wide at 1600 px, from about 380 px). The 16 hotspots sit under it as cards in a grid, all visible without scrolling a column.
+- Picking a card when the map has scrolled away brings the map back into view.
+- The map's space is held while it loads, so nothing jumps.
+
+**Tests:**
+- Passing: lint, typecheck, unit tests (1059) and coverage gates; the build.
+- The CLS test passes (it caught the jump first and drove the fix).
+- E2E: 22 of 23 in the full local run. E-01 took 3.17 s under parallel load; it passed twice on its own just before. This is the open E-01 question.
+
 ### 2026-12-23 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Map click ripple (ADR-095)
 **Did (PO request):** clicking a district now shows a circular ripple from the click point instead of a rectangular focus box, on every map. The box was the focus ring around the clicked shape's bounding box; it is removed for map shapes only, which aren't in the tab order. The ripple is skipped with reduced motion.
 
