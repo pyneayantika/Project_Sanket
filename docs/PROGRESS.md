@@ -21,6 +21,18 @@
 
 ## Session log
 
+### 2026-12-25 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Early Warning V1 preview (ADR-097)
+**Did (PO request):**
+- `/alerts` is no longer blank: a dark-ground preview of V1 with:
+  - why early warning comes next (Backtest Lab 0.9× vs 2.8×, with the demo caveat);
+  - the forecast → detect → alert → act flow;
+  - an empty alert-table layout;
+  - the V1a and V1b feature lists with priorities;
+  - links to the live tabs.
+- Saved the PO's plan as `docs/V1-PLAN.md`. Lift corrected to 0.9× (engine value); "validated" became "tested".
+
+**Tests:** passing: lint, typecheck, unit tests (1064, 5 new for the preview) and coverage gates; the build; e2e 23 of 23, including axe on every nav page. No phone overflow.
+
 ### 2026-12-25 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Overview map takes the width (ADR-096)
 **Did (PO request):**
 - The Overview map now uses the full right side (912 px wide at 1600 px, from about 380 px). The 16 hotspots sit under it as cards in a grid, all visible without scrolling a column.

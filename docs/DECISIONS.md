@@ -973,6 +973,21 @@
 
 ---
 
+### ADR-097 · 2026-12-25 · Early Warning tab: a V1 preview instead of a blank page
+- **Decision (PO request):** `/alerts` was a bare "Alerts" heading. It now previews V1 from `docs/V1-PLAN.md` (saved in the repo with this change), on the dark ground with the other simple pages (ADR-092):
+  1. Heading with a "Coming in V1" chip, and a plain note that nothing is live: no forecasts are fetched and no alerts are issued.
+  2. Why early warning comes next: the Backtest Lab's 2024 heatwave finding (chronic lift 0.9×, early-warning method 2.8×, 2.3 weeks ahead), with the method-demo caveat and a link to the Lab.
+  3. How it will work: forecast → detect → alert → act, and the privacy promise (coordinates only).
+  4. What an alert will look like: the table's columns with grey bars and band chips, and no names or rupee values, so nothing reads as a real alert.
+  5. V1a (A1–A11 with P0/P1/P2) and V1b (B1–B7). Ask Sanket is marked "Live now".
+  6. Links to what works today: Event Simulator, Backtest Lab, Hazard Map, Scenarios.
+- **Why:** a blank tab looks broken in a demo. The V1-PLAN carry-over already says "never a blank page". The preview also explains the product's direction to trial users.
+- **Text lives in `src/config/early-warning-preview.ts`.** No coefficients and no engine change. The lift values are the Backtest Lab's own (PROGRESS.md: chronic 0.94, acute 2.82), so the plan's "1.0×" reads 0.9× here and in V1-PLAN.md.
+- **Wording:** V1-PLAN.md says "tested" where the draft said "validated" (RULES.md), and "model review" for Risk's role.
+- **Consequences:** when A1 ships, the page body is replaced by the live alerts, and the preview config is deleted.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
