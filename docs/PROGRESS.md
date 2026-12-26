@@ -21,6 +21,17 @@
 
 ## Session log
 
+### 2026-12-26 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket no-key preview (ADR-098)
+**Did (PO request):** without an AI key, `/ask` shows a preview for visitors instead of a developer note:
+- how it works;
+- what leaves the browser and what never does;
+- the examples, with links to the live pages;
+- the admin steps folded away.
+
+With a key (the live site), nothing changes.
+
+**Tests:** passing: lint, typecheck, unit tests (1066, 2 new) and coverage gates; the build; e2e 23 of 23, including E-09 (no key) and axe. No phone overflow.
+
 ### 2026-12-25 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Early Warning V1 preview (ADR-097)
 **Did (PO request):**
 - `/alerts` is no longer blank: a dark-ground preview of V1 with:

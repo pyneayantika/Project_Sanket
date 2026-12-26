@@ -988,6 +988,18 @@
 
 ---
 
+### ADR-098 · 2026-12-26 · Ask Sanket without a key: a visitor preview, admin steps folded away
+- **Decision (PO request):** when no AI key is set on the server, `/ask` used to show a developer instruction ("Set GROQ_API_KEY in .env.local…") and three example answers. It now shows a preview in the same style as the Early Warning preview (ADR-097):
+  1. A "Not switched on here" chip on the heading, and a plain status: questions are off, and every other page works.
+  2. How it works: you ask → Sanket sends totals → you get an answer with the provider, model and figures sent.
+  3. What leaves the browser, in two columns. Sent: district and segment totals, hazard scores, group figures and hotspots, horizon, scenario and methodology version. Never sent: loan or policy rows, uploaded files, API keys. This list was checked against `slimAskContext` and the engine `meta`.
+  4. The three illustrative examples, still labelled "Example", each with a link to the page that has the live figures (Overview, Hazard Map, Event Simulator).
+  5. The admin steps inside a closed "For the person running this site" panel.
+- **Where it shows:** the live site has a key, so visitors there see the question form, unchanged. The preview shows on local copies, forks and trial deployments without a key, or if the key is removed.
+- **Text lives in `src/config/ask-preview.ts`.** The status title keeps "Add an API key to enable Ask Sanket", so E-09 is unchanged. No change to the API route, the adapter or the payload.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
