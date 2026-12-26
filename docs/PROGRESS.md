@@ -21,6 +21,18 @@
 
 ## Session log
 
+### 2026-12-26 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Data refresh v0.1.1 (ADR-099)
+**Did (PO request):**
+- IMD 2025 rain and Tmax cached (complete). 2026 not published by IMD; nothing partial cached.
+- ERA5 gap fetcher (`06_fetch_era5_recent.py`) built and tested offline: resumable, within quota, every row `reanalysis, provisional`. **Not run yet**: `archive-api.open-meteo.com` is not allowed in the build environment.
+- IBTrACS re-checked: byte-identical, cyclone index 0 differences. Storm catalogue built: 22 storms, 5 provisional.
+- DATA.md §2.1, QA report and manifest updated; data version v0.1.1; no published file or score changed.
+- No 2025–2026 presets (they wait for the acute method).
+
+**Tests:** passing: pipeline pytest (123), lint, typecheck, unit tests (1067) and coverage gates, perf, build, e2e 23 of 23.
+
+**Next:** allow the Open-Meteo host, then run the ERA5 fetch on three consecutive days (it resumes), then `90_manifest.py`. Then define the acute method (V1-PLAN A2).
+
 ### 2026-12-26 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Ask Sanket no-key preview (ADR-098)
 **Did (PO request):** without an AI key, `/ask` shows a preview for visitors instead of a developer note:
 - how it works;

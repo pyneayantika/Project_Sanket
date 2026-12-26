@@ -26,7 +26,7 @@ V1a makes the product credible and demo-strong. V1b is what turns it into eviden
 | Item | Why | Done when |
 |---|---|---|
 | Fix the 6 Windows-only test failures (line endings, timeouts) | Clean baseline | `.gitattributes` with LF; data tests have longer timeouts; 926/926 pass on Windows and CI |
-| Official LGD modifications file → data v0.1.1 | Replace the compiled crosswalk | Crosswalk rows traced to LGD; 4 VERIFY rows (Maihar, Pandhurna, Kushavati, Meluri) resolved |
+| Official LGD modifications file → data v0.1.2 (v0.1.1 went to the 2026-12-26 data refresh, ADR-099) | Replace the compiled crosswalk | Crosswalk rows traced to LGD; 4 VERIFY rows (Maihar, Pandhurna, Kushavati, Meluri) resolved |
 | Backtest Lab wording | Avoid "Sanket would have flagged 41%" for the chronic method | Headline names the method; lift ≈ 1.0 shows "not designed for short-term spikes"; acute result leads |
 | Blank tabs | Never a blank page | `/alerts` and `/ask` show a preview or "add a key to enable" state until V1a ships them (`/alerts` done, ADR-097) |
 | Ship MVP tag | Clear version line | `v0.2.0` tagged; demo link and screen recording ready |

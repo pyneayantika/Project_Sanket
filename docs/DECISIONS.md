@@ -1000,6 +1000,30 @@
 
 ---
 
+### ADR-099 · 2026-12-26 · Data v0.1.1: IMD 2025, ERA5 provisional gap days, IBTrACS 2025–2026 catalogue
+- **Decision (PO request, V1a data refresh):**
+  1. **IMD:** cache every complete year imdlib can download after 2024. 2025 is published (rain and Tmax) and cached. 2026 is not: IMD returned an empty file, and imdlib saves only full-size years, so there is never a partial IMD year to mark provisional. `01_fetch_imd.py` now accepts up to 2026 and logs an unpublished year as "not published" instead of crashing or counting it as a failure.
+  2. **ERA5 for the gap:** `06_fetch_era5_recent.py` fetches daily Tmax and rain from the Open-Meteo historical API (model `era5`) at the 773 district centroids, from 2026-01-01 to 6 days before the run. Every row is labelled `reanalysis, provisional`.
+     - It keeps a 9,000-unit daily budget (free cap 10,000) and paces itself under the hour and minute caps.
+     - It caches per district and resumes. About 19,500 units in all, so three daily runs.
+     - This is a named exception to DATA.md's rule against bulk historical series on the Open-Meteo free tier: one bounded gap window, centroids only. No other historical series.
+  3. **IBTrACS:** re-downloaded. The file is byte-identical to 16 Dec (only NOAA's timestamp moved), and the cyclone index recomputes with 0 differences.
+     - `07_storm_catalogue.py` lists the storms from 2025 in `pipeline/reference/ibtracs_storms_2025_2026.json`: 17 best-track storms (2025) and 5 provisional ones (2026, IBTrACS `PROVISIONAL`, JTWC wind only, not converted to IMD 3-minute wind).
+     - For each storm it records the district centroids within the 100 km radius.
+  4. **Baselines unchanged:** chronic heat and rain stay IMD 1991–2020; cyclone stays 1980–2024 main tracks with IMD wind. METHODOLOGY.md is untouched.
+  5. **No new presets:** 2025–2026 events become replay or backtest presets only after the acute method is in METHODOLOGY.md.
+  6. **Recorded:** DATA.md §2.1 (releases, sources, dates, provisional rules), `pipeline/qa/data_refresh_v0.1.1.md`, the storm catalogue report and the manifest. `DATA_FILES.version` is now v0.1.1, and the manifest's new `data_version` field follows it; a contract test keeps the two equal.
+- **Why a patch version:** no published file changed (all 17 output hashes identical), so file names keep v0.1 and scores are unchanged. The LGD carry-over in V1-PLAN moves to v0.1.2.
+- **Manifest honesty:**
+  - The ERA5 source entry appears only once the fetch ledger exists, dated by its first fetch day. A manifest lists sources actually used.
+  - The toolchain and build record were kept from the v0.1 build, because this release rebuilt no output.
+- **Open:**
+  - The Open-Meteo host has to be allowed in the build environment before the ERA5 fetch can run.
+  - ERA5 centroids are not IMD area means and differ in level. The acute method must use an ERA5 normal or a bias correction, not the IMD normal directly.
+  - IMD also offers provisional real-time gridded data on the same host as the archive, which could replace ERA5 for 2026. That is a PO choice.
+
+---
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**

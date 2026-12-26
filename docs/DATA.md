@@ -13,11 +13,12 @@
 
 | Dataset | Use (MVP) | How it's fetched | Login? | Who | Licence / note |
 |---|---|---|---|---|---|
-| **IMD gridded rainfall (0.25°, daily)** | Baseline `rain` (1991–2020) + 2023–24 event windows | `imdlib` or `imddata` Python packages download yearly files from IMD Pune | No (check IMD terms) | Agent | Cite IMD Pune; MIT-licensed tools |
-| **IMD gridded Tmax (1°, daily)** | Baseline `heat` + 2024 heatwave window | Same packages | No | Agent | Cite IMD |
+| **IMD gridded rainfall (0.25°, daily)** | Baseline `rain` (1991–2020) + 2023–24 event windows; 2025 cached for V1 events and backtests (data v0.1.1) | `imdlib` or `imddata` Python packages download yearly files from IMD Pune | No (check IMD terms) | Agent | Cite IMD Pune; MIT-licensed tools |
+| **IMD gridded Tmax (1°, daily)** | Baseline `heat` + 2024 heatwave window; 2025 cached (v0.1.1) | Same packages | No | Agent | Cite IMD |
+| **ERA5 via Open-Meteo historical API** | Provisional daily Tmax and rain at district centroids for the days after the last complete IMD year (**V1a**, §2.1) | HTTP API, 20 centroids a request, paced under the free quota | No key | Agent | Free tier non-commercial, CC BY 4.0 ("Weather data by Open-Meteo.com"); cite Copernicus C3S ERA5 |
 | **World Bank CCKP ERA5 0.25° climatology** | Cross-check for baseline (`hd40` hot days, 1991–2020) | Single NetCDF climatology files (AWS open data or CCKP download) | No | Agent | World Bank open data; cite CCKP + Copernicus ERA5 |
 | **World Bank CCKP CMIP6 0.25° (downscaled, bias-corrected)** | **Future `heat`, `rain`** (MVP) | Precomputed climatologies: `hd40` (days Tmax > 40 °C), `r50mm`, `rx1day`; reference 1995–2014; periods 2020–2039 and 2040–2059; SSP1-2.6 / SSP2-4.5 / SSP3-7.0; multi-model median (p10 / p90 for range) | No | Agent | World Bank open data; cite "World Bank, Climate Change Knowledge Portal" with access date |
-| **IBTrACS North Indian Ocean (CSV)** | `cyclone` metric | Direct CSV download from NOAA NCEI | No | Agent | Public domain; cite NOAA IBTrACS |
+| **IBTrACS North Indian Ocean (CSV)** | `cyclone` metric (1980–2024); 2025–2026 storm catalogue for V1 presets (§2.1) | Direct CSV download from NOAA NCEI | No | Agent | Public domain; cite NOAA IBTrACS |
 | **District boundaries** | Map, point sampling, zonal stats | **Primary:** `LGD_Districts` from the CC0 community release `ramSeraph/indian_admin_boundaries` (tag `districts`), sourced from LGD / Bharatmaps with LGD codes. **Cross-check / official alternative:** Survey of India OVSF/1M/7 (free; download manually from the SOI Online Maps Portal, or the `SOI_Districts` file in the same release). **Fallback only:** DataMeet (Census 2011, ~640 districts) | No | Agent downloads; **you** confirm boundary vintage and depiction | CC0 (attribute LGD / Bharatmaps / SOI and the maintainer); outer boundary must match the official depiction of India |
 | **LGD district codes** | Stable district IDs | Download CSV from Local Government Directory | Usually no | You (manual download), agent joins | Public |
 | NASA NEX-GDDP-CMIP6 | Daily data, custom indices (e.g., exact 115.6 mm threshold) | AWS open data (no login), very large files | No | Agent, **V2** if ever needed | Cite NASA NEX |
@@ -29,7 +30,7 @@
 **Rules for the agent when fetching:**
 - Use official APIs, packages or direct download links only; no scraping of pages that don't offer downloads.
 - Prefer precomputed climatology files over daily series. Throttle any API calls; cache every download under `pipeline/cache/`; never re-download what is cached.
-- Do **not** use the Open-Meteo free tier for bulk historical or climate series (quota counts long series as many calls). Open-Meteo is for the V1 7-day forecast only.
+- Do **not** use the Open-Meteo free tier for bulk historical or climate series (quota counts long series as many calls). Open-Meteo is for the V1 7-day forecast, with **one exception** (PO decision, ADR-099): the ERA5 gap days after the last complete IMD year at district centroids, by `pipeline/06_fetch_era5_recent.py`, inside a 9,000-unit daily budget. No other historical series.
 - Never commit raw downloads (`pipeline/cache/` and `pipeline/raw/` are in `.gitignore`); commit only processed outputs in `public/data/`.
 - Record source URL, download date, package version and script commit in `manifest.json` (`pipeline/90_manifest.py`, run last; it adds per-file SHA-256, the toolchain and licence statuses, ADR-030).
 - Stop and ask before any step that needs a login, a paid tier, or more than ~5 GB of disk.
@@ -63,10 +64,12 @@ CCKP provides real SSP scenarios, so no scaling is needed:
 ```
 pipeline/
 ├── 00_fetch_boundaries.py    # download district boundaries; attach LGD codes; simplify → TopoJSON
-├── 01_fetch_imd.py           # imdlib / imddata: rain 1991–2024, tmax 1991–2024 → cache
+├── 01_fetch_imd.py           # imdlib: rain and tmax 1991–2025 → cache (complete years only)
 ├── 02_fetch_cckp_era5.py     # CCKP ERA5 hd40 climatology 1991–2020 (cross-check)
 ├── 03_fetch_cckp_cmip6.py    # CCKP CMIP6 hd40, r50mm, rx1day climatologies: 1995–2014 ref + 2020–39, 2040–59 × 3 SSPs (median, p10, p90)
 ├── 04_fetch_ibtracs.py       # IBTrACS NI basin CSV
+├── 06_fetch_era5_recent.py   # ERA5 (Open-Meteo) daily Tmax + rain at centroids after the last IMD year; provisional, resumable
+├── 07_storm_catalogue.py     # IBTrACS storms from 2025 → pipeline/reference/ibtracs_storms_2025_2026.json
 ├── 10_hazard_baseline.py     # raw baseline metrics per district (METHODOLOGY §3.1)
 ├── 11_hazard_future.py       # delta method → 2030 / 2050 × 3 scenarios (§3.3, §4)
 ├── 12_scores.py              # percentile / ECDF scores, confidence, exceeds_baseline
@@ -99,6 +102,30 @@ public/data/
 ```
 
 Heavy raw files (NetCDF) are **never** committed; they stay in Colab / Drive.
+
+### 2.1 Data releases and provisional data
+
+The data version is `DATA_FILES.version` in `src/config/data-files.ts`, stamped on every engine run and written to `manifest.json` as `data_version` (a contract test keeps them equal). File names carry the version of their last content change, so an additive release can leave them as they are.
+
+| Release | Date | What changed | Published files |
+|---|---|---|---|
+| v0.1 | 2026-12-18 | MVP data: IMD 1991–2024, CCKP, IBTrACS 1980–2024, GHSL, LGD | all `*.v0.1.*` |
+| **v0.1.1** | 2026-12-26 | IMD 2025 cached; ERA5 provisional days for 2026 (fetcher ready, pending host approval); IBTrACS re-checked and 2025–2026 storm catalogue | none changed (17 output hashes identical); scores unchanged |
+
+**Sources and dates in v0.1.1** (full record in `manifest.json`; checks in `pipeline/qa/data_refresh_v0.1.1.md`):
+
+| Source | Period | Checked / downloaded | Status flag |
+|---|---|---|---|
+| IMD gridded rain (0.25°) and Tmax (1°) | 1991–2025 cached | 2025 downloaded 2026-12-26 | Complete years only. 2026 **not published** (IMD returned an empty file); nothing partial is cached, so no IMD year is provisional |
+| ERA5 via Open-Meteo, district centroids | 2026-01-01 to about 6 days before the fetch | Pending (host not yet allowed in the build environment) | Every value `reanalysis, provisional` |
+| IBTrACS v04r01 NI | Tracks to 2026-12-11 | Re-downloaded 2026-12-26: byte-identical to 2026-12-16 | 2025 storms `best track`; 2026 storms `provisional` (IBTrACS `PROVISIONAL`, JTWC wind only) |
+
+**Rules for provisional data:**
+- The chronic baseline stays IMD 1991–2020 and the cyclone index 1980–2024 main tracks with IMD wind (METHODOLOGY.md §2, §3.1). Provisional data never enters a score.
+- ERA5 centroid values are one ~25 km cell, not a district area mean, and differ in level from IMD. An anomaly from them needs an ERA5 normal or a bias correction; the acute method in METHODOLOGY.md decides which.
+- Replace ERA5 days with IMD as soon as IMD publishes the year, and provisional IBTrACS tracks when NOAA reanalyses them; bump the data version.
+- JTWC 1-minute winds are not converted to IMD 3-minute winds; the catalogue keeps them apart.
+- 2025–2026 events become replay or backtest presets only after the acute method is in METHODOLOGY.md (V1-PLAN A2, A3).
 
 ---
 
