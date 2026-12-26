@@ -3,6 +3,8 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AnswerMarkdown } from "./answer-markdown";
+import { AskPreview } from "./ask-preview";
+import { ASK_PREVIEW } from "@/config/ask-preview";
 import { ASK_ILLUSTRATIVE_EXAMPLES } from "@/lib/ask/examples";
 import {
   aggregatesContextFromStore,
@@ -93,27 +95,27 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Ask Sanket</h1>
+        <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
+          Ask Sanket
+          {!llmConfigured && (
+            <span className="rounded-full border border-dashed border-muted-foreground px-2.5 py-0.5 text-xs font-medium">
+              {ASK_PREVIEW.stage}
+            </span>
+          )}
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Plain-language answers from <strong>aggregated</strong> portfolio
-          totals only. The server never receives loan or policy rows.
+          {llmConfigured ? (
+            <>
+              Plain-language answers from <strong>aggregated</strong> portfolio
+              totals only. The server never receives loan or policy rows.
+            </>
+          ) : (
+            ASK_PREVIEW.lead
+          )}
         </p>
       </header>
 
-      {!llmConfigured && (
-        <div
-          className="rounded-lg border border-border bg-card p-5 text-sm"
-          role="status"
-        >
-          <p className="font-medium">Add an API key to enable Ask Sanket</p>
-          <p className="mt-1 text-foreground">
-            Set <code className="text-xs">GROQ_API_KEY</code> in{" "}
-            <code className="text-xs">.env.local</code> on the server and
-            restart <code className="text-xs">pnpm dev</code>. Keys stay
-            server-side.
-          </p>
-        </div>
-      )}
+      {!llmConfigured && <AskPreview />}
 
       {llmConfigured && (
         <section className="space-y-3 rounded-lg border border-border bg-card p-5">
@@ -177,30 +179,19 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
         </section>
       )}
 
-      <section className="space-y-4" aria-labelledby="ask-examples-heading">
-        <h2 id="ask-examples-heading" className="text-sm font-medium">
-          {llmConfigured ? "Suggested prompts" : "Illustrative examples"}
-        </h2>
-        {!llmConfigured && (
-          <p className="text-xs text-muted-foreground">
-            The answers below are <strong>examples only</strong>, not live
-            engine output.
-          </p>
-        )}
-        <ul className="space-y-3">
-          {ASK_ILLUSTRATIVE_EXAMPLES.map((ex) => (
-            <li
-              key={ex.id}
-              className="rounded-md border border-dashed border-border p-4 text-sm"
-            >
-              {!llmConfigured && (
-                <span className="mb-2 inline-block rounded bg-muted px-2 py-0.5 text-xs font-medium">
-                  Example
-                </span>
-              )}
-              <p className="font-medium text-foreground">{ex.question}</p>
-              <p className="mt-2 text-muted-foreground">{ex.answer}</p>
-              {llmConfigured && (
+      {llmConfigured && (
+        <section className="space-y-4" aria-labelledby="ask-examples-heading">
+          <h2 id="ask-examples-heading" className="text-sm font-medium">
+            Suggested prompts
+          </h2>
+          <ul className="space-y-3">
+            {ASK_ILLUSTRATIVE_EXAMPLES.map((ex) => (
+              <li
+                key={ex.id}
+                className="rounded-md border border-dashed border-border p-4 text-sm"
+              >
+                <p className="font-medium text-foreground">{ex.question}</p>
+                <p className="mt-2 text-muted-foreground">{ex.answer}</p>
                 <Button
                   type="button"
                   variant="outline"
@@ -210,11 +201,11 @@ export function AskView({ llmConfigured }: { llmConfigured: boolean }) {
                 >
                   Use this question
                 </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
