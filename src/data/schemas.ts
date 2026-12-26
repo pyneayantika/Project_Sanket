@@ -550,6 +550,11 @@ export const SamplePointsFileSchema = z.looseObject({
 /** Manifest (DATA.md §6). Open objects: provenance fields may grow; the core is checked. */
 export const ManifestSchema = z.looseObject({
   methodology_version: z.string().regex(/^v\d+\.\d+$/),
+  /** The data release (DATA_FILES.version); optional for manifests written before v0.1.1. */
+  data_version: z
+    .string()
+    .regex(/^v\d+\.\d+(\.\d+)?$/)
+    .optional(),
   generated_on: IsoDate,
   /** The public build ships demo data only (RULES.md §1). */
   data_mode: z.literal("demo"),

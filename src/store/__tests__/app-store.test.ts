@@ -181,7 +181,10 @@ describe("engine input from the state", () => {
     });
     expect(input.assumptions).toBe(DEFAULT_ENGINE_ASSUMPTIONS);
     expect(input.loans).toBe(DEMO.loans);
-    expect(input.meta).toEqual({ dataVersion: "v0.1", computedAt: AT });
+    expect(input.meta).toEqual({
+      dataVersion: DATA_FILES.version,
+      computedAt: AT,
+    });
   });
 
   it("an event switches to event mode; clearing it goes back to chronic", () => {

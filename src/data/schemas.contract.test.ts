@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { METHODOLOGY_VERSION } from "@/config";
+import { DATA_FILES, METHODOLOGY_VERSION } from "@/config";
 import {
   CycloneIndexFileSchema,
   DistrictsTopologySchema,
@@ -70,6 +70,12 @@ describe("public/data JSON files parse with their schemas", () => {
   it.each(Object.entries(JSON_FILES))("%s", (name, schema) => {
     const result = schema.safeParse(JSON.parse(text(name)));
     expect(issues(result)).toEqual([]);
+  });
+
+  it("the manifest carries the app's data release (DATA_FILES.version)", () => {
+    expect(JSON.parse(text("manifest.json")).data_version).toBe(
+      DATA_FILES.version,
+    );
   });
 
   it("the versioned files carry the current methodology version", () => {

@@ -1,9 +1,13 @@
 /**
  * Where the browser loads the static data from (public/data, DATA.md §4) and the data
  * version stamped on engine output. Bump both with a new data release.
+ *
+ * v0.1.1 (2026-12-26, DATA.md §2.1): IMD 2025 cached, ERA5 provisional days for 2026,
+ * IBTrACS re-checked with a 2025–2026 storm catalogue. No published file changed, so the
+ * file names keep v0.1 and every score is unchanged.
  */
 export const DATA_FILES = {
-  version: "v0.1",
+  version: "v0.1.1",
   manifest: "/data/manifest.json",
   boundaries: "/data/districts.topo.json",
   hazardScores: "/data/hazard_scores.v0.1.json",

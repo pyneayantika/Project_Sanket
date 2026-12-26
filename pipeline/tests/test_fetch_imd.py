@@ -12,7 +12,7 @@ import importlib
 fetch = importlib.import_module("01_fetch_imd")
 
 
-def test_years_reject_a_range_outside_1991_2024() -> None:
+def test_years_reject_a_range_outside_the_window() -> None:
     args = fetch.parse_args(["--start", "1990", "--end", "1991"])
     with pytest.raises(ValueError):
         fetch.years_from_args(args)
@@ -63,3 +63,33 @@ def test_stops_after_repeated_failures_and_does_not_request_the_next_year(tmp_pa
             max_failures=2,
         )
     assert calls == [("rain", 2020), ("rain", 2021)]
+
+
+def test_years_accept_2025_and_reject_after_the_last_year() -> None:
+    assert fetch.years_from_args(fetch.parse_args(["--year", "2025"])) == [2025]
+    args = fetch.parse_args(["--start", "2025", "--end", str(fetch.LAST_YEAR + 1)])
+    with pytest.raises(ValueError):
+        fetch.years_from_args(args)
+
+
+def test_an_unpublished_year_is_skipped_not_counted_as_a_failure(tmp_path) -> None:
+    from imdlib.util import DataNotAvailableError
+
+    def download(_cache, _variable, year):
+        if year == 2026:
+            raise DataNotAvailableError("rain 2026 is not published yet: archive ends 2025-12-31")
+
+    done = fetch.fetch_years(
+        [2025, 2026],
+        tmp_path,
+        variables=("rain", "tmax"),
+        max_failures=1,
+        cached=lambda *_: False,
+        download=download,
+    )
+    assert done == [
+        ("rain", 2025, "downloaded"),
+        ("tmax", 2025, "downloaded"),
+        ("rain", 2026, "not published"),
+        ("tmax", 2026, "not published"),
+    ]

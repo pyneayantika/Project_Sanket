@@ -119,3 +119,27 @@ def test_select_tracks_filters_and_fills_wind_inside_only() -> None:
     assert np.nanmax(wind) == pytest.approx(50 * ib.KNOT_TO_KMH)
     assert np.isnan(wind[-1])
 
+
+
+def test_storm_catalogue_flags_provisional_tracks_and_keeps_agency_winds_apart() -> None:
+    import importlib
+
+    cat = importlib.import_module("07_storm_catalogue")
+    frame = ib.read_ibtracs(
+        io.StringIO(
+            "SID,SEASON,SUBBASIN,NAME,ISO_TIME,LAT,LON,TRACK_TYPE,NEWDELHI_WIND,USA_WIND\n"
+            " , , , , , , , , kts, kts\n"
+            "2024001N15085,2024,BB,OLD,2024-05-01 00:00:00,15.0,85.0,main,60,70\n"
+            "2025001N15085,2025,BB,BEST,2025-05-01 00:00:00,19.8,85.8,main,50,55\n"
+            "2025001N15085,2025,BB,BEST,2025-05-01 06:00:00,20.0,86.0,main,55,60\n"
+            "2026001N15085,2026,BB,LIVE,2026-10-01 00:00:00,19.8,85.8,PROVISIONAL, ,119\n"
+            "2026001N15085,2026,BB,LIVE,2026-10-01 06:00:00,25.0,90.0,PROVISIONAL, ,100\n"
+        )
+    )
+    storms = cat.catalogue(frame, {"369": (85.83, 19.81), "102": (75.8, 26.9)}, radius_km=100)
+    assert [s["name"] for s in storms] == ["BEST", "LIVE"]  # 2024 is the chronic window, not here
+    best, live = storms
+    assert best["track_status"] == "best track" and best["peak_wind_kt_imd"] == 55
+    assert live["track_status"] == "provisional" and live["imd_wind_missing"]
+    assert live["peak_wind_kt_imd"] is None and live["peak_wind_kt_jtwc"] == 119
+    assert best["districts_within_radius"] == ["369"] and live["districts_within_radius"] == ["369"]

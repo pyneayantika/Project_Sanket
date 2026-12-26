@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ts_config import methodology_version
+from ts_config import data_version, methodology_version
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public" / "data"
@@ -123,7 +123,16 @@ IMD_SOURCE = {
         "baseline": "1991-2020 (rain and tmax)",
         "event_windows": "2023 rain (1 Nov - 31 Dec), 2024 tmax (1 Mar - 31 Jul)",
         "monthly_hot_days": "tmax 2023-2024",
-        "cached_on_pipeline_machine": "1991-2024 (task 1.2)",
+        "cached_on_pipeline_machine": "1991-2025 (1991-2024 task 1.2; 2025 added 2026-12-26, data v0.1.1)",
+        "not_published": "2026: IMD returned an empty file on 2026-12-26 (the archive holds complete years only); "
+        "2026 days will come from ERA5, provisional (DATA.md §2.1)",
+    },
+    "provisional": "None. IMD publishes a year only when complete, so no cached IMD year is partial.",
+    "added_2025": {
+        "download_date": "2026-12-26",
+        "rain_2025_grd_sha256": "b4fa5ffb389496c0fa7d5a468d1cb47e4db0bcabcd11be4f273c0e6cfa7d611d",
+        "tmax_2025_grd_sha256": "673775eafe685d180c5d7a19018287599697a3f6800332470ab27ca512bd4b88",
+        "checks": "365 days each; land-cell share and value ranges match 2024 (pipeline/qa/data_refresh_v0.1.1.md)",
     },
     "download_date": "2026-12-16",
     "cached_files": "pipeline/cache/archive/{rain,tmax}/YYYY.grd (gitignored)",
@@ -137,6 +146,56 @@ IMD_SOURCE = {
         "Not stated on the download pages. Free download from IMD Pune for the gridded products; cite as above and "
         "attribute IMD. Open item: confirm IMD's terms before any commercial or pilot use."
     ),
+}
+
+ERA5_SOURCE = {
+    "id": "era5-open-meteo",
+    "role": "provisional daily Tmax and rainfall at district centroids for the days after the last complete IMD year "
+    "(inputs for the acute method and event presets; not used for any score)",
+    "source": "ERA5 reanalysis (Copernicus Climate Change Service) via the Open-Meteo historical weather API",
+    "url": "https://archive-api.open-meteo.com/v1/archive",
+    "client": "pipeline/06_fetch_era5_recent.py (model era5, daily temperature_2m_max and precipitation_sum, Asia/Kolkata)",
+    "status_label": "reanalysis, provisional",
+    "window": "2026-01-01 to about 6 days before the fetch date",
+    "plan": "773 district centroids x 2026-01-01 to the latest ERA5 day, about 19,500 call-units, three days of the free quota",
+    "cached_files": "pipeline/cache/era5_recent/ (gitignored); report pipeline/qa/era5_recent_report.md",
+    "licence": "Open-Meteo free tier: non-commercial use, data CC BY 4.0, attribute 'Weather data by Open-Meteo.com'. "
+    "ERA5: Copernicus licence, attribute C3S.",
+    "caveats": "Centroid cell, not a district area mean; ERA5 differs in level from IMD, so anomalies need an ERA5 "
+    "normal or a bias correction; the last days are ERA5T and can be revised. Replace with IMD 2026 when published.",
+}
+
+def era5_source(ledger: Path = ROOT / "pipeline" / "cache" / "era5_recent" / "ledger.json") -> dict | None:
+    """The ERA5 entry, only once something was fetched: its dates and units come from the fetch ledger."""
+    if not ledger.exists():
+        return None
+    used = json.loads(ledger.read_text(encoding="utf-8"))
+    if not used:
+        return None
+    cache = ledger.parent
+    cached = sum(1 for path in cache.glob("*.json") if path.name != ledger.name)
+    return {
+        **ERA5_SOURCE,
+        "download_date": min(used),
+        "last_download_date": max(used),
+        "call_units_by_day": used,
+        "districts_cached": cached,
+        "table": "pipeline/cache/era5_recent/era5_district_daily.csv.gz" if (cache / "era5_district_daily.csv.gz").exists() else None,
+    }
+
+
+IBTRACS_RECHECK = {
+    "checked_on": "2026-12-26",
+    "server_last_modified_on_check": "Thu, 24 Dec 2026 10:02:58 GMT",
+    "recheck_result": "Byte-identical to the 2026-12-16 download (same SHA-256); the cyclone index recomputes with "
+    "0 differences over 773 districts.",
+    "last_fix": "2026-12-11 06:00 UTC",
+    "recent_storms": {
+        "file": "pipeline/reference/ibtracs_storms_2025_2026.json",
+        "storms": "22: 17 in 2025 (best track), 5 in 2026 (PROVISIONAL tracks, JTWC wind only)",
+        "use": "Candidates for replay and backtest presets once the acute method is in METHODOLOGY.md; "
+        "not in the chronic index (1980-2024)",
+    },
 }
 
 LICENCE_FILL = {
@@ -220,12 +279,18 @@ def build_manifest() -> dict:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     version = methodology_version()
     sources = [source for source in manifest["sources"] if source["id"] not in ("imd-event-windows", IMD_SOURCE["id"])]
+    sources = [source for source in sources if source["id"] != ERA5_SOURCE["id"]]
     sources.insert(next(i for i, s in enumerate(sources) if s["id"].startswith("cckp")), IMD_SOURCE)
+    era5 = era5_source()
+    if era5:
+        sources.insert(next(i for i, s in enumerate(sources) if s["id"].startswith("cckp")), era5)
     for source in sources:
         if source["id"] in LICENCE_FILL and "licence" not in source and "licence_note" not in source:
             source["licence"] = LICENCE_FILL[source["id"]]
         if source["id"] == "district-crosswalk":
             source.setdefault("compiled_on", "2026-12-16")
+        if source["id"] == "ibtracs-ni":
+            source.update(IBTRACS_RECHECK)
     source_ids = {source["id"] for source in sources}
 
     files = public_files()
@@ -266,6 +331,7 @@ def build_manifest() -> dict:
     status = run(["git", "status", "--porcelain", "--", "pipeline", "src/config"])
     return {
         "methodology_version": version,
+        "data_version": data_version(),
         "generated_on": date.today().isoformat(),
         "data_mode": "demo",
         "mock": False,

@@ -7,9 +7,13 @@ One year:
 
     pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --year 2020 --plot
 
-Full baseline window, only after that trial is approved:
+Full window (1991–2020 baseline, later years for events and the backtest):
 
-    pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --start 1991 --end 2024
+    pipeline/.venv/Scripts/python.exe pipeline/01_fetch_imd.py --start 1991 --end 2025
+
+IMD publishes a year's gridded files only once the year is complete. A year it has not
+published comes back empty and nothing is saved, so the cache never holds a partial year;
+months after the last published year come from ERA5 reanalysis (provisional, DATA.md §2.1).
 """
 
 from __future__ import annotations
@@ -26,7 +30,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CACHE = REPO_ROOT / "pipeline" / "cache"
 DEFAULT_QA = REPO_ROOT / "pipeline" / "qa"
 FIRST_YEAR = 1991
-LAST_YEAR = 2024
+# Latest year to try. 2025 published (checked 2026-12-26); 2026 not yet.
+LAST_YEAR = 2026
 VARIABLES = ("rain", "tmax")
 MAX_CONSECUTIVE_FAILURES = 3
 SAMPLE_DAY = "-06-15"
@@ -71,7 +76,7 @@ def year_is_cached(cache_dir: Path, variable: str, year: int) -> bool:
     """True when imdlib will not download this year again."""
     try:
         imdlib.load(variable, year, year, cache_dir=cache_dir, offline=True, progress=False)
-    except FileNotFoundError:
+    except (FileNotFoundError, DataNotAvailableError):
         return False
     return True
 
@@ -85,7 +90,11 @@ def fetch_years(
     cached=year_is_cached,
     download=None,
 ) -> list[tuple[str, int, str]]:
-    """Download missing years. Returns (variable, year, status) with status cached or downloaded."""
+    """Download missing years. Returns (variable, year, status): cached, downloaded or not published.
+
+    A year IMD has not published is skipped and logged, not counted as a failure: it is the
+    expected answer for the current year, and nothing is saved for it.
+    """
     if download is None:
         download = _download_one
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -101,7 +110,11 @@ def fetch_years(
             try:
                 log.info("download %s %s", variable, year)
                 download(cache_dir, variable, year)
-            except (DownloadError, DataNotAvailableError, OSError) as exc:
+            except DataNotAvailableError as exc:
+                log.warning("not published %s %s: %s", variable, year, str(exc).split(":")[0])
+                done.append((variable, year, "not published"))
+                continue
+            except (DownloadError, OSError) as exc:
                 failures += 1
                 log.error("failed %s %s (%s/%s): %s", variable, year, failures, max_failures, exc)
                 if failures >= max_failures:

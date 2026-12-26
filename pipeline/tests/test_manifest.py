@@ -47,3 +47,16 @@ def test_committed_manifest_matches_files():
     for output in manifest["outputs"]:
         data = manifest90.lf_bytes(ROOT / output["file"])
         assert hashlib.sha256(data).hexdigest() == output["sha256_lf"], output["file"]
+
+
+def test_era5_is_listed_only_once_something_was_fetched(tmp_path):
+    import importlib
+
+    manifest = importlib.import_module("90_manifest")
+    ledger = tmp_path / "ledger.json"
+    assert manifest.era5_source(ledger) is None
+    ledger.write_text('{"2026-12-27": 8600.0, "2026-12-28": 8800.0}', encoding="utf-8")
+    (tmp_path / "001.json").write_text("{}", encoding="utf-8")
+    entry = manifest.era5_source(ledger)
+    assert entry["download_date"] == "2026-12-27" and entry["last_download_date"] == "2026-12-28"
+    assert entry["status_label"] == "reanalysis, provisional" and entry["districts_cached"] == 1

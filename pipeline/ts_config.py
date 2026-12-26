@@ -101,6 +101,17 @@ def methodology_version(path: Path = VERSION_TS) -> str:
     return match.group(1)
 
 
+DATA_FILES_TS = Path(__file__).resolve().parents[1] / "src" / "config" / "data-files.ts"
+
+
+def data_version(path: Path = DATA_FILES_TS) -> str:
+    """`DATA_FILES.version` in src/config/data-files.ts: the data release stamped on engine output."""
+    match = re.search(r'version:\s*"(v\d+\.\d+(?:\.\d+)?)"', path.read_text(encoding="utf-8"))
+    if not match:
+        raise ValueError(f"No DATA_FILES.version in {path}")
+    return match.group(1)
+
+
 def rag_bounds(path: Path = THRESHOLDS_TS) -> tuple[float, float]:
     """(amberMin, redAbove) from `RAG` in `src/config/thresholds.ts`. METHODOLOGY §3.4."""
     block = _block(path.read_text(encoding="utf-8"), "RAG", "{", "}")
