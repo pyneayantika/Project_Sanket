@@ -21,6 +21,11 @@
 
 ## Session log
 
+### 2026-12-27 · Demo video (ADR-100)
+
+- Shot an 86 s captioned demo of the live site (Overview → Hazard Map → Event Simulator → Scenarios → Backtest Lab → Business Case → Early Warning) and saved the script as `scripts/demo-video.mjs` (`pnpm demo:video [url]`; writes `.screens/sanket-demo.mp4`).
+- ERA5 provisional fetch day 1: 340 of 773 districts (8,621 units); two more daily runs needed.
+
 ### 2026-12-26 · Claude Code · branch `claude/dreamy-gates-v8bhw0` · Data refresh v0.1.1 (ADR-099)
 **Did (PO request):**
 - IMD 2025 rain and Tmax cached (complete). 2026 not published by IMD; nothing partial cached.

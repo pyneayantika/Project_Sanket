@@ -77,7 +77,7 @@ No keys or downloads are needed: the hazard scores, boundaries and synthetic por
 
 ## Demo script (2 minutes)
 
-The five-part narrative from [`docs/BRIEF.md`](docs/BRIEF.md) §9, then the ask. Run it on the demo data (DEMO · synthetic data in the header). Every figure is illustrative.
+The five-part narrative from [`docs/BRIEF.md`](docs/BRIEF.md) §9, then the ask. `pnpm demo:video` records a captioned ~85 s version of the tour (ADR-100). Run it on the demo data (DEMO · synthetic data in the header). Every figure is illustrative.
 
 | # | Part | Where | Do | Say |
 |---|---|---|---|---|

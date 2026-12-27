@@ -1024,6 +1024,13 @@
 
 ---
 
+### ADR-100 · 2026-12-27 · Scripted demo video
+
+- **Context.** The PO asked for an end-to-end demo video of 50–90 s for sharing. A screen recording by hand drifts each time and is slow to redo after UI changes.
+- **Decision.** `scripts/demo-video.mjs` (`pnpm demo:video [url]`) drives the site with Playwright (already a dependency; no new one) at 1440 × 900 and records it. It adds a caption pill and a cursor dot in the page, and title and end cards as an overlay, so the app never reloads on camera. It warms the scenario runs off camera, then trims that warm-up with ffmpeg and encodes H.264. The words and hold times sit in one `SCENES` table. Output goes to `.screens/sanket-demo.mp4` (git-ignored); the video is not committed.
+- **Guardrails.** Default target is the public site on the demo data, so every shot shows DEMO · synthetic data; the Backtest Lab shot keeps the method-demo banner; the end card carries the disclaimer. The tour returns to the chronic view after the event, so later pages show chronic figures.
+- **Consequences.** About 86 s with the current timings. It waits for scenario and event runs to finish, so a slow network lengthens it a little. ffmpeg is needed on PATH; without it the raw .webm is kept. `PLAYWRIGHT_MODULE` or `CHROMIUM_PATH` let it use a machine-wide Playwright where the project's browsers are not installed.
+
 <!-- Template
 ### ADR-0XX · <date> · <title>
 - **Decision:**
