@@ -13,6 +13,7 @@
     "test:perf": "vitest run perf.test --no-file-parallelism --silent=false",
     "test:e2e": "playwright test",
     "bench": "vitest bench --run --reporter=verbose",
+    "demo:video": "node scripts/demo-video.mjs",
     "prepare": "husky"
   },
   "lint-staged": {
