@@ -4,17 +4,17 @@
 - Source: ERA5 reanalysis (Copernicus) via Open-Meteo historical API, model `era5`, daily `temperature_2m_max, precipitation_sum`, time zone Asia/Kolkata.
 - Status of every value: **reanalysis, provisional**. Not used for any score; the chronic baseline stays IMD 1991–2020.
 - Attribution: Weather data by Open-Meteo.com (CC BY 4.0); ERA5: Copernicus Climate Change Service.
-- Districts with a centroid: 20; cached: 20; remaining: 0.
-- Call-units used today: 507 of the 9,000 budget (free cap 10,000).
+- Districts with a centroid: 773; cached: 340; remaining: 433.
+- Call-units used today: 8621 of the 9,000 budget (free cap 10,000).
 
 ## Checks
 
 | Check | Result |
 |---|---|
-| Tmax range (°C) | 0.1 to 46.9 |
-| Largest daily rain (mm) | 146.2 |
+| Tmax range (°C) | -21.3 to 46.9 |
+| Largest daily rain (mm) | 326.9 |
 | District-days with a missing value | 0 |
-| Table rows (district × day) | 7100 |
+| Table rows (district × day) | not written: districts remain |
 
 ## Caveats
 
